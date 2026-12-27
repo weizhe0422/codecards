@@ -17,7 +17,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 @media(max-width:710px){.bar{gap:10px}.brand{font-size:21px}.brand img{width:33px}nav{gap:13px;font-size:13px}nav .more{display:none}nav .button{padding:7px 11px;font-size:13px}.hero{grid-template-columns:1fr;padding:42px 0 18px}.hero h1{font-size:clamp(39px,9vw,56px)}.hero p{font-size:16px;margin-bottom:22px}.visual{max-width:390px}.install,.tile{padding:19px 16px}.install .bar{padding-top:0}h2{font-size:23px}.tabs{width:100%}.tabs button{flex:1;padding:8px 3px}.command{padding:12px;gap:8px}.command code{font-size:13px}.command:before{display:none}.command button{padding:8px;font-size:12px}.command button:before{display:none}.start{display:block}.start .command{margin:9px 0 0}.section{padding-top:39px}.strip{gap:17px}.hero .row{gap:10px}.row{gap:11px}.brand{gap:5px}footer{margin-top:35px}}
 @media(max-width:390px){nav a:first-child{display:none}.hero h1{font-size:36px}.tile .command{flex-wrap:wrap}.tile .command code{min-width:100%}}
 </style></head>
-<body><header><div class="wrap bar"><a href="#top" class="brand"><img alt="" src="mark.svg?v=ffa31df974">CodeCards</a><nav><a href="#install">安裝</a><a href="#guide" class="more">使用指南</a><a href="#demo">示範專案</a><a class="button" href="flow.html">體驗流程圖 ↗</a></nav></div></header>
+<body><header><div class="wrap bar"><a href="#top" class="brand"><img alt="" src="mark.svg?v=ffa31df974">CodeCards</a><nav><a href="#install">安裝</a><a href="#guide" class="more">使用指南</a><a href="#demo">示範專案</a><a class="button" href="flow.html?v=12fcb311c4">體驗流程圖 ↗</a></nav></div></header>
 <main id="top" class="wrap"><section class="hero"><div><div class="eyebrow">CODECARDS STUDIO　/　2.7.1</div>
 <h1>從一張工單，<br><span>找到關鍵程式碼。</span></h1>
 <p>把 Delphi 和 PL/SQL 轉成彼此關聯的卡片。從錯誤訊息回到觸發條件、呼叫方法與資料表，逐行核對原始碼。</p>
@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 <p>下載四個示範檔案，在 ZIP 所在目錄執行以下指令建立本機儲存庫。無需資料庫或 Delphi 編譯器。</p>
 <a class="button" href="codecards-demo.zip" download>下載範例 ZIP ↓</a>
 <div class="command"><code id="gitCmd">mkdir codecards-demo &amp;&amp; cd codecards-demo &amp;&amp; python3 -I -m zipfile -e ../codecards-demo.zip . &amp;&amp; git init -b main &amp;&amp; git add Reserve.pas Reserve.dfm PKG_BOOK.pkb README.md &amp;&amp; git -c user.name=Demo -c user.email=demo@example.invalid commit -m Demo &amp;&amp; pwd</code><button data-copy="gitCmd">複製</button></div>
-<ol><li>將輸出的完整路徑貼到 Git 儲存庫，分支填 <code>main</code>。</li><li>搜尋 <code>E042</code>，回到 <code>PKG_BOOK.RESERVE</code> 檢視庫存判斷。</li><li>核對 3 張程式卡、2 張資料卡、1 張錯誤卡與 6 條關聯。</li></ol><a href="flow.html">從互動流程圖核對 E042 ↗</a></article>
+<ol><li>將輸出的完整路徑貼到 Git 儲存庫，分支填 <code>main</code>。</li><li>搜尋 <code>E042</code>，回到 <code>PKG_BOOK.RESERVE</code> 檢視庫存判斷。</li><li>核對 3 張程式卡、2 張資料卡、1 張錯誤卡與 6 條關聯。</li></ol><a href="flow.html?v=12fcb311c4">從互動流程圖核對 E042 ↗</a></article>
 <article class="tile"><small>02　/　GITHUB ＋ DELPHI</small><h3>HeidiSQL 為何無法清空 SQLite 資料表？</h3><p>以 <a href="https://github.com/HeidiSQL/HeidiSQL/issues/1557">Issue #1557 ↗</a> 追蹤歷史問題。現行版本的 SQL 路徑已改變。</p>
 <a class="button" href="https://github.com/HeidiSQL/HeidiSQL">開啟 GitHub ↗</a>
 <div class="command"><code id="repoCmd">https://github.com/HeidiSQL/HeidiSQL.git</code><button data-copy="repoCmd">複製</button></div>

@@ -18,7 +18,11 @@ for p in sorted(Path('Layer1').rglob('*')):
     if name.startswith(('models/runtime/','models/embed/','models/rank/')):continue
     files[name]=p.read_bytes()
 expected={line[66:]:line[:64] for line in Path('Layer1/validation/models.sha256').read_text().splitlines()}
-tokens={}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from flow_page import render
+flow, flow_url = render()
+Path('docs/flow.html').write_bytes(flow.encode('utf8'))
+tokens={'@FlowURL@':flow_url}
 checks=''
 for osname in ('Mac','Ubuntu'):
     mac=osname=='Mac'

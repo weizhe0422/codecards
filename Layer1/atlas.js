@@ -81,7 +81,14 @@ const original=document.documentElement.cloneNode(true);
 const data=JSON.parse($('payload').textContent),examples=[data,...data.examples||[]];
 let g,current,focusId,selected,edgeId,dir,view,rules,zoom,width,height,route,timer;
 function message(s){set('message',s);$('message').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('message').hidden=true,4500)}
-const name=id=>g.cards.get(id).name,caption=id=>id+' · '+name(id),color={CODE:'#cbabff',ERROR:'#ff96b2',DATA:'#79dec4'};
+const name=id=>g.cards.get(id).name,caption=id=>id+' · '+name(id);
+// Keep actual SVG colors inline so downloaded diagrams also render without CSS.
+const palette={
+ CODE:{fill:'#153653',border:'#102944',label:'#8cf4d5',ink:'#ffffff'},
+ DATA:{fill:'#dcf9ef',border:'#49aa97',label:'#006456',ink:'#003d38'},
+ ERROR:{fill:'#fff0e9',border:'#e7957d',label:'#ab391c',ink:'#702916'}
+};
+const connectors={arrow:'#49647a',maybe:'#994807',active:'#006d68'};
 const txt=(x,y,s,c,size=13)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'">'+esc(s)+'</text>';
 function draw(){
  const cols=new Map(),points=new Map(),pairs=new Map();
@@ -93,13 +100,15 @@ function draw(){
   ids.forEach((id,i)=>{
    const y=height/2+(i-(ids.length-1)/2)*122;
    points.set(id,{x,y});
-   const c=g.cards.get(id),co=color[c.type],on=selected===id&&!edgeId;
+   const c=g.cards.get(id),co=palette[c.type],on=selected===id&&!edgeId;
    const chunks=Array.from(c.name).reduce((a,ch)=>{
     if(a.at(-1).replace(/[^\x00-\x7F]/g,'aa').length+(ch.charCodeAt(0)>127?2:1)>20)a.push('');
     a[a.length-1]+=ch;return a
    },['']);
-   nodes+='<g data-node="'+id+'" role="button" tabindex="0"><title>'+esc(c.name)+'</title><rect x="'+x+'" y="'+(y-42)+'" width="192" height="84" rx="12" fill="'+(on?'#392a4e':'#211e30')+'" stroke="'+(on?'#ffe7ff':id===focusId?co:'#544966')+'" stroke-width="'+(on?2:1.2)+'"/>'+
-   txt(x+12,y-19,types.get(c.type)+'   '+id,co,12)+txt(x+12,y+6,chunks[0],'#fff')+txt(x+12,y+24,chunks.length>2?chunks[1].slice(0,16)+'…':chunks[1]||'','#fff')+'</g>'
+   nodes+='<g data-node="'+id+'" role="button" tabindex="0"><title>'+esc(c.name)+'</title>'+
+   (on?'<rect class="selection" x="'+(x-4)+'" y="'+(y-46)+'" width="200" height="92" rx="16" fill="none" stroke="#008278" stroke-width="2.5"/>':'')+
+   '<rect x="'+x+'" y="'+(y-42)+'" width="192" height="84" rx="12" fill="'+co.fill+'" stroke="'+co.border+'" stroke-width="'+(id===focusId?2:1.2)+'"/>'+
+   txt(x+12,y-19,types.get(c.type)+'   '+id,co.label,12)+txt(x+12,y+6,chunks[0],co.ink)+txt(x+12,y+24,chunks.length>2?chunks[1].slice(0,16)+'…':chunks[1]||'',co.ink)+'</g>'
   })
  }
  for(const e of view.links){const key=e.src+'>'+e.dst;if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(e)}
@@ -111,14 +120,14 @@ function draw(){
    let path='M'+x+' '+y+' C'+tx+' '+(y+d*1.33)+' '+tx+' '+(v+d*1.33)+' '+u+' '+v;
    if(a.x===b.x){x=a.x+156;u=a.x+40;y=a.y-42;v=b.y-42;ty=Math.min(y,v)-24+d;tx=a.x+96;
     path='M'+x+' '+y+' Q'+(a.x+224)+' '+(ty-9)+' '+tx+' '+ty+' T'+u+' '+v}
-   const on=e.id===edgeId,c=on?'#ff9aca':pending(e)?'#ffc584':'#a698cf';
+   const on=e.id===edgeId,marker=on?'active':pending(e)?'maybe':'arrow',c=connectors[marker];
    const attr=' data-link="'+e.id+'" role="button" tabindex="0"';
-   paths+='<g'+attr+'><path d="'+path+'" class="visible" fill="none" stroke="'+c+'" stroke-width="'+(on?3:1.7)+'" '+(pending(e)?'stroke-dasharray="6 5"':'')+' marker-end="url(#'+(pending(e)?'maybe':'arrow')+')"/><path d="'+path+'" fill="none" stroke="transparent" stroke-width="12"/></g>';
+   paths+='<g'+attr+'><path d="'+path+'" class="visible" fill="none" stroke="'+c+'" stroke-width="'+(on?3:1.7)+'" '+(pending(e)?'stroke-dasharray="6 5"':'')+' marker-end="url(#'+marker+')"/><path d="'+path+'" fill="none" stroke="transparent" stroke-width="12"/></g>';
    const label=e.kind.length>14?e.kind.slice(0,13)+'…':e.kind,w=label.length*7.2+16;
-   tags+='<g'+attr+'><title>'+esc(e.kind+' · '+loc(g.src(e)))+'</title><rect x="'+(tx-w/2)+'" y="'+(ty-11)+'" width="'+w+'" height="22" rx="6" fill="#181520" stroke="'+c+'"/>'+txt(tx-w/2+8,ty+4,label,c,12)+'</g>'
+   tags+='<g'+attr+'><title>'+esc(e.kind+' · '+loc(g.src(e)))+'</title><rect x="'+(tx-w/2)+'" y="'+(ty-11)+'" width="'+w+'" height="22" rx="6" fill="'+(on?c:'#ffffff')+'" stroke="'+c+'"/>'+txt(tx-w/2+8,ty+4,label,on?'#ffffff':c,12)+'</g>'
   })
  }
- put('canvas',nodes?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" font-family="ui-monospace,monospace"><defs>'+['arrow','maybe'].map((id,i)=>'<marker id="'+id+'" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="'+(i?'#ffc584':'#a698cf')+'"/></marker>').join('')+'</defs><rect width="100%" height="100%" fill="#100e18" fill-opacity=".28"/>'+paths+tags+nodes+'</svg>':'<p>此快照沒有卡片，請查看解析缺口。</p>');
+ put('canvas',nodes?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" font-family="ui-monospace,monospace"><defs>'+Object.keys(connectors).map(id=>'<marker id="'+id+'" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="'+connectors[id]+'"/></marker>').join('')+'</defs><rect width="100%" height="100%" fill="#f6fafb" fill-opacity=".28"/>'+paths+tags+nodes+'</svg>':'<p>此快照沒有卡片，請查看解析缺口。</p>');
  size();
 }
 function size(){
