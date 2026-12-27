@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="local-token" content="@TOKEN@"><title>CodeCards · Parser Studio 2.7.1</title>
+<link rel="stylesheet" href="/ui.css"><link rel="stylesheet" href="/flow.css"><script defer src="/flow.js"></script><script defer src="/ui.js"></script><link rel="stylesheet" href="/discovery.css"><script defer src="/discovery.js"></script><link rel="stylesheet" href="/impact.css"><script defer src="/impact.js"></script><link rel="stylesheet" href="/change.css"><script defer src="/change.js"></script><script defer src="/comparison.js"></script><link rel="stylesheet" href="/theme.css"></head>
+<body>
+<header><div class="wrap row nav"><div class="row brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#92e4cc" d="M18 2l17 9v6L18 26 1 17v-6z"/><path fill="#297c71" d="M18 19l17-8v7L18 27 1 18v-7z"/><path fill="#142e3b" d="M1 22l17 9 17-9v5l-17 9L1 27z"/><path fill="none" stroke="#11384a" stroke-width="1.9" d="M15.5 8l-4 3 4 2.5m5-5.5 4 3-4 2.5"/></svg>CodeCards</div><span class="divider">Layer 1 · Parser Studio 2.7.1</span><a href="/library.html" class="push" id="patternLink" target="_blank" rel="noopener">Parser 規則庫 ↗</a><a href="/gap.html" id="gapLink" target="_blank" rel="noopener">地端 LLM 設定與補卡 ↗</a><span id="health">連線中</span></div></header>
+<div class="wrap">
+<nav class="mainnav"><button id="gitTab" class="here">Git 分析</button><button id="compareTab">版本比較</button><button id="impactTab">影響分析</button><button id="reviewTab">共用元件探索</button><button id="logTab">規則版本</button></nav>
+<div id="compare" hidden></div><div id="impact" hidden></div>
+<div id="studio" hidden>
+<a href="/">← 返回 Studio</a><div class="row heading"><div><h1 id="paneltitle">共用元件探索</h1><p id="panelintro">比對不同系統如何傳送 SQL，再決定哪些呼叫能建立資料關聯。</p></div>
+<div class="row push"><div id="switcher"><button id="real">我的系統</button><button id="lab">三套範例</button></div><button id="reload" class="secondary">重新整理</button></div></div>
+<div id="message" role="status" hidden></div>
+<div id="overview"></div>
+<div id="decision"></div>
+</div>
+<div id="gitview">
+<div class="row heading"><div><h1>從 Git 建立卡片</h1><p>指定版本與分析方式，再從卡片工作台核對來源和關聯。</p></div><a class="primary" href="/semantic" target="_blank" rel="noopener">語意卡工作台 ↗</a><a class="link" href="/retrieval" target="_blank" rel="noopener">工單找程式 ↗</a><a class="link" href="/bench" target="_blank" rel="noopener">工單案例庫 ↗</a><a class="link" href="/regression-1557" target="_blank" rel="noopener">#1557 回歸實測 ↗</a><a href="/sample" target="_blank" rel="noopener" class="primary push" id="sampleDesk">看卡片範例 ↗</a><button type="button" class="secondary" id="demo">圖書試跑</button><button type="button" class="secondary" id="flowDemo">跨 Unit 試跑</button><button type="button" class="primary" id="branchDemo">站點分支試跑</button></div>
+<div id="pipelineGuide" aria-label="建卡步驟"><button data-step="form"><b>01</b>選擇來源</button><button data-step="picker"><b>02</b>設定 Parser</button><button data-step="stage"><b>03</b>檢查結果</button><button data-step="result"><b>04</b>核對卡片</button></div>
+<div id="error" role="alert" hidden></div>
+<div class="layout">
+<section><h2 class="row"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m12-8c0 6-12 3-12 8"/></svg>新增分析</h2>
+<form id="form">
+<label>Git Repo 路徑<input name="repo" placeholder="https://gitlab.company/team/project.git" required maxlength="2048" autocomplete="off" spellcheck="false"></label>
+<small>支援 HTTPS、SSH 與本機絕對路徑。請勿貼上密碼或 Token。</small>
+<label>分支名稱 <span>Branch</span><input name="branch" value="main" required maxlength="255" spellcheck="false"></label>
+<fieldset id="picker"><legend>Delphi 解析器</legend>
+<div class="pickerbar"><button type="button" id="oneP" aria-pressed="true">單一建卡</button><button type="button" id="manyP" aria-pressed="false">比較解析器</button></div>
+<div id="choices"></div><div id="mainWrap" hidden><label>卡片頁顯示<select id="mainP"></select></label></div>
+<small id="pickHint"></small><small id="nativeInfo" role="status">正在測試本機解析器…</small>
+<label class="check"><input type="checkbox" id="preP" checked><span>套用條件編譯</span></label>
+<label id="definesWrap">有效符號<input id="definesP" maxlength="2048" value="VER150, WIN32" placeholder="VER150, WIN32, SITE_A"></label>
+<small id="flagHint">請依實際建置加入站點符號。未列出的 IFDEF 符號視為未定義。</small>
+<button type="button" id="tryP" class="link">用目前選項試跑 31 份 Delphi 與 1 份 PL/SQL →</button>
+</fieldset>
+<details><summary>進階設定<span>選填</span></summary>
+<label>系統名稱<input name="system" placeholder="預設取 Repo 名稱"></label>
+<div class="two"><label>站點<input name="fab" placeholder="例如 Site A"></label><label>環境<select name="environment"><option value="">未核對</option><option>TEST</option><option>PROD</option><option>DEV</option></select></label></div>
+<label>資料庫別名 <span>選填</span><input name="db_service" placeholder="例如 LIBRARY.BOOK" maxlength="120"></label><small>跨 Repo 串接程序時，呼叫端與程序庫請填相同的服務及 Schema 別名。每次掃描限一個路由。請勿填入連線字串。</small>
+<label>Delphi 資料庫呼叫元件<input name="wrappers" value="Db.Call, Db.ExecProc"></label><small>用半形逗號分隔。程序名稱須為第一個字串參數。</small>
+</details>
+<details id="rules"><summary>SQL 中介服務規則 <span id="rulecount">0 筆</span></summary>
+<small>依範圍自動套用已覆核規則。如需另加手填規則，請先確認用途。參數位置從 1 開始，方法名稱不區分大小寫。</small>
+<div id="patterns"></div>
+<div class="row rulebar"><button type="button" class="link" id="add">＋ 新增</button>
+<button type="button" class="link" id="sample">填入範例</button>
+<button type="button" class="link" id="import">匯入 JSON</button><input type="file" accept=".json" id="file" hidden>
+<button type="button" class="link" id="export">匯出 JSON</button></div>
+<small>範例試跑使用內建規則。變更規則後請匯出留存，再用自己的 Repo 重跑。</small><small id="rulemessage" role="status"></small>
+</details>
+<label class="check"><input id="onlyCards" type="checkbox" checked><span>只建立卡片<small>保留 SQL 來源與關聯證據，略過延伸報表和影響索引。</small></span></label>
+<label class="check"><input id="auto" type="checkbox" checked><span>完成後自動刪除 Clone 暫存資料夾<small>保留分析結果。若取消勾選，可稍後手動清理。</small></span></label>
+<button class="primary" type="submit" id="start">Clone 並建立卡片 <b>→</b></button>
+</form></section>
+<section class="status"><div class="row"><h2>分析進度</h2><span class="badge push" id="state">待執行</span></div>
+<div id="stage" aria-live="polite"></div></section>
+</div>
+<section id="result" hidden><div id="flowPanel" hidden></div><div class="row"><h2>卡片與關聯</h2><input type="search" id="query" placeholder="搜尋名稱、錯誤碼或檔案" aria-label="搜尋卡片"></div>
+<details id="discover" hidden><summary id="discoverTitle"></summary><small>以下方法的參數含有 SQL。請先檢查元件實作，確認它負責送出 SQL，再加入規則並重新分析。</small><div id="suggest"></div></details>
+<div id="tabs" class="row"></div><div class="browse"><div id="items"></div><div id="detail"></div></div></section>
+<section class="past"><div class="row"><h2>分析紀錄</h2><small class="push" id="disk"></small></div><div id="history"></div><div class="row aggregate"><button class="link" id="aggregate">彙整跨系統候選寫法</button><button class="link push" id="savegroup" hidden>匯出候選 JSON</button></div><div id="group"></div><details><summary>本機儲存位置</summary><p id="root"></p><small>每個工作獨立保存壓縮檔，內含程式片段。結果不隨 Clone 清理而刪除。</small></details></section>
+</div><footer>支援 Delphi 7 與 PL/SQL　·　只分析已提交的檔案　·　不執行 Repo 內的程式</footer>
+</div>
+<dialog id="confirm"><h2>清理暫存資料夾</h2><p id="prompt"></p><small>只會移除此工作的本機 Clone。原始 Repo 與結果 ZIP 都會保留。</small><div class="row"><button class="push secondary" id="cancel">取消</button><button class="danger" id="delete">刪除暫存</button></div></dialog>
+</body></html>

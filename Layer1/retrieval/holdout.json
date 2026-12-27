@@ -1,0 +1,72 @@
+[
+  {
+    "id": "1854",
+    "title": "Incorrect table name used",
+    "revision": "e064570a8cef4e29a3efe6cde3e5d293f4d387f2",
+    "fix": "ee6eea0d2092879d0a199b239fbbce57f98ad05b",
+    "path": "source/dbconnection.pas",
+    "patch": "@@ -9667,32 +9667,38 @@ function TDBQuery.TableName: String;\n function TMySQLQuery.TableName(Column: Integer): String;\n var\n   Field: PMYSQL_FIELD;\n-  tbl: AnsiString;\n+  FieldDb, FieldTable, FieldOrgTable: String;\n   Objects: TDBObjectList;\n   Obj: TDBObject;\n begin\n   Field := FConnection.Lib.mysql_fetch_field_direct(FCurrentResults, Column);\n-  //Connection.Log(lcDebug, FColumnNames[Column]+':  org_table:'+Field.org_table+ '  table:'+Field.table);\n-\n-  if Field.table <> Field.org_table then begin\n+  {Connection.Log(lcDebug, FColumnNames[Column]+':'+\n+    '  org_table:'+Field.org_table+\n+    '  table:'+Field.table+\n+    '  table^=org_table^:'+(Field.table^ = Field.org_table^).ToInteger.ToString+\n+    '  table=org_table:'+(Field.table = Field.org_table).ToInteger.ToString\n+    );}\n+  FieldDb := FConnection.DecodeAPIString(Field.db);\n+  FieldTable := FConnection.DecodeAPIString(Field.table);\n+  FieldOrgTable := FConnection.DecodeAPIString(Field.org_table);\n+\n+  if FieldTable <> FieldOrgTable then begin\n     // Probably a VIEW, in which case we rely on the first column's table name.\n     // TODO: This is unsafe when joining a view with a table/view.\n-    if Field.db <> '' then begin\n-      Objects := Connection.GetDBObjects(Connection.DecodeAPIString(Field.db));\n+    if FieldDb <> '' then begin\n+      Objects := Connection.GetDBObjects(FieldDb);\n       for Obj in Objects do begin\n-        if (Obj.Name = Connection.DecodeAPIString(Field.table)) and (Obj.NodeType = lntView) then begin\n-          tbl := Field.table;\n+        if (Obj.Name = FieldTable) and (Obj.NodeType = lntView) then begin\n+          Result := FieldTable;\n           break;\n         end;\n       end;\n     end;\n   end else begin\n     // Normal table column\n     // Note: this is empty on data tab TEXT columns with LEFT(..) clause\n-    tbl := Field.org_table;\n+    Result := FieldOrgTable;\n   end;\n-\n-  Result := Connection.DecodeAPIString(tbl);\n end;\n \n ",
+    "line": 9670,
+    "before": "  tbl: AnsiString;",
+    "header": "TDBQuery.TableName",
+    "method": "TMySQLQuery.TableName",
+    "pas": 48,
+    "zh": "使用了錯誤的資料表名稱"
+  },
+  {
+    "id": "1861",
+    "title": "\"Duplicate row with keys\" lead to error message",
+    "revision": "2f44c9a11c2340bdc08cf8faf76414c00415205b",
+    "fix": "26df75b01e64571ed82346a763228ed27a2a376f",
+    "path": "source/main.pas",
+    "patch": "@@ -5387,15 +5387,15 @@ procedure TMainForm.actDataInsertExecute(Sender: TObject);\n           continue; // Ignore invisible key column\n         if ResultCol < 0 then\n           Continue; // Ignore static row id column\n-        if Results.ColIsPrimaryKeyPart(Col) and (Sender = actDataDuplicateRowWithoutKeys) then\n+        if Results.ColIsPrimaryKeyPart(ResultCol) and (Sender = actDataDuplicateRowWithoutKeys) then\n           continue; // Empty value for primary key column\n-        if Results.ColIsVirtual(Col) then\n+        if Results.ColIsVirtual(ResultCol) then\n           continue; // Don't copy virtual column value\n         Results.RecNo := DupeNum^;\n-        Value := Results.Col(Col);\n-        IsNull := Results.IsNull(Col);\n+        Value := Results.Col(ResultCol);\n+        IsNull := Results.IsNull(ResultCol);\n         Results.RecNo := RowNum;\n-        Results.SetCol(Col, Value, IsNull, False);\n+        Results.SetCol(ResultCol, Value, IsNull, False);\n       end;\n     end;\n   except on E:EDbError do",
+    "line": 5390,
+    "before": "        if Results.ColIsPrimaryKeyPart(Col) and (Sender = actDataDuplicateRowWithoutKeys) then",
+    "header": "TMainForm.actDataInsertExecute",
+    "method": "TMainForm.actDataInsertExecute",
+    "pas": 49,
+    "zh": "複製含鍵值的資料列時發生錯誤"
+  },
+  {
+    "id": "752",
+    "title": "MySQL 8.0 - Export views problem",
+    "revision": "38a9c157f7aab0f46decabb049c7ac6589565e70",
+    "fix": "a3f99e4f0fdf7b5565768681695aa83379a6a617",
+    "path": "source/tabletools.pas",
+    "patch": "@@ -1695,7 +1695,7 @@ procedure TfrmTableTools.DoExport(DBObj: TDBObject);\n   if chkExportTablesDrop.Checked or chkExportTablesCreate.Checked then begin\n     if menuExportAddComments.Checked then\n       Output('-- '+f_('Dumping structure for %s %s.%s', [_(LowerCase(DBObj.ObjType)), DBObj.Database, DBObj.Name])+CRLF, False, True, True, False, False);\n-    if chkExportTablesDrop.Checked then begin\n+    if chkExportTablesDrop.Checked and (not FSecondExportPass) then begin\n       Struc := 'DROP '+UpperCase(DBObj.ObjType)+' IF EXISTS ';\n       if ToDb then\n         Struc := Struc + Quoter.QuoteIdent(FinalDbName)+'.';",
+    "line": 1698,
+    "before": "    if chkExportTablesDrop.Checked then begin",
+    "header": "TfrmTableTools.DoExport",
+    "method": "TfrmTableTools.DoExport",
+    "pas": 49,
+    "zh": "MySQL 8.0 匯出檢視表異常"
+  },
+  {
+    "id": "1826",
+    "title": "Error in adding auto initialized timestamps in table designer",
+    "revision": "f9297d4c7d397f6d2377b60778469c47e2c8d3e0",
+    "fix": "30d2c5af88f03ded7380d3be5fa2b566e2510be6",
+    "path": "source/dbconnection.pas",
+    "patch": "@@ -10517,10 +10517,7 @@ function TTableColumn.SQLCode(OverrideCollation: String=''; Parts: TColumnParts=\n         // cdtNull:    not supported, but may be valid in MariaDB?\n         // cdtAutoInc: not valid in ON UPDATE\n         cdtExpression: begin\n-          if FConnection.Parameters.IsMySQL(True) and (FConnection.ServerVersionInt >= 80013) then\n-            Result := Result + ' ON UPDATE ('+OnUpdateText+')'\n-          else\n-            Result := Result + ' ON UPDATE '+OnUpdateText;\n+          Result := Result + ' ON UPDATE '+OnUpdateText;\n         end;\n       end;\n       Result := Result + ' ';",
+    "line": 10520,
+    "before": "          if FConnection.Parameters.IsMySQL(True) and (FConnection.ServerVersionInt >= 80013) then",
+    "header": "TTableColumn.SQLCode",
+    "method": "TTableColumn.SQLCode",
+    "pas": 49,
+    "zh": "資料表設計器新增自動初始化時間戳記時出錯"
+  },
+  {
+    "id": "1918",
+    "title": "Log timestamps are included when copying to new query tab",
+    "revision": "838e46180543d9555c2f2dc3c959ab78ed4441e8",
+    "fix": "648e1356e3b2f034d583f7c4c4d673848047c8fd",
+    "path": "source/main.pas",
+    "patch": "@@ -7207,11 +7207,15 @@ procedure TMainForm.TimerConnectedTimer(Sender: TObject);\n procedure TMainForm.Copylinetonewquerytab1Click(Sender: TObject);\n var\n   Tab: TQueryTab;\n+  LineText: String;\n begin\n   // Create new query tab with current line in SQL log. This is for lazy mouse users.\n   if actNewQueryTab.Execute then begin\n     Tab := QueryTabs[MainForm.QueryTabs.Count-1];\n-    Tab.Memo.Text := SynMemoSQLLog.LineText;\n+    LineText := SynMemoSQLLog.LineText;\n+    if AppSettings.ReadBool(asLogTimestamp) then\n+      LineText := ReplaceRegExpr('\\s*\\[[^\\]]+\\]\\s', LineText, '');\n+    Tab.Memo.Text := LineText;\n   end;\n end;\n ",
+    "line": 7214,
+    "before": "    Tab.Memo.Text := SynMemoSQLLog.LineText;",
+    "header": "TMainForm.TimerConnectedTimer",
+    "method": "TMainForm.Copylinetonewquerytab1Click",
+    "pas": 49,
+    "zh": "複製到新查詢頁籤時帶入了日誌時間戳記"
+  }
+]

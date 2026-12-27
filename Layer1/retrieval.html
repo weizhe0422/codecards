@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="local-token" content="@TOKEN@">
+<title>CodeCards · 工單找程式</title><link rel="stylesheet" href="/retrieval.css">
+<body><header><div class="wrap bar"><strong><svg width="29" height="30" viewBox="0 0 36 36" aria-hidden="true"><path fill="#99efd4" d="M1 11L18 2l17 9-17 9z"/><path fill="none" stroke="#60c1af" stroke-width="4" d="M2 18l16 8 16-8M2 25l16 8 16-8"/></svg>CodeCards</strong><small>STUDIO 2.5</small><span class="spacer"></span><a class="live" hidden href="/">建卡工作台 ↗</a><span id="status">離線實測報告</span></div></header>
+<main class="wrap"><section class="intro"><div><div class="eyebrow">ISSUE TO CODE　/　LAYER 1</div><h1>工單找程式</h1></div><nav><button id="search" class="live" hidden>查詢我的工單</button><button id="board">2.3 回測</button><a hidden class="live" href="/neural" target="_blank" rel="noopener">2.4 跨專案盲測 ↗</a></nav></section>
+<section id="fallback">@STATIC@</section>
+<section id="live" hidden>
+<div class="panel pad"><div class="bar"><h2>選擇程式版本</h2><button id="refresh">重新載入</button><span class="spacer"></span><a href="/gap.html" target="_blank" rel="noopener">設定地端模型 ↗</a></div>
+<div class="bar"><select id="job" aria-label="建卡工作"></select><select id="parser" aria-label="檢索 Parser"></select></div><p id="empty" hidden>目前沒有完成的快照。請先回建卡工作台執行 Git 建卡或「圖書試跑」。</p>
+<h2><label for="text">輸入工單標題或異常描述</label></h2><textarea id="text" maxlength="2000" placeholder="例如：匯出大量資料時，按取消仍持續寫入檔案"></textarea>
+<div class="bar"><label for="neural">本機模型</label><select id="neural"><option value="off">不啟用 · 2.3 離線</option><option value="compare">同時比較三種模型組合</option><option value="dense">加入 Embedding</option><option value="cross">加入 Cross-Encoder</option><option value="both">兩者併用</option></select><small>CPU 推論需要數秒到數分鐘，英文模型對中文效果待驗證。</small></div>
+<div class="bar"><label><input id="llm"  type="checkbox"> 使用地端 LLM 擴展查詢</label><span id="dest"></span><span class="spacer"></span><button class="go" id="go">搜尋程式卡 →</button></div>
+<small>僅在勾選後將輸入文字送到顯示的模型端點。請先移除個資、密碼及敏感值。模型失敗時改用離線搜尋。</small>
+</div><p id="msg" role="status"></p><div id="hits"></div><p id="saved" role="status"></p><button id="exportReviews">匯出本機回饋 JSON</button><small>　回饋只留存版本、工作及卡片識別碼、模式、時間與排名，不保存工單文字。</small></section>
+<section id="report"><div class="bar"><nav><button id="blind">新工單盲測</button><button id="dev">原六題回歸</button></nav><span class="spacer"></span><select aria-label="回測 Parser" id="engine"></select></div>
+<div id="metrics"></div><div id="take"></div>
+<div class="split"><section class="panel" id="tickets"></section><section class="panel pad" id="detail"></section></div>
+<details class="panel pad"><summary>測試設計、評分與限制</summary><div id="method"></div></details></section>
+<footer>CodeCards　 ·　僅提供待查證的程式位置。請比對實際執行路徑與系統版本。</footer></main>
+<script type="application/json" id="scores">@JSON@</script><script src="/retrieval.js"></script></body></html>

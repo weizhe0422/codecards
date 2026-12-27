@@ -1,0 +1,52 @@
+"""Build CodeCards release archives and the matching Pages deployment offline."""
+from pathlib import Path
+import hashlib,json,zipfile,os,sys
+os.chdir(Path(__file__).resolve().parent.parent)
+dist=Path('dist')
+dist.mkdir(exist_ok=True)
+def sha(b):return hashlib.sha256(b).hexdigest()
+def add(z,name,b):
+    info=zipfile.ZipInfo(name,(2026,12,27,0,0,0))
+    info.create_system=3
+    info.external_attr=0o100644<<16
+    z.writestr(info,b,compress_type=zipfile.ZIP_STORED if name.endswith('.zip') else zipfile.ZIP_DEFLATED,compresslevel=6)
+files={}
+for p in sorted(Path('Layer1').rglob('*')):
+    if p.is_symlink():raise ValueError(p)
+    if not p.is_file() or '__pycache__' in p.parts or p.suffix in ('.pyc','.pyo') or p.name=='.DS_Store':continue
+    name=p.relative_to('Layer1').as_posix()
+    if name.startswith(('models/runtime/','models/embed/','models/rank/')):continue
+    files[name]=p.read_bytes()
+expected={line[66:]:line[:64] for line in Path('Layer1/validation/models.sha256').read_text().splitlines()}
+tokens={}
+checks=''
+for osname in ('Mac','Ubuntu'):
+    mac=osname=='Mac'
+    if not mac:
+        for part in ['models','onnx','python']:
+            with zipfile.ZipFile('vendor/'+part+'.zip') as z:
+                for name in z.namelist():
+                    data=z.read(name)
+                    if sha(data)!=expected.get(name) or name in files:raise ValueError(name)
+                    files[name]=data
+        if any(k not in files or sha(files[k])!=v for k,v in expected.items()):raise ValueError('models')
+    out=dist/('CodeCards-2.7.1-'+osname+'.zip')
+    hashes={}
+    with zipfile.ZipFile(out,'w') as z:
+        add(z,'__main__.py',Path('tools/installer.py').read_bytes())
+        for name in ['README.md','THIRD_PARTY.md','GUIDE.md','RELEASE.md']:add(z,name,Path(name).read_bytes())
+        for name,data in sorted(files.items()):
+            if mac and name in ('native/astcli','native/tscli','native/tscli.exe','native/astcli.exe'):continue
+            hashes[name]=sha(data)
+            add(z,'Layer1/'+name,data)
+        add(z,'manifest.json',json.dumps(dict(os=osname,files=hashes),sort_keys=True).encode())
+    digest=sha(out.read_bytes())
+    tokens['@'+osname+'SHA@']=digest
+    tokens['@'+osname+'SIZE@']='%.1f MiB'%(out.stat().st_size/1048576)
+    checks+=digest+'  '+out.name+'\n'
+    print(out,len(hashes),digest,flush=True)
+for filename in ('index.html','install.sh'):
+    text=(Path('templates')/filename).read_text()
+    for k,v in tokens.items():text=text.replace(k,v)
+    (Path('docs')/filename).write_text(text)
+for d in (Path('docs'),dist):(d/'SHA256SUMS.txt').write_text(checks)

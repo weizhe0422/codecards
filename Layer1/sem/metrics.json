@@ -1,0 +1,957 @@
+[
+  {
+    "id": "doublecmd2666",
+    "title": "zip.wcx plugin broken",
+    "method": "DCDateTimeUtils.DateTimeToUnixFileTime",
+    "project": "doublecmd/doublecmd",
+    "number": "2666",
+    "target": "C81",
+    "base": null,
+    "enriched": null,
+    "total": 1929,
+    "all_cards": 1941,
+    "with_facts": 1260,
+    "path": "components/doublecmd/dcdatetimeutils.pas",
+    "line": 599,
+    "revision": "190825e653e7149b09cef5dab4be722a14c2acaa",
+    "top": [
+      {
+        "name": "DCUnicodeUtils.Utf8ReplaceBroken",
+        "path": "components/doublecmd/dcunicodeutils.pas",
+        "line": 491,
+        "context": []
+      },
+      {
+        "name": "DCDateTimeUtils.WcxFileTimeToFileTime",
+        "path": "components/doublecmd/dcdatetimeutils.pas",
+        "line": 721,
+        "context": []
+      },
+      {
+        "name": "DCDateTimeUtils.WcxFileTimeToDateTime",
+        "path": "components/doublecmd/dcdatetimeutils.pas",
+        "line": 739,
+        "context": []
+      },
+      {
+        "name": "DCFileAttributes.WinToWcxFileAttr",
+        "path": "components/doublecmd/dcfileattributes.pas",
+        "line": 234,
+        "context": []
+      },
+      {
+        "name": "DCDateTimeUtils.FileTimeToWcxFileTime",
+        "path": "components/doublecmd/dcdatetimeutils.pas",
+        "line": 730,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "doublecmd2651",
+    "title": "Cut and Paste from Windows Explorer to DC",
+    "method": "uClipboard.PasteFromClipboard",
+    "project": "doublecmd/doublecmd",
+    "number": "2651",
+    "target": "C515",
+    "base": 7,
+    "enriched": 8,
+    "total": 1936,
+    "all_cards": 1948,
+    "with_facts": 1264,
+    "path": "src/platform/uClipboard.pas",
+    "line": 627,
+    "revision": "f88cdb4f0c3b8e6e86db5bc7dc6f9b57b02d7a10",
+    "top": [
+      {
+        "name": "uClipboard.PasteFromClipboard",
+        "path": "src/platform/uClipboard.pas",
+        "line": 798,
+        "context": []
+      },
+      {
+        "name": "TShellContextMenu.PopUp",
+        "path": "src/platform/win/ushellcontextmenu.pas",
+        "line": 661,
+        "context": []
+      },
+      {
+        "name": "iCloudDriveUtil.getAppFullPath",
+        "path": "src/platform/unix/darwin/uiclouddriveutil.pas",
+        "line": 152,
+        "context": []
+      },
+      {
+        "name": "DCWindows.GetFinalPathNameByHandle",
+        "path": "components/doublecmd/dcwindows.pas",
+        "line": 212,
+        "context": []
+      },
+      {
+        "name": "uTrash.mbCheckTrash",
+        "path": "src/platform/utrash.pas",
+        "line": 296,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "doublecmd2631",
+    "title": "Access violation when clicking button of external HDD in drive bar",
+    "method": "DCStrUtils.IsInPath",
+    "project": "doublecmd/doublecmd",
+    "number": "2631",
+    "target": "C266",
+    "base": null,
+    "enriched": null,
+    "total": 1919,
+    "all_cards": 1931,
+    "with_facts": 1253,
+    "path": "components/doublecmd/dcstrutils.pas",
+    "line": 755,
+    "revision": "c00716896c534a5ad1340cd34c13079e29fba8f1",
+    "top": [
+      {
+        "name": "uTotalCommander.RecursiveIncorporateTCBarfile",
+        "path": "src/platform/win/uTotalCommander.pas",
+        "line": 1141,
+        "context": []
+      },
+      {
+        "name": "uTotalCommander.ConvertTCToolbarToDCXmlConfig",
+        "path": "src/platform/win/uTotalCommander.pas",
+        "line": 1133,
+        "context": []
+      },
+      {
+        "name": "uTotalCommander.PossiblyRecursiveAddThisToolItemToConfigFile",
+        "path": "src/platform/win/uTotalCommander.pas",
+        "line": 997,
+        "context": []
+      },
+      {
+        "name": "uTotalCommander.ExportDCToolbarsToTC",
+        "path": "src/platform/win/uTotalCommander.pas",
+        "line": 991,
+        "context": []
+      },
+      {
+        "name": "uTotalCommander.GetTotalCommandeMainBarFilename",
+        "path": "src/platform/win/uTotalCommander.pas",
+        "line": 702,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "mORMot2369",
+    "title": "Compilation error if NOEXCEPTIONINTERCEPT is enabled",
+    "method": "TSynLog.LogException",
+    "project": "synopse/mORMot2",
+    "number": "369",
+    "target": null,
+    "base": null,
+    "enriched": null,
+    "total": 4690,
+    "all_cards": 4690,
+    "with_facts": 2931,
+    "path": "src/core/mormot.core.log.pas",
+    "line": 5808,
+    "revision": "71461521f352a7ff7934af7fd33647fadb173649",
+    "top": [
+      {
+        "name": "TSynTests.Run",
+        "path": "src/core/mormot.core.test.pas",
+        "line": 1432,
+        "context": [
+          "呼叫 · TSynTests.AddFailed"
+        ]
+      },
+      {
+        "name": "TDwarfReader.ParseCompilationFunctions",
+        "path": "src/core/mormot.core.log.pas",
+        "line": 2615,
+        "context": []
+      },
+      {
+        "name": "TSynBackgroundTimer.Enable",
+        "path": "src/core/mormot.core.threads.pas",
+        "line": 2653,
+        "context": []
+      },
+      {
+        "name": "TSynLogFamily.SetLevel",
+        "path": "src/core/mormot.core.log.pas",
+        "line": 4004,
+        "context": []
+      },
+      {
+        "name": "TSynLogFamily.Destroy",
+        "path": "src/core/mormot.core.log.pas",
+        "line": 4177,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "SynEdit100",
+    "title": "eoAutoIndent doesn't work",
+    "method": "TCustomSynEdit.LeftSpacesEx",
+    "project": "SynEdit/SynEdit",
+    "number": "100",
+    "target": "C303",
+    "base": 8,
+    "enriched": 20,
+    "total": 6190,
+    "all_cards": 6195,
+    "with_facts": 4524,
+    "path": "Source/SynEdit.pas",
+    "line": 2449,
+    "revision": "df849fd4aae401690c697a433a5e2b3e294cd0cc",
+    "top": [
+      {
+        "name": "TSynAutoComplete.ExecuteEx",
+        "path": "Source/SynCompletionProposal.pas",
+        "line": 3599,
+        "context": []
+      },
+      {
+        "name": "TSynAutoComplete.DoInternalAutoCompletion",
+        "path": "Source/SynCompletionProposal.pas",
+        "line": 3717,
+        "context": [
+          "呼叫 · TSynAutoComplete.ExecuteEx",
+          "if ChangedIndent then Exclude(TmpOptions, eoAutoIndent);"
+        ]
+      },
+      {
+        "name": "TSynAutoComplete.Execute",
+        "path": "Source/SynCompletionProposal.pas",
+        "line": 3594,
+        "context": [
+          "呼叫 · TSynAutoComplete.ExecuteEx",
+          "if ChangedIndent then Exclude(TmpOptions, eoAutoIndent);"
+        ]
+      },
+      {
+        "name": "TSynAutoComplete.EditorKeyDown",
+        "path": "Source/SynCompletionProposal.pas",
+        "line": 3569,
+        "context": [
+          "呼叫 · TSynAutoComplete.Execute",
+          "if ChangedIndent then Exclude(TmpOptions, eoAutoIndent);"
+        ]
+      },
+      {
+        "name": "TfmEditorOptionsDialog.PutData",
+        "path": "Source/SynEditOptionsDialog.pas",
+        "line": 639,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "SynEdit112",
+    "title": "Copy and Paste faults in SynHighlighterSQL.pas",
+    "method": "TSynSQLSyn.Create",
+    "project": "SynEdit/SynEdit",
+    "number": "112",
+    "target": "C5133",
+    "base": 13,
+    "enriched": 5,
+    "total": 6189,
+    "all_cards": 6194,
+    "with_facts": 4523,
+    "path": "Source/SynHighlighterSQL.pas",
+    "line": 1407,
+    "revision": "696f5a3b245c77015b5125d5d6117819754f81e3",
+    "top": [
+      {
+        "name": "TCustomSynEdit.WMPaste",
+        "path": "Source/SynEdit.pas",
+        "line": 7353,
+        "context": [
+          "呼叫 · TCustomSynEdit.PasteFromClipboard"
+        ]
+      },
+      {
+        "name": "TSynSQLSyn.VariableProc",
+        "path": "Source/SynHighlighterSQL.pas",
+        "line": 1785,
+        "context": [
+          "呼叫 · TSynSQLSyn.IdentProc",
+          "if FTableDict.ContainsKey(SynWideLowerCase(Copy(StrPas(FToIdent), 1, FStringLen))) then"
+        ]
+      },
+      {
+        "name": "TSynSQLSyn.IdentProc",
+        "path": "Source/SynHighlighterSQL.pas",
+        "line": 1531,
+        "context": [
+          "呼叫 · TSynSQLSyn.IdentKind",
+          "if FTableDict.ContainsKey(SynWideLowerCase(Copy(StrPas(FToIdent), 1, FStringLen))) then"
+        ]
+      },
+      {
+        "name": "TSynSQLSyn.IsKeyword",
+        "path": "Source/SynHighlighterSQL.pas",
+        "line": 1843,
+        "context": [
+          "呼叫 · TSynSQLSyn.IdentKind",
+          "if FTableDict.ContainsKey(SynWideLowerCase(Copy(StrPas(FToIdent), 1, FStringLen))) then"
+        ]
+      },
+      {
+        "name": "TSynSQLSyn.Create",
+        "path": "Source/SynHighlighterSQL.pas",
+        "line": 1361,
+        "context": [
+          "呼叫 · TSynSQLSyn.InitializeKeywordLists"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1557",
+    "title": "SQLite: Wrong query is ran for emptying a table",
+    "method": "TDBConnection.DoBeforeConnect",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1557",
+    "target": "C417",
+    "base": 1,
+    "enriched": 2,
+    "total": 1763,
+    "all_cards": 1783,
+    "with_facts": 1552,
+    "path": "source/dbconnection.pas",
+    "line": 3052,
+    "revision": "2101c73b4acbcf2b810ca7b3166d790cee5b6010",
+    "top": [
+      {
+        "name": "TMainForm.actEmptyTablesExecute",
+        "path": "source/main.pas",
+        "line": 4433,
+        "context": [
+          "Empty table(s) ...",
+          "ngSQLite · spEmptyTable · TRUNCATE",
+          "呼叫 · TMySQLConnection.Query"
+        ]
+      },
+      {
+        "name": "TDBConnection.DoBeforeConnect",
+        "path": "source/dbconnection.pas",
+        "line": 2945,
+        "context": [
+          "ngMySQL · spEmptyTable · TRUNCATE",
+          "ngSQLite · spEmptyTable · TRUNCATE"
+        ]
+      },
+      {
+        "name": "TSQLiteConnection.Query",
+        "path": "source/dbconnection.pas",
+        "line": 3670,
+        "context": [
+          "呼叫 · TSQLiteConnection.Ping",
+          "QueryStatus <> SQLITE_OK",
+          "ngSQLite · spEmptyTable · TRUNCATE"
+        ]
+      },
+      {
+        "name": "TSQLiteConnection.SetActive",
+        "path": "source/dbconnection.pas",
+        "line": 2769,
+        "context": [
+          "呼叫 · TSQLiteConnection.DoBeforeConnect",
+          "呼叫 · TSQLiteConnection.Query",
+          "ngSQLite · spEmptyTable · TRUNCATE"
+        ]
+      },
+      {
+        "name": "TSQLiteQuery.ColIsPrimaryKeyPart",
+        "path": "source/dbconnection.pas",
+        "line": 8880,
+        "context": [
+          "呼叫 · TSQLiteQuery.TableName"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1537",
+    "title": "An invalid query is generated if there's a fully-commented filter",
+    "method": "TMainForm.DataGridBeforePaint",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1537",
+    "target": "C1101",
+    "base": 1,
+    "enriched": 5,
+    "total": 1781,
+    "all_cards": 1801,
+    "with_facts": 1563,
+    "path": "source/main.pas",
+    "line": 5892,
+    "revision": "770e4698042b7c9ebca8c7ba6282dd3cec90bf8d",
+    "top": [
+      {
+        "name": "TfrmPreferences.Modified",
+        "path": "source/preferences.pas",
+        "line": 254,
+        "context": [
+          "Errors",
+          "User-generated SQL queries"
+        ]
+      },
+      {
+        "name": "TDBQuery.GetWhereClause",
+        "path": "source/dbconnection.pas",
+        "line": 9722,
+        "context": [
+          "呼叫 · TDBQuery.DataType",
+          "Raise EDbError.CreateFmt(_('Column \"%s\" not available.'), [ColumnName]);"
+        ]
+      },
+      {
+        "name": "TDBQuery.SaveModifications",
+        "path": "source/dbconnection.pas",
+        "line": 9354,
+        "context": [
+          "呼叫 · TDBQuery.DataType",
+          "raise EDbError.CreateFmt(_('Column #%s not available.'), [IntToStr(Column)]);"
+        ]
+      },
+      {
+        "name": "TDBQuery.DeleteRow",
+        "path": "source/dbconnection.pas",
+        "line": 9184,
+        "context": [
+          "呼叫 · TDBQuery.PrepareEditing",
+          "raise EDbError.Create(f_('Could not find table or view %s.%s. Please refresh database tree.', [DB, TableName]));"
+        ]
+      },
+      {
+        "name": "TMainForm.DataGridBeforePaint",
+        "path": "source/main.pas",
+        "line": 5769,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "1516",
+    "title": "Tools -> Export to SQL cannot be cancelled while the export is running for a table",
+    "method": "TfrmTableTools.DoExport",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1516",
+    "target": "C1799",
+    "base": 1,
+    "enriched": 2,
+    "total": 1911,
+    "all_cards": 1931,
+    "with_facts": 1651,
+    "path": "source/tabletools.pas",
+    "line": 1896,
+    "revision": "695a26eaf34765b28ac6fb50c485f419b1fd90b1",
+    "top": [
+      {
+        "name": "TfrmTableTools.comboExportOutputTypeChange",
+        "path": "source/tabletools.pas",
+        "line": 1315,
+        "context": [
+          "TfrmTableTools.comboExportOutputType.OnChange"
+        ]
+      },
+      {
+        "name": "TfrmTableTools.DoExport",
+        "path": "source/tabletools.pas",
+        "line": 1536,
+        "context": []
+      },
+      {
+        "name": "TfrmTableTools.Execute",
+        "path": "source/tabletools.pas",
+        "line": 755,
+        "context": [
+          "TfrmTableTools.btnExecute.OnClick"
+        ]
+      },
+      {
+        "name": "TfrmTableTools.btnCloseOrCancelClick",
+        "path": "source/tabletools.pas",
+        "line": 1444,
+        "context": [
+          "TfrmTableTools.btnCloseOrCancel.OnClick"
+        ]
+      },
+      {
+        "name": "TMainForm.actTableToolsExecute",
+        "path": "source/main.pas",
+        "line": 2907,
+        "context": [
+          "Export database as SQL",
+          "TMainForm.actExportTables.OnExecute"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1583",
+    "title": "Duplicate SQL delimiter (`;`) in log",
+    "method": "TQueryThread.Execute",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1583",
+    "target": "C169",
+    "base": 4,
+    "enriched": 4,
+    "total": 1774,
+    "all_cards": 1794,
+    "with_facts": 1560,
+    "path": "source/apphelpers.pas",
+    "line": 3033,
+    "revision": "56262e50a40a6681d076c5dbf67a829cda49e9ad",
+    "top": [
+      {
+        "name": "TfrmTableTools.DoExport",
+        "path": "source/tabletools.pas",
+        "line": 1535,
+        "context": []
+      },
+      {
+        "name": "Tloaddataform.ClientParse",
+        "path": "source/loaddata.pas",
+        "line": 457,
+        "context": []
+      },
+      {
+        "name": "TMainForm.SynCompletionProposalExecute",
+        "path": "source/main.pas",
+        "line": 6592,
+        "context": []
+      },
+      {
+        "name": "TQueryThread.Execute",
+        "path": "source/apphelpers.pas",
+        "line": 2998,
+        "context": []
+      },
+      {
+        "name": "TMainForm.SetDelimiter",
+        "path": "source/main.pas",
+        "line": 5201,
+        "context": [
+          "呼叫 · TMainForm.LogSQL"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1673",
+    "title": "Text Editor truncates text",
+    "method": "TDBQuery.HasFullData",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1673",
+    "target": "C767",
+    "base": 6,
+    "enriched": 16,
+    "total": 1889,
+    "all_cards": 1909,
+    "with_facts": 1635,
+    "path": "source/dbconnection.pas",
+    "line": 9384,
+    "revision": "3623d691f13406a2992c6b2355a872c366014c43",
+    "top": [
+      {
+        "name": "TMainForm.ValidateControls",
+        "path": "source/main.pas",
+        "line": 6377,
+        "context": [
+          "Find text ...",
+          "if Control is TCustomSynEdit then begin"
+        ]
+      },
+      {
+        "name": "TfrmTextEditor.TimerMemoChangeTimer",
+        "path": "source/texteditor.pas",
+        "line": 165,
+        "context": [
+          "TfrmTextEditor.TimerMemoChange.OnTimer"
+        ]
+      },
+      {
+        "name": "TMainForm.actCopyOrCutExecute",
+        "path": "source/main.pas",
+        "line": 11348,
+        "context": [
+          "TMainForm.actCut.OnExecute"
+        ]
+      },
+      {
+        "name": "TfrmTextEditor.btnLoadTextClick",
+        "path": "source/texteditor.pas",
+        "line": 407,
+        "context": [
+          "TfrmTextEditor.btnLoadText.OnClick"
+        ]
+      },
+      {
+        "name": "TMainForm.FormCreate",
+        "path": "source/main.pas",
+        "line": 1832,
+        "context": [
+          "if pnlFilterVT.Visible and editFilterVT.CanFocus and (Sender <> nil) then"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1753",
+    "title": "autocomplete seems to parse content of comments",
+    "method": "TMainForm.SynCompletionProposalExecute",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1753",
+    "target": "C1240",
+    "base": 1,
+    "enriched": 2,
+    "total": 1907,
+    "all_cards": 1927,
+    "with_facts": 1647,
+    "path": "source/main.pas",
+    "line": 6806,
+    "revision": "c509a54b03904cae92979c690f359f42c79b4eb3",
+    "top": [
+      {
+        "name": "TfrmPreferences.Modified",
+        "path": "source/preferences.pas",
+        "line": 261,
+        "context": [
+          "TfrmPreferences.chkCompletionProposalSearchOnMid.OnClick"
+        ]
+      },
+      {
+        "name": "TMainForm.SynCompletionProposalExecute",
+        "path": "source/main.pas",
+        "line": 6666,
+        "context": []
+      },
+      {
+        "name": "TMainForm.actSynEditCompletionProposeExecute",
+        "path": "source/main.pas",
+        "line": 4836,
+        "context": [
+          "Show SQL completion proposal"
+        ]
+      },
+      {
+        "name": "TXmlVerySimple.Parse",
+        "path": "source/Xml.VerySimple.pas",
+        "line": 472,
+        "context": [
+          "呼叫 · TXmlVerySimple.ParseText",
+          "呼叫 · TXmlVerySimple.ParseComment"
+        ]
+      },
+      {
+        "name": "TAppSettings.Create",
+        "path": "source/apphelpers.pas",
+        "line": 3583,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "1854",
+    "title": "Incorrect table name used",
+    "method": "TMySQLQuery.TableName",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1854",
+    "target": "C804",
+    "base": 19,
+    "enriched": 31,
+    "total": 1923,
+    "all_cards": 1943,
+    "with_facts": 1664,
+    "path": "source/dbconnection.pas",
+    "line": 9670,
+    "revision": "e064570a8cef4e29a3efe6cde3e5d293f4d387f2",
+    "top": [
+      {
+        "name": "TDBObject.QuotedDbAndTableName",
+        "path": "source/dbconnection.pas",
+        "line": 10200,
+        "context": [
+          "呼叫 · TDBObject.QuotedName"
+        ]
+      },
+      {
+        "name": "TMySQLConnection.GetTableKeys",
+        "path": "source/dbconnection.pas",
+        "line": 5953,
+        "context": []
+      },
+      {
+        "name": "TMainForm.actEmptyTablesExecute",
+        "path": "source/main.pas",
+        "line": 4474,
+        "context": [
+          "Empty table(s) ...",
+          "清空 · {TableOrView.QuotedName} · ngMySQL"
+        ]
+      },
+      {
+        "name": "TDBQuery.TableName",
+        "path": "source/dbconnection.pas",
+        "line": 9638,
+        "context": [
+          "呼叫 · TDBQuery.TableName"
+        ]
+      },
+      {
+        "name": "TMainForm.ListTablesNewText",
+        "path": "source/main.pas",
+        "line": 7062,
+        "context": [
+          "TMainForm.ListTables.OnNewText"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1861",
+    "title": "\"Duplicate row with keys\" lead to error message",
+    "method": "TMainForm.actDataInsertExecute",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1861",
+    "target": "C1223",
+    "base": 1,
+    "enriched": 1,
+    "total": 1939,
+    "all_cards": 1959,
+    "with_facts": 1679,
+    "path": "source/main.pas",
+    "line": 5390,
+    "revision": "2f44c9a11c2340bdc08cf8faf76414c00415205b",
+    "top": [
+      {
+        "name": "TMainForm.actDataInsertExecute",
+        "path": "source/main.pas",
+        "line": 5354,
+        "context": [
+          "&Insert row",
+          "Duplicate row without keys"
+        ]
+      },
+      {
+        "name": "TfrmPreferences.Modified",
+        "path": "source/preferences.pas",
+        "line": 263,
+        "context": [
+          "Errors",
+          "TfrmPreferences.chkQueryWarningsMessage.OnClick",
+          "TfrmPreferences.editGridRowCountMax.OnChange"
+        ]
+      },
+      {
+        "name": "TMainForm.DBtreeFocusChanged",
+        "path": "source/main.pas",
+        "line": 9549,
+        "context": [
+          "呼叫 · TMainForm.actDataPostChangesExecute"
+        ]
+      },
+      {
+        "name": "TfrmTableEditor.listForeignKeysNewText",
+        "path": "source/table_editor.pas",
+        "line": 2701,
+        "context": [
+          "TfrmTableEditor.listForeignKeys.OnNewText"
+        ]
+      },
+      {
+        "name": "TAppSettings.Create",
+        "path": "source/apphelpers.pas",
+        "line": 3575,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "752",
+    "title": "MySQL 8.0 - Export views problem",
+    "method": "TfrmTableTools.DoExport",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "752",
+    "target": "C1829",
+    "base": 1,
+    "enriched": 1,
+    "total": 1943,
+    "all_cards": 1963,
+    "with_facts": 1681,
+    "path": "source/tabletools.pas",
+    "line": 1698,
+    "revision": "38a9c157f7aab0f46decabb049c7ac6589565e70",
+    "top": [
+      {
+        "name": "TfrmTableTools.DoExport",
+        "path": "source/tabletools.pas",
+        "line": 1537,
+        "context": []
+      },
+      {
+        "name": "TfrmTableTools.comboExportOutputTypeChange",
+        "path": "source/tabletools.pas",
+        "line": 1316,
+        "context": [
+          "TfrmTableTools.comboExportOutputType.OnChange"
+        ]
+      },
+      {
+        "name": "TfrmExportGrid.btnOKClick",
+        "path": "source/exportgrid.pas",
+        "line": 546,
+        "context": [
+          "TfrmExportGrid.btnOK.OnClick"
+        ]
+      },
+      {
+        "name": "TfrmTableTools.Execute",
+        "path": "source/tabletools.pas",
+        "line": 756,
+        "context": []
+      },
+      {
+        "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+        "path": "source/tabletools.pas",
+        "line": 1464,
+        "context": [
+          "TfrmTableTools.btnExportOutputTargetSelect.OnClick"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1826",
+    "title": "Error in adding auto initialized timestamps in table designer",
+    "method": "TTableColumn.SQLCode",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1826",
+    "target": "C852",
+    "base": 16,
+    "enriched": 31,
+    "total": 1944,
+    "all_cards": 1964,
+    "with_facts": 1682,
+    "path": "source/dbconnection.pas",
+    "line": 10520,
+    "revision": "f9297d4c7d397f6d2377b60778469c47e2c8d3e0",
+    "top": [
+      {
+        "name": "TCopyTableForm.btnOKClick",
+        "path": "source/copytable.pas",
+        "line": 347,
+        "context": [
+          "TCopyTableForm.btnOK.OnClick"
+        ]
+      },
+      {
+        "name": "TMainForm.editDatabaseTableFilterChange",
+        "path": "source/main.pas",
+        "line": 12380,
+        "context": [
+          "TMainForm.editTableFilter.OnChange"
+        ]
+      },
+      {
+        "name": "TfrmTableTools.ValidateControls",
+        "path": "source/tabletools.pas",
+        "line": 533,
+        "context": [
+          "TfrmTableTools.tabsTools.OnChange",
+          "Reset auto increment value"
+        ]
+      },
+      {
+        "name": "TfrmTableEditor.editNumEditChange",
+        "path": "source/table_editor.pas",
+        "line": 1619,
+        "context": [
+          "TfrmTableEditor.editAvgRowLen.OnChange",
+          "TfrmTableEditor.editAutoInc.OnChange"
+        ]
+      },
+      {
+        "name": "TfrmTableTools.DoExport",
+        "path": "source/tabletools.pas",
+        "line": 1537,
+        "context": []
+      }
+    ]
+  },
+  {
+    "id": "1918",
+    "title": "Log timestamps are included when copying to new query tab",
+    "method": "TMainForm.Copylinetonewquerytab1Click",
+    "project": "HeidiSQL/HeidiSQL",
+    "number": "1918",
+    "target": "C1273",
+    "base": 45,
+    "enriched": 81,
+    "total": 1950,
+    "all_cards": 1970,
+    "with_facts": 1689,
+    "path": "source/main.pas",
+    "line": 7214,
+    "revision": "838e46180543d9555c2f2dc3c959ab78ed4441e8",
+    "top": [
+      {
+        "name": "TMainForm.AnyGridGetText",
+        "path": "source/main.pas",
+        "line": 10219,
+        "context": [
+          "TMainForm.QueryGrid.OnGetText",
+          "呼叫 · TMainForm.EnableDataTab",
+          "呼叫 · TMainForm.LogSQL"
+        ]
+      },
+      {
+        "name": "TMainForm.FormCreate",
+        "path": "source/main.pas",
+        "line": 1864,
+        "context": [
+          "呼叫 · TMainForm.SetMainTab",
+          "呼叫 · TMainForm.LogSQL",
+          "if not Assigned(QueryTabs) then"
+        ]
+      },
+      {
+        "name": "TMainForm.WMCopyData",
+        "path": "source/main.pas",
+        "line": 13385,
+        "context": [
+          "呼叫 · TMainForm.LogSQL",
+          "呼叫 · TMainForm.RunQueryFiles",
+          "呼叫 · TMainForm.GetOrCreateEmptyQueryTab"
+        ]
+      },
+      {
+        "name": "TMainForm.actCopyOrCutExecute",
+        "path": "source/main.pas",
+        "line": 11604,
+        "context": [
+          "&Copy",
+          "呼叫 · TMainForm.LogSQL",
+          "if CurrentTab.Parent = PageControlHost then",
+          "if QueryTab.TabSheet = CurrentTab then begin"
+        ]
+      },
+      {
+        "name": "TMainform.popupQueryLoadClick",
+        "path": "source/main.pas",
+        "line": 5196,
+        "context": [
+          "呼叫 · TMainForm.RunQueryFiles",
+          "呼叫 · TMainForm.GetOrCreateEmptyQueryTab",
+          "if AppSettings.ReadBool(asLogTimestamp) then"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="local-token" content="@TOKEN@"><title>CodeCards 2.7.1 · 語意卡工作台</title><link rel="stylesheet" href="/semantic.css"></head>
+<body>
+<header><div class="wrap bar"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#98ebd1" d="M1 9L15 2l14 7-14 7z"/><path fill="none" stroke="#50b99e" stroke-width="3" d="M2 15l13 7 13-7M2 21l13 7 13-7"/></svg><b>CodeCards</b><small>STUDIO 2.7.1</small><i></i><a class="live" hidden href="/">建卡工作台</a><a class="live" hidden href="/retrieval" target="_blank" rel="noopener">工單找程式 ↗</a><span id="env">離線互動範例</span></div></header>
+<main class="wrap">
+<div class="bar lead"><div><div class="eyebrow">LAYER 1　/　SEMANTIC CARDS</div><h1>語意卡工作台</h1></div><i></i><nav><button id="work" class="sel">卡片核對</button><button id="bench">17 題回歸</button></nav></div>
+<div id="status" role="status"></div>
+<section id="studio">
+<div class="bar" id="pick"><select id="job" aria-label="建卡工作"></select><select id="engine" aria-label="Parser"></select><button class="live" hidden id="refresh">重新載入</button><i></i><button id="export">匯出核准內容 ↓</button></div>
+<div id="intro" class="hint"></div>
+<details class="live" id="batch" hidden><summary>批次產生模型草稿 · 只處理尚未有草稿或核准內容的卡片</summary>
+<p>先從下方索引篩選卡片。批次使用相同的領域詞彙，每次依序處理最多 10 張。請先儲存正在編輯的內容。</p><div class="bar"><input id="limit" type="number" aria-label="張數" min="1" max="10" value="3"><input aria-label="批次領域詞彙" id="batchGloss" maxlength="600" placeholder="領域詞彙，例 BOOK = 圖書"><button id="stage">列出待傳送卡片</button></div><div id="batchPreview"></div><p id="progress" role="status"></p></details>
+<section class="layout" id="workspace" hidden>
+<aside class="box"><div class="pad"><div class="bar"><h3>卡片索引</h3><i></i><small id="count"></small></div><input type="search" id="find" aria-label="篩選卡片" placeholder="搜尋名稱或卡號"><select id="filter" aria-label="篩選狀態"><option value="">所有卡片</option><option value="CODE">程式卡</option><option value="DATA">資料卡</option><option value="ERROR">錯誤卡</option><option value="draft">待核對</option><option value="approved">已核准</option></select></div><div id="cards"></div><div id="pagination" class="bar pad"></div></aside>
+<div class="box" id="card"></div>
+</section>
+</section>
+<section id="report" hidden></section>
+<footer>CodeCards　·　同一快照內核對證據。分支、Parser 或工作更換後需另行核准。</footer></main>
+<script id="sample" type="application/json">@EXAMPLE@</script><script src="/semantic.js"></script>
+</body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="local-token" content="@TOKEN@"><title>CodeCards · 地端 LLM 補卡</title>
+<link rel="stylesheet" href="/classic-parser.css"><link rel="stylesheet" href="/gap.css"><script src="/gap.js" defer></script></head>
+<body><header><div class="row"><strong>CodeCards</strong><span> ／　地端 LLM</span><a href="/library.html">Parser 規則庫 ↗</a><a href="/">回 Git 分析 ↗</a></div></header>
+<main><h1>共同缺口補卡</h1>
+<p>逐段分析選定的 Parser 都未涵蓋的區域。草稿另存於本機，保留原始建卡結果與覆蓋率。</p>
+<section><details id="setup" open><summary>模型設定　<span id="dest"></span></summary>
+<fieldset id="cfg">
+<div class="grid"><label>Chat Completions 完整 URL<input id="url" placeholder="http://127.0.0.1:11434/v1/chat/completions" spellcheck="false"></label>
+<label>模型 ID<input id="model" placeholder="內部模型名稱" spellcheck="false"></label>
+<label>API Key · 選填，僅存於服務記憶體<input id="key" type="password" autocomplete="off" placeholder="Bearer Token，不含 Bearer 前綴"></label>
+<label>內網 CA · 選填，主機上的 .pem 或 .crt<input id="ca" placeholder="/etc/company/ca.pem"></label>
+<label>單次逾時秒數<input id="timeout" type="number" min="5" max="600" value="90"></label>
+<label><input id="http" type="checkbox"> 允許跨主機內網 HTTP 明文傳送程式碼與金鑰</label></div>
+<label id="keepLabel" hidden><input id="keep" type="checkbox" checked> 保留目前金鑰（目的地變動時清除）</label>
+<p>限本機或私有 IP。建議使用 HTTPS。金鑰以外的設定儲存於本機。這組設定只用於補卡，原有共用元件探索設定獨立。</p>
+<div class="row"><button id="apply">儲存設定</button><button id="test">儲存並測試連線</button><small>測試只送出 JSON 格式檢查。</small></div>
+</fieldset></details></section>
+<div id="msg" role="status"></div>
+<section><div class="row"><h2>掃描結果</h2><select id="job" aria-label="選擇掃描工作"></select><button id="reload">重新載入</button></div>
+<p id="scope"></p>
+<div id="workspace" hidden>
+<div id="numbers"></div>
+<div class="row"><button id="all" aria-pressed="true">缺口與卡片</button><button id="patterns">Parser 改善建議</button>
+<button id="export">匯出完整 JSON</button><button id="approved">匯出已採納卡片</button><button id="fixtures">匯出回歸案例</button></div>
+<div id="groups" hidden></div>
+<div id="caseview">
+<div class="row options"><input type="search" id="search" placeholder="搜尋檔名或原始碼" aria-label="搜尋檔名或原始碼">
+<select id="state" aria-label="審核狀態"><option value="">所有狀態</option><option value="new">未分析</option><option value="pending">待核對</option><option value="accepted">已採納</option><option value="rejected">已退回</option></select>
+<button id="batch">分析篩選中未處理的片段</button><button id="stop" hidden>本段完成後停止</button></div>
+<div class="split"><div id="list"></div><article id="case"></article></div></div>
+</div></section>
+<footer>片段可能含敏感內容。請只連線至核准的地端服務。已採納草稿可另行匯出，改善建議不會直接修改或執行 Parser 程式。</footer></main></body></html>

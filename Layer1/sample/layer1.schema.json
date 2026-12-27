@@ -1,0 +1,603 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engine",
+    "scope",
+    "cards",
+    "edge",
+    "binding",
+    "evidence",
+    "gap",
+    "sql_calls",
+    "ui_label",
+    "sql_route"
+  ],
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.1.0"
+      ]
+    },
+    "engine": {
+      "enum": [
+        "cards-2.1"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "snapshot",
+        "system",
+        "fab",
+        "environment",
+        "revision",
+        "db_service",
+        "deployment_ref"
+      ],
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "system": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fab": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "db_service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deployment_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "uid",
+              "match_key",
+              "type",
+              "name",
+              "evidence_id",
+              "fields"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "match_key": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "type": {
+                "enum": [
+                  "CODE"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "object",
+                "required": [
+                  "language",
+                  "kind",
+                  "qualified_name",
+                  "signature_raw"
+                ],
+                "properties": {
+                  "language": {
+                    "enum": [
+                      "PL/SQL",
+                      "Delphi"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "method",
+                      "procedure",
+                      "function"
+                    ]
+                  },
+                  "qualified_name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "signature_raw": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "uid",
+              "match_key",
+              "type",
+              "name",
+              "evidence_id",
+              "fields"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "match_key": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "type": {
+                "enum": [
+                  "DATA"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "object",
+                "required": [
+                  "raw_name",
+                  "owner",
+                  "object_type",
+                  "resolution",
+                  "reference_scope"
+                ],
+                "properties": {
+                  "raw_name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "object_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "resolution": {
+                    "enum": [
+                      "UNRESOLVED"
+                    ]
+                  },
+                  "reference_scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "uid",
+              "match_key",
+              "type",
+              "name",
+              "evidence_id",
+              "fields"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "match_key": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "type": {
+                "enum": [
+                  "ERROR"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "object",
+                "required": [
+                  "mechanism",
+                  "error_number",
+                  "message_literal",
+                  "guard_raw",
+                  "site_no"
+                ],
+                "properties": {
+                  "mechanism": {
+                    "enum": [
+                      "RAISE_APPLICATION_ERROR",
+                      "DELPHI_RAISE"
+                    ]
+                  },
+                  "error_number": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "message_literal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "guard_raw": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "site_no": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "edge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "src",
+          "dst",
+          "kind",
+          "resolution",
+          "evidence_id",
+          "literal"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "CALLS",
+              "DB_CALL",
+              "READS",
+              "INSERTS",
+              "UPDATES",
+              "DELETES",
+              "RAISES",
+              "LOOKUP",
+              "TRUNCATES"
+            ]
+          },
+          "resolution": {
+            "enum": [
+              "STATIC",
+              "CANDIDATE"
+            ]
+          },
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "literal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "binding": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event",
+          "target",
+          "evidence_id"
+        ],
+        "properties": {
+          "event": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "sha256",
+          "start_line",
+          "end_line",
+          "snippet"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "snippet": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "gap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "start_line",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "start_line": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sql_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "edge_id",
+          "rule_id",
+          "service",
+          "method",
+          "sql_arg",
+          "call_line",
+          "operation",
+          "sql_text"
+        ],
+        "properties": {
+          "edge_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sql_arg": {
+            "type": "integer"
+          },
+          "call_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "operation": {
+            "type": "string"
+          },
+          "sql_text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ui_label": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target",
+          "caption",
+          "evidence_id"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sql_route": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entry",
+          "getter",
+          "config",
+          "executor",
+          "ref",
+          "branch",
+          "setting",
+          "prefix",
+          "call_ev",
+          "assignment_ev",
+          "factory_ev"
+        ],
+        "properties": {
+          "entry": {
+            "type": "string",
+            "minLength": 1
+          },
+          "getter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "config": {
+            "type": "string",
+            "minLength": 1
+          },
+          "executor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "setting": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prefix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "call_ev": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assignment_ev": {
+            "type": "string",
+            "minLength": 1
+          },
+          "factory_ev": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeCards Layer 1"
+}

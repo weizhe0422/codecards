@@ -1,0 +1,3611 @@
+[
+  {
+    "id": "1557",
+    "title": "SQLite: Wrong query is ran for emptying a table",
+    "zh": "清空資料表時出現 SQL 語法錯誤",
+    "category": "資料異動",
+    "keywords": "SQLite Empty Table(s) TRUNCATE",
+    "explanation": "SQLite 執行清空資料表時使用 TRUNCATE，維護者將 SQLite 分支改為 DELETE FROM。",
+    "revision": "2101c73b4acbcf2b810ca7b3166d790cee5b6010",
+    "fix": "8bab9bfa76ad4d6e1ac9ee6b38a375df598d4e52",
+    "path": "source/dbconnection.pas",
+    "line": 3052,
+    "method": "TDBConnection.DoBeforeConnect",
+    "patch": "@@ -3049,7 +3049,7 @@ procedure TDBConnection.DoBeforeConnect;\n     end;\n     ngSQLite: begin\n       FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n-      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n+      FSQLSpecifities[spEmptyTable] := 'DELETE FROM ';\n       FSQLSpecifities[spRenameTable] := 'ALTER TABLE %s RENAME TO %s';\n       FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n       FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+    "pas": 40,
+    "results": {
+      "tree": {
+        "title": {
+          "rank": 4,
+          "total": 855,
+          "top": [
+            {
+              "id": "C1038",
+              "name": "TMainForm.actEmptyTablesExecute",
+              "path": "source/main.pas",
+              "start": 4433,
+              "end": 4506,
+              "score": 48.70295,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "          Conn.Query(QueryDisableChecks);\n        try\n          for TableOrView in Objects do begin\n            Conn.Query(Conn.GetSQLSpecifity(spEmptyTable) + TableOrView.QuotedName);\n            ProgressStep;\n          end;\n          actRefresh.Execute;",
+              "first": 4482,
+              "focus": 4485,
+              "correct": false
+            },
+            {
+              "id": "C435",
+              "name": "TSQLiteConnection.Query",
+              "path": "source/dbconnection.pas",
+              "start": 3670,
+              "end": 3752,
+              "score": 39.39729,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "      SetLength(FLastRawResults, Length(FLastRawResults)+1);\n      FLastRawResults[Length(FLastRawResults)-1] := Rows;\n    end else begin\n      // Make one step through this non-result, otherwise SQLite does not seem to execute this query\n      StepResult := FLib.sqlite3_step(QueryResult);\n      FLib.sqlite3_finalize(QueryResult);\n    end;",
+              "first": 3732,
+              "focus": 3735,
+              "correct": false
+            },
+            {
+              "id": "C737",
+              "name": "dbconnection.SQLite_Collation",
+              "path": "source/dbconnection.pas",
+              "start": 10777,
+              "end": 10782,
+              "score": 37.07158,
+              "terms": [
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "function SQLite_Collation(userData: Pointer; lenA: Integer; strA: PAnsiChar; lenB: Integer; strB: PAnsiChar): Integer; cdecl;\nbegin\n  // Implementation of a collation comparison, called by SQLite when an underlying table query needs it.\n  // This is probably not always some case insensitive collation\n  Result := AnsiCompareText(strA, strB);\nend;",
+              "first": 10777,
+              "focus": 10779,
+              "correct": false
+            },
+            {
+              "id": "C417",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2945,
+              "end": 3102,
+              "score": 34.60205,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "  case Parameters.NetTypeGroup of\n    ngMySQL: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'RENAME TABLE %s TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+              "first": 2970,
+              "focus": 2973,
+              "correct": true
+            },
+            {
+              "id": "C736",
+              "name": "dbconnection.SQLite_CollationNeededCallback",
+              "path": "source/dbconnection.pas",
+              "start": 10766,
+              "end": 10775,
+              "score": 34.24348,
+              "terms": [
+                "lite",
+                "sq"
+              ],
+              "snippet": "procedure SQLite_CollationNeededCallback(userData: Pointer; ppDb:Psqlite3; eTextRep:integer; zName:PAnsiChar); cdecl;\nvar\n  Conn: TSQLiteConnection;\nbegin\n  // SQLite connection requests a yet non existing collation. Create it and show that in the log.\n  // userData is a pointer to the connection object, see caller in SetActive()\n  Conn := TSQLiteConnection(userData);",
+              "first": 10766,
+              "focus": 10766,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 3,
+          "total": 856,
+          "top": [
+            {
+              "id": "C1038",
+              "name": "TMainForm.actEmptyTablesExecute",
+              "path": "source/main.pas",
+              "start": 4433,
+              "end": 4506,
+              "score": 61.07698,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "          Conn.Query(QueryDisableChecks);\n        try\n          for TableOrView in Objects do begin\n            Conn.Query(Conn.GetSQLSpecifity(spEmptyTable) + TableOrView.QuotedName);\n            ProgressStep;\n          end;\n          actRefresh.Execute;",
+              "first": 4482,
+              "focus": 4485,
+              "correct": false
+            },
+            {
+              "id": "C435",
+              "name": "TSQLiteConnection.Query",
+              "path": "source/dbconnection.pas",
+              "start": 3670,
+              "end": 3752,
+              "score": 51.77132,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "      SetLength(FLastRawResults, Length(FLastRawResults)+1);\n      FLastRawResults[Length(FLastRawResults)-1] := Rows;\n    end else begin\n      // Make one step through this non-result, otherwise SQLite does not seem to execute this query\n      StepResult := FLib.sqlite3_step(QueryResult);\n      FLib.sqlite3_finalize(QueryResult);\n    end;",
+              "first": 3732,
+              "focus": 3735,
+              "correct": false
+            },
+            {
+              "id": "C417",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2945,
+              "end": 3102,
+              "score": 50.65418,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "  case Parameters.NetTypeGroup of\n    ngMySQL: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'RENAME TABLE %s TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+              "first": 2970,
+              "focus": 2973,
+              "correct": true
+            },
+            {
+              "id": "C543",
+              "name": "TDBConnection.GetSQLSpecifity",
+              "path": "source/dbconnection.pas",
+              "start": 6463,
+              "end": 6467,
+              "score": 38.15084,
+              "terms": [
+                "empty",
+                "lite",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "function TDBConnection.GetSQLSpecifity(Specifity: TSQLSpecifityId): String;\nbegin\n  // Return some version specific SQL clause or snippet\n  Result := FSQLSpecifities[Specifity];\nend;",
+              "first": 6463,
+              "focus": 6463,
+              "correct": false
+            },
+            {
+              "id": "C737",
+              "name": "dbconnection.SQLite_Collation",
+              "path": "source/dbconnection.pas",
+              "start": 10777,
+              "end": 10782,
+              "score": 37.07158,
+              "terms": [
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "function SQLite_Collation(userData: Pointer; lenA: Integer; strA: PAnsiChar; lenB: Integer; strB: PAnsiChar): Integer; cdecl;\nbegin\n  // Implementation of a collation comparison, called by SQLite when an underlying table query needs it.\n  // This is probably not always some case insensitive collation\n  Result := AnsiCompareText(strA, strB);\nend;",
+              "first": 10777,
+              "focus": 10779,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C417",
+          "path": "source/dbconnection.pas",
+          "name": "TDBConnection.DoBeforeConnect",
+          "start": 2945,
+          "end": 3102,
+          "snippet": "    end;\n    ngSQLite: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'ALTER TABLE %s RENAME TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+          "first": 3049,
+          "focus": 3052
+        },
+        "count": 1763,
+        "snapshot": "29db3bf509db454332fc236a3d7c97fead5cf460db3b0dab4a23a7107f9e6c05",
+        "lineVerified": true
+      },
+      "builtin": {
+        "title": {
+          "rank": 3,
+          "total": 800,
+          "top": [
+            {
+              "id": "C904",
+              "name": "TMainForm.actEmptyTablesExecute",
+              "path": "source/main.pas",
+              "start": 4433,
+              "end": 4506,
+              "score": 48.62081,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "          Conn.Query(QueryDisableChecks);\n        try\n          for TableOrView in Objects do begin\n            Conn.Query(Conn.GetSQLSpecifity(spEmptyTable) + TableOrView.QuotedName);\n            ProgressStep;\n          end;\n          actRefresh.Execute;",
+              "first": 4482,
+              "focus": 4485,
+              "correct": false
+            },
+            {
+              "id": "C331",
+              "name": "TSQLiteConnection.Query",
+              "path": "source/dbconnection.pas",
+              "start": 3670,
+              "end": 3752,
+              "score": 39.09185,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "      SetLength(FLastRawResults, Length(FLastRawResults)+1);\n      FLastRawResults[Length(FLastRawResults)-1] := Rows;\n    end else begin\n      // Make one step through this non-result, otherwise SQLite does not seem to execute this query\n      StepResult := FLib.sqlite3_step(QueryResult);\n      FLib.sqlite3_finalize(QueryResult);\n    end;",
+              "first": 3732,
+              "focus": 3735,
+              "correct": false
+            },
+            {
+              "id": "C313",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2945,
+              "end": 3102,
+              "score": 34.4722,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "  case Parameters.NetTypeGroup of\n    ngMySQL: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'RENAME TABLE %s TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+              "first": 2970,
+              "focus": 2973,
+              "correct": true
+            },
+            {
+              "id": "C271",
+              "name": "TConnectionParameters.IsAnySQLite",
+              "path": "source/dbconnection.pas",
+              "start": 1669,
+              "end": 1672,
+              "score": 33.94669,
+              "terms": [
+                "lite",
+                "sq"
+              ],
+              "snippet": "function TConnectionParameters.IsAnySQLite;\nbegin\n  Result := NetTypeGroup = ngSQLite;\nend;",
+              "first": 1669,
+              "focus": 1669,
+              "correct": false
+            },
+            {
+              "id": "C914",
+              "name": "TMainForm.actSQLhelpExecute",
+              "path": "source/main.pas",
+              "start": 4718,
+              "end": 4756,
+              "score": 27.93856,
+              "terms": [
+                "empty",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "procedure TMainForm.actSQLhelpExecute(Sender: TObject);\nvar\n  keyword: String;\n  Tree: TVirtualStringTree;\n  SynMemo: TSynMemo;\nbegin\n  // Call SQL Help from various places",
+              "first": 4718,
+              "focus": 4718,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 3,
+          "total": 800,
+          "top": [
+            {
+              "id": "C904",
+              "name": "TMainForm.actEmptyTablesExecute",
+              "path": "source/main.pas",
+              "start": 4433,
+              "end": 4506,
+              "score": 61.43072,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "          Conn.Query(QueryDisableChecks);\n        try\n          for TableOrView in Objects do begin\n            Conn.Query(Conn.GetSQLSpecifity(spEmptyTable) + TableOrView.QuotedName);\n            ProgressStep;\n          end;\n          actRefresh.Execute;",
+              "first": 4482,
+              "focus": 4485,
+              "correct": false
+            },
+            {
+              "id": "C331",
+              "name": "TSQLiteConnection.Query",
+              "path": "source/dbconnection.pas",
+              "start": 3670,
+              "end": 3752,
+              "score": 51.90176,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "      SetLength(FLastRawResults, Length(FLastRawResults)+1);\n      FLastRawResults[Length(FLastRawResults)-1] := Rows;\n    end else begin\n      // Make one step through this non-result, otherwise SQLite does not seem to execute this query\n      StepResult := FLib.sqlite3_step(QueryResult);\n      FLib.sqlite3_finalize(QueryResult);\n    end;",
+              "first": 3732,
+              "focus": 3735,
+              "correct": false
+            },
+            {
+              "id": "C313",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2945,
+              "end": 3102,
+              "score": 51.08977,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "  case Parameters.NetTypeGroup of\n    ngMySQL: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'RENAME TABLE %s TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+              "first": 2970,
+              "focus": 2973,
+              "correct": true
+            },
+            {
+              "id": "C436",
+              "name": "TDBConnection.GetSQLSpecifity",
+              "path": "source/dbconnection.pas",
+              "start": 6463,
+              "end": 6467,
+              "score": 38.54728,
+              "terms": [
+                "empty",
+                "lite",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "function TDBConnection.GetSQLSpecifity(Specifity: TSQLSpecifityId): String;\nbegin\n  // Return some version specific SQL clause or snippet\n  Result := FSQLSpecifities[Specifity];\nend;",
+              "first": 6463,
+              "focus": 6463,
+              "correct": false
+            },
+            {
+              "id": "C271",
+              "name": "TConnectionParameters.IsAnySQLite",
+              "path": "source/dbconnection.pas",
+              "start": 1669,
+              "end": 1672,
+              "score": 33.94669,
+              "terms": [
+                "lite",
+                "sq"
+              ],
+              "snippet": "function TConnectionParameters.IsAnySQLite;\nbegin\n  Result := NetTypeGroup = ngSQLite;\nend;",
+              "first": 1669,
+              "focus": 1669,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C313",
+          "path": "source/dbconnection.pas",
+          "name": "TDBConnection.DoBeforeConnect",
+          "start": 2945,
+          "end": 3102,
+          "snippet": "    end;\n    ngSQLite: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'ALTER TABLE %s RENAME TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+          "first": 3049,
+          "focus": 3052
+        },
+        "count": 1595,
+        "snapshot": "71f6c6ce6a1e26beec43f6857552dda1e30c892f951ef5cf7979248c67f25335",
+        "lineVerified": true
+      },
+      "ast": {
+        "title": {
+          "rank": 4,
+          "total": 857,
+          "top": [
+            {
+              "id": "C1038",
+              "name": "TMainForm.actEmptyTablesExecute",
+              "path": "source/main.pas",
+              "start": 4433,
+              "end": 4506,
+              "score": 48.64882,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "          Conn.Query(QueryDisableChecks);\n        try\n          for TableOrView in Objects do begin\n            Conn.Query(Conn.GetSQLSpecifity(spEmptyTable) + TableOrView.QuotedName);\n            ProgressStep;\n          end;\n          actRefresh.Execute;",
+              "first": 4482,
+              "focus": 4485,
+              "correct": false
+            },
+            {
+              "id": "C435",
+              "name": "TSQLiteConnection.Query",
+              "path": "source/dbconnection.pas",
+              "start": 3670,
+              "end": 3752,
+              "score": 39.37055,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "      SetLength(FLastRawResults, Length(FLastRawResults)+1);\n      FLastRawResults[Length(FLastRawResults)-1] := Rows;\n    end else begin\n      // Make one step through this non-result, otherwise SQLite does not seem to execute this query\n      StepResult := FLib.sqlite3_step(QueryResult);\n      FLib.sqlite3_finalize(QueryResult);\n    end;",
+              "first": 3732,
+              "focus": 3735,
+              "correct": false
+            },
+            {
+              "id": "C737",
+              "name": "dbconnection.SQLite_Collation",
+              "path": "source/dbconnection.pas",
+              "start": 10777,
+              "end": 10782,
+              "score": 37.07757,
+              "terms": [
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "function SQLite_Collation(userData: Pointer; lenA: Integer; strA: PAnsiChar; lenB: Integer; strB: PAnsiChar): Integer; cdecl;\nbegin\n  // Implementation of a collation comparison, called by SQLite when an underlying table query needs it.\n  // This is probably not always some case insensitive collation\n  Result := AnsiCompareText(strA, strB);\nend;",
+              "first": 10777,
+              "focus": 10779,
+              "correct": false
+            },
+            {
+              "id": "C417",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2945,
+              "end": 3102,
+              "score": 34.5788,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "  case Parameters.NetTypeGroup of\n    ngMySQL: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'RENAME TABLE %s TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+              "first": 2970,
+              "focus": 2973,
+              "correct": true
+            },
+            {
+              "id": "C736",
+              "name": "dbconnection.SQLite_CollationNeededCallback",
+              "path": "source/dbconnection.pas",
+              "start": 10766,
+              "end": 10775,
+              "score": 34.25555,
+              "terms": [
+                "lite",
+                "sq"
+              ],
+              "snippet": "procedure SQLite_CollationNeededCallback(userData: Pointer; ppDb:Psqlite3; eTextRep:integer; zName:PAnsiChar); cdecl;\nvar\n  Conn: TSQLiteConnection;\nbegin\n  // SQLite connection requests a yet non existing collation. Create it and show that in the log.\n  // userData is a pointer to the connection object, see caller in SetActive()\n  Conn := TSQLiteConnection(userData);",
+              "first": 10766,
+              "focus": 10766,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 3,
+          "total": 858,
+          "top": [
+            {
+              "id": "C1038",
+              "name": "TMainForm.actEmptyTablesExecute",
+              "path": "source/main.pas",
+              "start": 4433,
+              "end": 4506,
+              "score": 61.02568,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "          Conn.Query(QueryDisableChecks);\n        try\n          for TableOrView in Objects do begin\n            Conn.Query(Conn.GetSQLSpecifity(spEmptyTable) + TableOrView.QuotedName);\n            ProgressStep;\n          end;\n          actRefresh.Execute;",
+              "first": 4482,
+              "focus": 4485,
+              "correct": false
+            },
+            {
+              "id": "C435",
+              "name": "TSQLiteConnection.Query",
+              "path": "source/dbconnection.pas",
+              "start": 3670,
+              "end": 3752,
+              "score": 51.74741,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "      SetLength(FLastRawResults, Length(FLastRawResults)+1);\n      FLastRawResults[Length(FLastRawResults)-1] := Rows;\n    end else begin\n      // Make one step through this non-result, otherwise SQLite does not seem to execute this query\n      StepResult := FLib.sqlite3_step(QueryResult);\n      FLib.sqlite3_finalize(QueryResult);\n    end;",
+              "first": 3732,
+              "focus": 3735,
+              "correct": false
+            },
+            {
+              "id": "C417",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2945,
+              "end": 3102,
+              "score": 50.63461,
+              "terms": [
+                "empty",
+                "lite",
+                "query",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "  case Parameters.NetTypeGroup of\n    ngMySQL: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'RENAME TABLE %s TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+              "first": 2970,
+              "focus": 2973,
+              "correct": true
+            },
+            {
+              "id": "C543",
+              "name": "TDBConnection.GetSQLSpecifity",
+              "path": "source/dbconnection.pas",
+              "start": 6463,
+              "end": 6467,
+              "score": 38.1419,
+              "terms": [
+                "empty",
+                "lite",
+                "sq",
+                "table",
+                "truncate"
+              ],
+              "snippet": "function TDBConnection.GetSQLSpecifity(Specifity: TSQLSpecifityId): String;\nbegin\n  // Return some version specific SQL clause or snippet\n  Result := FSQLSpecifities[Specifity];\nend;",
+              "first": 6463,
+              "focus": 6463,
+              "correct": false
+            },
+            {
+              "id": "C737",
+              "name": "dbconnection.SQLite_Collation",
+              "path": "source/dbconnection.pas",
+              "start": 10777,
+              "end": 10782,
+              "score": 37.07757,
+              "terms": [
+                "lite",
+                "query",
+                "sq",
+                "table"
+              ],
+              "snippet": "function SQLite_Collation(userData: Pointer; lenA: Integer; strA: PAnsiChar; lenB: Integer; strB: PAnsiChar): Integer; cdecl;\nbegin\n  // Implementation of a collation comparison, called by SQLite when an underlying table query needs it.\n  // This is probably not always some case insensitive collation\n  Result := AnsiCompareText(strA, strB);\nend;",
+              "first": 10777,
+              "focus": 10779,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C417",
+          "path": "source/dbconnection.pas",
+          "name": "TDBConnection.DoBeforeConnect",
+          "start": 2945,
+          "end": 3102,
+          "snippet": "    end;\n    ngSQLite: begin\n      FSQLSpecifities[spDatabaseDrop] := 'DROP DATABASE %s';\n      FSQLSpecifities[spEmptyTable] := 'TRUNCATE ';\n      FSQLSpecifities[spRenameTable] := 'ALTER TABLE %s RENAME TO %s';\n      FSQLSpecifities[spRenameView] := FSQLSpecifities[spRenameTable];\n      FSQLSpecifities[spCurrentUserHost] := 'SELECT CURRENT_USER()';",
+          "first": 3049,
+          "focus": 3052
+        },
+        "count": 1765,
+        "snapshot": "db0e87349dfd5de7faab485cd26e6d5be69266695a29193c1952696548b6118e",
+        "lineVerified": true
+      }
+    }
+  },
+  {
+    "id": "1537",
+    "title": "An invalid query is generated if there's a fully-commented filter",
+    "zh": "篩選條件全部註解後，查詢語法錯誤",
+    "category": "條件組合",
+    "keywords": "Data tab filter comments only WHERE invalid syntax",
+    "explanation": "原先只檢查篩選欄位長度。修復後移除 SQL 註解和空白，仍有條件才附加 WHERE。",
+    "revision": "770e4698042b7c9ebca8c7ba6282dd3cec90bf8d",
+    "fix": "99ed1f16f2eb9a96f1588c45e699efc946cab408",
+    "path": "source/main.pas",
+    "line": 5892,
+    "method": "TMainForm.DataGridBeforePaint",
+    "patch": "@@ -5889,7 +5889,8 @@ procedure TMainForm.DataGridBeforePaint(Sender: TBaseVirtualTree; TargetCanvas:\n     Select := Select + ' FROM '+DBObj.QuotedDbAndTableName;\n \n     // Append WHERE clause, and gracefully allow superfluous WHERE from user input\n-    if SynMemoFilter.GetTextLen > 0 then begin\n+    // Also, don't add a \"WHERE ...\" when the filter contains comments only\n+    if Length(Trim(TSQLBatch.GetSQLWithoutComments(SynMemoFilter.Text))) > 0 then begin\n       rx := TRegExpr.Create;\n       rx.ModifierI := True;\n       rx.Expression := '^\\s*WHERE\\s+';",
+    "pas": 45,
+    "results": {
+      "tree": {
+        "title": {
+          "rank": 153,
+          "total": 582,
+          "top": [
+            {
+              "id": "C1159",
+              "name": "TMainForm.filterQueryHelpersChange",
+              "path": "source/main.pas",
+              "start": 8218,
+              "end": 8222,
+              "score": 33.97219,
+              "terms": [
+                "filter",
+                "query"
+              ],
+              "snippet": "procedure TMainForm.filterQueryHelpersChange(Sender: TObject);\nbegin\n  // Filter nodes in query helpers\n  FilterNodesByEdit(Sender as TButtonedEdit, QueryTabs.ActiveHelpersTree);\nend;",
+              "first": 8218,
+              "focus": 8218,
+              "correct": false
+            },
+            {
+              "id": "C1084",
+              "name": "TMainForm.actApplyFilterExecute",
+              "path": "source/main.pas",
+              "start": 5234,
+              "end": 5275,
+              "score": 28.62685,
+              "terms": [
+                "filter",
+                "generat"
+              ],
+              "snippet": "  val: String;\nbegin\n  // If filter box is empty but filter generator box has text, most users expect\n  // the filter to be auto generated on button click\n  if (SynMemoFilter.GetTextLen = 0)\n    and (editFilterSearch.Text <> '')\n    and (Sender is TAction)",
+              "first": 5238,
+              "focus": 5241,
+              "correct": false
+            },
+            {
+              "id": "C1352",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14056,
+              "end": 14094,
+              "score": 26.17262,
+              "terms": [
+                "comment"
+              ],
+              "snippet": "procedure TMainForm.actToggleCommentExecute(Sender: TObject);\nvar\n  Editor: TSynMemo;\n  rx: TRegExpr;\n  Sel: TStringList;\n  i: Integer;\n  IsComment: Boolean;",
+              "first": 14056,
+              "focus": 14056,
+              "correct": false
+            },
+            {
+              "id": "C1133",
+              "name": "TMainForm.QuickFilterClick",
+              "path": "source/main.pas",
+              "start": 7048,
+              "end": 7118,
+              "score": 24.94296,
+              "terms": [
+                "filter",
+                "query"
+              ],
+              "snippet": "        Col := Col + '::text';\n      end;\n      Val := DataGrid.Text[DataGrid.FocusedNode, DataGrid.FocusedColumn];\n      if InputQuery(_('Specify filter-value...'), Act.Caption, Val) then begin\n        if Act = actQuickFilterPrompt1 then\n          Filter := Col + ' = ' + Conn.EscapeString(Val, TableCol.DataType)\n        else if Act = actQuickFilterPrompt2 then",
+              "first": 7075,
+              "focus": 7078,
+              "correct": false
+            },
+            {
+              "id": "C259",
+              "name": "TfrmColumnSelection.editFilterLeftButtonClick",
+              "path": "source/column_selection.pas",
+              "start": 126,
+              "end": 135,
+              "score": 24.03047,
+              "terms": [
+                "filter"
+              ],
+              "snippet": "procedure TfrmColumnSelection.editFilterLeftButtonClick(Sender: TObject);\nbegin\n  if IsNotEmpty(editFilter.Text) then begin\n    FLastFilter := editFilter.Text;\n    editFilter.Text := '';\n  end else if not FLastFilter.IsEmpty then begin\n    editFilter.Text := FLastFilter;",
+              "first": 126,
+              "focus": 126,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 38,
+          "total": 836,
+          "top": [
+            {
+              "id": "C1009",
+              "name": "TMainForm.menuClearDataTabFilterClick",
+              "path": "source/main.pas",
+              "start": 2854,
+              "end": 2862,
+              "score": 51.93923,
+              "terms": [
+                "data",
+                "filter",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.menuClearDataTabFilterClick(Sender: TObject);\nbegin\n  // Same as \"Clear filter\" button, but *before* the data tab is activated\n  AppSettings.SessionPath := GetRegKeyTable;\n  if AppSettings.ValueExists(asFilter) then begin\n    AppSettings.DeleteValue(asFilter);\n    LogSQL(f_('Data filter for %s deleted', [ActiveDbObj.Name]), lcInfo);",
+              "first": 2854,
+              "focus": 2854,
+              "correct": false
+            },
+            {
+              "id": "C980",
+              "name": "TMainForm.actGoToDataMultiFilterExecute",
+              "path": "source/main.pas",
+              "start": 1622,
+              "end": 1631,
+              "score": 38.24315,
+              "terms": [
+                "data",
+                "filter",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.actGoToDataMultiFilterExecute(Sender: TObject);\nbegin\n  // Go to multi column filter generator\n  if PageControlMain.ActivePage = tabData then begin\n    ToggleFilterPanel(True);\n    editFilterSearch.SetFocus;\n  end else begin",
+              "first": 1622,
+              "focus": 1622,
+              "correct": false
+            },
+            {
+              "id": "C1159",
+              "name": "TMainForm.filterQueryHelpersChange",
+              "path": "source/main.pas",
+              "start": 8218,
+              "end": 8222,
+              "score": 37.08642,
+              "terms": [
+                "filter",
+                "query",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.filterQueryHelpersChange(Sender: TObject);\nbegin\n  // Filter nodes in query helpers\n  FilterNodesByEdit(Sender as TButtonedEdit, QueryTabs.ActiveHelpersTree);\nend;",
+              "first": 8218,
+              "focus": 8221,
+              "correct": false
+            },
+            {
+              "id": "C1269",
+              "name": "TMainForm.actNewQueryTabExecute",
+              "path": "source/main.pas",
+              "start": 11729,
+              "end": 11908,
+              "score": 32.86213,
+              "terms": [
+                "filter",
+                "query",
+                "tab"
+              ],
+              "snippet": "  else\n    QueryTab.pnlHelpers.Width := AppSettings.GetDefaultInt(asQueryhelperswidth);\n\n  QueryTab.filterHelpers := TButtonedEdit.Create(QueryTab.pnlHelpers);\n  QueryTab.filterHelpers.Name := filterQueryHelpers.Name + i.ToString;\n  QueryTab.filterHelpers.Text := '';\n  QueryTab.filterHelpers.Parent := QueryTab.pnlHelpers;",
+              "first": 11814,
+              "focus": 11817,
+              "correct": false
+            },
+            {
+              "id": "C1133",
+              "name": "TMainForm.QuickFilterClick",
+              "path": "source/main.pas",
+              "start": 7048,
+              "end": 7118,
+              "score": 31.3472,
+              "terms": [
+                "data",
+                "filter",
+                "query",
+                "tab",
+                "where"
+              ],
+              "snippet": "  Conn: TDBConnection;\n  ShiftKeyPressed: Boolean;\nbegin\n  // Set filter for \"where...\"-clause\n  if (PageControlMain.ActivePage <> tabData) or (DataGrid.FocusedColumn = NoColumn) then\n    Exit;\n",
+              "first": 7054,
+              "focus": 7057,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C1101",
+          "path": "source/main.pas",
+          "name": "TMainForm.DataGridBeforePaint",
+          "start": 5769,
+          "end": 6037,
+          "snippet": "    Select := Select + ' FROM '+DBObj.QuotedDbAndTableName;\n\n    // Append WHERE clause, and gracefully allow superfluous WHERE from user input\n    if SynMemoFilter.GetTextLen > 0 then begin\n      rx := TRegExpr.Create;\n      rx.ModifierI := True;\n      rx.Expression := '^\\s*WHERE\\s+';",
+          "first": 5889,
+          "focus": 5892
+        },
+        "count": 1781,
+        "snapshot": "d8b2e9990aaa70b2b1d0383d7e8b9de860631847b6e3c4a49916992e475167c0",
+        "lineVerified": true
+      },
+      "builtin": {
+        "title": {
+          "rank": null,
+          "total": 542,
+          "top": [
+            {
+              "id": "C1015",
+              "name": "TMainForm.filterQueryHelpersChange",
+              "path": "source/main.pas",
+              "start": 8218,
+              "end": 8222,
+              "score": 33.10627,
+              "terms": [
+                "filter",
+                "query"
+              ],
+              "snippet": "procedure TMainForm.filterQueryHelpersChange(Sender: TObject);\nbegin\n  // Filter nodes in query helpers\n  FilterNodesByEdit(Sender as TButtonedEdit, QueryTabs.ActiveHelpersTree);\nend;",
+              "first": 8218,
+              "focus": 8218,
+              "correct": false
+            },
+            {
+              "id": "C948",
+              "name": "TMainForm.actApplyFilterExecute",
+              "path": "source/main.pas",
+              "start": 5234,
+              "end": 5275,
+              "score": 28.00984,
+              "terms": [
+                "filter",
+                "generat"
+              ],
+              "snippet": "  val: String;\nbegin\n  // If filter box is empty but filter generator box has text, most users expect\n  // the filter to be auto generated on button click\n  if (SynMemoFilter.GetTextLen = 0)\n    and (editFilterSearch.Text <> '')\n    and (Sender is TAction)",
+              "first": 5238,
+              "focus": 5241,
+              "correct": false
+            },
+            {
+              "id": "C1207",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14056,
+              "end": 14094,
+              "score": 26.74041,
+              "terms": [
+                "comment"
+              ],
+              "snippet": "procedure TMainForm.actToggleCommentExecute(Sender: TObject);\nvar\n  Editor: TSynMemo;\n  rx: TRegExpr;\n  Sel: TStringList;\n  i: Integer;\n  IsComment: Boolean;",
+              "first": 14056,
+              "focus": 14056,
+              "correct": false
+            },
+            {
+              "id": "C991",
+              "name": "TMainForm.QuickFilterClick",
+              "path": "source/main.pas",
+              "start": 7048,
+              "end": 7118,
+              "score": 24.38597,
+              "terms": [
+                "filter",
+                "query"
+              ],
+              "snippet": "        Col := Col + '::text';\n      end;\n      Val := DataGrid.Text[DataGrid.FocusedNode, DataGrid.FocusedColumn];\n      if InputQuery(_('Specify filter-value...'), Act.Caption, Val) then begin\n        if Act = actQuickFilterPrompt1 then\n          Filter := Col + ' = ' + Conn.EscapeString(Val, TableCol.DataType)\n        else if Act = actQuickFilterPrompt2 then",
+              "first": 7075,
+              "focus": 7078,
+              "correct": false
+            },
+            {
+              "id": "C160",
+              "name": "TfrmColumnSelection.editFilterLeftButtonClick",
+              "path": "source/column_selection.pas",
+              "start": 126,
+              "end": 135,
+              "score": 23.50384,
+              "terms": [
+                "filter"
+              ],
+              "snippet": "procedure TfrmColumnSelection.editFilterLeftButtonClick(Sender: TObject);\nbegin\n  if IsNotEmpty(editFilter.Text) then begin\n    FLastFilter := editFilter.Text;\n    editFilter.Text := '';\n  end else if not FLastFilter.IsEmpty then begin\n    editFilter.Text := FLastFilter;",
+              "first": 126,
+              "focus": 126,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": null,
+          "total": 779,
+          "top": [
+            {
+              "id": "C877",
+              "name": "TMainForm.menuClearDataTabFilterClick",
+              "path": "source/main.pas",
+              "start": 2854,
+              "end": 2862,
+              "score": 50.86863,
+              "terms": [
+                "data",
+                "filter",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.menuClearDataTabFilterClick(Sender: TObject);\nbegin\n  // Same as \"Clear filter\" button, but *before* the data tab is activated\n  AppSettings.SessionPath := GetRegKeyTable;\n  if AppSettings.ValueExists(asFilter) then begin\n    AppSettings.DeleteValue(asFilter);\n    LogSQL(f_('Data filter for %s deleted', [ActiveDbObj.Name]), lcInfo);",
+              "first": 2854,
+              "focus": 2854,
+              "correct": false
+            },
+            {
+              "id": "C850",
+              "name": "TMainForm.actGoToDataMultiFilterExecute",
+              "path": "source/main.pas",
+              "start": 1622,
+              "end": 1631,
+              "score": 37.49561,
+              "terms": [
+                "data",
+                "filter",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.actGoToDataMultiFilterExecute(Sender: TObject);\nbegin\n  // Go to multi column filter generator\n  if PageControlMain.ActivePage = tabData then begin\n    ToggleFilterPanel(True);\n    editFilterSearch.SetFocus;\n  end else begin",
+              "first": 1622,
+              "focus": 1622,
+              "correct": false
+            },
+            {
+              "id": "C1015",
+              "name": "TMainForm.filterQueryHelpersChange",
+              "path": "source/main.pas",
+              "start": 8218,
+              "end": 8222,
+              "score": 36.14659,
+              "terms": [
+                "filter",
+                "query",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.filterQueryHelpersChange(Sender: TObject);\nbegin\n  // Filter nodes in query helpers\n  FilterNodesByEdit(Sender as TButtonedEdit, QueryTabs.ActiveHelpersTree);\nend;",
+              "first": 8218,
+              "focus": 8221,
+              "correct": false
+            },
+            {
+              "id": "C1123",
+              "name": "TMainForm.actNewQueryTabExecute",
+              "path": "source/main.pas",
+              "start": 11729,
+              "end": 11908,
+              "score": 31.98512,
+              "terms": [
+                "filter",
+                "query",
+                "tab"
+              ],
+              "snippet": "  else\n    QueryTab.pnlHelpers.Width := AppSettings.GetDefaultInt(asQueryhelperswidth);\n\n  QueryTab.filterHelpers := TButtonedEdit.Create(QueryTab.pnlHelpers);\n  QueryTab.filterHelpers.Name := filterQueryHelpers.Name + i.ToString;\n  QueryTab.filterHelpers.Text := '';\n  QueryTab.filterHelpers.Parent := QueryTab.pnlHelpers;",
+              "first": 11814,
+              "focus": 11817,
+              "correct": false
+            },
+            {
+              "id": "C991",
+              "name": "TMainForm.QuickFilterClick",
+              "path": "source/main.pas",
+              "start": 7048,
+              "end": 7118,
+              "score": 30.74452,
+              "terms": [
+                "data",
+                "filter",
+                "query",
+                "tab",
+                "where"
+              ],
+              "snippet": "  Conn: TDBConnection;\n  ShiftKeyPressed: Boolean;\nbegin\n  // Set filter for \"where...\"-clause\n  if (PageControlMain.ActivePage <> tabData) or (DataGrid.FocusedColumn = NoColumn) then\n    Exit;\n",
+              "first": 7054,
+              "focus": 7057,
+              "correct": false
+            }
+          ]
+        },
+        "target": null,
+        "count": 1613,
+        "snapshot": "b263d219e57018bbefdd1e5aa9eadd2a411b84f3ac4e19d3df6a46a3570074cf",
+        "lineVerified": false
+      },
+      "ast": {
+        "title": {
+          "rank": 154,
+          "total": 584,
+          "top": [
+            {
+              "id": "C1160",
+              "name": "TMainForm.filterQueryHelpersChange",
+              "path": "source/main.pas",
+              "start": 8218,
+              "end": 8222,
+              "score": 33.95651,
+              "terms": [
+                "filter",
+                "query"
+              ],
+              "snippet": "procedure TMainForm.filterQueryHelpersChange(Sender: TObject);\nbegin\n  // Filter nodes in query helpers\n  FilterNodesByEdit(Sender as TButtonedEdit, QueryTabs.ActiveHelpersTree);\nend;",
+              "first": 8218,
+              "focus": 8218,
+              "correct": false
+            },
+            {
+              "id": "C1084",
+              "name": "TMainForm.actApplyFilterExecute",
+              "path": "source/main.pas",
+              "start": 5234,
+              "end": 5275,
+              "score": 28.63693,
+              "terms": [
+                "filter",
+                "generat"
+              ],
+              "snippet": "  val: String;\nbegin\n  // If filter box is empty but filter generator box has text, most users expect\n  // the filter to be auto generated on button click\n  if (SynMemoFilter.GetTextLen = 0)\n    and (editFilterSearch.Text <> '')\n    and (Sender is TAction)",
+              "first": 5238,
+              "focus": 5241,
+              "correct": false
+            },
+            {
+              "id": "C1354",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14056,
+              "end": 14094,
+              "score": 26.18143,
+              "terms": [
+                "comment"
+              ],
+              "snippet": "procedure TMainForm.actToggleCommentExecute(Sender: TObject);\nvar\n  Editor: TSynMemo;\n  rx: TRegExpr;\n  Sel: TStringList;\n  i: Integer;\n  IsComment: Boolean;",
+              "first": 14056,
+              "focus": 14056,
+              "correct": false
+            },
+            {
+              "id": "C1134",
+              "name": "TMainForm.QuickFilterClick",
+              "path": "source/main.pas",
+              "start": 7048,
+              "end": 7118,
+              "score": 24.94992,
+              "terms": [
+                "filter",
+                "query"
+              ],
+              "snippet": "        Col := Col + '::text';\n      end;\n      Val := DataGrid.Text[DataGrid.FocusedNode, DataGrid.FocusedColumn];\n      if InputQuery(_('Specify filter-value...'), Act.Caption, Val) then begin\n        if Act = actQuickFilterPrompt1 then\n          Filter := Col + ' = ' + Conn.EscapeString(Val, TableCol.DataType)\n        else if Act = actQuickFilterPrompt2 then",
+              "first": 7075,
+              "focus": 7078,
+              "correct": false
+            },
+            {
+              "id": "C259",
+              "name": "TfrmColumnSelection.editFilterLeftButtonClick",
+              "path": "source/column_selection.pas",
+              "start": 126,
+              "end": 135,
+              "score": 24.03951,
+              "terms": [
+                "filter"
+              ],
+              "snippet": "procedure TfrmColumnSelection.editFilterLeftButtonClick(Sender: TObject);\nbegin\n  if IsNotEmpty(editFilter.Text) then begin\n    FLastFilter := editFilter.Text;\n    editFilter.Text := '';\n  end else if not FLastFilter.IsEmpty then begin\n    editFilter.Text := FLastFilter;",
+              "first": 126,
+              "focus": 126,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 38,
+          "total": 838,
+          "top": [
+            {
+              "id": "C1009",
+              "name": "TMainForm.menuClearDataTabFilterClick",
+              "path": "source/main.pas",
+              "start": 2854,
+              "end": 2862,
+              "score": 51.88906,
+              "terms": [
+                "data",
+                "filter",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.menuClearDataTabFilterClick(Sender: TObject);\nbegin\n  // Same as \"Clear filter\" button, but *before* the data tab is activated\n  AppSettings.SessionPath := GetRegKeyTable;\n  if AppSettings.ValueExists(asFilter) then begin\n    AppSettings.DeleteValue(asFilter);\n    LogSQL(f_('Data filter for %s deleted', [ActiveDbObj.Name]), lcInfo);",
+              "first": 2854,
+              "focus": 2854,
+              "correct": false
+            },
+            {
+              "id": "C980",
+              "name": "TMainForm.actGoToDataMultiFilterExecute",
+              "path": "source/main.pas",
+              "start": 1622,
+              "end": 1631,
+              "score": 38.21604,
+              "terms": [
+                "data",
+                "filter",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.actGoToDataMultiFilterExecute(Sender: TObject);\nbegin\n  // Go to multi column filter generator\n  if PageControlMain.ActivePage = tabData then begin\n    ToggleFilterPanel(True);\n    editFilterSearch.SetFocus;\n  end else begin",
+              "first": 1622,
+              "focus": 1622,
+              "correct": false
+            },
+            {
+              "id": "C1160",
+              "name": "TMainForm.filterQueryHelpersChange",
+              "path": "source/main.pas",
+              "start": 8218,
+              "end": 8222,
+              "score": 37.06549,
+              "terms": [
+                "filter",
+                "query",
+                "tab"
+              ],
+              "snippet": "procedure TMainForm.filterQueryHelpersChange(Sender: TObject);\nbegin\n  // Filter nodes in query helpers\n  FilterNodesByEdit(Sender as TButtonedEdit, QueryTabs.ActiveHelpersTree);\nend;",
+              "first": 8218,
+              "focus": 8221,
+              "correct": false
+            },
+            {
+              "id": "C1270",
+              "name": "TMainForm.actNewQueryTabExecute",
+              "path": "source/main.pas",
+              "start": 11729,
+              "end": 11908,
+              "score": 32.80942,
+              "terms": [
+                "filter",
+                "query",
+                "tab"
+              ],
+              "snippet": "  else\n    QueryTab.pnlHelpers.Width := AppSettings.GetDefaultInt(asQueryhelperswidth);\n\n  QueryTab.filterHelpers := TButtonedEdit.Create(QueryTab.pnlHelpers);\n  QueryTab.filterHelpers.Name := filterQueryHelpers.Name + i.ToString;\n  QueryTab.filterHelpers.Text := '';\n  QueryTab.filterHelpers.Parent := QueryTab.pnlHelpers;",
+              "first": 11814,
+              "focus": 11817,
+              "correct": false
+            },
+            {
+              "id": "C1134",
+              "name": "TMainForm.QuickFilterClick",
+              "path": "source/main.pas",
+              "start": 7048,
+              "end": 7118,
+              "score": 31.34512,
+              "terms": [
+                "data",
+                "filter",
+                "query",
+                "tab",
+                "where"
+              ],
+              "snippet": "  Conn: TDBConnection;\n  ShiftKeyPressed: Boolean;\nbegin\n  // Set filter for \"where...\"-clause\n  if (PageControlMain.ActivePage <> tabData) or (DataGrid.FocusedColumn = NoColumn) then\n    Exit;\n",
+              "first": 7054,
+              "focus": 7057,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C1102",
+          "path": "source/main.pas",
+          "name": "TMainForm.DataGridBeforePaint",
+          "start": 5769,
+          "end": 6037,
+          "snippet": "    Select := Select + ' FROM '+DBObj.QuotedDbAndTableName;\n\n    // Append WHERE clause, and gracefully allow superfluous WHERE from user input\n    if SynMemoFilter.GetTextLen > 0 then begin\n      rx := TRegExpr.Create;\n      rx.ModifierI := True;\n      rx.Expression := '^\\s*WHERE\\s+';",
+          "first": 5889,
+          "focus": 5892
+        },
+        "count": 1783,
+        "snapshot": "18b7fe0c36ad7547c133834725625341dc175a8d0f6559d6d6328598a8df1477",
+        "lineVerified": true
+      }
+    }
+  },
+  {
+    "id": "1516",
+    "title": "Tools -> Export to SQL cannot be cancelled while the export is running for a table",
+    "zh": "匯出大量資料時按取消沒有反應",
+    "category": "批次匯出",
+    "keywords": "Database SQL Export Cancel button table batch",
+    "explanation": "匯出單表時缺少中斷檢查。修復於分批讀取、分段寫入與迴圈終止處處理取消。",
+    "revision": "695a26eaf34765b28ac6fb50c485f419b1fd90b1",
+    "fix": "082574d3409333779d51303e0c6b7fc5d08699ff",
+    "path": "source/tabletools.pas",
+    "line": 1896,
+    "method": "TfrmTableTools.DoExport",
+    "patch": "@@ -1834,6 +1834,8 @@ procedure TfrmTableTools.DoExport(DBObj: TDBObject);\n         Inc(Offset, Limit);\n         if Data.RecordCount = 0 then\n           break;\n+        if FCancelled then\n+          Break;\n         Data.PrepareColumnAttributes;\n         BaseInsert := 'INSERT INTO ';\n         if comboExportData.Text = DATA_INSERTNEW then\n@@ -1884,7 +1886,7 @@ procedure TfrmTableTools.DoExport(DBObj: TDBObject);\n             InsertSizeExceeded := ExportStream.Size - ExportStreamStartOfQueryPos + Length(Row) > MaxInsertSize;\n             // Same with MSSQL which is limited to 1000 rows per INSERT\n             RowLimitExceeded := RowCountInChunk >= Quoter.MaxRowsPerInsert;\n-            if (RowCountInChunk > 0) and (InsertSizeExceeded or RowLimitExceeded) then\n+            if (RowCountInChunk > 0) and (InsertSizeExceeded or RowLimitExceeded or FCancelled) then\n               Break;\n             Inc(RowCount);\n             Inc(RowCountInChunk);\n@@ -1893,7 +1895,7 @@ procedure TfrmTableTools.DoExport(DBObj: TDBObject);\n           end;\n           Output('', True, True, True, True, True);\n           LogStatistic(RowCount);\n-          if Data.Eof then\n+          if Data.Eof or FCancelled then\n             break;\n \n         end;",
+    "pas": 47,
+    "results": {
+      "tree": {
+        "title": {
+          "rank": 21,
+          "total": 785,
+          "top": [
+            {
+              "id": "C1794",
+              "name": "TfrmTableTools.btnCloseOrCancelClick",
+              "path": "source/tabletools.pas",
+              "start": 1444,
+              "end": 1451,
+              "score": 50.24221,
+              "terms": [
+                "cancel",
+                "run",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnCloseOrCancelClick(Sender: TObject);\nbegin\n  // Set cancel flag to stop running loop in the next possible loop position\n  if TButton(Sender).ModalResult = mrNone then begin\n    FCancelled := True;\n    Mainform.LogSQL(_('Processing cancelled by user, waiting for current object to finish ...'), lcInfo);\n  end;",
+              "first": 1444,
+              "focus": 1444,
+              "correct": false
+            },
+            {
+              "id": "C1132",
+              "name": "TMainForm.actTableToolsExecute",
+              "path": "source/main.pas",
+              "start": 2907,
+              "end": 2935,
+              "score": 50.19294,
+              "terms": [
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "  else if Sender = actFindTextOnServer then\n    FTableToolsDialog.ToolMode := tmFind\n  else if Sender = actExportTables then\n    FTableToolsDialog.ToolMode := tmSQLExport\n  else if Sender = actBulkTableEdit then\n    FTableToolsDialog.ToolMode := tmBulkTableEdit;\n  FTableToolsDialog.ShowModal;",
+              "first": 2927,
+              "focus": 2930,
+              "correct": false
+            },
+            {
+              "id": "C1796",
+              "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+              "path": "source/tabletools.pas",
+              "start": 1463,
+              "end": 1491,
+              "score": 47.7883,
+              "terms": [
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOutputTargetSelectClick(Sender: TObject);\nvar\n  SaveDialog: TSaveDialog;\n  Browse: TBrowseForFolder;\nbegin\n  if (comboExportOutputType.Text = OUTPUT_FILE) or (comboExportOutputType.Text = OUTPUT_FILE_COMPRESSED) then begin\n    // Select filename",
+              "first": 1463,
+              "focus": 1463,
+              "correct": false
+            },
+            {
+              "id": "C1792",
+              "name": "TfrmTableTools.chkExportOptionClick",
+              "path": "source/tabletools.pas",
+              "start": 1419,
+              "end": 1441,
+              "score": 47.25482,
+              "terms": [
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.chkExportOptionClick(Sender: TObject);\n  procedure WarnIfChecked(chk: TCheckBox; LabelText: String);\n  begin\n    if chk.Checked then begin\n      chk.Caption := LabelText + '!!';\n      chk.Font.Style := chk.Font.Style + [fsBold];\n    end else begin",
+              "first": 1419,
+              "focus": 1419,
+              "correct": false
+            },
+            {
+              "id": "C1791",
+              "name": "TfrmTableTools.comboExportOutputTargetChange",
+              "path": "source/tabletools.pas",
+              "start": 1413,
+              "end": 1416,
+              "score": 46.43877,
+              "terms": [
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.comboExportOutputTargetChange(Sender: TObject);\nbegin\n  ValidateControls(Sender);\nend;",
+              "first": 1413,
+              "focus": 1413,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 31,
+          "total": 903,
+          "top": [
+            {
+              "id": "C1792",
+              "name": "TfrmTableTools.chkExportOptionClick",
+              "path": "source/tabletools.pas",
+              "start": 1419,
+              "end": 1441,
+              "score": 56.57196,
+              "terms": [
+                "database",
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.chkExportOptionClick(Sender: TObject);\n  procedure WarnIfChecked(chk: TCheckBox; LabelText: String);\n  begin\n    if chk.Checked then begin\n      chk.Caption := LabelText + '!!';\n      chk.Font.Style := chk.Font.Style + [fsBold];\n    end else begin",
+              "first": 1419,
+              "focus": 1419,
+              "correct": false
+            },
+            {
+              "id": "C1132",
+              "name": "TMainForm.actTableToolsExecute",
+              "path": "source/main.pas",
+              "start": 2907,
+              "end": 2935,
+              "score": 55.49294,
+              "terms": [
+                "database",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "  else if Sender = actFindTextOnServer then\n    FTableToolsDialog.ToolMode := tmFind\n  else if Sender = actExportTables then\n    FTableToolsDialog.ToolMode := tmSQLExport\n  else if Sender = actBulkTableEdit then\n    FTableToolsDialog.ToolMode := tmBulkTableEdit;\n  FTableToolsDialog.ShowModal;",
+              "first": 2927,
+              "focus": 2930,
+              "correct": false
+            },
+            {
+              "id": "C1794",
+              "name": "TfrmTableTools.btnCloseOrCancelClick",
+              "path": "source/tabletools.pas",
+              "start": 1444,
+              "end": 1451,
+              "score": 53.82476,
+              "terms": [
+                "button",
+                "cancel",
+                "run",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnCloseOrCancelClick(Sender: TObject);\nbegin\n  // Set cancel flag to stop running loop in the next possible loop position\n  if TButton(Sender).ModalResult = mrNone then begin\n    FCancelled := True;\n    Mainform.LogSQL(_('Processing cancelled by user, waiting for current object to finish ...'), lcInfo);\n  end;",
+              "first": 1444,
+              "focus": 1444,
+              "correct": false
+            },
+            {
+              "id": "C1796",
+              "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+              "path": "source/tabletools.pas",
+              "start": 1463,
+              "end": 1491,
+              "score": 51.2875,
+              "terms": [
+                "button",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOutputTargetSelectClick(Sender: TObject);\nvar\n  SaveDialog: TSaveDialog;\n  Browse: TBrowseForFolder;\nbegin\n  if (comboExportOutputType.Text = OUTPUT_FILE) or (comboExportOutputType.Text = OUTPUT_FILE_COMPRESSED) then begin\n    // Select filename",
+              "first": 1463,
+              "focus": 1463,
+              "correct": false
+            },
+            {
+              "id": "C1795",
+              "name": "TfrmTableTools.btnExportOptionsClick",
+              "path": "source/tabletools.pas",
+              "start": 1454,
+              "end": 1460,
+              "score": 50.2957,
+              "terms": [
+                "button",
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOptionsClick(Sender: TObject);\nvar\n  btn: TButton;\nbegin\n  btn := Sender as TButton;\n  btn.DropDownMenu.Popup(btn.ClientOrigin.X, btn.ClientOrigin.Y+btn.Height);\nend;",
+              "first": 1454,
+              "focus": 1454,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C1799",
+          "path": "source/tabletools.pas",
+          "name": "TfrmTableTools.DoExport",
+          "start": 1536,
+          "end": 1921,
+          "snippet": "          end;\n          Output('', True, True, True, True, True);\n          LogStatistic(RowCount);\n          if Data.Eof then\n            break;\n\n        end;",
+          "first": 1893,
+          "focus": 1896
+        },
+        "count": 1911,
+        "snapshot": "cedfaa9e2aa77465f4775637ea5b789fcc881e017fd39e8fb86430456f46ce6d",
+        "lineVerified": true
+      },
+      "builtin": {
+        "title": {
+          "rank": null,
+          "total": 738,
+          "top": [
+            {
+              "id": "C1631",
+              "name": "TfrmTableTools.btnCloseOrCancelClick",
+              "path": "source/tabletools.pas",
+              "start": 1444,
+              "end": 1451,
+              "score": 50.29533,
+              "terms": [
+                "cancel",
+                "run",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnCloseOrCancelClick(Sender: TObject);\nbegin\n  // Set cancel flag to stop running loop in the next possible loop position\n  if TButton(Sender).ModalResult = mrNone then begin\n    FCancelled := True;\n    Mainform.LogSQL(_('Processing cancelled by user, waiting for current object to finish ...'), lcInfo);\n  end;",
+              "first": 1444,
+              "focus": 1444,
+              "correct": false
+            },
+            {
+              "id": "C999",
+              "name": "TMainForm.actTableToolsExecute",
+              "path": "source/main.pas",
+              "start": 2907,
+              "end": 2935,
+              "score": 50.10669,
+              "terms": [
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "  else if Sender = actFindTextOnServer then\n    FTableToolsDialog.ToolMode := tmFind\n  else if Sender = actExportTables then\n    FTableToolsDialog.ToolMode := tmSQLExport\n  else if Sender = actBulkTableEdit then\n    FTableToolsDialog.ToolMode := tmBulkTableEdit;\n  FTableToolsDialog.ShowModal;",
+              "first": 2927,
+              "focus": 2930,
+              "correct": false
+            },
+            {
+              "id": "C1633",
+              "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+              "path": "source/tabletools.pas",
+              "start": 1463,
+              "end": 1491,
+              "score": 47.8339,
+              "terms": [
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOutputTargetSelectClick(Sender: TObject);\nvar\n  SaveDialog: TSaveDialog;\n  Browse: TBrowseForFolder;\nbegin\n  if (comboExportOutputType.Text = OUTPUT_FILE) or (comboExportOutputType.Text = OUTPUT_FILE_COMPRESSED) then begin\n    // Select filename",
+              "first": 1463,
+              "focus": 1463,
+              "correct": false
+            },
+            {
+              "id": "C1630",
+              "name": "TfrmTableTools.comboExportOutputTargetChange",
+              "path": "source/tabletools.pas",
+              "start": 1413,
+              "end": 1416,
+              "score": 46.51346,
+              "terms": [
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.comboExportOutputTargetChange(Sender: TObject);\nbegin\n  ValidateControls(Sender);\nend;",
+              "first": 1413,
+              "focus": 1413,
+              "correct": false
+            },
+            {
+              "id": "C1632",
+              "name": "TfrmTableTools.btnExportOptionsClick",
+              "path": "source/tabletools.pas",
+              "start": 1454,
+              "end": 1460,
+              "score": 45.81045,
+              "terms": [
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOptionsClick(Sender: TObject);\nvar\n  btn: TButton;\nbegin\n  btn := Sender as TButton;\n  btn.DropDownMenu.Popup(btn.ClientOrigin.X, btn.ClientOrigin.Y+btn.Height);\nend;",
+              "first": 1454,
+              "focus": 1454,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": null,
+          "total": 853,
+          "top": [
+            {
+              "id": "C999",
+              "name": "TMainForm.actTableToolsExecute",
+              "path": "source/main.pas",
+              "start": 2907,
+              "end": 2935,
+              "score": 55.39138,
+              "terms": [
+                "database",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "  else if Sender = actFindTextOnServer then\n    FTableToolsDialog.ToolMode := tmFind\n  else if Sender = actExportTables then\n    FTableToolsDialog.ToolMode := tmSQLExport\n  else if Sender = actBulkTableEdit then\n    FTableToolsDialog.ToolMode := tmBulkTableEdit;\n  FTableToolsDialog.ShowModal;",
+              "first": 2927,
+              "focus": 2930,
+              "correct": false
+            },
+            {
+              "id": "C1631",
+              "name": "TfrmTableTools.btnCloseOrCancelClick",
+              "path": "source/tabletools.pas",
+              "start": 1444,
+              "end": 1451,
+              "score": 53.84328,
+              "terms": [
+                "button",
+                "cancel",
+                "run",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnCloseOrCancelClick(Sender: TObject);\nbegin\n  // Set cancel flag to stop running loop in the next possible loop position\n  if TButton(Sender).ModalResult = mrNone then begin\n    FCancelled := True;\n    Mainform.LogSQL(_('Processing cancelled by user, waiting for current object to finish ...'), lcInfo);\n  end;",
+              "first": 1444,
+              "focus": 1444,
+              "correct": false
+            },
+            {
+              "id": "C1633",
+              "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+              "path": "source/tabletools.pas",
+              "start": 1463,
+              "end": 1491,
+              "score": 51.29931,
+              "terms": [
+                "button",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOutputTargetSelectClick(Sender: TObject);\nvar\n  SaveDialog: TSaveDialog;\n  Browse: TBrowseForFolder;\nbegin\n  if (comboExportOutputType.Text = OUTPUT_FILE) or (comboExportOutputType.Text = OUTPUT_FILE_COMPRESSED) then begin\n    // Select filename",
+              "first": 1463,
+              "focus": 1463,
+              "correct": false
+            },
+            {
+              "id": "C1632",
+              "name": "TfrmTableTools.btnExportOptionsClick",
+              "path": "source/tabletools.pas",
+              "start": 1454,
+              "end": 1460,
+              "score": 50.32522,
+              "terms": [
+                "button",
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOptionsClick(Sender: TObject);\nvar\n  btn: TButton;\nbegin\n  btn := Sender as TButton;\n  btn.DropDownMenu.Popup(btn.ClientOrigin.X, btn.ClientOrigin.Y+btn.Height);\nend;",
+              "first": 1454,
+              "focus": 1454,
+              "correct": false
+            },
+            {
+              "id": "C1629",
+              "name": "TfrmTableTools.comboExportOutputTypeChange",
+              "path": "source/tabletools.pas",
+              "start": 1315,
+              "end": 1410,
+              "score": 48.63949,
+              "terms": [
+                "database",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.comboExportOutputTypeChange(Sender: TObject);\nvar\n  SessionName, FilenameHint: String;\n  Params: TConnectionParameters;\n  Placeholders: TStringList;\n  i: Integer;\nbegin",
+              "first": 1315,
+              "focus": 1315,
+              "correct": false
+            }
+          ]
+        },
+        "target": null,
+        "count": 1742,
+        "snapshot": "cbf45d3b41f2adc5d1bff62a8b2c31b9d9443ce7484bc9288bf6e23890175d3f",
+        "lineVerified": false
+      },
+      "ast": {
+        "title": {
+          "rank": 21,
+          "total": 786,
+          "top": [
+            {
+              "id": "C1796",
+              "name": "TfrmTableTools.btnCloseOrCancelClick",
+              "path": "source/tabletools.pas",
+              "start": 1444,
+              "end": 1451,
+              "score": 50.24925,
+              "terms": [
+                "cancel",
+                "run",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnCloseOrCancelClick(Sender: TObject);\nbegin\n  // Set cancel flag to stop running loop in the next possible loop position\n  if TButton(Sender).ModalResult = mrNone then begin\n    FCancelled := True;\n    Mainform.LogSQL(_('Processing cancelled by user, waiting for current object to finish ...'), lcInfo);\n  end;",
+              "first": 1444,
+              "focus": 1444,
+              "correct": false
+            },
+            {
+              "id": "C1132",
+              "name": "TMainForm.actTableToolsExecute",
+              "path": "source/main.pas",
+              "start": 2907,
+              "end": 2935,
+              "score": 50.18774,
+              "terms": [
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "  else if Sender = actFindTextOnServer then\n    FTableToolsDialog.ToolMode := tmFind\n  else if Sender = actExportTables then\n    FTableToolsDialog.ToolMode := tmSQLExport\n  else if Sender = actBulkTableEdit then\n    FTableToolsDialog.ToolMode := tmBulkTableEdit;\n  FTableToolsDialog.ShowModal;",
+              "first": 2927,
+              "focus": 2930,
+              "correct": false
+            },
+            {
+              "id": "C1798",
+              "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+              "path": "source/tabletools.pas",
+              "start": 1463,
+              "end": 1491,
+              "score": 47.79344,
+              "terms": [
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOutputTargetSelectClick(Sender: TObject);\nvar\n  SaveDialog: TSaveDialog;\n  Browse: TBrowseForFolder;\nbegin\n  if (comboExportOutputType.Text = OUTPUT_FILE) or (comboExportOutputType.Text = OUTPUT_FILE_COMPRESSED) then begin\n    // Select filename",
+              "first": 1463,
+              "focus": 1463,
+              "correct": false
+            },
+            {
+              "id": "C1794",
+              "name": "TfrmTableTools.chkExportOptionClick",
+              "path": "source/tabletools.pas",
+              "start": 1419,
+              "end": 1441,
+              "score": 47.26189,
+              "terms": [
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.chkExportOptionClick(Sender: TObject);\n  procedure WarnIfChecked(chk: TCheckBox; LabelText: String);\n  begin\n    if chk.Checked then begin\n      chk.Caption := LabelText + '!!';\n      chk.Font.Style := chk.Font.Style + [fsBold];\n    end else begin",
+              "first": 1419,
+              "focus": 1419,
+              "correct": false
+            },
+            {
+              "id": "C1793",
+              "name": "TfrmTableTools.comboExportOutputTargetChange",
+              "path": "source/tabletools.pas",
+              "start": 1413,
+              "end": 1416,
+              "score": 46.44626,
+              "terms": [
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.comboExportOutputTargetChange(Sender: TObject);\nbegin\n  ValidateControls(Sender);\nend;",
+              "first": 1413,
+              "focus": 1413,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 30,
+          "total": 905,
+          "top": [
+            {
+              "id": "C1794",
+              "name": "TfrmTableTools.chkExportOptionClick",
+              "path": "source/tabletools.pas",
+              "start": 1419,
+              "end": 1441,
+              "score": 56.58362,
+              "terms": [
+                "database",
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.chkExportOptionClick(Sender: TObject);\n  procedure WarnIfChecked(chk: TCheckBox; LabelText: String);\n  begin\n    if chk.Checked then begin\n      chk.Caption := LabelText + '!!';\n      chk.Font.Style := chk.Font.Style + [fsBold];\n    end else begin",
+              "first": 1419,
+              "focus": 1419,
+              "correct": false
+            },
+            {
+              "id": "C1132",
+              "name": "TMainForm.actTableToolsExecute",
+              "path": "source/main.pas",
+              "start": 2907,
+              "end": 2935,
+              "score": 55.49036,
+              "terms": [
+                "database",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "  else if Sender = actFindTextOnServer then\n    FTableToolsDialog.ToolMode := tmFind\n  else if Sender = actExportTables then\n    FTableToolsDialog.ToolMode := tmSQLExport\n  else if Sender = actBulkTableEdit then\n    FTableToolsDialog.ToolMode := tmBulkTableEdit;\n  FTableToolsDialog.ShowModal;",
+              "first": 2927,
+              "focus": 2930,
+              "correct": false
+            },
+            {
+              "id": "C1796",
+              "name": "TfrmTableTools.btnCloseOrCancelClick",
+              "path": "source/tabletools.pas",
+              "start": 1444,
+              "end": 1451,
+              "score": 53.82341,
+              "terms": [
+                "button",
+                "cancel",
+                "run",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnCloseOrCancelClick(Sender: TObject);\nbegin\n  // Set cancel flag to stop running loop in the next possible loop position\n  if TButton(Sender).ModalResult = mrNone then begin\n    FCancelled := True;\n    Mainform.LogSQL(_('Processing cancelled by user, waiting for current object to finish ...'), lcInfo);\n  end;",
+              "first": 1444,
+              "focus": 1444,
+              "correct": false
+            },
+            {
+              "id": "C1798",
+              "name": "TfrmTableTools.btnExportOutputTargetSelectClick",
+              "path": "source/tabletools.pas",
+              "start": 1463,
+              "end": 1491,
+              "score": 51.28444,
+              "terms": [
+                "button",
+                "export",
+                "sql",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOutputTargetSelectClick(Sender: TObject);\nvar\n  SaveDialog: TSaveDialog;\n  Browse: TBrowseForFolder;\nbegin\n  if (comboExportOutputType.Text = OUTPUT_FILE) or (comboExportOutputType.Text = OUTPUT_FILE_COMPRESSED) then begin\n    // Select filename",
+              "first": 1463,
+              "focus": 1463,
+              "correct": false
+            },
+            {
+              "id": "C1797",
+              "name": "TfrmTableTools.btnExportOptionsClick",
+              "path": "source/tabletools.pas",
+              "start": 1454,
+              "end": 1460,
+              "score": 50.29243,
+              "terms": [
+                "button",
+                "export",
+                "table",
+                "tool"
+              ],
+              "snippet": "procedure TfrmTableTools.btnExportOptionsClick(Sender: TObject);\nvar\n  btn: TButton;\nbegin\n  btn := Sender as TButton;\n  btn.DropDownMenu.Popup(btn.ClientOrigin.X, btn.ClientOrigin.Y+btn.Height);\nend;",
+              "first": 1454,
+              "focus": 1454,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C1801",
+          "path": "source/tabletools.pas",
+          "name": "TfrmTableTools.DoExport",
+          "start": 1536,
+          "end": 1921,
+          "snippet": "          end;\n          Output('', True, True, True, True, True);\n          LogStatistic(RowCount);\n          if Data.Eof then\n            break;\n\n        end;",
+          "first": 1893,
+          "focus": 1896
+        },
+        "count": 1913,
+        "snapshot": "9c2b5f49ea0450c9d1d11de027e948c4f41e260772730bbe0669394b71d03f53",
+        "lineVerified": true
+      }
+    }
+  },
+  {
+    "id": "1583",
+    "title": "Duplicate SQL delimiter (`;`) in log",
+    "zh": "SQL 紀錄多出一個分號",
+    "category": "批次查詢",
+    "keywords": "execute SQL duplicate delimiter log",
+    "explanation": "舊版在每段查詢後附加分隔符。維護者調整批次組字，讓分隔符只出現在查詢之間。",
+    "revision": "56262e50a40a6681d076c5dbf67a829cda49e9ad",
+    "fix": "354e984b372e578cbfb587a8e0679d4b81225a28",
+    "path": "source/apphelpers.pas",
+    "line": 3033,
+    "method": "TQueryThread.Execute",
+    "patch": "@@ -3026,11 +3026,17 @@ procedure TQueryThread.Execute;\n       BatchStartOffset := FBatch[i].LeftOffset;\n       while i < FBatch.Count do begin\n         PacketSize := FBatch[i].RightOffset - BatchStartOffset + ((i-FBatchPosition) * 20);\n-        if (PacketSize >= MaxAllowedPacket) and (SQL <> '') then begin\n-          // TODO: Log('Limiting batch packet size to '+FormatByteNumber(Length(SQL))+' with '+FormatNumber(i-FUserQueryOffset)+' queries.', lcDebug);\n-          break;\n+        if not SQL.IsEmpty then begin\n+          if PacketSize >= MaxAllowedPacket then begin\n+            // TODO: Log('Limiting batch packet size to '+FormatByteNumber(Length(SQL))+' with '+FormatNumber(i-FUserQueryOffset)+' queries.', lcDebug);\n+            Break;\n+          end\n+          else begin\n+            // Don't append to the very last query. See issue #1583\n+            SQL := SQL + '; ';\n+          end;\n         end;\n-        SQL := SQL + FBatch[i].SQL + ';';\n+        SQL := SQL + FBatch[i].SQL;\n         Inc(i);\n       end;\n       FQueriesInPacket := i - FBatchPosition;",
+    "pas": 45,
+    "results": {
+      "tree": {
+        "title": {
+          "rank": 67,
+          "total": 421,
+          "top": [
+            {
+              "id": "C1077",
+              "name": "TMainForm.actSetDelimiterExecute",
+              "path": "source/main.pas",
+              "start": 5177,
+              "end": 5195,
+              "score": 39.70433,
+              "terms": [
+                "delimiter",
+                "sql"
+              ],
+              "snippet": "  ok := False;\n  while not ok do begin\n    newVal := delimiter;\n    if InputQuery(_('Set delimiter'), _('SQL statement delimiter (default is \";\"):'), newVal) then try\n      // Set new value\n      Delimiter := newVal;\n      ok := True;",
+              "first": 5183,
+              "focus": 5186,
+              "correct": false
+            },
+            {
+              "id": "C1078",
+              "name": "TMainForm.SetDelimiter",
+              "path": "source/main.pas",
+              "start": 5201,
+              "end": 5225,
+              "score": 29.46831,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "    ErrorDialog(Msg);\n  end else begin\n    FDelimiter := Value;\n    LogSQL(f_('Delimiter changed to %s', [FDelimiter]), lcInfo);\n    actSetDelimiter.Hint := actSetDelimiter.Caption + ' (' + _('current value:') + ' ' + FDelimiter + ')';\n  end;\nend;",
+              "first": 5219,
+              "focus": 5222,
+              "correct": false
+            },
+            {
+              "id": "C1087",
+              "name": "TMainForm.LogSQL",
+              "path": "source/main.pas",
+              "start": 5412,
+              "end": 5502,
+              "score": 24.55771,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.LogSQL(Msg: String; Category: TDBLogCategory=lcInfo; Connection: TDBConnection=nil);\nvar\n  snip, IsSQL: Boolean;\n  Len, i, MaxLineWidth: Integer;\n  Sess, OldSettingsPath: String;\n  LogIt: Boolean;\n  LogItem: TDBLogItem;",
+              "first": 5412,
+              "focus": 5412,
+              "correct": false
+            },
+            {
+              "id": "C1406",
+              "name": "TfrmPreferences.chkLogToFileClick",
+              "path": "source/preferences.pas",
+              "start": 877,
+              "end": 881,
+              "score": 22.48319,
+              "terms": [
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TfrmPreferences.chkLogToFileClick(Sender: TObject);\nbegin\n  editLogDir.Enabled := TCheckBox(Sender).Checked;\n  Modified(Sender);\nend;",
+              "first": 877,
+              "focus": 877,
+              "correct": false
+            },
+            {
+              "id": "C1169",
+              "name": "TMainForm.actLogHorizontalScrollbarExecute",
+              "path": "source/main.pas",
+              "start": 8574,
+              "end": 8581,
+              "score": 21.39096,
+              "terms": [
+                "log",
+                "sql"
+              ],
+              "snippet": "begin\n  // Toggle visibility of horizontal scrollbar\n  if TAction(Sender).Checked then\n    SynMemoSQLLog.ScrollBars := ssBoth\n  else\n    SynMemoSQLLog.ScrollBars := ssVertical;\nend;",
+              "first": 8575,
+              "focus": 8578,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 93,
+          "total": 520,
+          "top": [
+            {
+              "id": "C1077",
+              "name": "TMainForm.actSetDelimiterExecute",
+              "path": "source/main.pas",
+              "start": 5177,
+              "end": 5195,
+              "score": 56.92367,
+              "terms": [
+                "delimiter",
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actSetDelimiterExecute(Sender: TObject);\nvar\n  newVal: String;\n  ok: Boolean;\nbegin\n  // Use a while loop to redisplay the input dialog after setting an invalid value\n  ok := False;",
+              "first": 5177,
+              "focus": 5177,
+              "correct": false
+            },
+            {
+              "id": "C1169",
+              "name": "TMainForm.actLogHorizontalScrollbarExecute",
+              "path": "source/main.pas",
+              "start": 8574,
+              "end": 8581,
+              "score": 38.91245,
+              "terms": [
+                "execute",
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actLogHorizontalScrollbarExecute(Sender: TObject);\nbegin\n  // Toggle visibility of horizontal scrollbar\n  if TAction(Sender).Checked then\n    SynMemoSQLLog.ScrollBars := ssBoth\n  else\n    SynMemoSQLLog.ScrollBars := ssVertical;",
+              "first": 8574,
+              "focus": 8574,
+              "correct": false
+            },
+            {
+              "id": "C1081",
+              "name": "TMainForm.actDataInsertExecute",
+              "path": "source/main.pas",
+              "start": 5283,
+              "end": 5330,
+              "score": 33.46962,
+              "terms": [
+                "duplicate",
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actDataInsertExecute(Sender: TObject);\nvar\n  DupeNode, NewNode: PVirtualNode;\n  Grid: TVirtualStringTree;\n  Results: TDBQuery;\n  RowNum: Int64;\n  DupeNum: PInt64;",
+              "first": 5283,
+              "focus": 5283,
+              "correct": false
+            },
+            {
+              "id": "C1064",
+              "name": "TMainForm.actSaveSQLExecute",
+              "path": "source/main.pas",
+              "start": 4934,
+              "end": 4949,
+              "score": 30.19376,
+              "terms": [
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actSaveSQLExecute(Sender: TObject);\nvar\n  i: Integer;\nbegin\n  if QueryTabs.ActiveTab.MemoFilename <> '' then begin\n    QueryTabs.ActiveTab.SaveContents(QueryTabs.ActiveTab.MemoFilename, False);\n    for i:=0 to QueryTabs.Count-1 do begin",
+              "first": 4934,
+              "focus": 4934,
+              "correct": false
+            },
+            {
+              "id": "C1299",
+              "name": "TMainForm.actReformatSQLExecute",
+              "path": "source/main.pas",
+              "start": 12747,
+              "end": 12777,
+              "score": 29.63017,
+              "terms": [
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actReformatSQLExecute(Sender: TObject);\nvar\n  m: TCustomSynEdit;\n  CursorPosStart, CursorPosEnd: Integer;\n  NewSQL: String;\nbegin\n  // Reformat SQL query",
+              "first": 12747,
+              "focus": 12747,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C169",
+          "path": "source/apphelpers.pas",
+          "name": "TQueryThread.Execute",
+          "start": 2998,
+          "end": 3074,
+          "snippet": "          // TODO: Log('Limiting batch packet size to '+FormatByteNumber(Length(SQL))+' with '+FormatNumber(i-FUserQueryOffset)+' queries.', lcDebug);\n          break;\n        end;\n        SQL := SQL + FBatch[i].SQL + ';';\n        Inc(i);\n      end;\n      FQueriesInPacket := i - FBatchPosition;",
+          "first": 3030,
+          "focus": 3033
+        },
+        "count": 1774,
+        "snapshot": "1472e992528fed8fd3fb96526381d42e7f924b037cb049adb74ce81ca6e435d0",
+        "lineVerified": true
+      },
+      "builtin": {
+        "title": {
+          "rank": null,
+          "total": 386,
+          "top": [
+            {
+              "id": "C943",
+              "name": "TMainForm.actSetDelimiterExecute",
+              "path": "source/main.pas",
+              "start": 5177,
+              "end": 5195,
+              "score": 40.57017,
+              "terms": [
+                "delimiter",
+                "sql"
+              ],
+              "snippet": "  ok := False;\n  while not ok do begin\n    newVal := delimiter;\n    if InputQuery(_('Set delimiter'), _('SQL statement delimiter (default is \";\"):'), newVal) then try\n      // Set new value\n      Delimiter := newVal;\n      ok := True;",
+              "first": 5183,
+              "focus": 5186,
+              "correct": false
+            },
+            {
+              "id": "C944",
+              "name": "TMainForm.SetDelimiter",
+              "path": "source/main.pas",
+              "start": 5201,
+              "end": 5225,
+              "score": 30.13525,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "    ErrorDialog(Msg);\n  end else begin\n    FDelimiter := Value;\n    LogSQL(f_('Delimiter changed to %s', [FDelimiter]), lcInfo);\n    actSetDelimiter.Hint := actSetDelimiter.Caption + ' (' + _('current value:') + ' ' + FDelimiter + ')';\n  end;\nend;",
+              "first": 5219,
+              "focus": 5222,
+              "correct": false
+            },
+            {
+              "id": "C953",
+              "name": "TMainForm.LogSQL",
+              "path": "source/main.pas",
+              "start": 5412,
+              "end": 5502,
+              "score": 24.68154,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.LogSQL(Msg: String; Category: TDBLogCategory=lcInfo; Connection: TDBConnection=nil);\nvar\n  snip, IsSQL: Boolean;\n  Len, i, MaxLineWidth: Integer;\n  Sess, OldSettingsPath: String;\n  LogIt: Boolean;\n  LogItem: TDBLogItem;",
+              "first": 5412,
+              "focus": 5412,
+              "correct": false
+            },
+            {
+              "id": "C1261",
+              "name": "TfrmPreferences.chkLogToFileClick",
+              "path": "source/preferences.pas",
+              "start": 877,
+              "end": 881,
+              "score": 22.66157,
+              "terms": [
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TfrmPreferences.chkLogToFileClick(Sender: TObject);\nbegin\n  editLogDir.Enabled := TCheckBox(Sender).Checked;\n  Modified(Sender);\nend;",
+              "first": 877,
+              "focus": 877,
+              "correct": false
+            },
+            {
+              "id": "C1027",
+              "name": "TMainForm.actLogHorizontalScrollbarExecute",
+              "path": "source/main.pas",
+              "start": 8574,
+              "end": 8581,
+              "score": 21.58723,
+              "terms": [
+                "log",
+                "sql"
+              ],
+              "snippet": "begin\n  // Toggle visibility of horizontal scrollbar\n  if TAction(Sender).Checked then\n    SynMemoSQLLog.ScrollBars := ssBoth\n  else\n    SynMemoSQLLog.ScrollBars := ssVertical;\nend;",
+              "first": 8575,
+              "focus": 8578,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": null,
+          "total": 484,
+          "top": [
+            {
+              "id": "C943",
+              "name": "TMainForm.actSetDelimiterExecute",
+              "path": "source/main.pas",
+              "start": 5177,
+              "end": 5195,
+              "score": 57.51671,
+              "terms": [
+                "delimiter",
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actSetDelimiterExecute(Sender: TObject);\nvar\n  newVal: String;\n  ok: Boolean;\nbegin\n  // Use a while loop to redisplay the input dialog after setting an invalid value\n  ok := False;",
+              "first": 5177,
+              "focus": 5177,
+              "correct": false
+            },
+            {
+              "id": "C1027",
+              "name": "TMainForm.actLogHorizontalScrollbarExecute",
+              "path": "source/main.pas",
+              "start": 8574,
+              "end": 8581,
+              "score": 38.83114,
+              "terms": [
+                "execute",
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actLogHorizontalScrollbarExecute(Sender: TObject);\nbegin\n  // Toggle visibility of horizontal scrollbar\n  if TAction(Sender).Checked then\n    SynMemoSQLLog.ScrollBars := ssBoth\n  else\n    SynMemoSQLLog.ScrollBars := ssVertical;",
+              "first": 8574,
+              "focus": 8574,
+              "correct": false
+            },
+            {
+              "id": "C947",
+              "name": "TMainForm.actDataInsertExecute",
+              "path": "source/main.pas",
+              "start": 5283,
+              "end": 5330,
+              "score": 33.90846,
+              "terms": [
+                "duplicate",
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actDataInsertExecute(Sender: TObject);\nvar\n  DupeNode, NewNode: PVirtualNode;\n  Grid: TVirtualStringTree;\n  Results: TDBQuery;\n  RowNum: Int64;\n  DupeNum: PInt64;",
+              "first": 5283,
+              "focus": 5283,
+              "correct": false
+            },
+            {
+              "id": "C944",
+              "name": "TMainForm.SetDelimiter",
+              "path": "source/main.pas",
+              "start": 5201,
+              "end": 5225,
+              "score": 30.13525,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "    ErrorDialog(Msg);\n  end else begin\n    FDelimiter := Value;\n    LogSQL(f_('Delimiter changed to %s', [FDelimiter]), lcInfo);\n    actSetDelimiter.Hint := actSetDelimiter.Caption + ' (' + _('current value:') + ' ' + FDelimiter + ')';\n  end;\nend;",
+              "first": 5219,
+              "focus": 5222,
+              "correct": false
+            },
+            {
+              "id": "C930",
+              "name": "TMainForm.actSaveSQLExecute",
+              "path": "source/main.pas",
+              "start": 4934,
+              "end": 4949,
+              "score": 29.7578,
+              "terms": [
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actSaveSQLExecute(Sender: TObject);\nvar\n  i: Integer;\nbegin\n  if QueryTabs.ActiveTab.MemoFilename <> '' then begin\n    QueryTabs.ActiveTab.SaveContents(QueryTabs.ActiveTab.MemoFilename, False);\n    for i:=0 to QueryTabs.Count-1 do begin",
+              "first": 4934,
+              "focus": 4934,
+              "correct": false
+            }
+          ]
+        },
+        "target": null,
+        "count": 1606,
+        "snapshot": "43d3a211c7ea856c234c783585c7fd2a3af3c3904ddefe92e91baefcc8ca8ab7",
+        "lineVerified": false
+      },
+      "ast": {
+        "title": {
+          "rank": 67,
+          "total": 422,
+          "top": [
+            {
+              "id": "C1077",
+              "name": "TMainForm.actSetDelimiterExecute",
+              "path": "source/main.pas",
+              "start": 5177,
+              "end": 5195,
+              "score": 39.70684,
+              "terms": [
+                "delimiter",
+                "sql"
+              ],
+              "snippet": "  ok := False;\n  while not ok do begin\n    newVal := delimiter;\n    if InputQuery(_('Set delimiter'), _('SQL statement delimiter (default is \";\"):'), newVal) then try\n      // Set new value\n      Delimiter := newVal;\n      ok := True;",
+              "first": 5183,
+              "focus": 5186,
+              "correct": false
+            },
+            {
+              "id": "C1078",
+              "name": "TMainForm.SetDelimiter",
+              "path": "source/main.pas",
+              "start": 5201,
+              "end": 5225,
+              "score": 29.47361,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "    ErrorDialog(Msg);\n  end else begin\n    FDelimiter := Value;\n    LogSQL(f_('Delimiter changed to %s', [FDelimiter]), lcInfo);\n    actSetDelimiter.Hint := actSetDelimiter.Caption + ' (' + _('current value:') + ' ' + FDelimiter + ')';\n  end;\nend;",
+              "first": 5219,
+              "focus": 5222,
+              "correct": false
+            },
+            {
+              "id": "C1087",
+              "name": "TMainForm.LogSQL",
+              "path": "source/main.pas",
+              "start": 5412,
+              "end": 5502,
+              "score": 24.55537,
+              "terms": [
+                "delimiter",
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.LogSQL(Msg: String; Category: TDBLogCategory=lcInfo; Connection: TDBConnection=nil);\nvar\n  snip, IsSQL: Boolean;\n  Len, i, MaxLineWidth: Integer;\n  Sess, OldSettingsPath: String;\n  LogIt: Boolean;\n  LogItem: TDBLogItem;",
+              "first": 5412,
+              "focus": 5412,
+              "correct": false
+            },
+            {
+              "id": "C1408",
+              "name": "TfrmPreferences.chkLogToFileClick",
+              "path": "source/preferences.pas",
+              "start": 877,
+              "end": 881,
+              "score": 22.4877,
+              "terms": [
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TfrmPreferences.chkLogToFileClick(Sender: TObject);\nbegin\n  editLogDir.Enabled := TCheckBox(Sender).Checked;\n  Modified(Sender);\nend;",
+              "first": 877,
+              "focus": 877,
+              "correct": false
+            },
+            {
+              "id": "C1170",
+              "name": "TMainForm.actLogHorizontalScrollbarExecute",
+              "path": "source/main.pas",
+              "start": 8574,
+              "end": 8581,
+              "score": 21.39689,
+              "terms": [
+                "log",
+                "sql"
+              ],
+              "snippet": "begin\n  // Toggle visibility of horizontal scrollbar\n  if TAction(Sender).Checked then\n    SynMemoSQLLog.ScrollBars := ssBoth\n  else\n    SynMemoSQLLog.ScrollBars := ssVertical;\nend;",
+              "first": 8575,
+              "focus": 8578,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 93,
+          "total": 521,
+          "top": [
+            {
+              "id": "C1077",
+              "name": "TMainForm.actSetDelimiterExecute",
+              "path": "source/main.pas",
+              "start": 5177,
+              "end": 5195,
+              "score": 56.93437,
+              "terms": [
+                "delimiter",
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actSetDelimiterExecute(Sender: TObject);\nvar\n  newVal: String;\n  ok: Boolean;\nbegin\n  // Use a while loop to redisplay the input dialog after setting an invalid value\n  ok := False;",
+              "first": 5177,
+              "focus": 5177,
+              "correct": false
+            },
+            {
+              "id": "C1170",
+              "name": "TMainForm.actLogHorizontalScrollbarExecute",
+              "path": "source/main.pas",
+              "start": 8574,
+              "end": 8581,
+              "score": 38.92671,
+              "terms": [
+                "execute",
+                "log",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actLogHorizontalScrollbarExecute(Sender: TObject);\nbegin\n  // Toggle visibility of horizontal scrollbar\n  if TAction(Sender).Checked then\n    SynMemoSQLLog.ScrollBars := ssBoth\n  else\n    SynMemoSQLLog.ScrollBars := ssVertical;",
+              "first": 8574,
+              "focus": 8574,
+              "correct": false
+            },
+            {
+              "id": "C1081",
+              "name": "TMainForm.actDataInsertExecute",
+              "path": "source/main.pas",
+              "start": 5283,
+              "end": 5330,
+              "score": 33.4803,
+              "terms": [
+                "duplicate",
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actDataInsertExecute(Sender: TObject);\nvar\n  DupeNode, NewNode: PVirtualNode;\n  Grid: TVirtualStringTree;\n  Results: TDBQuery;\n  RowNum: Int64;\n  DupeNum: PInt64;",
+              "first": 5283,
+              "focus": 5283,
+              "correct": false
+            },
+            {
+              "id": "C1064",
+              "name": "TMainForm.actSaveSQLExecute",
+              "path": "source/main.pas",
+              "start": 4934,
+              "end": 4949,
+              "score": 30.18942,
+              "terms": [
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actSaveSQLExecute(Sender: TObject);\nvar\n  i: Integer;\nbegin\n  if QueryTabs.ActiveTab.MemoFilename <> '' then begin\n    QueryTabs.ActiveTab.SaveContents(QueryTabs.ActiveTab.MemoFilename, False);\n    for i:=0 to QueryTabs.Count-1 do begin",
+              "first": 4934,
+              "focus": 4934,
+              "correct": false
+            },
+            {
+              "id": "C1300",
+              "name": "TMainForm.actReformatSQLExecute",
+              "path": "source/main.pas",
+              "start": 12747,
+              "end": 12777,
+              "score": 29.62452,
+              "terms": [
+                "execute",
+                "sql"
+              ],
+              "snippet": "procedure TMainForm.actReformatSQLExecute(Sender: TObject);\nvar\n  m: TCustomSynEdit;\n  CursorPosStart, CursorPosEnd: Integer;\n  NewSQL: String;\nbegin\n  // Reformat SQL query",
+              "first": 12747,
+              "focus": 12747,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C169",
+          "path": "source/apphelpers.pas",
+          "name": "TQueryThread.Execute",
+          "start": 2998,
+          "end": 3074,
+          "snippet": "          // TODO: Log('Limiting batch packet size to '+FormatByteNumber(Length(SQL))+' with '+FormatNumber(i-FUserQueryOffset)+' queries.', lcDebug);\n          break;\n        end;\n        SQL := SQL + FBatch[i].SQL + ';';\n        Inc(i);\n      end;\n      FQueriesInPacket := i - FBatchPosition;",
+          "first": 3030,
+          "focus": 3033
+        },
+        "count": 1776,
+        "snapshot": "d2835add01cb116ff565ffef9e65c0fefe083fb4f1ca66b6f450cce6db0421ba",
+        "lineVerified": true
+      }
+    }
+  },
+  {
+    "id": "1673",
+    "title": "Text Editor truncates text",
+    "zh": "雙擊欄位後只顯示截斷的文字",
+    "category": "欄位顯示",
+    "keywords": "PostgreSQL double click text field editor preview truncated",
+    "explanation": "原始程式依字元數與預覽上限的比較來判斷資料完整性。修復更改比較運算子。",
+    "revision": "3623d691f13406a2992c6b2355a872c366014c43",
+    "fix": "3565f8cce337a4473c8af1058a49fb1e4d447ea4",
+    "path": "source/dbconnection.pas",
+    "line": 9384,
+    "method": "TDBQuery.HasFullData",
+    "patch": "@@ -9381,7 +9381,7 @@ function TDBQuery.HasFullData: Boolean;\n             Break;\n           P := CharNextW(P);\n         end;\n-        Result := NumChars <> GRIDMAXDATA;\n+        Result := NumChars > GRIDMAXDATA;\n       end;\n     end;\n   end;",
+    "pas": 47,
+    "results": {
+      "tree": {
+        "title": {
+          "rank": null,
+          "total": 761,
+          "top": [
+            {
+              "id": "C527",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2971,
+              "end": 3131,
+              "score": 16.62837,
+              "terms": [
+                "text",
+                "truncate"
+              ],
+              "snippet": "    Dialog := TfrmLogin.Create(Self);\n    Dialog.Caption := APPNAME + ' - ' + FParameters.SessionName;\n    Dialog.lblPrompt.Caption := f_('Login to %s:', [FParameters.Hostname]);\n    Dialog.editUsername.Text := FParameters.Username;\n    Dialog.editPassword.Text := FParameters.Password;\n    Dialog.ShowModal;\n    FParameters.Username := Dialog.editUsername.Text;",
+              "first": 2978,
+              "focus": 2981,
+              "correct": false
+            },
+            {
+              "id": "C339",
+              "name": "TfrmBinEditor.memoTextChange",
+              "path": "source/bineditor.pas",
+              "start": 200,
+              "end": 206,
+              "score": 16.00213,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmBinEditor.memoTextChange(Sender: TObject);\nbegin\n  lblTextLength.Caption := FormatNumber(Length(memoText.Text) / 2) + ' bytes.';\n  if memoText.MaxLength > 0 then\n    lblTextLength.Caption := lblTextLength.Caption + ' (Max: '+FormatNumber(memoText.MaxLength / 2)+')';\n  Modified := True;\nend;",
+              "first": 200,
+              "focus": 200,
+              "correct": false
+            },
+            {
+              "id": "C1797",
+              "name": "TfrmTextEditor.MemoTextClick",
+              "path": "source/texteditor.pas",
+              "start": 342,
+              "end": 346,
+              "score": 15.87166,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTextEditor.MemoTextClick(Sender: TObject);\nbegin\n  TimerMemoChange.Enabled := False;\n  TimerMemoChange.Enabled := True;\nend;",
+              "first": 342,
+              "focus": 342,
+              "correct": false
+            },
+            {
+              "id": "C1695",
+              "name": "TfrmTableEditor.listCheckConstraintsGetText",
+              "path": "source/table_editor.pas",
+              "start": 1983,
+              "end": 1995,
+              "score": 15.84895,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTableEditor.listCheckConstraintsGetText(Sender: TBaseVirtualTree;\n  Node: PVirtualNode; Column: TColumnIndex; TextType: TVSTTextType;\n  var CellText: string);\nvar\n  CheckConstraint: TCheckConstraint;\nbegin\n  // Return cell text in list",
+              "first": 1983,
+              "focus": 1983,
+              "correct": false
+            },
+            {
+              "id": "C1806",
+              "name": "TfrmTextEditor.MemoTextChange",
+              "path": "source/texteditor.pas",
+              "start": 523,
+              "end": 528,
+              "score": 15.8438,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTextEditor.MemoTextChange(Sender: TObject);\nbegin\n  Modified := True;\n  TimerMemoChange.Enabled := False;\n  TimerMemoChange.Enabled := True;\nend;",
+              "first": 523,
+              "focus": 523,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 768,
+          "total": 1101,
+          "top": [
+            {
+              "id": "C1268",
+              "name": "TMainForm.menuDoubleClickInsertsNodeTextClick",
+              "path": "source/main.pas",
+              "start": 8337,
+              "end": 8346,
+              "score": 56.49466,
+              "terms": [
+                "click",
+                "double",
+                "text"
+              ],
+              "snippet": "procedure TMainForm.menuDoubleClickInsertsNodeTextClick(Sender: TObject);\nvar\n  Item: TMenuItem;\nbegin\n  // Activate doubleclick node feature\n  Item := Sender as TMenuItem;\n  Item.Checked := not Item.Checked;",
+              "first": 8337,
+              "focus": 8337,
+              "correct": false
+            },
+            {
+              "id": "C1529",
+              "name": "TfrmPreferences.chkThemePreviewClick",
+              "path": "source/preferences.pas",
+              "start": 1094,
+              "end": 1106,
+              "score": 50.29468,
+              "terms": [
+                "click",
+                "preview",
+                "text"
+              ],
+              "snippet": "procedure TfrmPreferences.chkThemePreviewClick(Sender: TObject);\nbegin\n  // Show or hide theme preview window\n  if chkThemePreview.Checked then begin\n    FThemePreview := TfrmThemePreview.Create(chkThemePreview);\n    FThemePreview.PopupMode := pmExplicit;\n    FThemePreview.PopupParent := Self;",
+              "first": 1094,
+              "focus": 1094,
+              "correct": false
+            },
+            {
+              "id": "C1138",
+              "name": "TMainForm.actDataPreviewExecute",
+              "path": "source/main.pas",
+              "start": 3608,
+              "end": 3619,
+              "score": 40.29627,
+              "terms": [
+                "click",
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.actDataPreviewExecute(Sender: TObject);\nvar\n  MakeVisible: Boolean;\nbegin\n  // Show or hide preview area\n  actDataPreview.Checked := not actDataPreview.Checked;\n  MakeVisible := actDataPreview.Checked;",
+              "first": 3608,
+              "focus": 3608,
+              "correct": false
+            },
+            {
+              "id": "C1141",
+              "name": "TMainForm.spltPreviewMoved",
+              "path": "source/main.pas",
+              "start": 3707,
+              "end": 3723,
+              "score": 36.16602,
+              "terms": [
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.spltPreviewMoved(Sender: TObject);\nvar\n  rx: TRegExpr;\n  ZoomFactorW, ZoomFactorH: Integer;\nbegin\n  // Do not overscale image so it's never zoomed to more than 100%\n  if (imgPreview.Picture.Graphic = nil) or (imgPreview.Picture.Graphic.Empty) then",
+              "first": 3707,
+              "focus": 3707,
+              "correct": false
+            },
+            {
+              "id": "C1137",
+              "name": "TMainForm.actDataPreviewUpdate",
+              "path": "source/main.pas",
+              "start": 3596,
+              "end": 3605,
+              "score": 32.96674,
+              "terms": [
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.actDataPreviewUpdate(Sender: TObject);\nvar\n  Grid: TVirtualStringTree;\nbegin\n  // Enable or disable ImageView action\n  Grid := ActiveGrid;\n  (Sender as TAction).Enabled := (Grid <> nil)",
+              "first": 3596,
+              "focus": 3596,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C767",
+          "path": "source/dbconnection.pas",
+          "name": "TDBQuery.HasFullData",
+          "start": 9349,
+          "end": 9388,
+          "snippet": "            Break;\n          P := CharNextW(P);\n        end;\n        Result := NumChars <> GRIDMAXDATA;\n      end;\n    end;\n  end;",
+          "first": 9381,
+          "focus": 9384
+        },
+        "count": 1889,
+        "snapshot": "7e5aef3e7ef23bb6d9517cf2a5461290e9a816691db382ce9bd7863bfa1c919b",
+        "lineVerified": true
+      },
+      "builtin": {
+        "title": {
+          "rank": null,
+          "total": 705,
+          "top": [
+            {
+              "id": "C421",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2971,
+              "end": 3131,
+              "score": 17.26955,
+              "terms": [
+                "text",
+                "truncate"
+              ],
+              "snippet": "    Dialog := TfrmLogin.Create(Self);\n    Dialog.Caption := APPNAME + ' - ' + FParameters.SessionName;\n    Dialog.lblPrompt.Caption := f_('Login to %s:', [FParameters.Hostname]);\n    Dialog.editUsername.Text := FParameters.Username;\n    Dialog.editPassword.Text := FParameters.Password;\n    Dialog.ShowModal;\n    FParameters.Username := Dialog.editUsername.Text;",
+              "first": 2978,
+              "focus": 2981,
+              "correct": false
+            },
+            {
+              "id": "C240",
+              "name": "TfrmBinEditor.memoTextChange",
+              "path": "source/bineditor.pas",
+              "start": 200,
+              "end": 206,
+              "score": 15.74264,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmBinEditor.memoTextChange(Sender: TObject);\nbegin\n  lblTextLength.Caption := FormatNumber(Length(memoText.Text) / 2) + ' bytes.';\n  if memoText.MaxLength > 0 then\n    lblTextLength.Caption := lblTextLength.Caption + ' (Max: '+FormatNumber(memoText.MaxLength / 2)+')';\n  Modified := True;\nend;",
+              "first": 200,
+              "focus": 200,
+              "correct": false
+            },
+            {
+              "id": "C1633",
+              "name": "TfrmTextEditor.MemoTextClick",
+              "path": "source/texteditor.pas",
+              "start": 342,
+              "end": 346,
+              "score": 15.60242,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTextEditor.MemoTextClick(Sender: TObject);\nbegin\n  TimerMemoChange.Enabled := False;\n  TimerMemoChange.Enabled := True;\nend;",
+              "first": 342,
+              "focus": 342,
+              "correct": false
+            },
+            {
+              "id": "C1541",
+              "name": "TfrmTableEditor.listCheckConstraintsGetText",
+              "path": "source/table_editor.pas",
+              "start": 1983,
+              "end": 1995,
+              "score": 15.59403,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTableEditor.listCheckConstraintsGetText(Sender: TBaseVirtualTree;\n  Node: PVirtualNode; Column: TColumnIndex; TextType: TVSTTextType;\n  var CellText: string);\nvar\n  CheckConstraint: TCheckConstraint;\nbegin\n  // Return cell text in list",
+              "first": 1983,
+              "focus": 1983,
+              "correct": false
+            },
+            {
+              "id": "C1642",
+              "name": "TfrmTextEditor.MemoTextChange",
+              "path": "source/texteditor.pas",
+              "start": 523,
+              "end": 528,
+              "score": 15.57535,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTextEditor.MemoTextChange(Sender: TObject);\nbegin\n  Modified := True;\n  TimerMemoChange.Enabled := False;\n  TimerMemoChange.Enabled := True;\nend;",
+              "first": 523,
+              "focus": 523,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 719,
+          "total": 1028,
+          "top": [
+            {
+              "id": "C1124",
+              "name": "TMainForm.menuDoubleClickInsertsNodeTextClick",
+              "path": "source/main.pas",
+              "start": 8337,
+              "end": 8346,
+              "score": 57.19915,
+              "terms": [
+                "click",
+                "double",
+                "text"
+              ],
+              "snippet": "procedure TMainForm.menuDoubleClickInsertsNodeTextClick(Sender: TObject);\nvar\n  Item: TMenuItem;\nbegin\n  // Activate doubleclick node feature\n  Item := Sender as TMenuItem;\n  Item.Checked := not Item.Checked;",
+              "first": 8337,
+              "focus": 8337,
+              "correct": false
+            },
+            {
+              "id": "C1384",
+              "name": "TfrmPreferences.chkThemePreviewClick",
+              "path": "source/preferences.pas",
+              "start": 1094,
+              "end": 1106,
+              "score": 49.13325,
+              "terms": [
+                "click",
+                "preview",
+                "text"
+              ],
+              "snippet": "procedure TfrmPreferences.chkThemePreviewClick(Sender: TObject);\nbegin\n  // Show or hide theme preview window\n  if chkThemePreview.Checked then begin\n    FThemePreview := TfrmThemePreview.Create(chkThemePreview);\n    FThemePreview.PopupMode := pmExplicit;\n    FThemePreview.PopupParent := Self;",
+              "first": 1094,
+              "focus": 1094,
+              "correct": false
+            },
+            {
+              "id": "C1004",
+              "name": "TMainForm.actDataPreviewExecute",
+              "path": "source/main.pas",
+              "start": 3608,
+              "end": 3619,
+              "score": 39.40603,
+              "terms": [
+                "click",
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.actDataPreviewExecute(Sender: TObject);\nvar\n  MakeVisible: Boolean;\nbegin\n  // Show or hide preview area\n  actDataPreview.Checked := not actDataPreview.Checked;\n  MakeVisible := actDataPreview.Checked;",
+              "first": 3608,
+              "focus": 3608,
+              "correct": false
+            },
+            {
+              "id": "C1007",
+              "name": "TMainForm.spltPreviewMoved",
+              "path": "source/main.pas",
+              "start": 3707,
+              "end": 3723,
+              "score": 35.4139,
+              "terms": [
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.spltPreviewMoved(Sender: TObject);\nvar\n  rx: TRegExpr;\n  ZoomFactorW, ZoomFactorH: Integer;\nbegin\n  // Do not overscale image so it's never zoomed to more than 100%\n  if (imgPreview.Picture.Graphic = nil) or (imgPreview.Picture.Graphic.Empty) then",
+              "first": 3707,
+              "focus": 3707,
+              "correct": false
+            },
+            {
+              "id": "C1003",
+              "name": "TMainForm.actDataPreviewUpdate",
+              "path": "source/main.pas",
+              "start": 3596,
+              "end": 3605,
+              "score": 32.28115,
+              "terms": [
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.actDataPreviewUpdate(Sender: TObject);\nvar\n  Grid: TVirtualStringTree;\nbegin\n  // Enable or disable ImageView action\n  Grid := ActiveGrid;\n  (Sender as TAction).Enabled := (Grid <> nil)",
+              "first": 3596,
+              "focus": 3596,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C656",
+          "path": "source/dbconnection.pas",
+          "name": "TDBQuery.HasFullData",
+          "start": 9349,
+          "end": 9388,
+          "snippet": "            Break;\n          P := CharNextW(P);\n        end;\n        Result := NumChars <> GRIDMAXDATA;\n      end;\n    end;\n  end;",
+          "first": 9381,
+          "focus": 9384
+        },
+        "count": 1721,
+        "snapshot": "8b7d351e3d89ee6b28070a56b60cb2ce00d801d9313fb3aea5b1c98b23aa0a2e",
+        "lineVerified": true
+      },
+      "ast": {
+        "title": {
+          "rank": null,
+          "total": 763,
+          "top": [
+            {
+              "id": "C527",
+              "name": "TDBConnection.DoBeforeConnect",
+              "path": "source/dbconnection.pas",
+              "start": 2971,
+              "end": 3131,
+              "score": 16.62942,
+              "terms": [
+                "text",
+                "truncate"
+              ],
+              "snippet": "    Dialog := TfrmLogin.Create(Self);\n    Dialog.Caption := APPNAME + ' - ' + FParameters.SessionName;\n    Dialog.lblPrompt.Caption := f_('Login to %s:', [FParameters.Hostname]);\n    Dialog.editUsername.Text := FParameters.Username;\n    Dialog.editPassword.Text := FParameters.Password;\n    Dialog.ShowModal;\n    FParameters.Username := Dialog.editUsername.Text;",
+              "first": 2978,
+              "focus": 2981,
+              "correct": false
+            },
+            {
+              "id": "C339",
+              "name": "TfrmBinEditor.memoTextChange",
+              "path": "source/bineditor.pas",
+              "start": 200,
+              "end": 206,
+              "score": 15.97593,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmBinEditor.memoTextChange(Sender: TObject);\nbegin\n  lblTextLength.Caption := FormatNumber(Length(memoText.Text) / 2) + ' bytes.';\n  if memoText.MaxLength > 0 then\n    lblTextLength.Caption := lblTextLength.Caption + ' (Max: '+FormatNumber(memoText.MaxLength / 2)+')';\n  Modified := True;\nend;",
+              "first": 200,
+              "focus": 200,
+              "correct": false
+            },
+            {
+              "id": "C1799",
+              "name": "TfrmTextEditor.MemoTextClick",
+              "path": "source/texteditor.pas",
+              "start": 342,
+              "end": 346,
+              "score": 15.84593,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTextEditor.MemoTextClick(Sender: TObject);\nbegin\n  TimerMemoChange.Enabled := False;\n  TimerMemoChange.Enabled := True;\nend;",
+              "first": 342,
+              "focus": 342,
+              "correct": false
+            },
+            {
+              "id": "C1697",
+              "name": "TfrmTableEditor.listCheckConstraintsGetText",
+              "path": "source/table_editor.pas",
+              "start": 1983,
+              "end": 1995,
+              "score": 15.82295,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTableEditor.listCheckConstraintsGetText(Sender: TBaseVirtualTree;\n  Node: PVirtualNode; Column: TColumnIndex; TextType: TVSTTextType;\n  var CellText: string);\nvar\n  CheckConstraint: TCheckConstraint;\nbegin\n  // Return cell text in list",
+              "first": 1983,
+              "focus": 1983,
+              "correct": false
+            },
+            {
+              "id": "C1808",
+              "name": "TfrmTextEditor.MemoTextChange",
+              "path": "source/texteditor.pas",
+              "start": 523,
+              "end": 528,
+              "score": 15.8181,
+              "terms": [
+                "editor",
+                "text"
+              ],
+              "snippet": "procedure TfrmTextEditor.MemoTextChange(Sender: TObject);\nbegin\n  Modified := True;\n  TimerMemoChange.Enabled := False;\n  TimerMemoChange.Enabled := True;\nend;",
+              "first": 523,
+              "focus": 523,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 769,
+          "total": 1103,
+          "top": [
+            {
+              "id": "C1269",
+              "name": "TMainForm.menuDoubleClickInsertsNodeTextClick",
+              "path": "source/main.pas",
+              "start": 8337,
+              "end": 8346,
+              "score": 56.49206,
+              "terms": [
+                "click",
+                "double",
+                "text"
+              ],
+              "snippet": "procedure TMainForm.menuDoubleClickInsertsNodeTextClick(Sender: TObject);\nvar\n  Item: TMenuItem;\nbegin\n  // Activate doubleclick node feature\n  Item := Sender as TMenuItem;\n  Item.Checked := not Item.Checked;",
+              "first": 8337,
+              "focus": 8337,
+              "correct": false
+            },
+            {
+              "id": "C1531",
+              "name": "TfrmPreferences.chkThemePreviewClick",
+              "path": "source/preferences.pas",
+              "start": 1094,
+              "end": 1106,
+              "score": 50.30771,
+              "terms": [
+                "click",
+                "preview",
+                "text"
+              ],
+              "snippet": "procedure TfrmPreferences.chkThemePreviewClick(Sender: TObject);\nbegin\n  // Show or hide theme preview window\n  if chkThemePreview.Checked then begin\n    FThemePreview := TfrmThemePreview.Create(chkThemePreview);\n    FThemePreview.PopupMode := pmExplicit;\n    FThemePreview.PopupParent := Self;",
+              "first": 1094,
+              "focus": 1094,
+              "correct": false
+            },
+            {
+              "id": "C1138",
+              "name": "TMainForm.actDataPreviewExecute",
+              "path": "source/main.pas",
+              "start": 3608,
+              "end": 3619,
+              "score": 40.30742,
+              "terms": [
+                "click",
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.actDataPreviewExecute(Sender: TObject);\nvar\n  MakeVisible: Boolean;\nbegin\n  // Show or hide preview area\n  actDataPreview.Checked := not actDataPreview.Checked;\n  MakeVisible := actDataPreview.Checked;",
+              "first": 3608,
+              "focus": 3608,
+              "correct": false
+            },
+            {
+              "id": "C1141",
+              "name": "TMainForm.spltPreviewMoved",
+              "path": "source/main.pas",
+              "start": 3707,
+              "end": 3723,
+              "score": 36.17456,
+              "terms": [
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.spltPreviewMoved(Sender: TObject);\nvar\n  rx: TRegExpr;\n  ZoomFactorW, ZoomFactorH: Integer;\nbegin\n  // Do not overscale image so it's never zoomed to more than 100%\n  if (imgPreview.Picture.Graphic = nil) or (imgPreview.Picture.Graphic.Empty) then",
+              "first": 3707,
+              "focus": 3707,
+              "correct": false
+            },
+            {
+              "id": "C1137",
+              "name": "TMainForm.actDataPreviewUpdate",
+              "path": "source/main.pas",
+              "start": 3596,
+              "end": 3605,
+              "score": 32.97453,
+              "terms": [
+                "preview"
+              ],
+              "snippet": "procedure TMainForm.actDataPreviewUpdate(Sender: TObject);\nvar\n  Grid: TVirtualStringTree;\nbegin\n  // Enable or disable ImageView action\n  Grid := ActiveGrid;\n  (Sender as TAction).Enabled := (Grid <> nil)",
+              "first": 3596,
+              "focus": 3596,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C767",
+          "path": "source/dbconnection.pas",
+          "name": "TDBQuery.HasFullData",
+          "start": 9349,
+          "end": 9388,
+          "snippet": "            Break;\n          P := CharNextW(P);\n        end;\n        Result := NumChars <> GRIDMAXDATA;\n      end;\n    end;\n  end;",
+          "first": 9381,
+          "focus": 9384
+        },
+        "count": 1891,
+        "snapshot": "fc407d5fcd401f2bb60c3df39aa5abe67cca7000538dd91df50a4e115607ac38",
+        "lineVerified": true
+      }
+    }
+  },
+  {
+    "id": "1753",
+    "title": "autocomplete seems to parse content of comments",
+    "zh": "註解中的別名干擾自動完成",
+    "category": "編輯器",
+    "keywords": "SQL editor autocomplete comment alias table",
+    "explanation": "原始程式使用含註解的 SQL。修復後以不含註解的查詢文字判斷資料表別名。",
+    "revision": "c509a54b03904cae92979c690f359f42c79b4eb3",
+    "fix": "a34b89d37a8f87a923c49388a1ea5c7c5db83670",
+    "path": "source/main.pas",
+    "line": 6806,
+    "method": "TMainForm.SynCompletionProposalExecute",
+    "patch": "@@ -6670,7 +6670,7 @@ procedure TMainForm.SynCompletionProposalExecute(Kind: SynCompletionType;\n   i, j, ImageIndex, ColumnsInList: Integer;\n   Results: TDBQuery;\n   DBObjects: TDBObjectList;\n-  sql, TableClauses, TableName, LeftPart, Token1, Token2, Token3, Token, Ident: String;\n+  CurrentQuery, TableClauses, TableName, LeftPart, Token1, Token2, Token3, Token, Ident: String;\n   Tables: TStringList;\n   rx: TRegExpr;\n   Start, TokenTypeInt: Integer;\n@@ -6796,15 +6796,15 @@ procedure TMainForm.SynCompletionProposalExecute(Kind: SynCompletionType;\n     // 1. find currently edited sql query around the cursor position in synmemo\n     if Editor = SynMemoFilter then begin\n       // Make sure the below regexp can find structure\n-      sql := 'SELECT * FROM '+ActiveDbObj.QuotedName+' WHERE ' + Editor.Text;\n+      CurrentQuery := 'SELECT * FROM '+ActiveDbObj.QuotedName+' WHERE ' + Editor.Text;\n     end else begin\n       // In a query tab\n       Queries := TSQLBatch.Create;\n       Queries.SQL := Editor.Text;\n       for Query in Queries do begin\n         if (Query.LeftOffset <= Editor.SelStart) and (Editor.SelStart < Query.RightOffset) then begin\n-          sql := Query.SQL;\n-          break;\n+          CurrentQuery := Query.SQLWithoutComments;\n+          Break;\n         end;\n       end;\n       Queries.Free;\n@@ -6814,7 +6814,7 @@ procedure TMainForm.SynCompletionProposalExecute(Kind: SynCompletionType;\n     rx.ModifierG := True;\n     rx.ModifierI := True;\n     rx.Expression := '\\b(FROM|INTO|UPDATE)\\s+(IGNORE\\s+)?(.+)(WHERE|HAVING|ORDER|GROUP)?';\n-    if rx.Exec(sql) then begin\n+    if rx.Exec(CurrentQuery) then begin\n       TableClauses := rx.Match[3];\n       // Ensure tables in JOIN clause(s) are splitted by comma\n       TableClauses := StringReplace(TableClauses, 'JOIN', ',', [rfReplaceAll, rfIgnoreCase]);",
+    "pas": 47,
+    "results": {
+      "tree": {
+        "title": {
+          "rank": 140,
+          "total": 162,
+          "top": [
+            {
+              "id": "C66",
+              "name": "TXmlVerySimple.ParseComment",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 585,
+              "end": 591,
+              "score": 35.2177,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TXmlVerySimple.ParseComment(Reader: TXmlStreamReader; var Parent: TXmlNode);\nvar\n  Node: TXmlNode;\nbegin\n  Node := Parent.ChildNodes.Add(ntComment);\n  Node.Text := Reader.ReadText('-->', [etoDeleteStopChar, etoStopString]);\nend;",
+              "first": 585,
+              "focus": 585,
+              "correct": false
+            },
+            {
+              "id": "C1068",
+              "name": "Tloaddataform.grpParseMethodClick",
+              "path": "source/loaddata.pas",
+              "start": 180,
+              "end": 216,
+              "score": 28.92543,
+              "terms": [
+                "parse"
+              ],
+              "snippet": "procedure Tloaddataform.grpParseMethodClick(Sender: TObject);\nvar\n  ServerWillParse: Boolean;\n  FileCharset: String;\n  v, i: Integer;\nbegin\n  ServerWillParse := grpParseMethod.ItemIndex = 0;",
+              "first": 180,
+              "focus": 180,
+              "correct": false
+            },
+            {
+              "id": "C1471",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14226,
+              "end": 14264,
+              "score": 26.0002,
+              "terms": [
+                "comment"
+              ],
+              "snippet": "procedure TMainForm.actToggleCommentExecute(Sender: TObject);\nvar\n  Editor: TSynMemo;\n  rx: TRegExpr;\n  Sel: TStringList;\n  i: Integer;\n  IsComment: Boolean;",
+              "first": 14226,
+              "focus": 14226,
+              "correct": false
+            },
+            {
+              "id": "C62",
+              "name": "TXmlVerySimple.Parse",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 472,
+              "end": 513,
+              "score": 24.49539,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "    FirstChar := Reader.FirstChar;\n    if FirstChar = '!' then\n      if Reader.IsUppercaseText('!--') then  // check for a comment node\n        ParseComment(Reader, Parent)\n      else\n      if Reader.IsUppercaseText('!DOCTYPE') then // check for a doctype node\n        ParseDocType(Reader, Parent)",
+              "first": 490,
+              "focus": 493,
+              "correct": false
+            },
+            {
+              "id": "C697",
+              "name": "TDBConnection.ParseRoutineStructure",
+              "path": "source/dbconnection.pas",
+              "start": 7590,
+              "end": 7696,
+              "score": 21.44674,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TDBConnection.ParseRoutineStructure(Obj: TDBObject; Parameters: TRoutineParamList);\nvar\n  CreateCode, Params, Body, Match: String;\n  ParenthesesCount: Integer;\n  rx: TRegExpr;\n  i: Integer;\n  Param: TRoutineParam;",
+              "first": 7590,
+              "focus": 7590,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 86,
+          "total": 922,
+          "top": [
+            {
+              "id": "C66",
+              "name": "TXmlVerySimple.ParseComment",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 585,
+              "end": 591,
+              "score": 35.2177,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TXmlVerySimple.ParseComment(Reader: TXmlStreamReader; var Parent: TXmlNode);\nvar\n  Node: TXmlNode;\nbegin\n  Node := Parent.ChildNodes.Add(ntComment);\n  Node.Text := Reader.ReadText('-->', [etoDeleteStopChar, etoStopString]);\nend;",
+              "first": 585,
+              "focus": 585,
+              "correct": false
+            },
+            {
+              "id": "C1471",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14226,
+              "end": 14264,
+              "score": 31.07138,
+              "terms": [
+                "comment",
+                "editor",
+                "sql"
+              ],
+              "snippet": "  i: Integer;\n  IsComment: Boolean;\nbegin\n  // Un/comment selected SQL\n  Editor := ActiveSynMemo(False);\n  Editor.UndoList.AddGroupBreak;\n  rx := TRegExpr.Create;",
+              "first": 14231,
+              "focus": 14234,
+              "correct": false
+            },
+            {
+              "id": "C1068",
+              "name": "Tloaddataform.grpParseMethodClick",
+              "path": "source/loaddata.pas",
+              "start": 180,
+              "end": 216,
+              "score": 28.92543,
+              "terms": [
+                "parse"
+              ],
+              "snippet": "procedure Tloaddataform.grpParseMethodClick(Sender: TObject);\nvar\n  ServerWillParse: Boolean;\n  FileCharset: String;\n  v, i: Integer;\nbegin\n  ServerWillParse := grpParseMethod.ItemIndex = 0;",
+              "first": 180,
+              "focus": 180,
+              "correct": false
+            },
+            {
+              "id": "C279",
+              "name": "TSQLBatch.GetSQLWithoutComments",
+              "path": "source/apphelpers.pas",
+              "start": 3394,
+              "end": 3441,
+              "score": 27.23729,
+              "terms": [
+                "comment",
+                "sql"
+              ],
+              "snippet": "class function TSQLBatch.GetSQLWithoutComments(FullSQL: String): String;\nvar\n  InLineComment, InMultiLineComment: Boolean;\n  AddCur: Boolean;\n  i: Integer;\n  Cur, Prev1, Prev2: Char;\nbegin",
+              "first": 3394,
+              "focus": 3394,
+              "correct": false
+            },
+            {
+              "id": "C278",
+              "name": "TSQLBatch.GetSQLWithoutComments",
+              "path": "source/apphelpers.pas",
+              "start": 3389,
+              "end": 3392,
+              "score": 26.5121,
+              "terms": [
+                "comment",
+                "sql"
+              ],
+              "snippet": "function TSQLBatch.GetSQLWithoutComments: String;\nbegin\n  Result := GetSQLWithoutComments(SQL);\nend;",
+              "first": 3389,
+              "focus": 3389,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C1240",
+          "path": "source/main.pas",
+          "name": "TMainForm.SynCompletionProposalExecute",
+          "start": 6666,
+          "end": 6926,
+          "snippet": "      Queries.SQL := Editor.Text;\n      for Query in Queries do begin\n        if (Query.LeftOffset <= Editor.SelStart) and (Editor.SelStart < Query.RightOffset) then begin\n          sql := Query.SQL;\n          break;\n        end;\n      end;",
+          "first": 6803,
+          "focus": 6806
+        },
+        "count": 1907,
+        "snapshot": "b96837bb27a47757d74f5f8d217ed7f1afef3a661b8adb2880eb74adcdb65eb6",
+        "lineVerified": true
+      },
+      "builtin": {
+        "title": {
+          "rank": null,
+          "total": 139,
+          "top": [
+            {
+              "id": "C65",
+              "name": "TXmlVerySimple.ParseComment",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 585,
+              "end": 591,
+              "score": 35.62224,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TXmlVerySimple.ParseComment(Reader: TXmlStreamReader; var Parent: TXmlNode);\nvar\n  Node: TXmlNode;\nbegin\n  Node := Parent.ChildNodes.Add(ntComment);\n  Node.Text := Reader.ReadText('-->', [etoDeleteStopChar, etoStopString]);\nend;",
+              "first": 585,
+              "focus": 585,
+              "correct": false
+            },
+            {
+              "id": "C944",
+              "name": "Tloaddataform.grpParseMethodClick",
+              "path": "source/loaddata.pas",
+              "start": 180,
+              "end": 216,
+              "score": 29.05192,
+              "terms": [
+                "parse"
+              ],
+              "snippet": "procedure Tloaddataform.grpParseMethodClick(Sender: TObject);\nvar\n  ServerWillParse: Boolean;\n  FileCharset: String;\n  v, i: Integer;\nbegin\n  ServerWillParse := grpParseMethod.ItemIndex = 0;",
+              "first": 180,
+              "focus": 180,
+              "correct": false
+            },
+            {
+              "id": "C1325",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14226,
+              "end": 14264,
+              "score": 26.49159,
+              "terms": [
+                "comment"
+              ],
+              "snippet": "procedure TMainForm.actToggleCommentExecute(Sender: TObject);\nvar\n  Editor: TSynMemo;\n  rx: TRegExpr;\n  Sel: TStringList;\n  i: Integer;\n  IsComment: Boolean;",
+              "first": 14226,
+              "focus": 14226,
+              "correct": false
+            },
+            {
+              "id": "C61",
+              "name": "TXmlVerySimple.Parse",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 472,
+              "end": 513,
+              "score": 24.66742,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "    FirstChar := Reader.FirstChar;\n    if FirstChar = '!' then\n      if Reader.IsUppercaseText('!--') then  // check for a comment node\n        ParseComment(Reader, Parent)\n      else\n      if Reader.IsUppercaseText('!DOCTYPE') then // check for a doctype node\n        ParseDocType(Reader, Parent)",
+              "first": 490,
+              "focus": 493,
+              "correct": false
+            },
+            {
+              "id": "C587",
+              "name": "TDBConnection.ParseRoutineStructure",
+              "path": "source/dbconnection.pas",
+              "start": 7590,
+              "end": 7696,
+              "score": 21.60367,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TDBConnection.ParseRoutineStructure(Obj: TDBObject; Parameters: TRoutineParamList);\nvar\n  CreateCode, Params, Body, Match: String;\n  ParenthesesCount: Integer;\n  rx: TRegExpr;\n  i: Integer;\n  Param: TRoutineParam;",
+              "first": 7590,
+              "focus": 7590,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": null,
+          "total": 872,
+          "top": [
+            {
+              "id": "C65",
+              "name": "TXmlVerySimple.ParseComment",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 585,
+              "end": 591,
+              "score": 35.62224,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TXmlVerySimple.ParseComment(Reader: TXmlStreamReader; var Parent: TXmlNode);\nvar\n  Node: TXmlNode;\nbegin\n  Node := Parent.ChildNodes.Add(ntComment);\n  Node.Text := Reader.ReadText('-->', [etoDeleteStopChar, etoStopString]);\nend;",
+              "first": 585,
+              "focus": 585,
+              "correct": false
+            },
+            {
+              "id": "C1325",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14226,
+              "end": 14264,
+              "score": 31.39975,
+              "terms": [
+                "comment",
+                "editor",
+                "sql"
+              ],
+              "snippet": "  i: Integer;\n  IsComment: Boolean;\nbegin\n  // Un/comment selected SQL\n  Editor := ActiveSynMemo(False);\n  Editor.UndoList.AddGroupBreak;\n  rx := TRegExpr.Create;",
+              "first": 14231,
+              "focus": 14234,
+              "correct": false
+            },
+            {
+              "id": "C944",
+              "name": "Tloaddataform.grpParseMethodClick",
+              "path": "source/loaddata.pas",
+              "start": 180,
+              "end": 216,
+              "score": 29.05192,
+              "terms": [
+                "parse"
+              ],
+              "snippet": "procedure Tloaddataform.grpParseMethodClick(Sender: TObject);\nvar\n  ServerWillParse: Boolean;\n  FileCharset: String;\n  v, i: Integer;\nbegin\n  ServerWillParse := grpParseMethod.ItemIndex = 0;",
+              "first": 180,
+              "focus": 180,
+              "correct": false
+            },
+            {
+              "id": "C183",
+              "name": "TSQLBatch.GetSQLWithoutComments",
+              "path": "source/apphelpers.pas",
+              "start": 3394,
+              "end": 3441,
+              "score": 27.49804,
+              "terms": [
+                "comment",
+                "sql"
+              ],
+              "snippet": "class function TSQLBatch.GetSQLWithoutComments(FullSQL: String): String;\nvar\n  InLineComment, InMultiLineComment: Boolean;\n  AddCur: Boolean;\n  i: Integer;\n  Cur, Prev1, Prev2: Char;\nbegin",
+              "first": 3394,
+              "focus": 3394,
+              "correct": false
+            },
+            {
+              "id": "C182",
+              "name": "TSQLBatch.GetSQLWithoutComments",
+              "path": "source/apphelpers.pas",
+              "start": 3389,
+              "end": 3392,
+              "score": 26.75628,
+              "terms": [
+                "comment",
+                "sql"
+              ],
+              "snippet": "function TSQLBatch.GetSQLWithoutComments: String;\nbegin\n  Result := GetSQLWithoutComments(SQL);\nend;",
+              "first": 3389,
+              "focus": 3389,
+              "correct": false
+            }
+          ]
+        },
+        "target": null,
+        "count": 1738,
+        "snapshot": "c39cfa6e95c93184929a149ecadd07fe007a521ae77bf5989bedf0978d350276",
+        "lineVerified": false
+      },
+      "ast": {
+        "title": {
+          "rank": 140,
+          "total": 162,
+          "top": [
+            {
+              "id": "C66",
+              "name": "TXmlVerySimple.ParseComment",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 585,
+              "end": 591,
+              "score": 35.22828,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TXmlVerySimple.ParseComment(Reader: TXmlStreamReader; var Parent: TXmlNode);\nvar\n  Node: TXmlNode;\nbegin\n  Node := Parent.ChildNodes.Add(ntComment);\n  Node.Text := Reader.ReadText('-->', [etoDeleteStopChar, etoStopString]);\nend;",
+              "first": 585,
+              "focus": 585,
+              "correct": false
+            },
+            {
+              "id": "C1068",
+              "name": "Tloaddataform.grpParseMethodClick",
+              "path": "source/loaddata.pas",
+              "start": 180,
+              "end": 216,
+              "score": 28.93369,
+              "terms": [
+                "parse"
+              ],
+              "snippet": "procedure Tloaddataform.grpParseMethodClick(Sender: TObject);\nvar\n  ServerWillParse: Boolean;\n  FileCharset: String;\n  v, i: Integer;\nbegin\n  ServerWillParse := grpParseMethod.ItemIndex = 0;",
+              "first": 180,
+              "focus": 180,
+              "correct": false
+            },
+            {
+              "id": "C1473",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14226,
+              "end": 14264,
+              "score": 26.00842,
+              "terms": [
+                "comment"
+              ],
+              "snippet": "procedure TMainForm.actToggleCommentExecute(Sender: TObject);\nvar\n  Editor: TSynMemo;\n  rx: TRegExpr;\n  Sel: TStringList;\n  i: Integer;\n  IsComment: Boolean;",
+              "first": 14226,
+              "focus": 14226,
+              "correct": false
+            },
+            {
+              "id": "C62",
+              "name": "TXmlVerySimple.Parse",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 472,
+              "end": 513,
+              "score": 24.50252,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "    FirstChar := Reader.FirstChar;\n    if FirstChar = '!' then\n      if Reader.IsUppercaseText('!--') then  // check for a comment node\n        ParseComment(Reader, Parent)\n      else\n      if Reader.IsUppercaseText('!DOCTYPE') then // check for a doctype node\n        ParseDocType(Reader, Parent)",
+              "first": 490,
+              "focus": 493,
+              "correct": false
+            },
+            {
+              "id": "C697",
+              "name": "TDBConnection.ParseRoutineStructure",
+              "path": "source/dbconnection.pas",
+              "start": 7590,
+              "end": 7696,
+              "score": 21.453,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TDBConnection.ParseRoutineStructure(Obj: TDBObject; Parameters: TRoutineParamList);\nvar\n  CreateCode, Params, Body, Match: String;\n  ParenthesesCount: Integer;\n  rx: TRegExpr;\n  i: Integer;\n  Param: TRoutineParam;",
+              "first": 7590,
+              "focus": 7590,
+              "correct": false
+            }
+          ]
+        },
+        "detail": {
+          "rank": 86,
+          "total": 923,
+          "top": [
+            {
+              "id": "C66",
+              "name": "TXmlVerySimple.ParseComment",
+              "path": "source/Xml.VerySimple.pas",
+              "start": 585,
+              "end": 591,
+              "score": 35.22828,
+              "terms": [
+                "comment",
+                "parse"
+              ],
+              "snippet": "procedure TXmlVerySimple.ParseComment(Reader: TXmlStreamReader; var Parent: TXmlNode);\nvar\n  Node: TXmlNode;\nbegin\n  Node := Parent.ChildNodes.Add(ntComment);\n  Node.Text := Reader.ReadText('-->', [etoDeleteStopChar, etoStopString]);\nend;",
+              "first": 585,
+              "focus": 585,
+              "correct": false
+            },
+            {
+              "id": "C1473",
+              "name": "TMainForm.actToggleCommentExecute",
+              "path": "source/main.pas",
+              "start": 14226,
+              "end": 14264,
+              "score": 31.0745,
+              "terms": [
+                "comment",
+                "editor",
+                "sql"
+              ],
+              "snippet": "  i: Integer;\n  IsComment: Boolean;\nbegin\n  // Un/comment selected SQL\n  Editor := ActiveSynMemo(False);\n  Editor.UndoList.AddGroupBreak;\n  rx := TRegExpr.Create;",
+              "first": 14231,
+              "focus": 14234,
+              "correct": false
+            },
+            {
+              "id": "C1068",
+              "name": "Tloaddataform.grpParseMethodClick",
+              "path": "source/loaddata.pas",
+              "start": 180,
+              "end": 216,
+              "score": 28.93369,
+              "terms": [
+                "parse"
+              ],
+              "snippet": "procedure Tloaddataform.grpParseMethodClick(Sender: TObject);\nvar\n  ServerWillParse: Boolean;\n  FileCharset: String;\n  v, i: Integer;\nbegin\n  ServerWillParse := grpParseMethod.ItemIndex = 0;",
+              "first": 180,
+              "focus": 180,
+              "correct": false
+            },
+            {
+              "id": "C279",
+              "name": "TSQLBatch.GetSQLWithoutComments",
+              "path": "source/apphelpers.pas",
+              "start": 3394,
+              "end": 3441,
+              "score": 27.23412,
+              "terms": [
+                "comment",
+                "sql"
+              ],
+              "snippet": "class function TSQLBatch.GetSQLWithoutComments(FullSQL: String): String;\nvar\n  InLineComment, InMultiLineComment: Boolean;\n  AddCur: Boolean;\n  i: Integer;\n  Cur, Prev1, Prev2: Char;\nbegin",
+              "first": 3394,
+              "focus": 3394,
+              "correct": false
+            },
+            {
+              "id": "C278",
+              "name": "TSQLBatch.GetSQLWithoutComments",
+              "path": "source/apphelpers.pas",
+              "start": 3389,
+              "end": 3392,
+              "score": 26.50857,
+              "terms": [
+                "comment",
+                "sql"
+              ],
+              "snippet": "function TSQLBatch.GetSQLWithoutComments: String;\nbegin\n  Result := GetSQLWithoutComments(SQL);\nend;",
+              "first": 3389,
+              "focus": 3389,
+              "correct": false
+            }
+          ]
+        },
+        "target": {
+          "id": "C1241",
+          "path": "source/main.pas",
+          "name": "TMainForm.SynCompletionProposalExecute",
+          "start": 6666,
+          "end": 6926,
+          "snippet": "      Queries.SQL := Editor.Text;\n      for Query in Queries do begin\n        if (Query.LeftOffset <= Editor.SelStart) and (Editor.SelStart < Query.RightOffset) then begin\n          sql := Query.SQL;\n          break;\n        end;\n      end;",
+          "first": 6803,
+          "focus": 6806
+        },
+        "count": 1909,
+        "snapshot": "9f133bf6c6f60864123b33776ec0e05ef498556e96c6940441ec91980bdd8adc",
+        "lineVerified": true
+      }
+    }
+  }
+]

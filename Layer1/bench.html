@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="local-token" content="@TOKEN@"><title>CodeCards · 工單案例庫</title><link rel="stylesheet" href="/bench.css"></head><body>
+<header><div class="wrap flex"><strong class="logo"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#52d9b2" d="M1 9L16 1 31 9 16 17Z"/><path stroke="#c2f4ec" d="M2 15l14 8 14-8M2 22l14 8 14-8" stroke-width="3" fill="none"/><path d="M13 6l-3 3 3 3m6-6l3 3-3 3" fill="none" stroke="#183847" stroke-width="2"/></svg>CodeCards</strong><span class="brand">工單案例庫　/　2.2</span><div class="grow"></div><button id="mine" hidden>測試團隊工單</button><button id="save">匯出結果 JSON ↓</button></div></header>
+<main class="wrap">
+<div class="flex top"><div><div class="eyebrow">HEIDISQL　 /　歷史工單回測</div><h1>報案能帶你找到修復位置嗎？</h1></div><div class="grow"></div><div><label for="engine">解析器</label><select id="engine"></select></div><div><label for="query">查詢內容</label><select id="query"><option value="title">原始工單標題</option><option value="detail">標題＋報案線索</option></select></div></div>
+<div id="metrics"></div>
+<div class="panel" id="personal" hidden>
+<div class="flex"><h2>用自己的建卡快照測試</h2><button class="right" id="close">收起</button></div>
+<p>選擇修復前的 Git 建卡結果。檔案、行號及選填的方法名稱只用來計分。輸入會傳給本機服務，不會自動寫入案例庫。</p>
+<form id="try"><label>修復前建卡工作<select required id="job"></select></label><label>工單編號<input id="ticket" maxlength="60" required placeholder="INC-001"></label><label>報案文字<input required maxlength="600" id="title" placeholder="請使用報案人當時的描述"></label><label>補充關鍵字（選填）<input id="keywords" maxlength="600"></label><label>修復前相對路徑<input required id="path" placeholder="source/main.pas"></label><label>修復前行號<input required id="line" type="number" min="1" max="10000000"></label><label>完整方法名稱（選填）<input id="method" placeholder="TForm.Submit"></label><button class="primary" id="go">執行回測</button></form>
+<div id="custom" aria-live="polite"></div></div>
+<div class="cols">
+<aside class="panel"><div class="flex"><h2>工單清單</h2><select id="filter" class="right"><option value="all">全部</option><option value="hit">前五名</option><option value="low">排名落後</option><option value="missing">未建卡</option></select></div><div id="list"></div></aside>
+<section class="panel" id="detail"></section>
+</div>
+<details class="panel" id="about"><summary>看懂指標與實測限制</summary>
+<p>每張工單各自以修復提交的父版本建卡，使用 source 直屬的 PAS、DFM、INC，排除子目錄與第三方元件。共同前處理開啟，符號為 WIN32、VER340，無法以 UTF-8 判讀時使用 CP1252。這是歷史回測，沒有重現使用者的 Windows 環境。</p>
+<p>以原始英文工單標題查詢，第二組另加人工從報案內文摘出的英文關鍵字。兩組均不帶正解、修復差異或方法名稱提示。排名依修復前的程式卡方法名、畫面標題、SQL 路徑與內文做詞彙比對，非地端 LLM 推理。搜尋中的數字代表排序，並非正確機率。</p>
+<p>每張工單指定一個維護者修改的方法與一個代表行號。核對修復前的行號、檔案、方法及原始碼文字。未建卡也計入總分母。前五名命中代表能在五個建議中找到目標方法，不保證已找出根因。不同 Parser 使用同一排序器。這組資料僅涵蓋一個 Delphi 專案。</p>
+<p>看見修復處並不等於驗證過修復行為。#1557 另外有 SQLite 測試，其他工單僅比對原始碼。手動切換條件只讀取已儲存的結果。執行 <code>sh Start-Ubuntu.sh --issue-bench</code> 重新解析與評分。</p></details>
+<footer>CodeCards Studio 2.2　·　所有回測資料內嵌，外部來源連結需連網。HeidiSQL 原始碼片段依上游授權提供。</footer></main>
+<script type="application/json" id="data">@DATA@</script><script src="/bench.js"></script></body></html>

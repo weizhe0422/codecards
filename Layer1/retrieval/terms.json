@@ -1,0 +1,106 @@
+{
+  "model": "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M",
+  "items": {
+    "1516": {
+      "words": [
+        "cancel",
+        "export",
+        "sql",
+        "table",
+        "running",
+        "exporting"
+      ],
+      "error": ""
+    },
+    "1854": {
+      "words": [
+        "incorrect",
+        "table",
+        "name",
+        "used"
+      ],
+      "error": ""
+    },
+    "1753": {
+      "words": [
+        "autocomplete",
+        "parse",
+        "comments"
+      ],
+      "error": ""
+    },
+    "1673": {
+      "words": [
+        "text editor",
+        "truncates",
+        "text",
+        "display",
+        "output"
+      ],
+      "error": ""
+    },
+    "1557": {
+      "words": [
+        "sqlite",
+        "query",
+        "empty",
+        "table"
+      ],
+      "error": ""
+    },
+    "1583": {
+      "words": [
+        "sql delimiter",
+        "log",
+        "duplicate"
+      ],
+      "error": ""
+    },
+    "1918": {
+      "words": [
+        "log",
+        "timestamps",
+        "copy",
+        "new",
+        "query",
+        "tab"
+      ],
+      "error": ""
+    },
+    "1861": {
+      "words": [
+        "duplicate",
+        "row",
+        "keys",
+        "error",
+        "message"
+      ],
+      "error": ""
+    },
+    "1537": {
+      "words": [
+        "query",
+        "filter",
+        "commented",
+        "invalid",
+        "generated"
+      ],
+      "error": ""
+    },
+    "752": {
+      "words": [],
+      "error": "模型詞彙格式錯誤。"
+    },
+    "1826": {
+      "words": [
+        "auto initialized timestamps",
+        "table designer",
+        "error",
+        "timestamp",
+        "design",
+        "bug"
+      ],
+      "error": ""
+    }
+  }
+}

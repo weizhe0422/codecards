@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="local-token" content="@TOKEN@"><title>CodeCards · Parser 規則庫</title><link rel="stylesheet" href="/classic-parser.css"><link rel="stylesheet" href="/library.css"><script src="/library.js" defer></script></head>
+<body><header><div class="row"><strong>CodeCards</strong><span> ／　Parser Pattern Library</span><a href="/gap.html" target="_blank" rel="noopener">地端 LLM 設定 ↗</a><a href="/">Git 分析 ↗</a></div></header>
+<main><div class="row"><h1>Parser 規則庫</h1><button id="refresh">重新載入</button><button id="save">匯出規則與回歸報告 ↓</button></div>
+<p>從不同 Repo 的共同缺口歸納規則。以同一組 Commit 重建卡片，核准後自動套用到後續掃描。</p>
+<div id="msg" role="status"></div><div id="progress" hidden></div>
+<nav class="row"><button id="discover">01　跨 Repo 歸納</button><button id="rules">02　驗證與核准</button><button id="audit">異動紀錄</button></nav>
+<section id="sources"><div class="row"><h2>選擇掃描快照</h2><small id="count"></small></div>
+<p>每個 Repo 選一次，至少兩個、最多二十個。列出 1.9 起開啟共同前處理的 Git 工作。實際範圍包含你選取的全部 Repo。</p>
+<div id="runs"></div><div class="row"><button class="primary" id="preview">盤點共同語法</button><button id="packet">預覽 LLM 自由歸納樣本</button></div>
+<p id="model"></p><details><summary>兩種歸納方式怎麼選？</summary>
+<p>「盤點共同語法」先依完整區段與詞序分組，可在本機產生草稿，也可請 LLM 選出需固定的識別字。「自由歸納」直接讓模型從多個 Repo 的原文挑選共通模式及實際行號。每批至多 16 段，單段超過 30 KB 略過。兩者都排除退回與已確認為語法殘缺或不需建卡的片段。</p>
+<p>所有送出動作都需要確認。只傳送畫面列出的內容、模型 ID 和提示詞。原文未遮罩。模型決策與語意尚需工程師核對，不能執行的語法只列為人工建議。</p></details>
+<div id="samples"></div></section>
+<section id="workspace" hidden><div class="row"><h2>規則版本</h2><label>工程師姓名或帳號 <input id="actor" maxlength="80" placeholder="用於核准、退回或停用"></label></div>
+<p>回歸會從內部 Git 再讀取原 Commit，分別使用現行規則與加入草稿後的規則。表格以實際 CODE 卡涵蓋行數計算。命中率提升仍須對照原文。</p>
+<div class="layout"><div id="list"></div><article id="detail"></article></div></section>
+<section id="history" hidden></section>
+<footer>核准只影響同一 Repo、相同編譯符號及驗證過的解析器組合或其子集。舊報告保留。規則只補建 CODE 卡，不會執行模型產生的程式碼。檔案與匯出報告皆可能包含原始碼。</footer></main></body></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodeCards · Parser 報告</title><link rel="stylesheet" href="/parser.css"></head>
+<body><header><div class="row"><strong>CodeCards</strong><span> /　Parser Studio</span><button id="csv">匯出核對 CSV ↓</button></div></header>
+<main><h1 id="title">載入 Parser 結果…</h1><div id="scope"></div>
+<div id="body" hidden>
+<section id="coverage" hidden>
+<div class="row"><h2>原始碼建卡覆蓋率</h2><select id="cvKind" aria-label="原始碼類型"><option value="pas">Delphi · .pas</option><option value="sql">PL/SQL</option></select><button id="cvCsv">匯出清單 CSV ↓</button></div>
+<div id="cvStats"></div><div id="cvBars"></div>
+<p id="cvInfo"></p>
+<details><summary>分母、排除項目與判讀限制</summary><p id="cvBase"></p>
+<p>從 Git 檔案清單出發，依當次編譯符號盤點。Delphi 計算實作區，略過介面區及部分結構宣告。PL/SQL 由共用模組處理，略過獨立的 /。無法確認的檔案另列，未計入比率。無有效行時顯示 —。</p>
+<p>分子為落在已寫入 CODE 卡起訖範圍內的有效行，重疊只計一次。聯集表示至少一套涵蓋，卡片頁仍只使用主解析器。範圍可能過寬，請核對方法宣告、SQL、拋錯等獨立線索。各線索可能重疊、誤報或漏報，不能相加推估準確率。</p><p id="cvOther"></p></details>
+<div id="cvTabs" class="row"></div>
+<div class="row"><input type="search" id="cvQuery" placeholder="搜尋路徑、原因或原始碼片段" aria-label="搜尋未建卡片段"><select id="cvEngine" aria-label="缺少卡片的解析器"></select><small id="cvCount" aria-live="polite"></small></div>
+<div id="cvList"></div><div class="row pager" id="cvPager"><button id="cvPrev">上一頁</button><span id="cvPage"></span><button id="cvNext">下一頁</button></div>
+</section>
+<section><div class="row"><h2>擷取結果</h2><small id="mode"></small></div><div id="scores" class="scroll"></div><p id="help"></p>
+<details><summary>測量方式與適用範圍</summary><p>比較同一 Git Commit 的 .pas 方法。以檔案、起始行、限定名稱及同位置序號配對，忽略大小寫，再比對結束行、參數及回傳型別。起始行改變可能分成兩列。「未列出」可能是遺漏、略過或其他解析器誤判。全部工具都漏掉的項目不會出現在方法表。</p>
+<p>擷取時間含讀取接頭、程序啟動與結果轉換，不含共同前處理。建卡時間是單次依序執行，包含索引、資料流及寫檔，可能受快取和主結果報表影響。自製版由單行宣告補讀參數，外部工具擷取語法樹。SQL、DFM、PL/SQL 與關聯追蹤仍共用原本的模組。問號代表宣告未能完整還原。</p>
+<p>人工核對時選一組正確輸出，其他輸出相同的工具會一起計為符合。選「都不符」代表此列沒有正確答案。核對分數只涵蓋已核對列，無法推算整體召回率。核對紀錄在本頁暫存，離開前請匯出，再開同一份報告可載入。</p></details></section>
+<section><div class="row"><h2>核對原始碼</h2><span id="reviewed"></span><button id="save">儲存核對檔 ↓</button><button id="load">載入核對檔</button><input hidden type="file" accept=".json" id="upload"></div>
+<div id="chips" class="row"></div><div class="row"><input id="search" type="search" placeholder="搜尋方法、檔名或型別" aria-label="搜尋"><select id="filter" aria-label="核對狀態"><option value="">全部狀態</option><option value="todo">待核對</option><option value="done">已核對</option></select><small id="count"></small></div>
+<div id="rows"></div><div class="row pager"><button id="back">上一頁</button><span id="page"></span><button id="next">下一頁</button></div></section><footer>離線報告包含原始碼片段，請依 Repo 權限保管。完整卡片及所有缺口見結果 ZIP。</footer></div></main><script src="/parser.js"></script></body></html>

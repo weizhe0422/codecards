@@ -1,0 +1,369 @@
+{
+  "binding": [
+    {
+      "event": "TReserveForm.btnReserve.OnClick",
+      "evidence_id": "V07",
+      "target": "C01"
+    }
+  ],
+  "call_sites": [
+    {
+      "arity": 1,
+      "db": false,
+      "end": 19,
+      "evidence_id": "V04",
+      "guards": [],
+      "method": "TReserveForm.Submit",
+      "path": "Reserve.pas",
+      "proc": "",
+      "route": [],
+      "source_card": "C01",
+      "src": "TReserveForm.btnReserveClick",
+      "start": 19
+    },
+    {
+      "arity": 2,
+      "db": true,
+      "end": 24,
+      "evidence_id": "V06",
+      "guards": [],
+      "method": "Db.Call",
+      "path": "Reserve.pas",
+      "proc": "PKG_BOOK.RESERVE",
+      "route": [
+        {
+          "card_id": "C01",
+          "detail": "呼叫 TReserveForm.Submit",
+          "evidence_id": "V05",
+          "kind": "call",
+          "line": 19,
+          "path": "Reserve.pas",
+          "symbol": "TReserveForm.btnReserveClick"
+        }
+      ],
+      "source_card": "C02",
+      "src": "TReserveForm.Submit",
+      "start": 24
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "V01",
+      "fields": {
+        "kind": "method",
+        "language": "Delphi",
+        "qualified_name": "TReserveForm.btnReserveClick",
+        "signature_raw": "procedure TReserveForm.btnReserveClick(Sender: TObject);"
+      },
+      "id": "C01",
+      "logical_key": [
+        "Delphi",
+        "Reserve.pas",
+        "treserveform.btnreserveclick",
+        "procedure TReserveForm.btnReserveClick(Sender: TObject);"
+      ],
+      "match_key": "1261a9e0ef474f1264db648ead2117d0185bde28017a0dc0f428ecb0e5e3bb59",
+      "name": "TReserveForm.btnReserveClick",
+      "type": "CODE",
+      "uid": "d1738b7474bb6348f9bb41169d3e71bc276beb33b0ed92ea54340d125e9a85ad"
+    },
+    {
+      "evidence_id": "V02",
+      "fields": {
+        "kind": "method",
+        "language": "Delphi",
+        "qualified_name": "TReserveForm.Submit",
+        "signature_raw": "procedure TReserveForm.Submit(Qty: Integer);"
+      },
+      "id": "C02",
+      "logical_key": [
+        "Delphi",
+        "Reserve.pas",
+        "treserveform.submit",
+        "procedure TReserveForm.Submit(Qty: Integer);"
+      ],
+      "match_key": "284cc6695d6ff2ca0be4113de16a1737d2e0ed2d9313b2864ddbd826cdcc6cc5",
+      "name": "TReserveForm.Submit",
+      "type": "CODE",
+      "uid": "ced87b21522eda14773d529dcac4bd951bcd56c1286c3b1447764d93896c89ef"
+    },
+    {
+      "evidence_id": "V03",
+      "fields": {
+        "kind": "procedure",
+        "language": "PL/SQL",
+        "qualified_name": "PKG_BOOK.RESERVE",
+        "signature_raw": "PROCEDURE RESERVE(p_qty IN NUMBER) IS"
+      },
+      "id": "C03",
+      "logical_key": [
+        "PL/SQL",
+        "PKG_BOOK.pkb",
+        "pkg_book.reserve",
+        "PROCEDURE RESERVE(p_qty IN NUMBER) IS"
+      ],
+      "match_key": "433a71d826c1873e0dc949e006c195362ed2b4f6854e379942f1b17ea10efefb",
+      "name": "PKG_BOOK.RESERVE",
+      "type": "CODE",
+      "uid": "226e2174cc70afd3f7f6693b3b813ab601e8605f5fdb466b6241073f76ceab6e"
+    },
+    {
+      "evidence_id": "V10",
+      "fields": {
+        "object_type": null,
+        "owner": null,
+        "raw_name": "BOOK_INVENTORY",
+        "reference_scope": "PKG_BOOK.pkb",
+        "resolution": "UNRESOLVED"
+      },
+      "id": "D01",
+      "logical_key": [
+        "REF",
+        "PKG_BOOK.pkb",
+        "BOOK_INVENTORY"
+      ],
+      "match_key": "3ffc972faac32ba24eeb4b1bc7b5b0f488efdcd0e9197819d196feb289e53817",
+      "name": "BOOK_INVENTORY",
+      "type": "DATA",
+      "uid": "bec8e09d94ecff57fcd9c9e25b7891c813faf73da951e1e69d2f825dacca1014"
+    },
+    {
+      "evidence_id": "V12",
+      "fields": {
+        "object_type": null,
+        "owner": null,
+        "raw_name": "RESERVATION",
+        "reference_scope": "PKG_BOOK.pkb",
+        "resolution": "UNRESOLVED"
+      },
+      "id": "D02",
+      "logical_key": [
+        "REF",
+        "PKG_BOOK.pkb",
+        "RESERVATION"
+      ],
+      "match_key": "dca5eeb0470930aa6f784045b7942c77f2ac1f68a204d77e7aff2d5b7656b300",
+      "name": "RESERVATION",
+      "type": "DATA",
+      "uid": "3e803f226455ac5a4497501fa8c55a8fdd907808f09bb85e5d7af63731a9ff46"
+    },
+    {
+      "evidence_id": "V13",
+      "fields": {
+        "error_number": -20042,
+        "guard_raw": "p_qty > v_available",
+        "mechanism": "RAISE_APPLICATION_ERROR",
+        "message_literal": "E042",
+        "site_no": 1
+      },
+      "id": "E01",
+      "logical_key": [
+        "RAISE",
+        [
+          "PL/SQL",
+          "PKG_BOOK.pkb",
+          "pkg_book.reserve",
+          "PROCEDURE RESERVE(p_qty IN NUMBER) IS"
+        ],
+        "-20042",
+        "E042",
+        1
+      ],
+      "match_key": "298169c5376614445a75a8c36f6745bd130cf7cca61ac52b97dd0b2b9eee39de",
+      "name": "E042",
+      "type": "ERROR",
+      "uid": "f5802ea70831e1497986ffd1cd57296acb4f54b99b9d97d9ff50b9730ad6af1e"
+    }
+  ],
+  "edge": [
+    {
+      "dst": "C02",
+      "evidence_id": "V08",
+      "id": "L01",
+      "kind": "CALLS",
+      "literal": "TReserveForm.Submit",
+      "resolution": "STATIC",
+      "src": "C01"
+    },
+    {
+      "dst": "C03",
+      "evidence_id": "V09",
+      "id": "L02",
+      "kind": "DB_CALL",
+      "literal": "PKG_BOOK.RESERVE",
+      "resolution": "CANDIDATE",
+      "src": "C02"
+    },
+    {
+      "dst": "D01",
+      "evidence_id": "V10",
+      "id": "L03",
+      "kind": "READS",
+      "literal": "BOOK_INVENTORY",
+      "resolution": "STATIC",
+      "src": "C03"
+    },
+    {
+      "dst": "D01",
+      "evidence_id": "V11",
+      "id": "L04",
+      "kind": "UPDATES",
+      "literal": "BOOK_INVENTORY",
+      "resolution": "STATIC",
+      "src": "C03"
+    },
+    {
+      "dst": "D02",
+      "evidence_id": "V12",
+      "id": "L05",
+      "kind": "INSERTS",
+      "literal": "RESERVATION",
+      "resolution": "STATIC",
+      "src": "C03"
+    },
+    {
+      "dst": "E01",
+      "evidence_id": "V13",
+      "id": "L06",
+      "kind": "RAISES",
+      "literal": null,
+      "resolution": "STATIC",
+      "src": "C03"
+    }
+  ],
+  "engine": "cards-2.1",
+  "evidence": [
+    {
+      "end_line": 20,
+      "id": "V01",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "procedure TReserveForm.btnReserveClick(Sender: TObject);\nbegin\n  Submit(5);\nend;",
+      "start_line": 17
+    },
+    {
+      "end_line": 25,
+      "id": "V02",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "procedure TReserveForm.Submit(Qty: Integer);\nbegin\n  Db.Call('PKG_BOOK.RESERVE', Qty);\nend;",
+      "start_line": 22
+    },
+    {
+      "end_line": 17,
+      "id": "V03",
+      "path": "PKG_BOOK.pkb",
+      "sha256": "5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375",
+      "snippet": "  PROCEDURE RESERVE(p_qty IN NUMBER) IS\n    v_available NUMBER;\n  BEGIN\n    SELECT available_qty INTO v_available\n      FROM book_inventory WHERE book_id = 1 FOR UPDATE;\n\n    IF p_qty > v_available THEN\n      raise_application_error(-20042, 'E042');\n    END IF;\n\n    UPDATE book_inventory\n       SET available_qty = available_qty - p_qty\n     WHERE book_id = 1;\n\n    INSERT INTO reservation (book_id, qty) VALUES (1, p_qty);\n  END RESERVE;",
+      "start_line": 2
+    },
+    {
+      "end_line": 19,
+      "id": "V04",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "  Submit(5);",
+      "start_line": 19
+    },
+    {
+      "end_line": 19,
+      "id": "V05",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "  Submit(5);",
+      "start_line": 19
+    },
+    {
+      "end_line": 24,
+      "id": "V06",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "  Db.Call('PKG_BOOK.RESERVE', Qty);",
+      "start_line": 24
+    },
+    {
+      "end_line": 5,
+      "id": "V07",
+      "path": "Reserve.dfm",
+      "sha256": "11c345fdfadba23e64c2dca7a38e3980e582b4d13d88806baf6bb27a6d2a6b00",
+      "snippet": "    OnClick = btnReserveClick",
+      "start_line": 5
+    },
+    {
+      "end_line": 19,
+      "id": "V08",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "  Submit(5);",
+      "start_line": 19
+    },
+    {
+      "end_line": 24,
+      "id": "V09",
+      "path": "Reserve.pas",
+      "sha256": "b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0",
+      "snippet": "  Db.Call('PKG_BOOK.RESERVE', Qty);",
+      "start_line": 24
+    },
+    {
+      "end_line": 6,
+      "id": "V10",
+      "path": "PKG_BOOK.pkb",
+      "sha256": "5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375",
+      "snippet": "      FROM book_inventory WHERE book_id = 1 FOR UPDATE;",
+      "start_line": 6
+    },
+    {
+      "end_line": 12,
+      "id": "V11",
+      "path": "PKG_BOOK.pkb",
+      "sha256": "5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375",
+      "snippet": "    UPDATE book_inventory",
+      "start_line": 12
+    },
+    {
+      "end_line": 16,
+      "id": "V12",
+      "path": "PKG_BOOK.pkb",
+      "sha256": "5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375",
+      "snippet": "    INSERT INTO reservation (book_id, qty) VALUES (1, p_qty);",
+      "start_line": 16
+    },
+    {
+      "end_line": 9,
+      "id": "V13",
+      "path": "PKG_BOOK.pkb",
+      "sha256": "5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375",
+      "snippet": "    IF p_qty > v_available THEN\n      raise_application_error(-20042, 'E042');",
+      "start_line": 8
+    }
+  ],
+  "extension_hits": [],
+  "flows": [],
+  "gap": [],
+  "impact_methods": [
+    "C01",
+    "C02"
+  ],
+  "observations": [],
+  "pattern_candidates": [],
+  "schema_version": "1.1.0",
+  "scope": {
+    "db_service": null,
+    "deployment_ref": null,
+    "environment": "TEST",
+    "fab": "DEMO",
+    "revision": "e0c490e071b25d8ce5fba8b3cf6f0050bad53ff0",
+    "snapshot": "756a0e5181baa9b994b44016a57c59986219200d361db58477156601858446c7",
+    "system": "圖書預約"
+  },
+  "sql_calls": [],
+  "sql_route": [],
+  "ui_label": [
+    {
+      "caption": "確認預約",
+      "evidence_id": "V07",
+      "target": "C01"
+    }
+  ]
+}

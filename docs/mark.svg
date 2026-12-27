@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="brand-title">
+  <title id="brand-title">CodeCards</title>
+  <style>
+    @media (max-width: 24px) {
+      .code { stroke-width: 4.3 }
+    }
+  </style>
+  <path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>
+  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>
+  <g class="code" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>
+    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>
+  </g>
+</svg>

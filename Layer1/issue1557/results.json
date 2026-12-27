@@ -1,0 +1,482 @@
+{
+  "sides": [
+    [
+      {
+        "label": "Tree-sitter Pascal",
+        "old": {
+          "code": 1101,
+          "data": 0,
+          "error": 0,
+          "edges": 331,
+          "methods": 0,
+          "branches": 0,
+          "gaps": 1406,
+          "unknown": 151
+        },
+        "new": {
+          "code": 2089,
+          "data": 5,
+          "error": 15,
+          "edges": 980,
+          "methods": 4,
+          "branches": 5,
+          "gaps": 1057,
+          "unknown": 141
+        },
+        "sql": {
+          "sqlite": "3.55.0",
+          "tests": [
+            {
+              "sql": "TRUNCATE 'my_table';",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "TRUNCATE \"my_table\";",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "TRUNCATE \"book catalog\";",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            }
+          ],
+          "branches": {
+            "ngMySQL": "TRUNCATE",
+            "ngMSSQL": "DELETE FROM",
+            "ngPgSQL": "DELETE FROM",
+            "ngSQLite": "TRUNCATE",
+            "ngInterbase": "TRUNCATE"
+          },
+          "route": {
+            "entry": "C1229",
+            "getter": "C795",
+            "config": "C669",
+            "executor": "C687",
+            "ref": "D04",
+            "branch": "ngSQLite",
+            "setting": "spEmptyTable",
+            "prefix": "TRUNCATE ",
+            "call_ev": "V4453",
+            "assignment_ev": "V4460",
+            "factory_ev": "V4461"
+          },
+          "exception": "E11"
+        }
+      },
+      {
+        "label": "CodeCards",
+        "old": {
+          "code": 1036,
+          "data": 0,
+          "error": 0,
+          "edges": 331,
+          "methods": 0,
+          "branches": 0,
+          "gaps": 1542,
+          "unknown": 151
+        },
+        "new": {
+          "code": 1985,
+          "data": 5,
+          "error": 15,
+          "edges": 980,
+          "methods": 4,
+          "branches": 5,
+          "gaps": 1359,
+          "unknown": 141
+        },
+        "sql": {
+          "sqlite": "3.55.0",
+          "tests": [
+            {
+              "sql": "TRUNCATE 'my_table';",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "TRUNCATE \"my_table\";",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "TRUNCATE \"book catalog\";",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            }
+          ],
+          "branches": {
+            "ngMySQL": "TRUNCATE",
+            "ngMSSQL": "DELETE FROM",
+            "ngPgSQL": "DELETE FROM",
+            "ngSQLite": "TRUNCATE",
+            "ngInterbase": "TRUNCATE"
+          },
+          "route": {
+            "entry": "C1178",
+            "getter": "C768",
+            "config": "C645",
+            "executor": "C663",
+            "ref": "D04",
+            "branch": "ngSQLite",
+            "setting": "spEmptyTable",
+            "prefix": "TRUNCATE ",
+            "call_ev": "V4335",
+            "assignment_ev": "V4342",
+            "factory_ev": "V4343"
+          },
+          "exception": "E11"
+        }
+      },
+      {
+        "label": "DelphiAST",
+        "old": {
+          "code": 1107,
+          "data": 0,
+          "error": 0,
+          "edges": 331,
+          "methods": 0,
+          "branches": 0,
+          "gaps": 1380,
+          "unknown": 151
+        },
+        "new": {
+          "code": 2097,
+          "data": 5,
+          "error": 15,
+          "edges": 980,
+          "methods": 4,
+          "branches": 5,
+          "gaps": 1026,
+          "unknown": 141
+        },
+        "sql": {
+          "sqlite": "3.55.0",
+          "tests": [
+            {
+              "sql": "TRUNCATE 'my_table';",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "TRUNCATE \"my_table\";",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "TRUNCATE \"book catalog\";",
+              "error": "near \"TRUNCATE\": syntax error",
+              "rows": [
+                3,
+                3
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            }
+          ],
+          "branches": {
+            "ngMySQL": "TRUNCATE",
+            "ngMSSQL": "DELETE FROM",
+            "ngPgSQL": "DELETE FROM",
+            "ngSQLite": "TRUNCATE",
+            "ngInterbase": "TRUNCATE"
+          },
+          "route": {
+            "entry": "C1235",
+            "getter": "C801",
+            "config": "C675",
+            "executor": "C693",
+            "ref": "D04",
+            "branch": "ngSQLite",
+            "setting": "spEmptyTable",
+            "prefix": "TRUNCATE ",
+            "call_ev": "V4464",
+            "assignment_ev": "V4471",
+            "factory_ev": "V4472"
+          },
+          "exception": "E11"
+        }
+      }
+    ],
+    [
+      {
+        "label": "Tree-sitter Pascal",
+        "old": {
+          "code": 1101,
+          "data": 0,
+          "error": 0,
+          "edges": 331,
+          "methods": 0,
+          "branches": 0,
+          "gaps": 1406,
+          "unknown": 151
+        },
+        "new": {
+          "code": 2089,
+          "data": 5,
+          "error": 15,
+          "edges": 980,
+          "methods": 4,
+          "branches": 5,
+          "gaps": 1057,
+          "unknown": 141
+        },
+        "sql": {
+          "sqlite": "3.55.0",
+          "tests": [
+            {
+              "sql": "DELETE FROM 'my_table';",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "DELETE FROM \"my_table\";",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "DELETE FROM \"book catalog\";",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            }
+          ],
+          "branches": {
+            "ngMySQL": "TRUNCATE",
+            "ngMSSQL": "DELETE FROM",
+            "ngPgSQL": "DELETE FROM",
+            "ngSQLite": "DELETE FROM",
+            "ngInterbase": "TRUNCATE"
+          },
+          "route": {
+            "entry": "C1229",
+            "getter": "C795",
+            "config": "C669",
+            "executor": "C687",
+            "ref": "D04",
+            "branch": "ngSQLite",
+            "setting": "spEmptyTable",
+            "prefix": "DELETE FROM ",
+            "call_ev": "V4453",
+            "assignment_ev": "V4460",
+            "factory_ev": "V4461"
+          },
+          "exception": "E11"
+        }
+      },
+      {
+        "label": "CodeCards",
+        "old": {
+          "code": 1036,
+          "data": 0,
+          "error": 0,
+          "edges": 331,
+          "methods": 0,
+          "branches": 0,
+          "gaps": 1542,
+          "unknown": 151
+        },
+        "new": {
+          "code": 1985,
+          "data": 5,
+          "error": 15,
+          "edges": 980,
+          "methods": 4,
+          "branches": 5,
+          "gaps": 1359,
+          "unknown": 141
+        },
+        "sql": {
+          "sqlite": "3.55.0",
+          "tests": [
+            {
+              "sql": "DELETE FROM 'my_table';",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "DELETE FROM \"my_table\";",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "DELETE FROM \"book catalog\";",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            }
+          ],
+          "branches": {
+            "ngMySQL": "TRUNCATE",
+            "ngMSSQL": "DELETE FROM",
+            "ngPgSQL": "DELETE FROM",
+            "ngSQLite": "DELETE FROM",
+            "ngInterbase": "TRUNCATE"
+          },
+          "route": {
+            "entry": "C1178",
+            "getter": "C768",
+            "config": "C645",
+            "executor": "C663",
+            "ref": "D04",
+            "branch": "ngSQLite",
+            "setting": "spEmptyTable",
+            "prefix": "DELETE FROM ",
+            "call_ev": "V4335",
+            "assignment_ev": "V4342",
+            "factory_ev": "V4343"
+          },
+          "exception": "E11"
+        }
+      },
+      {
+        "label": "DelphiAST",
+        "old": {
+          "code": 1107,
+          "data": 0,
+          "error": 0,
+          "edges": 331,
+          "methods": 0,
+          "branches": 0,
+          "gaps": 1380,
+          "unknown": 151
+        },
+        "new": {
+          "code": 2097,
+          "data": 5,
+          "error": 15,
+          "edges": 980,
+          "methods": 4,
+          "branches": 5,
+          "gaps": 1026,
+          "unknown": 141
+        },
+        "sql": {
+          "sqlite": "3.55.0",
+          "tests": [
+            {
+              "sql": "DELETE FROM 'my_table';",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "DELETE FROM \"my_table\";",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            },
+            {
+              "sql": "DELETE FROM \"book catalog\";",
+              "error": null,
+              "rows": [
+                3,
+                0
+              ],
+              "schema_unchanged": true,
+              "control_unchanged": true
+            }
+          ],
+          "branches": {
+            "ngMySQL": "TRUNCATE",
+            "ngMSSQL": "DELETE FROM",
+            "ngPgSQL": "DELETE FROM",
+            "ngSQLite": "DELETE FROM",
+            "ngInterbase": "TRUNCATE"
+          },
+          "route": {
+            "entry": "C1235",
+            "getter": "C801",
+            "config": "C675",
+            "executor": "C693",
+            "ref": "D04",
+            "branch": "ngSQLite",
+            "setting": "spEmptyTable",
+            "prefix": "DELETE FROM ",
+            "call_ev": "V4464",
+            "assignment_ev": "V4471",
+            "factory_ev": "V4472"
+          },
+          "exception": "E11"
+        }
+      }
+    ]
+  ]
+}

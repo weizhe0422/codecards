@@ -1,0 +1,7 @@
+Two unmodified ONNX conversions and tokenizers for local CPU use.
+Embedding: sentence-transformers/all-MiniLM-L6-v2
+https://huggingface.co/Xenova/all-MiniLM-L6-v2
+Cross-encoder: cross-encoder/ms-marco-MiniLM-L6-v2
+https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2
+Model sources use Apache License 2.0, included here. Each conversion uses tokenizer.json and onnx/model_quantized.onnx.
+Runtime files are extracted from the respective Python wheels for Linux x86-64. See the corresponding *.dist-info license and notice files.

@@ -1,0 +1,4 @@
+[
+  {"id":"demo.query.v1","call":"Bridge.Query","sql_arg":2,"service":"DemoGateway","mode":"QUERY"},
+  {"id":"demo.write.v1","call":"Bridge.ExecSQL","sql_arg":1,"service":"DemoGateway","mode":"WRITE"}
+]

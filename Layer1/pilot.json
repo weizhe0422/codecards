@@ -1,0 +1,10 @@
+{
+  "system": "Library Reservation Demo",
+  "fab": "DEMO",
+  "environment": "TEST",
+  "revision": "sample-01",
+  "wrappers": ["Db.Call", "Db.ExecProc"],
+  "target_map": {},
+  "terms": {"PKG_BOOK.RESERVE": {"p_qty": "申請量", "v_available": "可用量"}},
+  "fallback_encoding": "cp950"
+}

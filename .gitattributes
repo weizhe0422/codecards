@@ -1,0 +1,6 @@
+* -text
+*.zip binary
+*.bundle binary
+*.exe binary
+Layer1/native/astcli binary
+Layer1/native/tscli binary

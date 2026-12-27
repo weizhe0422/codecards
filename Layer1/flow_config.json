@@ -1,0 +1,5 @@
+{
+  "system":"Loan data flow demo","fab":"DEMO","environment":"TEST","revision":"demo-v1.1",
+  "wrappers":["Db.Call","Db.ExecProc"],
+  "patterns":[{"id":"loan-gateway.v1","call":"CommonService.Execute","sql_arg":1,"service":"DemoGateway","mode":"AUTO"}]
+}

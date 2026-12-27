@@ -1,0 +1,589 @@
+{
+  "example_Reserve": {
+    "group": "platform",
+    "expected": [
+      [
+        "treserveform.btnreserveclick",
+        17,
+        20,
+        "sender:tobject",
+        ""
+      ],
+      [
+        "treserveform.submit",
+        22,
+        25,
+        "qty:integer",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "BridgeDemo": {
+    "group": "platform",
+    "expected": [
+      [
+        "tinventory.load",
+        10,
+        16,
+        "",
+        ""
+      ],
+      [
+        "tinventory.save",
+        17,
+        20,
+        "",
+        ""
+      ],
+      [
+        "tinventory.unknown",
+        21,
+        25,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "flow_demo_LoanForm": {
+    "group": "platform",
+    "expected": [
+      [
+        "tloanform.loadloan",
+        13,
+        18,
+        "loanid:string",
+        ""
+      ],
+      [
+        "tloanform.saveloan",
+        20,
+        23,
+        "",
+        ""
+      ],
+      [
+        "tloanform.preview",
+        25,
+        28,
+        "",
+        ""
+      ],
+      [
+        "tloanform.unknown",
+        30,
+        33,
+        "tablename:string",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "flow_demo_LoanQueries": {
+    "group": "platform",
+    "expected": [
+      [
+        "selectbase",
+        8,
+        11,
+        "",
+        "string"
+      ],
+      [
+        "buildquery",
+        13,
+        16,
+        "const:id:string",
+        "string"
+      ],
+      [
+        "buildupdate",
+        18,
+        21,
+        "",
+        "string"
+      ],
+      [
+        "builddynamic",
+        23,
+        26,
+        "target:string",
+        "string"
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "flow_demo_SqlTransport": {
+    "group": "platform",
+    "expected": [
+      [
+        "forwardtodb",
+        6,
+        9,
+        "const:command:string",
+        ""
+      ],
+      [
+        "submitsql",
+        11,
+        14,
+        "const:statement:string",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "branch_demo_SiteQueries": {
+    "group": "platform",
+    "expected": [
+      [
+        "buildsiteaquery",
+        6,
+        9,
+        "",
+        "string"
+      ],
+      [
+        "buildsitebquery",
+        11,
+        14,
+        "",
+        "string"
+      ],
+      [
+        "buildquery",
+        16,
+        26,
+        "site:char,customtable:string",
+        "string"
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "branch_demo_LoanForm": {
+    "group": "platform",
+    "expected": [
+      [
+        "tloanform.loadloan",
+        12,
+        17,
+        "site:char,customtable:string",
+        ""
+      ],
+      [
+        "tloanform.saveloan",
+        19,
+        29,
+        "site:char",
+        ""
+      ],
+      [
+        "tloanform.preview",
+        31,
+        35,
+        "site:char",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "lab_MonitorC": {
+    "group": "platform",
+    "expected": [
+      [
+        "tmonitor.load",
+        4,
+        8,
+        "",
+        ""
+      ],
+      [
+        "tmonitor.test",
+        9,
+        12,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "lab_ReserveA": {
+    "group": "platform",
+    "expected": [
+      [
+        "treserve.load",
+        4,
+        10,
+        "",
+        ""
+      ],
+      [
+        "treserve.save",
+        11,
+        15,
+        "",
+        ""
+      ],
+      [
+        "treserve.dynamic",
+        16,
+        19,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "lab_TransferB": {
+    "group": "platform",
+    "expected": [
+      [
+        "ttransfer.fetch",
+        4,
+        11,
+        "",
+        ""
+      ],
+      [
+        "ttransfer.update",
+        12,
+        15,
+        "",
+        ""
+      ],
+      [
+        "ttransfer.audit",
+        16,
+        19,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "MultiLine": {
+    "group": "syntax",
+    "expected": [
+      [
+        "load",
+        4,
+        10,
+        "const:loan:string,var:count:integer",
+        "boolean"
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Pair": {
+    "group": "syntax",
+    "expected": [
+      [
+        "count",
+        4,
+        7,
+        "const:a:integer,const:b:integer,var:v:string",
+        "boolean"
+      ],
+      [
+        "inner",
+        5,
+        6,
+        "x:integer",
+        "boolean"
+      ],
+      [
+        "after",
+        8,
+        9,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Overloads": {
+    "group": "syntax",
+    "expected": [
+      [
+        "save",
+        4,
+        5,
+        "x:integer",
+        ""
+      ],
+      [
+        "save",
+        6,
+        7,
+        "x:string",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Life": {
+    "group": "syntax",
+    "expected": [
+      [
+        "tbox.create",
+        4,
+        5,
+        "",
+        ""
+      ],
+      [
+        "tbox.destroy",
+        6,
+        7,
+        "",
+        ""
+      ],
+      [
+        "tbox.size",
+        8,
+        9,
+        "",
+        "integer"
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Flow": {
+    "group": "syntax",
+    "expected": [
+      [
+        "run",
+        4,
+        14,
+        "a:integer",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Legacy": {
+    "group": "syntax",
+    "expected": [
+      [
+        "btnclick",
+        4,
+        8,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "cp950"
+  },
+  "Fake": {
+    "group": "syntax",
+    "expected": [
+      [
+        "realone",
+        5,
+        8,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "GroupArgs": {
+    "group": "syntax",
+    "expected": [
+      [
+        "mix",
+        4,
+        5,
+        "const:a:integer,const:b:integer,out:c:boolean",
+        "integer"
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Fwd": {
+    "group": "syntax",
+    "expected": [
+      [
+        "first",
+        5,
+        6,
+        "",
+        ""
+      ],
+      [
+        "later",
+        7,
+        8,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "ASMProc": {
+    "group": "syntax",
+    "expected": [
+      [
+        "value",
+        4,
+        7,
+        "",
+        "integer"
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "OpenArray": {
+    "group": "syntax",
+    "expected": [
+      [
+        "consume",
+        4,
+        5,
+        "const:loans:arrayofstring",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "VariantFields": {
+    "group": "syntax",
+    "expected": [
+      [
+        "run",
+        4,
+        11,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Evt": {
+    "group": "syntax",
+    "expected": [
+      [
+        "handle",
+        4,
+        5,
+        "sender:tobject",
+        ""
+      ],
+      [
+        "link",
+        6,
+        8,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "NestedSame": {
+    "group": "syntax",
+    "expected": [
+      [
+        "first",
+        4,
+        7,
+        "",
+        ""
+      ],
+      [
+        "save",
+        5,
+        6,
+        "",
+        ""
+      ],
+      [
+        "second",
+        8,
+        11,
+        "",
+        ""
+      ],
+      [
+        "save",
+        9,
+        10,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "SiteA": {
+    "group": "conditional",
+    "expected": [
+      [
+        "activea",
+        6,
+        7,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "SiteB": {
+    "group": "conditional",
+    "expected": [
+      [
+        "activeb",
+        9,
+        10,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "IncFile": {
+    "group": "conditional",
+    "expected": [
+      [
+        "activea",
+        6,
+        7,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Broken": {
+    "group": "broken",
+    "expected": [
+      [
+        "before",
+        4,
+        5,
+        "",
+        ""
+      ],
+      [
+        "after",
+        8,
+        9,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  },
+  "Truncated": {
+    "group": "broken",
+    "expected": [
+      [
+        "before",
+        4,
+        5,
+        "",
+        ""
+      ]
+    ],
+    "encoding": "utf8"
+  }
+}
