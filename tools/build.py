@@ -6,10 +6,13 @@ dist=Path('dist')
 dist.mkdir(exist_ok=True)
 def sha(b):return hashlib.sha256(b).hexdigest()
 def add(z,name,b):
-    info=zipfile.ZipInfo(name,(2026,12,27,0,0,0))
+    info=zipfile.ZipInfo(name,(2026,12,28,0,0,0))
     info.create_system=3
     info.external_attr=0o100644<<16
     z.writestr(info,b,compress_type=zipfile.ZIP_STORED if name.endswith('.zip') else zipfile.ZIP_DEFLATED,compresslevel=6)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from studio_assets import sync_assets
+sync_assets()
 files={}
 for p in sorted(Path('Layer1').rglob('*')):
     if p.is_symlink():raise ValueError(p)
@@ -18,7 +21,6 @@ for p in sorted(Path('Layer1').rglob('*')):
     if name.startswith(('models/runtime/','models/embed/','models/rank/')):continue
     files[name]=p.read_bytes()
 expected={line[66:]:line[:64] for line in Path('Layer1/validation/models.sha256').read_text().splitlines()}
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from flow_page import render
 flow, flow_url = render()
 Path('docs/flow.html').write_bytes(flow.encode('utf8'))
@@ -34,7 +36,7 @@ for osname in ('Mac','Ubuntu'):
                     if sha(data)!=expected.get(name) or name in files:raise ValueError(name)
                     files[name]=data
         if any(k not in files or sha(files[k])!=v for k,v in expected.items()):raise ValueError('models')
-    out=dist/('CodeCards-2.7.1-'+osname+'.zip')
+    out=dist/('CodeCards-2.7.2-'+osname+'.zip')
     hashes={}
     with zipfile.ZipFile(out,'w') as z:
         add(z,'__main__.py',Path('tools/installer.py').read_bytes())

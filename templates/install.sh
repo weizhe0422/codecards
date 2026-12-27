@@ -1,5 +1,5 @@
 #!/bin/sh
-# CodeCards Studio 2.7.1 · Mac / Ubuntu · no sudo, no pip
+# CodeCards Studio 2.7.2 · Mac / Ubuntu · no sudo, no pip
 # Use a pinned digest. Never execute bytes from an incomplete download.
 set -eu
 (
@@ -12,11 +12,11 @@ set -eu
     trap 'rm -rf -- "$folder"' EXIT
     trap 'exit 130' INT TERM HUP
     case "$(uname -s)-$(uname -m)" in
-        Darwin-arm64|Darwin-x86_64) file=CodeCards-2.7.1-Mac.zip; sha='@MacSHA@' ;;
-        Linux-x86_64) file=CodeCards-2.7.1-Ubuntu.zip; sha='@UbuntuSHA@' ;;
+        Darwin-arm64|Darwin-x86_64) file=CodeCards-2.7.2-Mac.zip; sha='@MacSHA@' ;;
+        Linux-x86_64) file=CodeCards-2.7.2-Ubuntu.zip; sha='@UbuntuSHA@' ;;
         *) echo '需要 macOS 或 Ubuntu x86-64' >&2; exit 1 ;;
     esac
-    url='https://github.com/weizhe0422/codecards/releases/download/v2.7.1'
+    url='https://github.com/weizhe0422/codecards/releases/download/v2.7.2'
     echo "CodeCards · $file"
     curl -fSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 1800 -o "$folder/$file" "$url/$file"
     python3 -I - "$folder/$file" "$sha" <<'PY'

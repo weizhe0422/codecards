@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 @POLICY@
-<title>CodeCards · 卡片工作台</title>
+<meta name="theme-color" content="#f5f8fa"><title>CodeCards · 卡片工作台</title>
 <link rel="stylesheet" href="/desk.css"></head>
 <body>
 <header><div class="wrap top">
- <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#92e4cc" d="M18 2l17 9v6L18 26 1 17v-6z"/><path fill="#297c71" d="M18 19l17-8v7L18 27 1 18v-7z"/><path fill="#142e3b" d="M1 22l17 9 17-9v5l-17 9L1 27z"/><path fill="none" stroke="#11384a" stroke-width="1.9" d="M15.5 8l-4 3 4 2.5m5-5.5 4 3-4 2.5"/></svg>CodeCards</div><i></i><span class="crumb">卡片工作台</span>
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards</div><i></i><span class="crumb">卡片工作台</span>
  <div class="right tools"><span id="storage"></span><button id="load" title="載入同一快照的核對紀錄">載入核對檔</button><input hidden id="file" type="file" accept=".json"><button id="save">匯出卡片</button><button id="export" class="solid">匯出核對檔</button></div>
 </div></header>
 <main class="wrap">

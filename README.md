@@ -1,6 +1,6 @@
-# CodeCards Studio v2.7.1
+# CodeCards Studio v2.7.2
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v2.7.1) · [操作指南](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v2.7.2) · [操作指南](GUIDE.md)
 
 將 Delphi / Pascal 和 Oracle PL/SQL 靜態解析成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
@@ -15,19 +15,19 @@
 
 ## ZIP 離線安裝
 
-[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.1/CodeCards-2.7.1-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.1/CodeCards-2.7.1-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
+[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.2/CodeCards-2.7.2-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.2/CodeCards-2.7.2-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
 將對應的安裝 ZIP 和檢查碼下載後移入目標環境。GitHub 自動產生的 Source code ZIP 僅用於取得專案原始碼。若瀏覽器已解壓縮，改用含 __main__.py 的目錄路徑。
 
 ### macOS
 
-    python3 -I CodeCards-2.7.1-Mac.zip
+    python3 -I CodeCards-2.7.2-Mac.zip
 
 Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 僅提供內建解析器。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 
 ### Ubuntu
 
-    python3 -I CodeCards-2.7.1-Ubuntu.zip
+    python3 -I CodeCards-2.7.2-Ubuntu.zip
 
 Ubuntu x86-64，建議 glibc 2.34 以上，需允許在安裝目錄執行二進位檔。選用的離線神經檢索套件限 Linux x86-64、CPython 3.12 及 libseccomp.so.2。一般建卡不需要模型、pip、雲端 API 或常駐解析服務。
 
@@ -47,7 +47,7 @@ doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析�
 - docs/ 為 GitHub Pages 內容。demo/ 為靜態範例，不含正式環境設定。
 
 ~~~sh
-python3 -B tools/restore_models.py /path/to/CodeCards-2.7.1-Ubuntu.zip
+python3 -B tools/restore_models.py /path/to/CodeCards-2.7.2-Ubuntu.zip
 python3 -B tools/build.py
 python3 -B tools/test_mac.py
 (cd Layer1 && python3 -EsB -X utf8 -m unittest -q && node test_atlas.js)

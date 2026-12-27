@@ -1,6 +1,6 @@
-# CodeCards Studio 2.7.1
+# CodeCards Studio 2.7.2
 
-2.7.1 新增互動流程圖、Git 片段核對與必要路徑檢查。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-2.7.1-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
+2.7.2 新增互動流程圖、Git 片段核對與必要路徑檢查。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-2.7.2-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
 適合 Ubuntu 封閉網路的個人工作台。沿用 Synedria 的個人安裝、Console 四步設定及 Studio 操作方式。支援 Delphi 與 PL/SQL 建卡，不需安裝 Synedria 或啟動 Parser Agent。
 
 ## 初次使用
@@ -16,7 +16,7 @@ export CODECARDS_HOME="$HOME/.codecards-trial"
 取得可信任的 ZIP 後，在檔案所在目錄執行下列指令。安裝不需 sudo、pip 或外部網路。manifest.json 用來檢查檔案一致性，請另外核對發行來源。
 
 ```sh
-python3 -I CodeCards-2.7.1-Ubuntu.zip
+python3 -I CodeCards-2.7.2-Ubuntu.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ```
@@ -60,6 +60,6 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/2.7.1-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/2.7.2-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。

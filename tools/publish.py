@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,sys,shutil,tempfile,subprocess,json,time,zipfile,hashlib
 repo='weizhe0422/codecards'
-tag='v2.7.1'
+tag='v2.7.2'
 site='https://weizhe0422.github.io/codecards/'
 api='repos/'+repo
 host='https://github.com/'+repo
@@ -50,7 +50,7 @@ def publish(root,check_only):
         return next((x for x in get(api+'/releases') if x['tag_name']==tag),None)
     r=release()
     if not r:
-        call('gh','release','create',tag,'-R',repo,'--verify-tag','--draft','--title','CodeCards Studio v2.7.1','--notes-file','RELEASE.md')
+        call('gh','release','create',tag,'-R',repo,'--verify-tag','--draft','--title','CodeCards Studio v2.7.2','--notes-file','RELEASE.md')
         r=release()
     need(r,'無法讀取 Release')
     rel=api+'/releases/'+str(r['id'])
@@ -107,7 +107,7 @@ if __name__=='__main__':
             b=here/'repo.bundle';b.write_bytes(read('repo.bundle'))
             call('git','clone','--quiet','-b','main',str(b),str(root))
             (root/'dist').mkdir()
-            for asset in ['CodeCards-2.7.1-Mac.zip','CodeCards-2.7.1-Ubuntu.zip','SHA256SUMS.txt']:
+            for asset in ['CodeCards-2.7.2-Mac.zip','CodeCards-2.7.2-Ubuntu.zip','SHA256SUMS.txt']:
                 (root/'dist'/asset).write_bytes(read('dist/'+asset))
         try:publish(root,'--check' in sys.argv)
         finally:os.chdir(here.parent)

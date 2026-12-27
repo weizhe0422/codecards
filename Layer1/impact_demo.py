@@ -57,8 +57,8 @@ def generate(output):
     page="""<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
-<title>CodeCards · 影響分析</title><style>"""+read('ui.css')+read('impact.css')+"""</style>
-<body><header><div class="wrap row nav"><div class="brand">CodeCards</div><span class="divider">Impact Analysis 1.3</span><small class="push" style="color:#a6e8da">離線範例</small></div></header>
+<meta name="theme-color" content="#f5f8fa"><title>CodeCards · 影響分析</title><style>"""+read('ui.css')+read('impact.css')+"""</style>
+<body><header><div class="wrap row nav"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg><div class="brand">CodeCards</div><span class="divider">Impact Analysis 1.3</span><small class="push" style="color:#006d68">離線範例</small></div></header>
 <main class="wrap" id="impact"></main>
 <script type="application/json" id="snapshot">"""+payload+"""</script><script>"""+read('impact.js')+"""
 mountImpact(document.getElementById('impact'),JSON.parse(document.getElementById('snapshot').textContent));</script></body></html>"""

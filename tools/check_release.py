@@ -42,3 +42,33 @@ for entry in Path('docs/SHA256SUMS.txt').read_text().splitlines():
             if (Path('Layer1')/f).exists():check(b==(Path('Layer1')/f).read_bytes(),f)
     print(n,'OK')
 print('Local Pages links and release integrity OK')
+
+# Detect stale artwork and links in both deployment modes.
+import xml.etree.ElementTree as ET
+logo = Path('docs/mark.svg').read_bytes()
+check(Path('Layer1/mark.svg').read_bytes()==logo,'Studio favicon')
+paths = [el.get('d') for el in ET.fromstring(logo).iter() if el.get('d')]
+for page in [*Path('Layer1').glob('*.html'),*Path('Layer1').glob('*.template'),
+             *[Path('Layer1')/p for p in ('validation/report.html','sem/demo.html',
+               'sample/Cards.html','impact_demo.py','change_report.py','flow_report.py')],
+             Path('docs/demo.html'),Path('docs/flow.html'),Path('docs/studio.html')]:
+    body=page.read_text(encoding='utf8')
+    check(all(d in body for d in paths), 'Logo mismatch: '+str(page))
+    check('color-scheme:dark' not in body, 'Old theme: '+str(page))
+preview = Path('docs/studio.html').read_text(encoding='utf8')
+for asset in ('studio.css', 'studio.js'):
+    check((Path('Layer1')/asset).read_text(encoding='utf8') in preview, 'Stale preview: '+asset)
+for style in Path('Layer1').glob('*.css'):
+    check('color-scheme:dark' not in style.read_text(), str(style))
+check(Path('docs/demo.html').read_bytes()==Path('Layer1/sample/Cards.html').read_bytes(),'Card sample')
+install=Path('docs/install.sh').read_text()
+for entry in Path('docs/SHA256SUMS.txt').read_text().splitlines():
+    digest,name=entry.split()
+    version=name.split('-')[1]
+    base='https://github.com/weizhe0422/codecards/releases/download/v'+version
+    check(base+'/'+name in index and base in install and name in install,'Release URL: '+name)
+    with zipfile.ZipFile(Path('dist')/name) as z:
+        check(z.read('Layer1/mark.svg')==logo,'Archive favicon')
+        check(version in z.read('Layer1/studio.html').decode(),'Studio version')
+        check(version in z.read('__main__.py').decode(),'Installer version')
+print('Studio, offline reports, branding and release targets OK')

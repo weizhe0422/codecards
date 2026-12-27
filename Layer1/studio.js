@@ -10,9 +10,9 @@ const icon={
  settings:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4h4v4H8z M13 10h4v4h-4z M6 16h4v4H6z',
  install:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'
 };
-const logo='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#9c73ff" d="m3 29 21 10 21-10v6L24 46 3 35z"/><path fill="#d18fff" d="m3 20 21 10 21-10v6L24 37 3 26z"/><path fill="#ff87c7" d="M3 14 24 3l21 11v3L24 28 3 17z"/><path fill="none" stroke="#261331" stroke-width="2.2" stroke-linejoin="round" d="m20 11-6 4 6 4m8-8 6 4-6 4m-2-10-4 12"/></svg>';
+const logo=document.querySelector('.brand .mark svg').outerHTML;
 let ws,c,parsers,jobs=[],git=true,view='desk',mode,sel,tid,busy=false;
-const title=(s,tag='私人工作區')=>'<div class="eyebrow">'+esc(c.name)+'　/　'+tag+'　/　'+(snap?'互動預覽':'STUDIO 2.7.1')+'</div><h1>'+s+'</h1>';
+const title=(s,tag='私人工作區')=>'<div class="eyebrow">'+esc(c.name)+'　/　'+tag+'　/　'+(snap?'互動預覽':'STUDIO 2.7.2')+'</div><h1>'+s+'</h1>';
 const b=(act,label,cls='')=>'<button type="button" data-act="'+act+'" class="'+cls+'">'+label+'</button>';
 const link=(href,label,cls='')=>'<a class="btn '+cls+'" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>';
 const checked=x=>x?' checked':'';
@@ -122,7 +122,7 @@ function show(k){
  app.innerHTML=title('工程工具')+(snap?'<p>以下工具需安裝後使用。此處可先查看解析覆蓋率或語意卡範例。</p><div class="tabs row">'+b('parser','解析覆蓋率')+b('semantic','語意卡')+'</div>':'')+'<div class="grid">'+tools.map(([url,t,d])=>'<section class="panel"><h3>'+t+'</h3><p>'+d+'</p>'+(snap?'':link(url,'開啟 ↗'))+'</section>').join('')+'</div>'
  }
  if(k==='install'){
- app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>備妥 Python 3.9 以上及 Git，在 ZIP 所在目錄執行。Ubuntu x86-64 建議 glibc 2.34 以上。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-2.7.1-Mac.zip\n# Ubuntu\npython3 -I CodeCards-2.7.1-Ubuntu.zip</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
+ app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>備妥 Python 3.9 以上及 Git，在 ZIP 所在目錄執行。Ubuntu x86-64 建議 glibc 2.34 以上。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-2.7.2-Mac.zip\n# Ubuntu\npython3 -I CodeCards-2.7.2-Ubuntu.zip</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
  }
  window.scrollTo(0,0)
 }
@@ -149,7 +149,6 @@ async function action(id){
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a)action(a.dataset.act).catch(e=>say(e.message))});
 async function init(){
- document.querySelector('.mark').innerHTML=logo;
  $('nav').innerHTML=Object.entries(labels).map(([k,v])=>b(k,'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="'+icon[k]+'"/></svg>'+v)).join('');
  if(snap){ws=snap.workspace;parsers={builtin:true,ast:true,tree:true};jobs=[snap.job]}
  else{[ws,parsers]=await Promise.all([api('workspace'),api('parser-options')]);await refresh()}

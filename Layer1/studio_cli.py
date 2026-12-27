@@ -7,12 +7,12 @@ from jobs import InputError
 def rich():
     return sys.stdin.isatty() and sys.stdout.isatty() and os.getenv('TERM')!='dumb' and os.name=='posix' and not os.getenv('CODECARDS_PLAIN')
 
-def ink(t,color='255;132;199'):
+def ink(t,color='0;166;149'):
     return '\033[1;38;2;'+color+'m'+t+'\033[0m' if rich() and 'NO_COLOR' not in os.environ else t
 
 def title(n=0):
     if rich():print('\033[2J\033[H',end='')
-    print('\n  '+ink('  ◢██◣')+'    CodeCards  /  STUDIO 2.7.1\n  '+ink(' ◥██◤','195;159;255')+'     程式碼卡片工作台\n')
+    print('\n  '+ink('  ╭────╮')+'    CodeCards  /  STUDIO 2.7.2\n  '+ink('  ╰─</>╯','82;203;182')+'     程式碼卡片工作台\n')
     if n:print('   '.join(ink('▸ '+s) if i==n else ('✓ ' if i<n else '  ')+s for i,s in enumerate(['01 工作區','02 解析器','03 服務','04 確認'],1))+'\n')
 
 def ask(label,value):
@@ -130,7 +130,7 @@ def serve(root,port=None,no_browser=False):
 def main():
     os.umask(0o077)
     cli=argparse.ArgumentParser(prog='codecards')
-    cli.add_argument('--version',action='version',version='CodeCards Studio 2.7.1')
+    cli.add_argument('--version',action='version',version='CodeCards Studio 2.7.2')
     cmds=cli.add_subparsers(dest='command')
     cmds.add_parser('setup').add_argument('--defaults',action='store_true')
     run=cmds.add_parser('start',aliases=['serve'])

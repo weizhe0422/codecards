@@ -1,11 +1,11 @@
 [hidden]{display:none!important}
-.mainnav{display:flex;gap:24px;border-bottom:1px solid #dfe4ee;align-items:center}
+.mainnav{display:flex;gap:24px;border-bottom:1px solid #d4e1e7;align-items:center}
 .mainnav button{padding:16px 0 13px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;font-weight:600}
 .mainnav button.here{color:var(--blue);border-color:var(--blue)}
 #switcher{display:flex;gap:2px;padding:4px;border-radius:10px;background:#e3e8f1}
 #switcher button{border-radius:7px;font-size:14px;color:#54647c;padding:6px 14px}
 #switcher .on{color:var(--blue);font-weight:700;box-shadow:0 1px 4px #2e426020;background:white}
-#message,.introbox{background:#e9efff;color:#34478b;border-radius:10px;padding:13px 16px;margin:12px 0 16px;font-size:14px}
+#message,.introbox{background:#e5f7f2;color:#005b56;border-radius:10px;padding:13px 16px;margin:12px 0 16px;font-size:14px}
 #message.good{background:#e0f6ed;color:#136a50}#message.bad{color:#94361b;background:#fff0e6}
 #overview .stats{margin:0 0 16px;gap:12px}
 #overview .stat{border:1px solid var(--line);border-radius:12px;background:white;text-align:left;padding:13px 20px}
@@ -17,7 +17,7 @@
 .method strong{display:block;overflow-wrap:anywhere;font-size:15px;margin-bottom:5px}
 .method small{margin-top:6px}
 .method:hover{background:#f4f7fb}
-.method.chosen{background:#eef1ff;border-color:#c4cef8;box-shadow:inset 3px 0 #464fbe}
+.method.chosen{background:#e5f7f2;border-color:#b5ded8;box-shadow:inset 3px 0 #006d68}
 #studio h2{overflow-wrap:anywhere;font-size:20px}#studio h3{font-size:15px}
 #studio .shead{margin:19px 0 10px}
 #studio .scope{margin:0;display:flex;gap:11px;align-items:flex-start;padding:11px 6px}
@@ -25,7 +25,7 @@
 .scope small{font-weight:400;margin-top:3px}
 .systemline{border-top:1px solid var(--line);padding-bottom:9px}.systemline details{margin:0 0 0 34px}
 .systemline summary{font-size:13px;font-weight:500}
-.evi{padding:9px 12px;background:#f5f7fb;border-radius:7px;margin:6px 0;line-height:1.6;font-size:13px}
+.evi{padding:9px 12px;background:#f5f8fa;border-radius:7px;margin:6px 0;line-height:1.6;font-size:13px}
 #studio .pair{display:grid;grid-template-columns:.8fr 1.35fr 1.5fr;gap:12px}
 #studio .pair label{margin:0}
 #studio .review{border-top:1px solid var(--line);padding-top:18px;margin-top:14px}

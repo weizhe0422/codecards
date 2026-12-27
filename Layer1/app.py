@@ -46,6 +46,8 @@ class Handler(BaseHTTPRequestHandler):
         return bool(key and key.value and secrets.compare_digest(key.value.encode(),self.server.session.encode()))
     def do_GET(self):
         if not self.allowed():return self.send({},status=403)
+        if self.path in ('/favicon.ico','/mark.svg'):
+            return self.send((HOME/'mark.svg').read_bytes(),'image/svg+xml')
         if self.path in ('/studio.css','/login.js'):
             return self.send((HOME/self.path[1:]).read_bytes(),('text/javascript' if self.path.endswith('.js') else 'text/css')+'; charset=utf-8')
         if not self.signed_in():

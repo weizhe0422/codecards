@@ -17,6 +17,24 @@ class Studio(unittest.TestCase):
         data=r.read()
         c.close()
         return r.status,data,r.headers
+    # Pages are served by the local app with a restrictive content policy.
+    def test_branded_views(self):
+        self.assertIn(b'#58e3c5', self.req('/')[1])
+        self.assertEqual(self.req('/favicon.ico')[1], (Path(__file__).parent/'mark.svg').read_bytes())
+        cookie=self.req('/api/login',dict(code=self.s.login))[2]['Set-Cookie'].split(';')[0]
+        for path in ('/','/advanced','/parser.html','/library.html','/gap.html','/semantic',
+                     '/retrieval','/bench','/neural','/sample','/map-demo'):
+            with self.subTest(path=path):
+                status,body,_=self.req(path,cookie=cookie)
+                self.assertEqual(status,200)
+                self.assertIn(b'#58e3c5',body)
+                self.assertNotIn(b'color-scheme:dark',body)
+        for name in ('studio','parser','semantic','desk','atlas'):
+            status,body,_=self.req('/'+name+'.css',cookie=cookie)
+            self.assertEqual(status,200)
+            self.assertIn(b'color-scheme:light',body)
+            self.assertIn(b'#f5f8fa',body)
+
     def test_auth(self):
         self.assertNotIn(self.s.token.encode(),self.req('/')[1])
         for path in ['/api/jobs','/advanced','/api/workspace','/semantic']:self.assertEqual(401,self.req(path)[0])
