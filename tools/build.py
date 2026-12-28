@@ -25,6 +25,8 @@ expected={line[66:]:line[:64] for line in Path('Layer1/validation/models.sha256'
 from flow_page import render
 flow, flow_url = render()
 Path('docs/flow.html').write_bytes(flow.encode('utf8'))
+from handbook import render as handbook_page
+Path('docs/guide.html').write_text(handbook_page(), encoding='utf8')
 from team_preview import render as team_page
 Path('docs/team.html').write_text(team_page(flow_url), encoding='utf8')
 tokens={'@FlowURL@':flow_url}

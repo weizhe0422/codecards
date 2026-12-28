@@ -48,6 +48,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
             assert not errors,errors
             page.close()
             continue
+        page.locator('header a[href="guide.html"]').click()
+        if os.environ.get("CAPTURE_HOME"):
+            page.screenshot(path="/tmp/home-"+str(width)+".jpg",quality=80)
+        page.locator('#search').fill('api-key')
+        page.locator('#search').press('Enter')
+        page.wait_for_url('**/guide.html#llm')
+        assert 'Authorization: Bearer' in page.locator('#llm').inner_text()
+        assert page.evaluate('document.documentElement.scrollWidth')<=width+1
+        assert page.locator('#overview table tbody tr').count()==7
+        assert page.locator('#links a[href="document-links.csv"]').count()==1
+        page.goto(url)
         page.locator('#curl').click()
         assert page.locator('#online').is_visible()
         page.locator('#chooseZip').click()

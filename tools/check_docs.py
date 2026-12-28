@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import team_preview
+import handbook
 
 def read(name):
     return (ROOT / name).read_text(encoding='utf8')
@@ -27,6 +28,11 @@ def check():
     for name in ('README.md','GUIDE.md','Layer1/INSTALL.md','docs/index.html'):
         require('團隊工作區' in read(name),'Missing team instructions: '+name)
     index=read('docs/index.html')
+    manual=read('docs/guide.html')
+    require(manual==handbook.render(),'Run python3 -IB tools/handbook.py')
+    require('href="guide.html"' in index, 'Add the handbook link')
+    for slug in re.findall(r'href="guide.html#([^"]+)"',index):
+        require('id="'+slug+'"' in manual,'Missing handbook section: '+slug)
     flow=read('docs/flow.html')
     url='flow.html?v='+hashlib.sha256(flow.encode()).hexdigest()[:10]
     require(read('docs/team.html')==team_preview.render(url),'Stale team preview')

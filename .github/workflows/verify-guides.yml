@@ -1,4 +1,4 @@
-name: Validate CodeCards interactive landing
+name: Check the Studio 4.0 handbook and interactive landing
 on:
   push:
     branches: [build/optical-tour-4.0.0]
