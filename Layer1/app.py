@@ -1,6 +1,6 @@
 """Local-only UI for the Layer 1 scanner. Run python app.py."""
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
-import argparse,studio_config
+import argparse,studio_config,team
 from http.cookies import SimpleCookie
 import card_contract
 import ai_review, gap_review, pp_library, pilot
@@ -46,6 +46,9 @@ class Handler(BaseHTTPRequestHandler):
         return bool(key and key.value and secrets.compare_digest(key.value.encode(),self.server.session.encode()))
     def do_GET(self):
         if not self.allowed():return self.send({},status=403)
+        if self.path in ('/hub','/hub/ui.js','/hub/ui.css'):
+            name,kind={'/hub':('index.html','text/html'),'/hub/ui.js':('ui.js','text/javascript'),'/hub/ui.css':('ui.css','text/css')}[self.path]
+            return self.send((HOME/'hub'/name).read_bytes().replace(b'@HUB@',self.server.hub.csrf.encode()),kind+'; charset=utf-8')
         if self.path in ('/favicon.ico','/mark.svg'):
             return self.send((HOME/'mark.svg').read_bytes(),'image/svg+xml')
         if self.path in ('/studio.css','/login.js'):
@@ -188,6 +191,7 @@ class Handler(BaseHTTPRequestHandler):
             except (InputError,OSError,zipfile.BadZipFile,KeyError):pass
         self.send({'error':'找不到結果檔。'},status=404)
     def do_POST(self):
+        if self.path=="/api/hub" or self.path.startswith("/api/gitlab/"):return team.post(self)
         if self.path=='/api/login' and self.allowed() and self.server.login and self.headers.get_content_type()=='application/json':
             try:
                 n=int(self.headers.get('Content-Length',0))
@@ -263,6 +267,7 @@ def start_server(root,port=0,private=False):
     server.manager=Manager(root)
     server.pilot=pilot.Review(server.manager.root)
     server.gaps=gap_review.Desk(server.manager)
+    server.hub=team.Hub(server.manager,server.gaps)
     import sem_review
     server.semantic=sem_review.Desk(server.manager,server.gaps)
     server.manager.semantic=server.semantic

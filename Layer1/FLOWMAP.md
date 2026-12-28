@@ -1,4 +1,4 @@
-# CodeCards Studio 2.8.1 互動流程圖
+# CodeCards Studio 4.0.0 互動流程圖
 
 安裝與復原請見安裝包的 README.md。
 

@@ -12,7 +12,7 @@ const icon={
 };
 const logo=document.querySelector('.brand .mark svg').outerHTML;
 let ws,c,parsers,jobs=[],git=true,view='desk',mode,sel,tid,busy=false;
-const title=(s,tag='私人工作區')=>'<div class="eyebrow">'+esc(c.name)+'　/　'+tag+'　/　'+(snap?'互動預覽':'STUDIO 2.8.1')+'</div><h1>'+s+'</h1>';
+const title=(s,tag='私人工作區')=>'<div class="eyebrow">'+esc(c.name)+'　/　'+tag+'　/　'+(snap?'互動預覽':'STUDIO 4.0.0')+'</div><h1>'+s+'</h1>';
 const b=(act,label,cls='')=>'<button type="button" data-act="'+act+'" class="'+cls+'">'+label+'</button>';
 const link=(href,label,cls='')=>'<a class="btn '+cls+'" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>';
 const checked=x=>x?' checked':'';
@@ -122,7 +122,7 @@ function show(k){
  app.innerHTML=title('工程工具')+(snap?'<p>以下工具需安裝後使用。此處可先查看解析覆蓋率或語意卡範例。</p><div class="tabs row">'+b('parser','解析覆蓋率')+b('semantic','語意卡')+'</div>':'')+'<div class="grid">'+tools.map(([url,t,d])=>'<section class="panel"><h3>'+t+'</h3><p>'+d+'</p>'+(snap?'':link(url,'開啟 ↗'))+'</section>').join('')+'</div>'
  }
  if(k==='install'){
- app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>Ubuntu 22.04 / 24.04 x86-64 隨附 Python、SQLite、OpenSSL 和 Git。Mac 需 Python 3.9 以上與 Git。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-2.8.1-Mac.zip\n# Ubuntu · main 根目錄\nsh offline/install.sh\n# 或解壓 Ubuntu Release ZIP 後\nsh install.sh</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
+ app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>Ubuntu 22.04 / 24.04 x86-64 隨附 Python、SQLite、OpenSSL 和 Git。Mac 需 Python 3.9 以上與 Git。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-4.0.0-Mac.zip\n# Ubuntu · main 根目錄\nsh offline/install.sh\n# 或解壓 Ubuntu Release ZIP 後\nsh install.sh</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
  }
  window.scrollTo(0,0)
 }
@@ -150,6 +150,7 @@ async function action(id){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a)action(a.dataset.act).catch(e=>say(e.message))});
 async function init(){
  $('nav').innerHTML=Object.entries(labels).map(([k,v])=>b(k,'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="'+icon[k]+'"/></svg>'+v)).join('');
+ if(!snap){const hub=document.createElement('button');hub.textContent='團隊工作區　↗';hub.onclick=()=>location.assign('/hub');$('nav').prepend(hub)}
  if(snap){ws=snap.workspace;parsers={builtin:true,ast:true,tree:true};jobs=[snap.job]}
  else{[ws,parsers]=await Promise.all([api('workspace'),api('parser-options')]);await refresh()}
  c=ws.config;mode=c.mode;

@@ -1,6 +1,28 @@
-# CodeCards Studio 2.8.1
+# CodeCards Studio 4.0.0
 
-2.8.1 新增 api-key 驗證並沿用 Ubuntu 獨立執行環境。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-2.8.1-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
+## 4.0 團隊工作區
+
+1. 以 codecards start 啟動，使用終端顯示的 Studio 登入碼進入主頁，按「團隊工作區」。原私人分析和團隊索引分開保存。團隊資料位於工作區 runs/team.sqlite。請先停止服務再備份整個工作區，連同資料庫一起保護。索引包含程式片段、路徑、文件網址與人工標註。快照持續累積，請監控磁碟。
+2. 在「系統與佇列」登錄系統、站點、Git 位址或絕對路徑及分支。每次同步暫存淺層 clone，不執行專案或 checkout，正常結束清除暫存。依 Git blob、路徑、解析器與規則重用已解析檔案，全量重算關聯。失敗保留上一版，可按「重新索引」。單檔 8 MiB、單次需解析的總量 256 MiB 以內。支援 UTF-8 與 CP950。
+3. 「工單與卡片」輸入一段錯誤碼或識別字，查詢所選系統。搜尋合併詞彙、文件標題與一層呼叫或資料關係。可點擊關聯逐張追查。輸入查詢後按「設為此工單正解」，再按「測試 Top 5」檢驗已標註的查詢。每個查詢保留一張正解，測試集獨立於舊版固定基準。請保留另外一批盲測工單。
+4. 文件只用人工對應，不連線抓取。按卡片「＋ 對應文件」填入標題和網址，或在「文件對應」貼入 UTF-8 CSV。欄位順序如下，卡片 ID 可從卡面複製，留白對應整個系統。限 1,000 筆、請求 1 MiB 以內。有一列無效則全部取消。不得加入網址密碼、臨時簽名或金鑰。卡片移除或改名時請解除舊對應並重新指定。
+
+~~~csv
+title,url,card_id
+預約操作說明,https://docs.example.org/reserve,
+~~~
+
+5. 管理員先在 Studio 設定地端模型，再查詢最新版本，按「預覽地端 LLM 提問」。僅在確認後將問題、commit、前五張卡片證據與直接對應的文件標題送至所選端點。檢查引用 ID 是否存在不代表內容正確，請回到原始碼與文件複核。無模型可直接使用本機搜尋。
+6. 「建卡品質」分別檢視方法、SQL、錯誤候選行與連結率。前三者分母為規則找到的候選行及已識別宣告，連結率為至少一條關聯的卡片占比。人工判正確只算已審卡片。顯示最近 50 個快照，異動與缺口各列前 250 筆。每張卡片顯示前 650 字及前 40 條連結。審查結果按內容指紋保存。新增或移除共用規則前後，請用相同 Git commit 比較缺口與誤報。規則跨系統依呼叫短名匹配，無法辨別所有同名物件。
+7. Ubuntu 包含獨立 .NET 10 與 Roslyn。C# 只做語法樹分析（方法、屬性、路由標註、事件、呼叫），不需載入 .NET Framework 4.7 或編譯目標專案。Mac 可在原始碼根目錄使用 .NET 10 SDK 執行 dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o "$HOME/cc-roslyn"，Intel 請改用 osx-x64。啟動前匯出 CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"。未安裝時會標示缺口。PL/SQL、SQL 與錯誤採文字規則，動態字串、跨行、註解、條件編譯與多載均可能誤判。要追蹤跨函式 SQL 來源及進行深度比較，仍請使用原本的單次分析。
+8. 「帳號權限」建立本機帳號後立即複製一次顯示的金鑰。其他成員用獨立瀏覽器設定檔開啟同一服務的 /hub，輸入帳號與金鑰。請勿分享 Studio 的管理員登入碼或登入後的瀏覽器。讀者可看所有系統，審核者可另標註正誤及工單，編輯者可再維護文件與同步。只有管理員可建立帳號、登錄專案、核准規則和呼叫模型。登入有效 8 小時，帳號撤銷後立即失效。全工作區共用信任範圍，沒有按系統隔離。請使用預設 CLI 啟動方式。
+9. 服務僅綁定 127.0.0.1。GitLab 需受控轉送至畫面所列 POST /api/gitlab/系統編號，保留 X-Gitlab-Token、X-Gitlab-Event（Push Hook）、X-Gitlab-Event-UUID，轉送端使用本機 Host。接受已登錄分支，重複識別碼不排程，索引執行時的分支最新狀態。請只轉送特定 hook，不可直接公開整個 Studio。內網共用部署仍需 TLS、存取管制、反向代理與現場驗收。
+
+建置者可在準備好 vendor/runtime.tar.gz 後執行 bash tools/add_roslyn.sh 再封裝 Ubuntu。此步驟需 Linux x64、.NET 10 SDK 與建置端網路。執行端不需下載。.NET 和 Roslyn 隨附授權與第三方聲明放在 .runtime/roslyn。原始碼見 https://github.com/dotnet/runtime 與 https://github.com/dotnet/roslyn 。
+
+
+
+4.0.0 新增 api-key 驗證並沿用 Ubuntu 獨立執行環境。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-4.0.0-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
 適合 Ubuntu 封閉網路的個人工作台。沿用 Synedria 的個人安裝、Console 四步設定及 Studio 操作方式。支援 Delphi 與 PL/SQL 建卡，不需安裝 Synedria 或啟動 Parser Agent。
 
 ## 初次使用
@@ -70,6 +92,6 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/2.8.1-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/4.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。
