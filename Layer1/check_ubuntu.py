@@ -4,8 +4,10 @@ from pathlib import Path
 def check():
     if sys.version_info<(3,9):raise SystemExit('需要 Python 3.9+。')
     try:import sqlite3,ssl
-    except ImportError:raise SystemExit('需要系統 Python sqlite3 和 ssl 模組。')
+    except ImportError:raise SystemExit('請檢查 Python 的 sqlite3 和 ssl 模組。')
     from parser_port import check_native
+    if (Path(__file__).resolve().parent/'.runtime').is_dir():
+        print('Bundled Python',sys.executable)
     print(platform.system(),platform.machine(),platform.mac_ver()[0] if platform.system()=="Darwin" else platform.libc_ver(),'Python',platform.python_version(),'SQLite',sqlite3.sqlite_version,ssl.OPENSSL_VERSION)
     print(subprocess.check_output(['git','--version'],text=True).strip())
     with tempfile.TemporaryDirectory() as d:

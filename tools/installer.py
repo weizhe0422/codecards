@@ -1,6 +1,6 @@
 import argparse,contextlib,fcntl,hashlib,json,os,platform,shlex,shutil,subprocess,sys,tempfile,zipfile
 from pathlib import Path,PurePosixPath
-VERSION='2.7.2'
+VERSION='2.8.0'
 MARK='# managed by CodeCards Studio'
 BASE=Path.home()/'.local/share/codecards/releases'
 BIN=Path.home()/'.local/bin/codecards'
@@ -12,6 +12,10 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def launcher(folder):
+    if (folder/'.runtime/bin/python3').is_file():
+        return ('#!/bin/sh\n'+MARK+'\nset -eu\numask 077\nrt='+shlex.quote(str(folder/'.runtime'))+
+                '\n. "$rt/env.sh"\nexec "$rt/bin/python3" -EsB -X utf8 '+
+                shlex.quote(str(folder/'studio_cli.py'))+' "$@"\n').encode()
     return ('#!/bin/sh\n'+MARK+'\numask 077\nexec python3 -EsB -X utf8 '+
             shlex.quote(str(folder/'studio_cli.py'))+' "$@"\n').encode()
 
@@ -206,12 +210,17 @@ print(json.dumps(parser_port.check_native()))"""
     return json.loads(cmd([sys.executable,'-IB','-X','utf8','-c',program,stage],stage))
 
 def install():
-    parser=argparse.ArgumentParser(description='CodeCards Studio 2.7.2')
+    parser=argparse.ArgumentParser(description='CodeCards Studio 2.8.0')
     parser.add_argument('--no-setup',action='store_true')
     parser.add_argument('--rebuild',action='store_true',help='重新編譯 Mac 解析器')
     parser.add_argument('--require-all',action='store_true',help='三套解析器均就緒才安裝')
     parser.add_argument('--undo',action='store_true',help='切回上次版本')
     args=parser.parse_args()
+    runtime = None
+    if platform.system() == 'Linux':
+        runtime = Path(sys.executable).resolve().parents[1]
+        require((runtime/'env.sh').is_file() and (runtime/'python-origin.txt').is_file(),
+                '請使用 sh offline/install.sh，或解壓 Ubuntu ZIP 後執行 sh install.sh。')
     require(sys.version_info>=(3,9) and shutil.which('git'),'需要 Python 3.9 以上與 Git。')
     import sqlite3,ssl,zlib
     os.umask(0o077)
@@ -225,11 +234,11 @@ def install():
             try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise ValueError('請先停止 Studio 或等另一個安裝完成。')
         old=current()
-        saved=BASE/'.previous-2.7.2'
+        saved=BASE/'.previous-2.8.0'
         if args.undo:
             require(old and saved.is_file(),'沒有復原紀錄。')
             a,b=saved.read_text().splitlines()
-            require(old.name==a and old.name.startswith('2.7.2-') and Path(b).name==b and b not in ('','.','..'),'復原版本不符。')
+            require(old.name==a and old.name.startswith('2.8.0-') and Path(b).name==b and b not in ('','.','..'),'復原版本不符。')
             switch(old,BASE/b)
             print('已切回',b)
             return
@@ -260,6 +269,8 @@ def install():
             p.write_bytes(data)
             p.chmod(0o700 if name in ('native/astcli','native/tscli','Start-Ubuntu.sh','Start.command') else 0o600)
         names=mac(stage,temp,old,args) if ismac else []
+        if runtime:
+            shutil.copytree(runtime,stage/'.runtime',symlinks=True)
         status=probe(stage)
         print('Parser',status)
         require(all(status[k] for k,f in [('ast','astcli'),('tree','tscli')] if f in names),'Mac 解析器驗證失敗。')
@@ -285,5 +296,5 @@ def install():
         os.execv(str(BIN),[str(BIN),'setup'])
 if __name__=='__main__':
     try:install()
-    except (OSError,ValueError,IndexError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
+    except (ImportError,OSError,ValueError,IndexError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
         raise SystemExit('安裝停止。'+str(exc))

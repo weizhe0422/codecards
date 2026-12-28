@@ -1,6 +1,6 @@
-# CodeCards Studio v2.7.2
+# CodeCards Studio v2.8.0
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v2.7.2) · [操作指南](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v2.8.0) · [操作指南](GUIDE.md)
 
 將 Delphi / Pascal 和 Oracle PL/SQL 靜態解析成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
@@ -8,7 +8,7 @@
 
 ## 線上安裝
 
-在個人帳號準備 Python 3.9+、Git 和 curl。先停止現有 Studio 並備份工作區。可先[檢閱腳本](docs/install.sh)。安裝器自動選擇平台、驗證下載內容，安裝至個人目錄。
+線上安裝需要 curl。Mac 另需 Python 3.9+ 與 Git。先停止現有 Studio 並備份工作區。可先[檢閱腳本](docs/install.sh)。安裝器自動選擇平台、驗證下載內容，安裝至個人目錄。
 
     curl -fsSL https://weizhe0422.github.io/codecards/install.sh | sh
     ~/.local/bin/codecards start
@@ -17,41 +17,39 @@
 
 ### Ubuntu 從原始碼目錄安裝
 
-如果環境可存取 GitHub 原始碼，請使用 main 分支的 [offline 目錄](offline/) 內的 最新版 `CodeCards-*-Ubuntu.zip` 和 [SHA-256](offline/SHA256SUMS.txt)。這兩個檔案已直接納入 Git，安裝時無須連線至 Releases。
-
-從 GitHub 選擇 **Code → Download ZIP** 時，先解壓縮外層的 `codecards-main.zip`，保留裡面的安裝 ZIP。若已用 Git 取得 main，直接從專案根目錄執行即可。升級前請備份工作區並停止舊服務。
+取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
 
 ~~~sh
-cd offline &&
-sha256sum -c SHA256SUMS.txt &&
-python3 -I CodeCards-*-Ubuntu.zip
+sh offline/install.sh
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start
 ~~~
 
-安裝完成後執行 `~/.local/bin/codecards start`。請從 main 取得安裝包。版本標籤的原始碼快照建立於同步之前，可能仍含前一版安裝包。
+適用 Ubuntu 22.04、24.04 x86-64。安裝器自動核對分檔及完整 ZIP，再於家目錄啟用 Python 3.12、SQLite、OpenSSL 及 Git。無需系統 Python、sudo、pip、unzip 或網路。需要可執行程式的家目錄、標準 shell、coreutils、tar 和 gzip，建議預留 2 GiB。企業 CA 請沿用主機信任設定或指定 SSL_CERT_FILE。
 
 #### 發布後自動同步
 
 [Sync Ubuntu offline installer](https://github.com/weizhe0422/codecards/actions/workflows/sync-ubuntu.yml) 在正式版發布時同步 GitHub 標示為 Latest 的版本。發布者先上傳 `CodeCards-X.Y.Z-Ubuntu.zip` 及 `SHA256SUMS.txt`，確認 `vX.Y.Z` 標籤的 `docs/SHA256SUMS.txt` 也含有相符的 Ubuntu 檢查碼，再發布。草稿與預發行版不會更新安裝包。
 
-驗證成功後，工作流程會在 main 的同一筆提交中替換上一版安裝包與檢查碼。相同內容不會重複提交。檢查失敗、單檔超過 100 MiB、版本倒退或推送衝突時，遠端保留原有檔案。排除問題後，可在上方 Actions 頁面選擇 **Run workflow → main** 補同步。
+驗證成功後，工作流程會在 main 的同一筆提交中替換上一版安裝包與檢查碼。相同內容不會重複提交。檢查失敗、完整安裝檔超過 512 MiB、版本倒退或推送衝突時，遠端保留原有檔案。排除問題後，可在上方 Actions 頁面選擇 **Run workflow → main** 補同步。
 
 ### 從 Release 下載
 
-[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.2/CodeCards-2.7.2-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.2/CodeCards-2.7.2-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
+[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.8.0/CodeCards-2.8.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.8.0/CodeCards-2.8.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
-將對應的安裝 ZIP 和檢查碼下載後移入目標環境。GitHub 自動產生的 Source code ZIP 僅用於取得專案原始碼。若瀏覽器已解壓縮，改用含 __main__.py 的目錄路徑。
+將對應的安裝 ZIP 和檢查碼下載後移入目標環境。SHA256SUMS.txt 對應 Release 安裝包。offline/SHA256SUMS.txt 對應分檔，offline/Ubuntu.sha256 對應合併後的完整原檔。
 
 ### macOS
 
-    python3 -I CodeCards-2.7.2-Mac.zip
+    python3 -I CodeCards-2.8.0-Mac.zip
 
 Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 僅提供內建解析器。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 
 ### Ubuntu
 
-    python3 -I CodeCards-2.7.2-Ubuntu.zip
+將 Ubuntu ZIP 解壓縮至空目錄，在其中執行下列指令。無需在目標機執行 Python 指令。
 
-Ubuntu x86-64，建議 glibc 2.34 以上，需允許在安裝目錄執行二進位檔。選用的離線神經檢索套件限 Linux x86-64、CPython 3.12 及 libseccomp.so.2。一般建卡不需要模型、pip、雲端 API 或常駐解析服務。
+    sh install.sh
 
 ## 開始使用
 
@@ -69,7 +67,10 @@ doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析�
 - docs/ 為 GitHub Pages 內容。demo/ 為靜態範例，不含正式環境設定。
 
 ~~~sh
-python3 -B tools/restore_models.py offline/CodeCards-*-Ubuntu.zip
+(cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-*-Ubuntu.zip.??? > ../ubuntu.zip)
+python3 -B tools/restore_models.py ubuntu.zip
+python3 -m zipfile -e ubuntu.zip tmp-build
+cp tmp-build/runtime.tar.gz vendor/
 python3 -B tools/build.py
 python3 -B tools/test_mac.py
 (cd Layer1 && python3 -EsB -X utf8 -m unittest -q && node test_atlas.js)

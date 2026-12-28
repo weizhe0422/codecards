@@ -39,14 +39,14 @@ jobs:
         run: |
           set -euo pipefail
           (cd offline && sha256sum -c SHA256SUMS.txt)
-          git add -A -- offline/SHA256SUMS.txt 'offline/CodeCards-*-Ubuntu.zip'
+          git add -A -- offline/
           if git diff --cached --quiet; then
             echo 'Already up to date.' >> "$GITHUB_STEP_SUMMARY"
           else
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "Sync verified $(awk '{print $2}' offline/SHA256SUMS.txt) for offline installs"
+            git commit -m "Sync verified $(awk '{print $2}' offline/Ubuntu.sha256) for offline installs"
             git push origin HEAD:refs/heads/main
             echo "Updated main at $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
           fi
-          cat offline/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          cat offline/Ubuntu.sha256 >> "$GITHUB_STEP_SUMMARY"

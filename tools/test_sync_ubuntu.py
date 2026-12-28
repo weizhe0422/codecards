@@ -32,6 +32,7 @@ class SyncTests(unittest.TestCase):
     def package(self, system='Ubuntu'):
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('runtime.tar.gz',b'runtime')
             z.writestr('__main__.py', 'raise AssertionError')
             z.writestr('manifest.json', json.dumps(dict(os=system)))
         self.data = buf.getvalue()
@@ -64,10 +65,21 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), self.initial)
 
     def test_upgrade_and_replay(self):
-        for _ in range(2):
-            self.update()
-            self.assertEqual(self.snapshot(), {
-                self.name: self.data, mirror.SUMS: self.line.encode(), 'README.md': b'keep'})
+        with patch.object(mirror, 'PART', 128):
+            for _ in range(2):
+                self.update()
+                snap = self.snapshot()
+                self.assertEqual(snap['Ubuntu.sha256'], self.line.encode())
+                self.assertEqual(snap['README.md'], b'keep')
+                self.assertNotIn('CodeCards-2.9.0-Ubuntu.zip', snap)
+                self.assertIn(self.line[:64].encode(),snap['install.sh'])
+                blocks = []
+                for line in snap[mirror.SUMS].decode().splitlines():
+                    sha,name = line.split()
+                    self.assertEqual(hashlib.sha256(snap[name]).hexdigest(),sha)
+                    blocks.append(snap[name])
+                self.assertGreater(len(blocks), 1)
+                self.assertEqual(b''.join(blocks),self.data)
 
     def test_wrong_platform(self):
         self.package('Mac')

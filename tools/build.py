@@ -9,8 +9,9 @@ def add(z,name,b):
     info=zipfile.ZipInfo(name,(2026,12,28,0,0,0))
     info.create_system=3
     info.external_attr=0o100644<<16
-    z.writestr(info,b,compress_type=zipfile.ZIP_STORED if name.endswith('.zip') else zipfile.ZIP_DEFLATED,compresslevel=6)
+    z.writestr(info,b,compress_type=zipfile.ZIP_STORED if name.endswith(('.zip','.tar.gz')) else zipfile.ZIP_DEFLATED,compresslevel=6)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bootstrap
 from studio_assets import sync_assets
 sync_assets()
 files={}
@@ -36,9 +37,13 @@ for osname in ('Mac','Ubuntu'):
                     if sha(data)!=expected.get(name) or name in files:raise ValueError(name)
                     files[name]=data
         if any(k not in files or sha(files[k])!=v for k,v in expected.items()):raise ValueError('models')
-    out=dist/('CodeCards-2.7.2-'+osname+'.zip')
+    out=dist/('CodeCards-2.8.0-'+osname+'.zip')
     hashes={}
     with zipfile.ZipFile(out,'w') as z:
+        if not mac:
+            runtime=Path('vendor/runtime.tar.gz').read_bytes()
+            add(z,'runtime.tar.gz',runtime)
+            add(z,'install.sh',bootstrap.script('2.8.0',runtime).encode())
         add(z,'__main__.py',Path('tools/installer.py').read_bytes())
         for name in ['README.md','THIRD_PARTY.md','GUIDE.md','RELEASE.md']:add(z,name,Path(name).read_bytes())
         for name,data in sorted(files.items()):
@@ -47,6 +52,8 @@ for osname in ('Mac','Ubuntu'):
             add(z,'Layer1/'+name,data)
         add(z,'manifest.json',json.dumps(dict(os=osname,files=hashes),sort_keys=True).encode())
     digest=sha(out.read_bytes())
+    if not mac:
+        tokens['@BOOT@']=bootstrap.for_zip(out,'2.8.0',digest).rstrip()
     tokens['@'+osname+'SHA@']=digest
     tokens['@'+osname+'SIZE@']='%.1f MiB'%(out.stat().st_size/1048576)
     checks+=digest+'  '+out.name+'\n'

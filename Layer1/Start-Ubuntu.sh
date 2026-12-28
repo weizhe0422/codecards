@@ -2,6 +2,10 @@
 set -eu
 umask 077
 cd "$(dirname "$0")"
+if [ -f .runtime/env.sh ]; then
+    rt=$PWD/.runtime
+    . "$rt/env.sh"
+fi
 command -v python3 >/dev/null || { echo '需要系統 Python 3.9 以上。' >&2; exit 1; }
 command -v git >/dev/null || { echo '需要 Git，請使用本地套件庫準備。' >&2; exit 1; }
 python3 -Es -X utf8 check_ubuntu.py "${1:-}"
