@@ -69,6 +69,8 @@ class Workspace(unittest.TestCase):
         state=self.h.dispatch(dict(action='state',sid=sid),True)
         self.assertEqual(state['total'],len(json.loads(sample)['cards']))
         self.assertTrue(state['edges'])
+        self.assertTrue(self.h.dispatch(dict(action='state',q=state['cards'][0]['name'],sid=sid),True)['total'])
+        with self.h.db() as db:self.assertTrue(db.execute('select compressed from originals where snap=?',(state['snap'],)).fetchone())
         with self.assertRaises(ValueError):self.h.dispatch(dict(action='sync',sid=sid),True)
 
     def test_incremental(self):

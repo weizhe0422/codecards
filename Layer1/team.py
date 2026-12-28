@@ -1,5 +1,5 @@
 """Studio 4.0 workspace service. Loopback only, single writer queue."""
-import csv, zipfile, card_contract, retrieve, io, json, re, secrets, sqlite3, threading, time
+import csv, zlib, zipfile, card_contract, retrieve, io, json, re, secrets, sqlite3, threading, time
 from pathlib import Path
 from collections import Counter, defaultdict
 from contextlib import contextmanager
@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS queue(id INTEGER PRIMARY KEY,sid INTEGER,status TEXT,
 CREATE TABLE IF NOT EXISTS snapshots(id INTEGER PRIMARY KEY,sid INTEGER,rev TEXT,created TEXT,files TEXT,stats TEXT,edges TEXT);
 CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT);
 CREATE TABLE IF NOT EXISTS cards(snap INTEGER,uid TEXT,fp TEXT,body TEXT,PRIMARY KEY(snap,uid));
+CREATE TABLE IF NOT EXISTS originals(snap INTEGER PRIMARY KEY, compressed BLOB);
 CREATE TABLE IF NOT EXISTS reviews(sid INTEGER,uid TEXT,fp TEXT,status TEXT,actor TEXT,PRIMARY KEY(sid,uid,fp));
 CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY,sid INTEGER,uid TEXT,title TEXT,url TEXT,UNIQUE(sid,uid,url));
 CREATE TABLE IF NOT EXISTS patterns(name TEXT PRIMARY KEY,kind TEXT,actor TEXT);
@@ -32,7 +33,18 @@ def tokens(s):
     text=re.sub(r'([a-z])([A-Z])',r'\1 \2',s).lower()
     return set(re.findall(r'(?=([\u3400-\u9fff]{2}))',text)) | set(re.findall(r'[a-z0-9]{2,}',text))
 
-def rank(cards,edges,docs,q):
+def rank(cards,edges,docs,q,original=None):
+    if original:
+        # Preserve all parser-specific hints, SQL routes, state and UI bindings.
+        names={c['id']:c['match_key'][:24] for c in original['cards']}
+        primary=[names[h['id']] for h in retrieve.retrieve(retrieve.index(original),q)[:20]]
+        exact=[d['uid'] for d in docs if d['uid'] and q.casefold() in d['title'].casefold()]
+        exact.extend(c['id'] for c in cards if q.casefold() in c['name'].casefold())
+        # Handle error messages, literals and terms outside the method tokenizer.
+        more=[c['id'] for c in cards if q.casefold() in c['text'].casefold()]
+        if primary or exact or more:
+            return list(dict.fromkeys(exact+primary+more))[:20]
+
     # Pass method evidence and edges through Studio's hybrid/state-flow ranker.
     # Preserve literal error/table identifiers and linked document titles.
     hints=defaultdict(list)
@@ -185,6 +197,7 @@ class Hub:
         snap=db.execute("insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,'{}',?,?)",
             (sid,stats['rev'],jobs.now(),json.dumps(stats),json.dumps(edges))).lastrowid
         db.executemany('insert into cards values(?,?,?,?)',[(snap,c['id'],c['fp'],json.dumps(c)) for c in cards])
+        db.execute('insert into originals values(?,?)',(snap,zlib.compress(json.dumps(doc,ensure_ascii=False).encode(),3)))
         return dict(sid=sid)
 
     def webhook(self,sid,token,event,delivery,o):
@@ -351,8 +364,12 @@ class Hub:
         result['review']=Counter(c['status'] or 'open' for c in cards.values())
         q=jobs.field(o,'q',500)
         uid=o.get('uid')
+        original=None
+        if q or o.get('evaluate'):
+            row=db.execute('select compressed from originals where snap=?',(selected,)).fetchone()
+            if row:original=json.loads(zlib.decompress(row[0]))
         if uid:keys=[uid] if uid in cards else []
-        elif q:keys=rank(cards.values(),edges,result['docs'],q)
+        elif q:keys=rank(cards.values(),edges,result['docs'],q,original)
         else:keys=list(cards)
         kind=o.get('kind')
         if kind:keys=[k for k in keys if (not cards[k]['links'] if kind=='orphan' else cards[k]['kind']==kind)]
@@ -362,7 +379,7 @@ class Hub:
         result['cases']=len(cases)
         if o.get('evaluate'):
             for c in cases:
-                hits=rank(cards.values(),edges,result['docs'],c['q'])[:5]
+                hits=rank(cards.values(),edges,result['docs'],c['q'],original)[:5]
                 c['rank']=hits.index(c['uid'])+1 if c['uid'] in hits else 0
             result['evaluation']=cases
         return result

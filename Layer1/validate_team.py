@@ -8,7 +8,7 @@ def measure(case):
     d=rebuild(case)
     if d['scope']['revision']!=case['revision']:raise ValueError('revision')
     cards,edges,_=frozen(d)
-    hits=rank(cards,edges,[],case['title'])
+    hits=rank(cards,edges,[],case['title'],d)
     evidence={v['id']:v for v in d['evidence']}
     target=None
     for c in d['cards']:
