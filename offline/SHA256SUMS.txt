@@ -1,1 +1,3 @@
-53fbbdca05acdb4845e62c3403f1b6f6ba111005018dbea7b4aff072ad9ec412  CodeCards-2.7.2-Ubuntu.zip
+1918646ac26192a0a1d2270a12076293efba8dfcbf70c4c471730bd459890550  CodeCards-2.8.0-Ubuntu.zip.001
+abf4ac15885aafa459b82ab12ac8617384ca75d6d68783453b76a9d0feeb19e2  CodeCards-2.8.0-Ubuntu.zip.002
+c17f249eff4ca984816ff8d8baaee8260c86273045de3d0911f225da333c8c5d  CodeCards-2.8.0-Ubuntu.zip.003

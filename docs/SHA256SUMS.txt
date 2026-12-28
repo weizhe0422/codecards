@@ -1,2 +1,2 @@
-a0c03f80577dcfb04e279e9db75da32daf9313d087f0c51a2c29c7fe1a7c2230  CodeCards-2.7.2-Mac.zip
-53fbbdca05acdb4845e62c3403f1b6f6ba111005018dbea7b4aff072ad9ec412  CodeCards-2.7.2-Ubuntu.zip
+f54b38736d22eee856fd3853b74fde7cafc361411fdb631d72db76c4875fb8e5  CodeCards-2.8.0-Mac.zip
+5ebec9ee32d2ee638161ac9fc0a4e6c7106584f283d3ee9d63f955c2256389b4  CodeCards-2.8.0-Ubuntu.zip
