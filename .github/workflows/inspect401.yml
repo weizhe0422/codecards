@@ -1,0 +1,21 @@
+name: Check Studio paths for the UI release
+on:
+  push:
+    branches: [build/desktop-4.0.1]
+    paths: [.github/workflows/inspect401.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          git grep -IlF '4.0.0' | head -100
+          ls Layer1
+          cat offline/SHA256SUMS.txt
+          git ls-files -s Layer1 tools templates | grep -E '\.(js|py|html|css|sh)$' | cut -c1-115
+          (cd offline && cat CodeCards-4.0.0-Ubuntu.zip.??? > "$RUNNER_TEMP/old.zip")
+          unzip -p "$RUNNER_TEMP/old.zip" runtime.tar.gz | tar -tzf - | grep -iE 'roslyn|dotnet' | head || true
