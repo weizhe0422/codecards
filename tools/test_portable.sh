@@ -24,6 +24,7 @@ done
     cd "$HOME"/.local/share/codecards/releases/2.8.0-*
     rt=$PWD/.runtime
     . "$rt/env.sh"
+    python3 -EsSB -X utf8 offline_worker.py --check
     python3 -EsB -X utf8 - <<'PY'
 import sys,sqlite3,ssl,hashlib,json,ctypes,zlib,urllib.request,time,os,subprocess
 from pathlib import Path
@@ -47,7 +48,6 @@ assert row['state']=='done',row.get('note')
 assert row['counts']['cards']==10 and row['counts']['edges']==8,row['counts']
 print('Offline demo PASS',row['counts'])
 PY
-    python3 -EsSB -X utf8 offline_worker.py --check
 )
 kill "$pid"
 wait "$pid"

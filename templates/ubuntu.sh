@@ -29,6 +29,9 @@ echo "@RUNTIME@  $bundle" | sha256sum -c -
 mkdir "$tmp/runtime"
 tar -xzf "$bundle" -C "$tmp/runtime"
 rt="$tmp/runtime"
+# Local --no-local clones invoke this Git builtin through its dashed name.
+printf '%s\n' '#!/bin/sh' 'exec git upload-pack "$@"' > "$rt/git/exec/git-upload-pack"
+chmod 700 "$rt/git/exec/git-upload-pack"
 cat > "$rt/env.sh" <<'CODECARDS_ENV'
 @ENV@
 CODECARDS_ENV
