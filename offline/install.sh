@@ -13,14 +13,14 @@ if [ -f "$here/runtime.tar.gz" ] && [ -f "$here/__main__.py" ]; then
     archive=$here
     bundle=$here/runtime.tar.gz
 else
-    archive="$tmp/CodeCards-2.8.0-Ubuntu.zip"
-    if [ -f "$here/CodeCards-2.8.0-Ubuntu.zip" ]; then
-        archive="$here/CodeCards-2.8.0-Ubuntu.zip"
+    archive="$tmp/CodeCards-2.8.1-Ubuntu.zip"
+    if [ -f "$here/CodeCards-2.8.1-Ubuntu.zip" ]; then
+        archive="$here/CodeCards-2.8.1-Ubuntu.zip"
     else
         (cd "$here" && sha256sum -c SHA256SUMS.txt)
-        cat "$here"/CodeCards-2.8.0-Ubuntu.zip.[0-9][0-9][0-9] > "$archive"
+        cat "$here"/CodeCards-2.8.1-Ubuntu.zip.[0-9][0-9][0-9] > "$archive"
     fi
-    echo "5ebec9ee32d2ee638161ac9fc0a4e6c7106584f283d3ee9d63f955c2256389b4  $archive" | sha256sum -c -
+    echo "dfe3e2acc70d826c88a13ff5ba4ea0d07e0610d2a5cfc04bf10cc5e03392be25  $archive" | sha256sum -c -
     # First ZIP member is stored verbatim. No unzip or system Python required.
     bundle=$tmp/runtime.tar.gz
     head -c 41337469 "$archive" | tail -c 41337425 > "$bundle"

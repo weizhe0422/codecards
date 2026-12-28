@@ -5,6 +5,22 @@ from discovery import ReviewError as Problem
 
 PRIVATE=[ipaddress.ip_network(s) for s in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','fc00::/7')]
 
+def auth_mode(value):
+    if value not in ('bearer','api-key'):
+        raise Problem('驗證方式只支援 Bearer Token 或 api-key。')
+    return value
+
+def auth_headers(mode,key):
+    """Allow only the two supported credential headers. Never retry with another."""
+    auth_mode(mode)
+    if not isinstance(key,str) or not re.fullmatch(r'[!-~]{0,4096}',key):
+        raise Problem('請只輸入金鑰本身，不含空格或標頭前綴。')
+    if not key:
+        return {}
+    if mode=='api-key':
+        return {'api-key':key}
+    return {'Authorization':'Bearer '+key}
+
 def parse(obj):
     url,model,ca=(obj.get(k,'') for k in ('url','model','ca'))
     if not all(isinstance(s,str) and s==s.strip() and len(s)<=1000 and not re.search(r'[\x00-\x1f\x7f]',s) for s in (url,model,ca)):
@@ -21,7 +37,8 @@ def parse(obj):
         raise Problem('CA 請填寫 Ubuntu 主機上 .pem 或 .crt 的絕對路徑。')
     timeout=obj.get('timeout',90)
     if type(timeout)!=int or not 5<=timeout<=600:raise Problem('逾時須為 5 到 600 秒整數。')
-    return dict(url=url,model=model,ca=ca,timeout=timeout,http=obj.get('http') is True)
+    return dict(url=url,model=model,ca=ca,timeout=timeout,http=obj.get('http') is True,
+                auth=auth_mode(obj.get('auth','bearer')))
 
 def addresses(u,allow_http):
     try:infos=socket.getaddrinfo(u.hostname,u.port or (443 if u.scheme=='https' else 80),type=socket.SOCK_STREAM)
@@ -45,6 +62,8 @@ def connect(infos,timeout):
     raise Problem('連線失敗，請確認內網主機、Port 與服務。')
 
 def ask(cfg,key,system,data,*,retrieval=False):
+    headers={'Content-Type':'application/json','Accept':'application/json'}
+    headers.update(auth_headers(cfg.get('auth','bearer'),key))
     u=urllib.parse.urlsplit(cfg['url'])
     infos=addresses(u,cfg['http'])
     payload=dict(model=cfg['model'],messages=[dict(role='system',content=system),
@@ -52,8 +71,6 @@ def ask(cfg,key,system,data,*,retrieval=False):
     if retrieval:payload.update(temperature=0,max_tokens=160)
     buf=json.dumps(payload,ensure_ascii=False).encode()
     if len(buf)>64000:raise Problem('片段過大，未送出，請人工核對。')
-    headers={'Content-Type':'application/json','Accept':'application/json'}
-    if key:headers['Authorization']='Bearer '+key
     con=http.client.HTTPConnection(u.hostname,u.port or (443 if u.scheme=='https' else 80),timeout=cfg['timeout'])
     try:
         # Pin the checked address, retain hostname for TLS and HTTP.
@@ -62,6 +79,7 @@ def ask(cfg,key,system,data,*,retrieval=False):
         if ctx:con.sock=ctx.wrap_socket(con.sock,server_hostname=u.hostname)
         con.request('POST',u.path,buf,headers)
         r=con.getresponse()
+        if r.status in (401,403):raise Problem('模型回覆 HTTP '+str(r.status)+'。請確認驗證方式、金鑰及模型權限。')
         if r.status!=200:raise Problem('模型回覆 HTTP '+str(r.status)+'。請確認 API 路徑、權限及模型。不跟隨重新導向。')
         body=r.read(262145)
         if len(body)>262144:raise Problem('模型回覆過長。')

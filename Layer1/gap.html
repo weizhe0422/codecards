@@ -9,12 +9,17 @@
 <fieldset id="cfg">
 <div class="grid"><label>Chat Completions 完整 URL<input id="url" placeholder="http://127.0.0.1:11434/v1/chat/completions" spellcheck="false"></label>
 <label>模型 ID<input id="model" placeholder="內部模型名稱" spellcheck="false"></label>
-<label>API Key · 選填，僅存於服務記憶體<input id="key" type="password" autocomplete="off" placeholder="Bearer Token，不含 Bearer 前綴"></label>
+<label>驗證方式<select id="auth">
+<option value="bearer">A · Authorization: Bearer</option>
+<option value="api-key">B · api-key</option>
+</select></label>
+<label><span id="keyLabel">Bearer Token</span> · 僅存於本次服務記憶體<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="只填 Token，不含 Bearer"></label>
 <label>內網 CA · 選填，主機上的 .pem 或 .crt<input id="ca" placeholder="/etc/company/ca.pem"></label>
 <label>單次逾時秒數<input id="timeout" type="number" min="5" max="600" value="90"></label>
 <label><input id="http" type="checkbox"> 允許跨主機內網 HTTP 明文傳送程式碼與金鑰</label></div>
-<label id="keepLabel" hidden><input id="keep" type="checkbox" checked> 保留目前金鑰（目的地變動時清除）</label>
-<p>限本機或私有 IP。建議使用 HTTPS。金鑰以外的設定儲存於本機。這組設定只用於補卡，原有共用元件探索設定獨立。</p>
+<label id="keepLabel" hidden><input id="keep" type="checkbox" checked> 沿用本次服務的金鑰（取消勾選並留空可清除）</label>
+<p id="authInfo" aria-live="polite"></p>
+<p>金鑰選填，請直接輸入原始值。切換方式、網址、CA 或明文選項後請重填。限本機或私有 IP，建議使用 HTTPS。補卡、語意卡、規則庫和工單擴詞共用此設定，公用元件探索獨立設定。</p>
 <div class="row"><button id="apply">儲存設定</button><button id="test">儲存並測試連線</button><small>測試只送出 JSON 格式檢查。</small></div>
 </fieldset></details></section>
 <div id="msg" role="status"></div>

@@ -1,6 +1,6 @@
-# CodeCards Studio v2.8.0
+# CodeCards Studio v2.8.1
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v2.8.0) · [操作指南](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v2.8.1) · [操作指南](GUIDE.md)
 
 將 Delphi / Pascal 和 Oracle PL/SQL 靜態解析成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
@@ -35,13 +35,13 @@ sh offline/install.sh
 
 ### 從 Release 下載
 
-[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.8.0/CodeCards-2.8.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.8.0/CodeCards-2.8.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
+[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.8.1/CodeCards-2.8.1-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.8.1/CodeCards-2.8.1-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
 將對應的安裝 ZIP 和檢查碼下載後移入目標環境。SHA256SUMS.txt 對應 Release 安裝包。offline/SHA256SUMS.txt 對應分檔，offline/Ubuntu.sha256 對應合併後的完整原檔。
 
 ### macOS
 
-    python3 -I CodeCards-2.8.0-Mac.zip
+    python3 -I CodeCards-2.8.1-Mac.zip
 
 Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 僅提供內建解析器。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 
@@ -59,6 +59,16 @@ Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用�
 doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析器。登入碼顯示在服務終端機，預設只監聽本機。先跑圖書範例，點「互動流程圖」，搜尋 E042，展開三層上游，再點選 DB_CALL 查看候選關聯。亦可依安裝首頁指示將四個範例檔案建立成本機 Git 儲存庫。請只處理有權存取的原始碼。結果含片段，需依原始碼權限保管。
 
 若已有受管理的舊版本，停止服務後以同一安裝命令加 --undo 可切回前一版本。此操作不還原工作區資料。
+
+## 地端 LLM 驗證
+
+在「工作區設定 → 地端模型 → 設定並測試 LLM」輸入內網 OpenAI 相容的完整 Chat Completions URL、模型 ID，選擇 A 或 B，填入金鑰本身。只輸入值，不要附標頭。兩種方式擇一，不會自動改用另一種重試。
+
+- A（預設）送出 `Authorization: Bearer <token>`。
+- B 送出 `api-key: <token>`。
+- 若端點不用驗證，可留空。請優先使用 HTTPS，可填入主機上的 CA 檔案絕對路徑。測試只送 JSON 格式檢查，不送程式碼。通過後重新載入已開啟的分析頁面。
+- 補卡、語意卡、規則庫和工單擴詞共用設定。金鑰只在服務記憶體，重啟服務或更換驗證方式、URL、HTTP 選項或 CA 後需重填。選擇不沿用金鑰並留空儲存即可清除。
+- 公用 SQL 元件探索使用獨立的環境設定，`CODECARDS_AUTH_MODE` 可為 `bearer` 或 `api-key`，金鑰由 `CODECARDS_KEY` 提供。請參閱 Layer1/DISCOVERY.md。
 
 ## 原始碼及建置
 
