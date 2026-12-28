@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 L = ROOT / 'Layer1'
 sys.path.insert(0, str(L))
 from jobs import Manager
@@ -50,7 +51,8 @@ def preview():
     html = html.replace('<!--snapshot-->', '<script type="application/json" id="snapshot">' + data + '</script>')
     if any(s in html for s in ('/workspace/', tmp, '/Users/', '/home/', '@TOKEN@')):
         raise ValueError('Local path or placeholder found')
-    (ROOT / 'docs/studio.html').write_text(html, encoding='utf8')
+    from team_preview import studio_link
+    (ROOT / 'docs/studio.html').write_text(studio_link(html), encoding='utf8')
 
 
 if __name__ == '__main__':

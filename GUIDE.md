@@ -1,35 +1,12 @@
-# CodeCards Studio 4.0.0
+# CodeCards Studio 4.0.0 操作指南
 
-## 4.0 團隊工作區
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
-1. 以 codecards start 啟動，使用終端顯示的 Studio 登入碼進入主頁，按「團隊工作區」。原私人分析和團隊索引分開保存。如需沿用舊卡片，可在「系統與佇列」選取已完成的工作，確認將主解析器快照匯入團隊。工作區資料庫會保留一份完整的 layer1.json 以供原版混合搜尋，匯入後所有本機團隊帳號均可查看卡片。匯入快照優先比對卡片名和文件標題，保留主解析器的 UI、SQL 與狀態關聯排序，並以程式文字補足結果。匯入快照不做 Git 同步，缺少獨立候選行統計的指標以破折號顯示。團隊資料位於工作區 runs/team.sqlite。請先停止服務再備份整個工作區，連同資料庫一起保護。索引包含程式片段、路徑、文件網址與人工標註。快照持續累積，請監控磁碟。
-2. 在「系統與佇列」登錄系統、站點、Git 位址或絕對路徑及分支。每次同步暫存淺層 clone，不執行專案或 checkout，正常結束清除暫存。依 Git blob、路徑、解析器與規則重用已解析檔案，全量重算關聯。失敗保留上一版，可按「重新索引」。單檔 8 MiB、單次需解析的總量 256 MiB 以內。支援 UTF-8 與 CP950。
-3. 「工單與卡片」輸入一段錯誤碼或識別字，查詢所選系統。搜尋合併詞彙、文件標題、原有混合檢索與狀態追蹤，再擴展一層呼叫或資料關係。可點擊關聯逐張追查。輸入查詢後按「設為此工單正解」，再按「測試 Top 5」檢驗已標註的查詢。每個查詢保留一張正解，測試集獨立於舊版固定基準。請保留另外一批盲測工單。
-4. 文件只用人工對應，不連線抓取。按卡片「＋ 對應文件」填入標題和網址，或在「文件對應」貼入 UTF-8 CSV。欄位順序如下，卡片 ID 可從卡面複製，留白對應整個系統。限 1,000 筆、請求 1 MiB 以內。有一列無效則全部取消。不得加入網址密碼、臨時簽名或金鑰。卡片移除或改名時請解除舊對應並重新指定。
+第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。單次分析支援 Delphi / Pascal 和 PL/SQL。需要 C#、文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
-~~~csv
-title,url,card_id
-預約操作說明,https://docs.example.org/reserve,
-~~~
+## Ubuntu 安裝與升級
 
-5. 管理員先在 Studio 設定地端模型，再查詢最新版本，按「預覽地端 LLM 提問」。僅在確認後將問題、commit、前五張卡片證據與直接對應的文件標題送至所選端點。檢查引用 ID 是否存在不代表內容正確，請回到原始碼與文件複核。無模型可直接使用本機搜尋。
-6. 「建卡品質」分別檢視方法、SQL、錯誤候選行與連結率。前三者分母為規則找到的候選行及已識別宣告，連結率為至少一條關聯的卡片占比。人工判正確只算已審卡片。顯示最近 50 個快照，異動與缺口各列前 250 筆。檢索保留每段方法前 32,000 字。每張卡片顯示前 650 字及前 40 條連結。審查結果按內容指紋保存。新增或移除共用規則前後，請用相同 Git commit 比較缺口與誤報。規則跨系統依呼叫短名匹配，無法辨別所有同名物件。
-7. Ubuntu 包含獨立 .NET 10 與 Roslyn。C# 只做語法樹分析（方法、屬性、路由標註、事件、呼叫），不需載入 .NET Framework 4.7 或編譯目標專案。Mac 可在原始碼根目錄使用 .NET 10 SDK 執行 dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o "$HOME/cc-roslyn"，Intel 請改用 osx-x64。啟動前匯出 CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"。未安裝時會標示缺口。PL/SQL、SQL 與錯誤採文字規則，動態字串、跨行、註解、條件編譯與多載均可能誤判。要追蹤跨函式 SQL 來源及進行深度比較，仍請使用原本的單次分析。
-8. 「帳號權限」建立本機帳號後立即複製一次顯示的金鑰。其他成員用獨立瀏覽器設定檔開啟同一服務的 /hub，輸入帳號與金鑰。請勿分享 Studio 的管理員登入碼或登入後的瀏覽器。讀者可看所有系統，審核者可另標註正誤及工單，編輯者可再維護文件與同步。只有管理員可建立帳號、登錄專案、核准規則和呼叫模型。登入有效 8 小時，帳號撤銷後立即失效。全工作區共用信任範圍，沒有按系統隔離。請使用預設 CLI 啟動方式。
-9. 服務僅綁定 127.0.0.1。GitLab 需受控轉送至畫面所列 POST /api/gitlab/系統編號，保留 X-Gitlab-Token、X-Gitlab-Event（Push Hook）、X-Gitlab-Event-UUID，轉送端使用本機 Host。接受已登錄分支，重複識別碼不排程，索引執行時的分支最新狀態。請只轉送特定 hook，不可直接公開整個 Studio。內網共用部署仍需 TLS、存取管制、反向代理與現場驗收。
-
-原始碼目錄下可在 Layer1 執行 python3 -B validate_team.py，以固定的 17 張歷史工單及修復前快照重測匯入後的搜尋。限有可執行 Tree-sitter Pascal 的 Linux x86-64。這是回歸集，不能當成新盲測。
-
-建置者可在準備好 vendor/runtime.tar.gz 後執行 bash tools/add_roslyn.sh 再封裝 Ubuntu。此步驟需 Linux x64、.NET 10 SDK 與建置端網路。執行端不需下載。.NET 和 Roslyn 隨附授權與第三方聲明放在 .runtime/roslyn。原始碼見 https://github.com/dotnet/runtime 與 https://github.com/dotnet/roslyn 。
-
-
-
-4.0.0 新增 api-key 驗證並沿用 Ubuntu 獨立執行環境。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-4.0.0-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
-適合 Ubuntu 封閉網路的個人工作台。沿用 Synedria 的個人安裝、Console 四步設定及 Studio 操作方式。支援 Delphi 與 PL/SQL 建卡，不需安裝 Synedria 或啟動 Parser Agent。
-
-## 初次使用
-
-使用一般帳號。Ubuntu 22.04 / 24.04 x86-64 隨附 Python 3.12、SQLite、OpenSSL、Git 以及離線檢索依賴。請準備可執行二進位檔的家目錄、標準 shell、coreutils、tar 和 gzip。生成式模型由內部服務提供。
+使用一般帳號。Ubuntu 22.04 / 24.04 x86-64 隨附 Python 3.12、SQLite、OpenSSL、Git、.NET 10、Roslyn 以及離線檢索依賴。請準備可執行二進位檔的家目錄、標準 shell、coreutils、tar 和 gzip。生成式模型由內部服務提供。
 
 先停止舊版服務。預設沿用 ~/.codecards-layer1，更新前請備份。若需完全獨立的試用資料夾，請在安裝及後續每次操作前，於該終端機執行以下指令。
 
@@ -37,13 +14,15 @@ title,url,card_id
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，安裝器會核對及合併所有分檔。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
+
+若出現 `No module named _sqlite3`，請改用上方安裝命令及 `~/.local/bin/codecards` 入口，避免用主機 Python 直接執行程式碼。若出現 Permission denied，請確認家目錄可執行二進位檔。檢查碼失敗時請重新取得同一版本的完整 offline 目錄。
 
 加上 --no-setup 可跳過終端設定，在網頁完成。安裝成功後可移除下載與解壓的副本。更新失敗請保留舊版，若有上一版切換紀錄可停止服務後執行 sh offline/install.sh --undo。切回 2.7.x 仍需要舊版的系統 Python。
 
@@ -62,6 +41,91 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 ```
 
 編輯終端設定前請先停止服務。若需非互動初始設定，執行 `~/.local/bin/codecards setup --defaults`，已有設定時會拒絕覆寫。
+
+## macOS 安裝
+
+先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及對應版本的 Mac ZIP。在下載目錄執行下列命令。
+
+~~~sh
+python3 -I CodeCards-4.0.0-Mac.zip
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start
+~~~
+
+Apple Silicon 首次使用外部 Delphi 解析器需 Apple 開發工具及 ARM64 Free Pascal。Intel Mac 可使用內建 Delphi 解析器。C# 另見 [Roslyn 設定](#roslyn)。
+
+## 團隊工作區
+
+用終端顯示的登入碼進入 Studio，再按「團隊工作區」。其他成員請用自己的本機帳號登入 `/hub`。工作區預設使用 `http://127.0.0.1:8867/hub`，埠號以啟動時顯示為準。私人分析不會自動分享。
+
+### 匯入快照或登錄分支
+
+| 項目 | 匯入既有 Studio 分析 | 登錄 Git 分支 |
+|---|---|---|
+| 入口 | 系統與佇列 → 匯入既有 Studio 分析 | 系統與佇列 → 登錄系統 |
+| 資料 | 已完成工作的主解析器卡片和關聯 | 系統、站點、Git 位址或本機絕對路徑、分支 |
+| 更新 | 固定快照，不接受同步與規則重建 | 可重新索引、批次排程或用 GitLab Push Hook |
+| 搜尋 | 沿用原始 UI、SQL 路由與狀態關聯排序 | 使用團隊索引與文件標題，結果可能不同 |
+| 建卡品質 | 缺少的獨立候選行指標以「—」表示 | 可查看解析器比較、候選缺口、版本異動 |
+
+匯入會複製完整 `layer1.json` 到團隊資料庫，所有帳號可讀取卡片與程式片段。不要匯入不適合共用的專案。要看次要解析器的結果，請回原工作。
+
+登錄分支後，服務暫時淺層 clone，只讀取 Git 物件，不 checkout 或執行專案。正常結束清除暫存。再次同步時依 blob、路徑、解析器與規則重用結果，重新建立關聯。失敗保留上一版。單檔限 8 MiB，單次需解析的檔案共限 256 MiB。支援 UTF-8，解碼失敗會嘗試 CP950。
+
+### 從 E042 查到文件
+
+1. 在「工單與卡片」選擇圖書預約系統與版本，搜尋 `E042`。選取關聯的 `PKG_BOOK.RESERVE`，查看庫存判斷與 `BOOK_INVENTORY`。
+2. 在最新版本的卡片按「＋ 對應文件」，填入標題及網址。要對應整個系統，在「文件對應」新增一筆並留空卡片 ID。
+3. 若已有清單，在「文件對應」展開批次匯入並貼上 UTF-8 CSV 文字。可先下載[對應表範例](https://weizhe0422.github.io/codecards/document-links.csv)。請換成自己的文件網址和卡面上的 24 字元 ID。勿使用公開示範中的 ID 代替本機 ID。
+
+~~~csv
+title,url,card_id
+預約作業說明,https://docs.example.org/reserve,
+~~~
+
+欄位順序固定，最多 1,000 筆，整個請求上限 1 MiB。有一列無效會取消整批。同系統、同卡片和網址會更新標題。只接受 HTTP(S) 網址，不要放入帳密、簽名網址或金鑰。CodeCards 不抓取文件，實際閱讀權限由文件網站控管。卡片改名或移除後，請解除舊對應並重新指定。
+
+### 工單回歸與模型問答
+
+查詢後由審核者或編輯者在目標卡片按「設為此工單正解」，再按「測試 Top 5」。每個查詢保留一張正解。請另留一批未參與調整的工單驗收。
+
+管理員可在最新版本、不限卡片類別的搜尋結果按「預覽地端 LLM 提問」。檢查端點、模型、問題、commit、前五張卡片片段與直接對應的文件標題，確認後才會送出。模型看不到文件內文。系統核對引用 ID，答案是否正確仍需人工檢查。無模型時可直接查卡。
+
+### 建卡品質與共用規則
+
+- 方法、SQL、錯誤以候選行為分母。連結率為至少有一條關聯的卡片占比。人工判正確只計已審卡片。未被候選規則發現的遺漏仍可能存在。
+- 查看最近 50 個快照。每版列出前 250 筆異動與前 250 筆缺口，每張卡顯示前 650 字及前 40 條連結。審查結果依內容指紋保留。
+- 管理員可把候選呼叫短名核准為 DATA 或 ERROR。啟用、停用會重建所有已登錄分支，請用相同 commit 核對缺口和誤報。跨系統同名函式可能語意不同。
+- 17 張已知工單的匯入快照回放有 16 張建出目標方法，Top 1 為 6/17，Top 5 為 7/17。HeidiSQL #1557 在匯入快照排名第一，直接登錄 Git 的本機試跑則未進前五。這組數字不能用於預估新工單表現。
+
+### 本機帳號與權限
+
+| 角色 | 能做什麼 |
+|---|---|
+| 讀者 | 查詢所有系統、卡片、關聯與文件對應 |
+| 審核者 | 另可判定卡片正誤、標註工單正解 |
+| 編輯者 | 另可管理文件對應、同步已登錄分支 |
+| 管理員 | 使用 Studio 登入碼，另可管理帳號、專案、規則、Webhook 和模型問答 |
+
+管理員在「帳號權限」建立帳號，立即複製只顯示一次的登入金鑰，透過安全管道交付。成員用獨立瀏覽器設定檔開啟 `/hub`，登入有效 8 小時，撤銷帳號會終止其存取權。請勿分享管理員登入碼或已登入的瀏覽器。不同系統間沒有獨立讀取權限。
+
+團隊資料位於工作區 `runs/team.sqlite`，包含程式片段、文件網址、工單查詢及審查紀錄。快照會持續累積。停止服務再備份整個工作區，請監控磁碟空間。
+
+### GitLab Push Hook
+
+服務只綁定 127.0.0.1。管理員在「系統與佇列」選擇已登錄分支，產生此系統的金鑰。遠端 GitLab 需要由受控轉送服務只轉送指定的 `POST /api/gitlab/系統編號`，使用本機 Host，保留 `X-Gitlab-Token`、`X-Gitlab-Event`（Push Hook）和 `X-Gitlab-Event-UUID`。相同識別碼不重複排程。工作執行時讀取該分支最新狀態。請勿直接公開整套 Studio。內網部署仍需自行配置 TLS、網路存取控管和反向代理。
+
+## Roslyn
+
+Ubuntu x86-64 套件內含 .NET 10 與 Roslyn。在「團隊工作區」登錄 C# 專案後，可於「建卡品質」查看 Roslyn 狀態。只讀取語法樹，不編譯目標專案或載入 .NET Framework 4.7 相依。方法、屬性、路由標註、事件及呼叫為靜態線索。動態 SQL、多載及條件編譯仍可能誤判。
+
+Mac 可在原始碼根目錄用 .NET 10 SDK 建置，Intel 改為 `osx-x64`。每次啟動前須在相同終端設定路徑。
+
+~~~sh
+dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o "$HOME/cc-roslyn"
+export CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"
+~/.local/bin/codecards start
+~~~
 
 ## 地端 LLM 驗證
 
@@ -84,9 +148,11 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 工作站以瀏覽器開啟 http://127.0.0.1:8867/ 並輸入登入碼。分支路徑、Git 憑證及 CA 憑證均以 Ubuntu 主機為準。
 
-## 第一次建卡
+## Studio 單次分析
 
 先選「圖書範例」，依序勾選 CodeCards、DelphiAST、Tree-sitter Pascal，預覽後確認。這組範例預期主解析器有 6 張程式卡、3 張資料卡、1 張錯誤卡、8 條關聯。按「卡片關聯」選 PKG_BOOK.RESERVE，核對 BOOK_INVENTORY、RESERVATION、E042 和程式行號。按「解析覆蓋率」切換 Delphi 及 PL/SQL 查看未涵蓋區段。行覆蓋率只說明是否落在可辨識的程式範圍內，不代表所有 SQL 和錯誤都已正確建卡。
+
+官網可下載的四檔範例只有 3 張程式卡、2 張資料卡、1 張錯誤卡和 6 條關聯。內建版另外包含共用元件。
 
 切換「Git 儲存庫」可填主機上的絕對路徑或內部 Git HTTPS、SSH URL 和分支。勿把憑證放在 URL。先在相同帳號完成 Git 驗證。請只選擇允許存取的目的地。清除僅限此次 clone 暫存，原始 Git、結果 ZIP、來源資訊及可能含程式碼的紀錄會保留。請按資料保存規定保管工作區與結果檔。
 
@@ -97,3 +163,10 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 安裝版本放在 ~/.local/share/codecards/releases/4.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。
+
+
+## 原始碼建置與回放
+
+從原始碼的 `Layer1` 目錄執行 `python3 -B validate_team.py`，以固定的 17 張歷史工單及修復前快照重測匯入後的搜尋。限有可執行 Tree-sitter Pascal 的 Linux x86-64。這是回歸集，不能當成新盲測。
+
+建置者可在準備好 vendor/runtime.tar.gz 後執行 bash tools/add_roslyn.sh 再封裝 Ubuntu。此步驟需 Linux x64、.NET 10 SDK 與建置端網路。執行端不需下載套件。 .NET 和 Roslyn 隨附授權與第三方聲明放在 .runtime/roslyn。原始碼見 https://github.com/dotnet/runtime 與 https://github.com/dotnet/roslyn 。

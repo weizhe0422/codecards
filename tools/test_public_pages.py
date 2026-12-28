@@ -1,0 +1,54 @@
+"""Optional browser smoke tests for the generated GitHub Pages site."""
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import shutil
+
+root=Path(__file__).resolve().parent.parent
+handler=partial(SimpleHTTPRequestHandler,directory=str(root/'docs'))
+with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as p:
+    Thread(target=server.serve_forever,daemon=True).start()
+    url='http://127.0.0.1:'+str(server.server_port)+'/'
+    browser=p.chromium.launch(executable_path=shutil.which('google-chrome') or None)
+    for width in (1360,390):
+        page=browser.new_page(viewport={'width':width,'height':900})
+        errors=[]
+        page.on('pageerror',lambda exc:errors.append(str(exc)))
+        page.set_default_timeout(8000)
+        page.goto(url)
+        page.locator('#curl').click()
+        assert page.locator('#online').is_visible()
+        page.locator('#chooseZip').click()
+        assert page.locator('#offline').is_visible()
+        assert page.locator('#cmdParts').inner_text()=='sh offline/install.sh'
+        assert page.evaluate('document.documentElement.scrollWidth')<=width+1
+        page.locator('.hero a[href="team.html"]').click()
+        assert page.locator('#name').inner_text()=='E042'
+        assert 'raise_application_error' in page.locator('#snippet').inner_text()
+        assert page.locator('#list button').count()==6
+        page.locator('#map').click()
+        assert page.locator('#policy p').is_visible()
+        page.locator('#links button').first.click()
+        assert page.locator('#name').inner_text()=='PKG_BOOK.RESERVE'
+        assert not page.locator('#policy').is_visible()
+        page.locator('#links button').filter(has_text='BOOK_INVENTORY').first.click()
+        assert page.locator('#name').inner_text()=='BOOK_INVENTORY'
+        page.locator('#search').fill('E042')
+        assert page.locator('#policy').is_visible()
+        page.locator('#map').click()
+        assert not page.locator('#policy').is_visible()
+        page.locator('#clear').click()
+        assert page.evaluate('document.documentElement.scrollWidth')<=width+1
+        page.locator('nav a[href^="flow.html"]').click()
+        page.locator('a[href="team.html"]').click()
+        page.locator('nav a[href="studio.html"]').click()
+        page.locator('#nav button').first.wait_for()
+        page.locator('a.tour').click()
+        assert page.locator('#name').inner_text()=='E042'
+        assert not errors,errors
+        print('Public tour, navigation and ZIP tabs PASS',width)
+        page.close()
+    browser.close()
+    server.shutdown()

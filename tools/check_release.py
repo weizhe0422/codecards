@@ -72,3 +72,6 @@ for entry in Path('docs/SHA256SUMS.txt').read_text().splitlines():
         check(version in z.read('Layer1/studio.html').decode(),'Studio version')
         check(version in z.read('__main__.py').decode(),'Installer version')
 print('Studio, offline reports, branding and release targets OK')
+
+from check_docs import check as check_docs
+check_docs()
