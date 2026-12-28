@@ -1,5 +1,5 @@
 #!/bin/sh
-# CodeCards Studio 2.8.1
+# CodeCards Studio 4.0.0
 set -eu
 (
     umask 077
@@ -8,13 +8,13 @@ set -eu
     trap 'exit 130' INT TERM HUP
     case "$(uname -s)-$(uname -m)" in
         Darwin-arm64|Darwin-x86_64)
-            file=CodeCards-2.8.1-Mac.zip; sha='d7054d47a0333a4bb7feb1e395446e670429adcb0db619e254a60885a7e5119f'
+            file=CodeCards-4.0.0-Mac.zip; sha='37fb10dbc6247b2666d25f2d8a96002e7a787fb783aa2f73f91cf3d4288a88e6'
             python3 -I -c 'import sys,sqlite3,ssl,zlib;sys.exit(0 if sys.version_info >= (3,9) else "需要 Python 3.9 以上")'
             command -v git >/dev/null
             set -- python3 -I "$folder/$file"
             ;;
         Linux-x86_64)
-            file=CodeCards-2.8.1-Ubuntu.zip; sha='dfe3e2acc70d826c88a13ff5ba4ea0d07e0610d2a5cfc04bf10cc5e03392be25'
+            file=CodeCards-4.0.0-Ubuntu.zip; sha='35fc0a1bf5c348830e16a7504a6e920f752e15af6f47a6b66424c7a7891a44c4'
             cat >"$folder/install.sh" <<'UBUNTU_INSTALL'
 #!/bin/sh
 # Run from an extracted Ubuntu ZIP, the Git main offline/ directory, or the web bootstrap.
@@ -31,19 +31,19 @@ if [ -f "$here/runtime.tar.gz" ] && [ -f "$here/__main__.py" ]; then
     archive=$here
     bundle=$here/runtime.tar.gz
 else
-    archive="$tmp/CodeCards-2.8.1-Ubuntu.zip"
-    if [ -f "$here/CodeCards-2.8.1-Ubuntu.zip" ]; then
-        archive="$here/CodeCards-2.8.1-Ubuntu.zip"
+    archive="$tmp/CodeCards-4.0.0-Ubuntu.zip"
+    if [ -f "$here/CodeCards-4.0.0-Ubuntu.zip" ]; then
+        archive="$here/CodeCards-4.0.0-Ubuntu.zip"
     else
         (cd "$here" && sha256sum -c SHA256SUMS.txt)
-        cat "$here"/CodeCards-2.8.1-Ubuntu.zip.[0-9][0-9][0-9] > "$archive"
+        cat "$here"/CodeCards-4.0.0-Ubuntu.zip.[0-9][0-9][0-9] > "$archive"
     fi
-    echo "dfe3e2acc70d826c88a13ff5ba4ea0d07e0610d2a5cfc04bf10cc5e03392be25  $archive" | sha256sum -c -
+    echo "35fc0a1bf5c348830e16a7504a6e920f752e15af6f47a6b66424c7a7891a44c4  $archive" | sha256sum -c -
     # First ZIP member is stored verbatim. No unzip or system Python required.
     bundle=$tmp/runtime.tar.gz
-    head -c 41337469 "$archive" | tail -c 41337425 > "$bundle"
+    head -c 90692334 "$archive" | tail -c 90692290 > "$bundle"
 fi
-echo "5687586925f79a5f99cfa04413a382c89dfaaf8e984994a12c322873f02e9604  $bundle" | sha256sum -c -
+echo "8d414962fd7053be888943708be293ef8d049273469c7bf856283a97d1bc2983  $bundle" | sha256sum -c -
 mkdir "$tmp/runtime"
 tar -xzf "$bundle" -C "$tmp/runtime"
 rt="$tmp/runtime"
@@ -71,7 +71,7 @@ UBUNTU_INSTALL
         *) echo '需要 macOS 或 Ubuntu x86-64' >&2; exit 1 ;;
     esac
     echo "CodeCards · $file"
-    curl -fSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 1800 -o "$folder/$file" "https://github.com/weizhe0422/codecards/releases/download/v2.8.1/$file"
+    curl -fSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 1800 -o "$folder/$file" "https://github.com/weizhe0422/codecards/releases/download/v4.0.0/$file"
     if [ "$(uname -s)" = Darwin ]; then
         (cd "$folder" && echo "$sha  $file" | shasum -a 256 -c -)
     fi
