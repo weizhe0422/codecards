@@ -1,0 +1,39 @@
+name: Verify the Studio ZIP on the current macOS runner
+on:
+  push:
+    branches: [build/desktop-4.0.1]
+    paths: [.github/workflows/recheck.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  mac:
+    permissions:
+      contents: read
+      actions: read
+    runs-on: macos-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-4.0.1
+          run-id: 52346010661
+          github-token: ${{ github.token }}
+      - name: Verify macOS installer on Apple Silicon
+        run: |
+          set -euo pipefail
+          uname -m
+          sw_vers
+          echo "860411d517444c9a92070a98531ab6eef0e6d4969f33448395caed7e0feaa95c  CodeCards-4.0.1-Mac.zip" | shasum -a 256 -c -
+          grep 'Mac.zip' SHA256SUMS.txt | shasum -a 256 -c -
+          if [ "$(uname -m)" = arm64 ] && ! command -v fpc; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc
+          fi
+          export HOME="$RUNNER_TEMP/Test Home"
+          mkdir -p "$HOME"
+          python3 -I CodeCards-4.0.1-Mac.zip --no-setup --require-all
+          cli="$HOME/.local/bin/codecards"
+          "$cli" --version | grep 4.0.1
+          "$cli" setup --defaults
+          "$cli" doctor
+          echo 'macOS installer and parser checks PASS'
