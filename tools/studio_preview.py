@@ -46,6 +46,8 @@ def preview():
     html = html.replace('<div class="bottom">','<div class="bottom"><a href="./">← 安裝首頁</a>')
     html = html.replace('<link rel="stylesheet" href="/studio.css">',
                         '<style>' + (L / 'studio.css').read_text(encoding='utf8') + '</style>')
+    html = html.replace('<link rel="stylesheet" href="/surface.css">',
+                        '<style>' + (L / 'surface.css').read_text(encoding='utf8') + '</style>')
     html = html.replace('<script src="/studio.js"></script>',
                         '<script>' + (L / 'studio.js').read_text(encoding='utf8') + '</script>')
     html = html.replace('<!--snapshot-->', '<script type="application/json" id="snapshot">' + data + '</script>')

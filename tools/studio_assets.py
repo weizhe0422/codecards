@@ -26,7 +26,7 @@ def sync_assets():
     data = json.loads(read('sem/demo.json'))
     page = read('semantic.html').replace('@TOKEN@', '')
     page = page.replace('<link rel="stylesheet" href="/semantic.css">',
-                        '<style>' + read('semantic.css') + '</style>')
+                        '<style>' + read('semantic.css') + '\n' + read('toolbar.css') + '</style>')
     page = page.replace('<script src="/semantic.js"></script>',
                         '<script>' + read('semantic.js') + '</script>')
     page = page.replace('<script id="sample"', '<noscript>請啟用 JavaScript 以檢視圖書預約範例。</noscript><script id="sample"')

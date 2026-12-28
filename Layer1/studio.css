@@ -36,3 +36,89 @@ nav button.active,.tabs button.on{font-weight:650}
 .numbers span{font-weight:600}.numbers span:nth-child(2){color:#006456}.numbers span:nth-child(3){color:#ab391c}
 input::placeholder{color:#5a7185}
 @media(max-width:760px){.login .panel{padding:24px}.brand .mark svg{width:35px}}
+
+/* Private workspace */
+aside{width:228px;background:radial-gradient(ellipse 135% 43% at 0 0,#114e58,transparent),linear-gradient(165deg,#0a243b,#061b30 90%);border:0;color:#f5ffff;padding:31px 16px 22px;gap:22px}
+aside .brand{margin:0 5px 6px;letter-spacing:-.05em}
+aside .brand small,.login .brand small{color:#87e8d7}
+aside nav button{color:#c2d4e0;letter-spacing:.025em;font-weight:500;gap:12px;border-radius:11px}
+aside nav button svg{color:#92b8ce}
+aside nav button:hover:not(:disabled),aside .bottom button:hover:not(:disabled){background:#c3fafd13;color:white;border-color:#c0f5f84f}
+aside nav button.active,aside nav button.active:hover:not(:disabled){color:var(--foam);background:linear-gradient(103deg,#2bbfa530,#1a827127);border-color:#64decb38;box-shadow:inset 3px 0 #60e9cf}
+aside nav button.active svg,.teamLink svg{color:inherit}
+aside .teamLink{margin-bottom:14px;border-color:#a7ece742;color:#dcfff8;background:#ffffff08}
+aside .bottom{border-top:1px solid #ffffff1a;padding-top:15px}
+aside .bottom small,aside .bottom a{color:#b9d7e0}
+aside .bottom button{background:transparent;color:#b4cfdb;border-color:#d8ebfb35}
+#env small:before,.runtime strong:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#56e8cb;box-shadow:0 0 0 4px #60f5ce16;margin:0 10px 1px 3px}
+#app{width:min(1320px,calc(100% - 228px));margin-left:max(228px,calc((100% - 1320px + 228px)/2));padding:30px clamp(22px,3vw,48px) 56px}
+#app .mast{padding:29px 25% 28px 32px;margin-bottom:22px}
+.mast .banner{flex-direction:column;align-items:start;background:none;padding:0;margin:0;border:0;gap:19px}
+.mast .runtime strong{color:#c0dbe5;font-weight:500;font-size:13px;margin:0}
+.mast .metrics{gap:0;flex-wrap:wrap}
+.mast .metrics>div{padding:0 23px;border-left:1px solid #bde9e441;display:flex;align-items:center;gap:11px}
+.mast .metrics>div:first-child{padding-left:0;border:0}
+.mast .metrics small{color:#d2e6ec}
+.mast .metrics b{color:#fff;font-size:21px;margin:0}
+.mast:not(:has(#status)) .stack{transform:translateY(-50%) scale(.67)}
+.cols{gap:21px;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+.cols>div{min-width:0}
+.panel{padding:24px}
+h2{letter-spacing:-.015em}
+.head .layer{font-size:11px;padding:4px 9px;letter-spacing:.09em;border-radius:7px;color:#087667;background:#e7f8f4;font-weight:640}
+#app .tabs{border:1px solid #dce6eb;padding:4px;background:#eff4f7;border-radius:12px;margin:19px 0;gap:4px}
+#app .tabs button{flex:1;border-color:transparent;background:none;color:#536a7d;font-size:14px;letter-spacing:.02em}
+#app .tabs button.on{background:white;color:#006e64;border-color:#d0e6e5;box-shadow:0 3px 6px #123a4e0d}
+#intro{background:linear-gradient(116deg,#e6f8f4,#f4fafb);border:1px solid #caeae6;border-radius:13px;padding:15px 17px}
+#intro p{margin:5px 0 0}
+#intro h3{color:#006e62;font-size:15px}
+#order{margin:9px 0}
+.parser{padding:10px;font-weight:540}
+.parser:has(:checked){background:#e9faf5;border-color:#69c9b8}
+.spacer{font-weight:660}
+.spacer small{font-weight:440}
+#start{flex:1}
+.cols .actions{margin-top:21px}
+.hint{text-align:center;margin:10px 0 0;font-size:12px}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.numbers span{font:600 12px/1.5 var(--mono);text-align:center;border-radius:9px;padding:10px 3px;background:#eaf3fb}
+.numbers span:nth-child(2){background:#e5f9f3}
+.numbers span:nth-child(3){background:#fff0e9}
+.numbers span:last-child{background:#f0f3f6}
+.task .row{margin:16px 0 2px}
+.empty{padding:65px 3px 46px}
+.emptyArt{display:grid;place-items:center;width:88px;height:78px;margin:0 auto 22px;border-radius:22px;background:linear-gradient(140deg,#d6fbef,#ecf2fa);box-shadow:0 6px 0 -2px #fff,0 7px 0 -2px #afdeda,0 13px 0 -4px #fff,0 14px 0 -4px #d0e5e5}
+.steps span{font-size:12px;padding:6px 8px;border-radius:7px;background:#eff4f7}
+.steps .selected{background:#cdf9ec}
+body.login,body:has(#pop[open]) aside{background:var(--ocean)}
+body.login{background:radial-gradient(ellipse 44% 54% at 50% 45%,#008a8963,transparent),repeating-linear-gradient(28deg,transparent 0 34px,#a0ffe809 35px,transparent 36px),#071e34}
+body.login .panel{padding:30px;border-radius:24px;box-shadow:0 24px 80px #0004}
+.login .ocean{padding:26px 24px;margin:-20px -20px 23px}
+.login .ocean .stack{right:2%;transform:translateY(-50%) scale(.78)}
+.login .ocean h1{font-size:23px;margin-bottom:0}
+.login pre{font-size:13px;letter-spacing:0}
+@media(max-width:1130px){.cols{grid-template-columns:1fr}.mast .stack{right:4%}}
+@media(max-width:920px){.mast .metrics>div{padding:0 12px;gap:6px}.mast .stack{right:1%;transform:translateY(-50%) scale(.76)}}
+@media(max-width:760px){
+ aside{width:100%;gap:12px;padding:16px 4% 9px}
+ aside .brand{margin:0}
+ aside .brand .mark svg{width:34px;height:34px}
+ aside .bottom{border:0;padding:0;top:16px}
+ aside .bottom a{font-size:13px}
+ aside .teamLink{margin:0}
+ aside nav button{gap:6px;flex:none}
+ #app{width:auto;margin:0;padding:16px 4% 36px}
+ #app .mast{padding:20px;margin-bottom:15px}
+ .mast .eyebrow,.mast h1,.runtime{max-width:calc(100% - 100px)}
+ .mast .metrics{width:100%;justify-content:start;gap:0}
+ .mast .stack,.mast:not(:has(#status)) .stack{right:-12px;top:44px;transform:translateY(-50%) scale(.58)}
+ .mast .metrics>div{flex:1;justify-content:center;padding:0 4px}
+ .mast .metrics>div:first-child{justify-content:start}
+ .mast .metrics small{font-size:12px}
+ .mast .metrics b{font-size:17px}
+ .panel{padding:17px}
+ .numbers{gap:3px}
+ .numbers span{font-size:11px}
+ .login .ocean .stack{right:-20px;transform:translateY(-50%) scale(.52)}
+}
+@media(max-width:395px){.login .ocean .stack{display:none}.login .ocean{padding:21px 16px}.pair{grid-template-columns:1fr}.mast .metrics>div{flex-direction:column}.numbers{grid-template-columns:1fr 1fr}}

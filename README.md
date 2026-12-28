@@ -1,6 +1,8 @@
-# CodeCards Studio v4.0.0
+# CodeCards Studio v4.0.1
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.0.0) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
+[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=4.0.1)　私人與團隊介面採用相同的視覺設計。升級前請停止服務並備份工作區，4.0.0 的索引與帳號可沿用。
+
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.0.1) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
 
 將 Delphi / Pascal、Oracle PL/SQL 與 C# 轉成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
@@ -39,7 +41,7 @@
 
 ### Ubuntu 從原始碼目錄安裝
 
-取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v4.0.0 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
+取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v4.0.1 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
 
 ~~~sh
 sh offline/install.sh
@@ -57,13 +59,13 @@ sh offline/install.sh
 
 ### 從 Release 下載
 
-[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
+[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.0.1/CodeCards-4.0.1-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.0.1/CodeCards-4.0.1-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
 將對應的安裝 ZIP 和檢查碼下載後移入目標環境。SHA256SUMS.txt 對應 Release 安裝包。offline/SHA256SUMS.txt 對應分檔，offline/Ubuntu.sha256 對應合併後的完整原檔。
 
 ### macOS
 
-    python3 -I CodeCards-4.0.0-Mac.zip
+    python3 -I CodeCards-4.0.1-Mac.zip
 
 Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 的 Delphi 分析僅提供內建解析器。macOS 的 C# 解析工具需[另外建置](GUIDE.md#roslyn)。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 

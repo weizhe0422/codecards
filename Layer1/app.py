@@ -44,6 +44,13 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:return False
         key=jar.get(self.server.cookie_name)
         return bool(key and key.value and secrets.compare_digest(key.value.encode(),self.server.session.encode()))
+    def tool_asset(self):
+        css=self.path.endswith('.css')
+        data=(HOME/self.path[1:]).read_bytes()
+        if self.path in ('/desk.css','/atlas.css','/theme.css','/parser.css','/library.css','/gap.css',
+                          '/semantic.css','/retrieval.css','/bench.css','/neural.css'):
+            data+=b'\n'+(HOME/'toolbar.css').read_bytes()
+        return self.send(data,('text/css' if css else 'text/javascript')+'; charset=utf-8')
     def do_GET(self):
         if not self.allowed():return self.send({},status=403)
         if self.path in ('/hub','/hub/ui.js','/hub/ui.css'):
@@ -51,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((HOME/'hub'/name).read_bytes().replace(b'@HUB@',self.server.hub.csrf.encode()),kind+'; charset=utf-8')
         if self.path in ('/favicon.ico','/mark.svg'):
             return self.send((HOME/'mark.svg').read_bytes(),'image/svg+xml')
-        if self.path in ('/studio.css','/login.js'):
+        if self.path in ('/studio.css','/surface.css','/login.js'):
             return self.send((HOME/self.path[1:]).read_bytes(),('text/javascript' if self.path.endswith('.js') else 'text/css')+'; charset=utf-8')
         if not self.signed_in():
             if self.path=='/':return self.send((HOME/'login.html').read_bytes(),'text/html; charset=utf-8')
@@ -78,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
             page=issue_bench.screen(issue_bench.read(HOME/'benchmark'/'results.json'),True)
             return self.send(page.replace('@TOKEN@',self.server.token,1).encode(),'text/html; charset=utf-8')
         if self.path in ('/semantic.js','/semantic.css','/neural.js','/neural.css','/bench.js','/bench.css','/retrieval.js','/retrieval.css'):
-            return self.send((HOME/self.path[1:]).read_bytes(),('text/css' if self.path.endswith('css') else 'text/javascript')+'; charset=utf-8')
+            return self.tool_asset()
         if self.path=='/regression-1557':
             import issue_report
             return self.send(issue_report.render(False).encode(),'text/html; charset=utf-8')
@@ -86,12 +93,12 @@ class Handler(BaseHTTPRequestHandler):
             doc=json.loads((HOME/'sample'/'layer1.json').read_text(encoding='utf8'))
             return self.send(card_contract.viewer(doc,False).encode(),'text/html; charset=utf-8')
         if self.path in ('/classic-parser.css','/desk.js','/desk.css','/theme.css','/library.js','/library.css','/gap.js','/gap.css','/parser.css','/parser.js','/change.js','/change.css','/comparison.js','/impact.js','/impact.css','/ui.js','/ui.css','/flow.css','/flow.js','/discovery.js','/discovery.css'):
-            return self.send((HOME/self.path[1:]).read_bytes(),('text/css' if self.path.endswith('css') else 'text/javascript')+'; charset=utf-8')
+            return self.tool_asset()
         m=self.server.manager
         if self.path=='/parser.html':
             return self.send((HOME/'parser.html').read_bytes(),'text/html; charset=utf-8')
         if self.path in ('/atlas.css','/atlas.js'):
-            return self.send((HOME/self.path[1:]).read_bytes(),('text/css' if self.path.endswith('.css') else 'text/javascript')+'; charset=utf-8')
+            return self.tool_asset()
         if self.path=='/map-demo':
             import atlas
             return self.send(atlas.page(atlas.payload(json.loads((HOME/'sample/layer1.json').read_bytes())),False).encode(),'text/html; charset=utf-8')

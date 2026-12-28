@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 @POLICY@
-<meta name="theme-color" content="#f5f8fa"><title>CodeCards · 卡片工作台</title>
+<meta name="theme-color" content="#071e34"><title>CodeCards · 卡片工作台</title>
 <link rel="stylesheet" href="/desk.css"></head>
 <body>
 <header><div class="wrap top">

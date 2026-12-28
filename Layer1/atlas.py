@@ -30,7 +30,7 @@ def payload(doc,proof=None,engine=''):
 def page(data,offline=False,job='',primary=True):
     template=(HERE/'atlas.html').read_text(encoding='utf8')
     if offline:
-        css=(HERE/'atlas.css').read_text(encoding='utf8')
+        css=(HERE/'atlas.css').read_text(encoding='utf8')+'\n'+(HERE/'toolbar.css').read_text(encoding='utf8')
         js=(HERE/'atlas.js').read_text(encoding='utf8')
         csp="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">"""
         template=template.replace('<!--policy-->',csp).replace('<link rel="stylesheet" href="/atlas.css">','<style>'+css+'</style>').replace('<script src="/atlas.js"></script>','<script>'+js+'</script>')

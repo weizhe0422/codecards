@@ -12,7 +12,7 @@ def ink(t,color='0;166;149'):
 
 def title(n=0):
     if rich():print('\033[2J\033[H',end='')
-    print('\n  '+ink('  ╭────╮')+'    CodeCards  /  STUDIO 4.0.0\n  '+ink('  ╰─</>╯','82;203;182')+'     程式碼卡片工作台\n')
+    print('\n  '+ink('  ╭────╮')+'    CodeCards  /  STUDIO 4.0.1\n  '+ink('  ╰─</>╯','82;203;182')+'     程式碼卡片工作台\n')
     if n:print('   '.join(ink('▸ '+s) if i==n else ('✓ ' if i<n else '  ')+s for i,s in enumerate(['01 工作區','02 解析器','03 服務','04 確認'],1))+'\n')
 
 def ask(label,value):
@@ -130,7 +130,7 @@ def serve(root,port=None,no_browser=False):
 def main():
     os.umask(0o077)
     cli=argparse.ArgumentParser(prog='codecards')
-    cli.add_argument('--version',action='version',version='CodeCards Studio 4.0.0')
+    cli.add_argument('--version',action='version',version='CodeCards Studio 4.0.1')
     cmds=cli.add_subparsers(dest='command')
     cmds.add_parser('setup').add_argument('--defaults',action='store_true')
     run=cmds.add_parser('start',aliases=['serve'])
