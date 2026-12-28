@@ -15,6 +15,22 @@
 
 ## ZIP 離線安裝
 
+### Ubuntu 從原始碼目錄安裝
+
+如果環境可存取 GitHub 原始碼，請使用 main 分支的 [offline 目錄](offline/) 內的 [Ubuntu 安裝包](offline/CodeCards-2.7.2-Ubuntu.zip) 和 [SHA-256](offline/SHA256SUMS.txt)。這兩個檔案已直接納入 Git，安裝時無須連線至 Releases。
+
+從 GitHub 選擇 **Code → Download ZIP** 時，先解壓縮外層的 `codecards-main.zip`，保留裡面的安裝 ZIP。若已用 Git 取得 main，直接從專案根目錄執行即可。升級前請備份工作區並停止舊服務。
+
+~~~sh
+cd offline &&
+sha256sum -c SHA256SUMS.txt &&
+python3 -I CodeCards-2.7.2-Ubuntu.zip
+~~~
+
+安裝完成後執行 `~/.local/bin/codecards start`。此安裝包與 v2.7.2 Release 的 Ubuntu 檔案相同。v2.7.2 標籤建立時尚未加入 offline 目錄，請選擇 main。
+
+### 從 Release 下載
+
 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.2/CodeCards-2.7.2-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v2.7.2/CodeCards-2.7.2-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
 將對應的安裝 ZIP 和檢查碼下載後移入目標環境。GitHub 自動產生的 Source code ZIP 僅用於取得專案原始碼。若瀏覽器已解壓縮，改用含 __main__.py 的目錄路徑。
@@ -43,11 +59,11 @@ doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析�
 ## 原始碼及建置
 
 - Layer1/ 包含服務、工作台、三套解析器的整合、測試與回歸資料。詳見 [流程圖](Layer1/FLOWMAP.md)、[解析器](Layer1/native/BUILD.md) 及 [第三方來源](THIRD_PARTY.md)。
-- tools/installer.py 是平台 ZIP 入口。tools/build.py 離線產生 dist/ 的安裝包及 docs/ 的安裝頁與檢查碼。Linux 檢索執行環境及模型隨 Ubuntu Release 提供。從 Git 建置兩套安裝包前，先取得該 ZIP，依下方指令核對並還原至 vendor/。一般建卡無需這一步。
+- tools/installer.py 是平台 ZIP 入口。tools/build.py 離線產生 dist/ 的安裝包及 docs/ 的安裝頁與檢查碼。Linux 檢索執行環境及模型隨 Ubuntu 安裝包提供。從 Git 建置兩套安裝包前，先取得該 ZIP，依下方指令核對並還原至 vendor/。一般建卡無需這一步。
 - docs/ 為 GitHub Pages 內容。demo/ 為靜態範例，不含正式環境設定。
 
 ~~~sh
-python3 -B tools/restore_models.py /path/to/CodeCards-2.7.2-Ubuntu.zip
+python3 -B tools/restore_models.py offline/CodeCards-2.7.2-Ubuntu.zip
 python3 -B tools/build.py
 python3 -B tools/test_mac.py
 (cd Layer1 && python3 -EsB -X utf8 -m unittest -q && node test_atlas.js)
