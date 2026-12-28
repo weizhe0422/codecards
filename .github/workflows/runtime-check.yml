@@ -1,0 +1,21 @@
+name: Ubuntu runtime inputs
+on:
+  push:
+    branches: [build/ubuntu-runtime-2.8.0]
+    paths: [.github/workflows/runtime-check.yml]
+permissions:
+  contents: read
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          set -eu
+          git grep -Il '2\.7\.2' | head -45
+          ls -l Layer1/native/{astcli,tscli}
+          git grep -n -E 'env=|libseccomp|sys.executable' -- 'Layer1/neural.py' 'Layer1/*worker*.py' | cut -c1-180
+          for f in Layer1/native/{tscli,astcli}; do ldd "$f" || true; done
+          gh api repos/astral-sh/python-build-standalone/releases/tags/20261215 --jq '.assets[] | select(.name | test("^cpython-3[.]12[.].*x86_64-unknown-linux-gnu-install_only_stripped.tar.gz$")) | [.name,.digest,.browser_download_url]'
+        env:
+          GH_TOKEN: ${{ github.token }}
