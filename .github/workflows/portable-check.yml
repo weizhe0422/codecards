@@ -1,7 +1,7 @@
 name: Validate Ubuntu distribution
 on:
   push:
-    branches: [build/studio-4.0.0]
+    branches: [build/studio-final-4.0.0]
 permissions:
   actions: read
   contents: write
@@ -63,7 +63,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git diff --cached --stat
           git commit -m "Build tested installers, Pages and offline parts for CodeCards v4.0.0"
-          git push origin HEAD:refs/heads/build/studio-4.0.0
+          git push origin HEAD:refs/heads/build/studio-final-4.0.0
           git rev-parse HEAD
       - uses: actions/upload-artifact@v4
         with:

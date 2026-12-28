@@ -63,7 +63,7 @@ def parse(path, src, rules, scratch):
         key = digest(base+[counts[tuple(base)]])[:24]
         block = '\n'.join(lines[n-1:end or n])
         cards.append(dict(id=key,kind=kind,name=name,file=path,line=n,end=end or n,owner=owner,
-            text=(note+' '+block.strip()).strip()[:650],calls=calls or [],fp=digest([base,block,note])))
+            text=(note+' '+block.strip()).strip()[:650],source=block[:32000] if kind=='CODE' else '',calls=calls or [],fp=digest([base,block,note])))
         return key
     starts, covered, candidates = defaultdict(list), set(), set()
     for m in methods:

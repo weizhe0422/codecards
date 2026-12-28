@@ -56,6 +56,21 @@ class Workspace(unittest.TestCase):
             time.sleep(.05)
         self.assertFalse(self.h.running)
         self.assertEqual(self.do('state')['queue'][0]['status'],'done',self.do('state')['queue'][0])
+    def test_frozen(self):
+        import zipfile
+        job='1'*12
+        path=self.h.manager.root/job
+        path.mkdir()
+        sample=(Path(__file__).parent/'sample'/'layer1.json').read_bytes()
+        with zipfile.ZipFile(path/'result.zip','w') as z:z.writestr('layer1.json',sample)
+        self.h.manager.items[job]=dict(id=job,state='done',branch='main',system='Catalog',fab='Demo',started='2000')
+        with patch.object(self.h.manager,'folder',return_value=path):
+            sid=self.do('import',job=job)['sid']
+        state=self.h.dispatch(dict(action='state',sid=sid),True)
+        self.assertEqual(state['total'],len(json.loads(sample)['cards']))
+        self.assertTrue(state['edges'])
+        with self.assertRaises(ValueError):self.h.dispatch(dict(action='sync',sid=sid),True)
+
     def test_incremental(self):
         state=self.do('state')
         self.assertTrue(any(x['name']=='BOOKS' and x['links'] for x in state['cards']))

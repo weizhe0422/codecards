@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
 let s={},sid=0,snap=0,tab='cards',q='',uid='',kind='',start=0,poll,timer,last=0,consent;
 const roles={owner:'管理員',editor:'編輯者',reviewer:'審核者',reader:'讀者'};
+const live=()=>s.systems.find(x=>x.id===sid)?.live;
 const admin=()=>s.role==='owner', edit=()=>admin()||s.role==='editor', review=()=>s.role!=='reader'&&latest(), latest=()=>!snap||snap===s.history[0]?.id;
 const b=(a,t,k='',cls='quiet')=>'<button type="button" class="'+cls+'" data-act="'+a+'" data-key="'+esc(k)+'">'+esc(t)+'</button>';
 const button=t=>'<button class="primary">'+t+'</button>';
@@ -37,7 +38,7 @@ async function load(){
  $('top').innerHTML=row('<div><small>CODECARDS　/　TEAM</small><h1>團隊工作區</h1></div><div class="row">'+
  (sid?'<select id="system" aria-label="選擇系統">'+options(s.systems.map(x=>[x.id,x.name+' · '+x.site+' / '+x.branch]),sid)+'</select>':'')+
  (s.history.length?'<select id="version" aria-label="檢視版本">'+options(s.history.map((x,i)=>[i?x.id:0,(i?'#'+x.id:'最新')+' · '+x.rev.slice(0,8)+' · '+x.created.slice(5,16)]),snap)+'</select>':'')+
- (edit()&&sid?b('sync','重新索引','','primary'):'')+'</div>');
+ (edit()&&live()?b('sync','重新索引','','primary'):'')+'</div>');
  const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',...(admin()?{users:'帳號權限'}:{})};
  if(!(tab in tabs))tab='cards';
  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>b('tab',v,k,k===tab?'on':'')).join('');
@@ -82,8 +83,9 @@ function patterns(){
 }
 function systems(){
  return (admin()?card('登錄系統',form('register',input('name','系統名稱')+input('site','站點或環境')+input('repo','Git HTTPS、SSH 或絕對路徑')+input('branch','Branch','required value="main"')+button('加入並索引'))+'<small>只讀取指定分支。每次在暫存目錄淺層複製，結束後清除。請勿在網址中加入密碼。</small>'):'')+
+ (admin()&&s.jobs.length?card('匯入既有 Studio 分析','<p>選擇已完成的工作，複製主解析器的卡片與關聯。所有團隊帳號均可讀取。匯入的是固定快照，不重新同步或套用規則。</p>'+form('import','<select aria-label="分析工作" name="job">'+options(s.jobs.map(j=>[j.id,j.name+' · '+j.branch+' · '+j.rev.slice(0,10)+' · '+j.id]),'')+'</select>'+button('匯入團隊'))):'')+
  card('系統清單　'+(admin()&&sid?b('batch','全部排程'):'') ,table(['編號','系統','站點','分支'],s.systems.map(x=>[x.id,b('select',x.name,x.id),esc(x.site),esc(x.branch)])))+
- (admin()&&sid?card('GitLab Push Hook',row('<code>'+esc(location.origin)+'/api/gitlab/'+sid+'</code>'+b('hook','產生或輪替金鑰')+b('unhook','停用'))+'<small>僅限本機。遠端 GitLab 需另設受控轉送，僅允許這個路徑。</small>'):'')+
+ (admin()&&live()?card('GitLab Push Hook',row('<code>'+esc(location.origin)+'/api/gitlab/'+sid+'</code>'+b('hook','產生或輪替金鑰')+b('unhook','停用'))+'<small>僅限本機。遠端 GitLab 需另設受控轉送，僅允許這個路徑。</small>'):'')+
  card('近期工作　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],s.queue.map(x=>[x.id,x.sid,esc(x.created.slice(0,19)),({done:'完成',failed:'失敗',queued:'等候',running:'執行中'})[x.status],esc(x.detail)])))
 }
 function users(){
@@ -136,9 +138,10 @@ document.addEventListener('submit',async e=>{
  try{
    if(a==='search'){q=d.q.trim();kind=d.kind;uid='';start=0}
    else{
+    if(a==='import'&&!confirm('此工作包含程式片段，確認要開放給全部團隊帳號？'))return;
     if(a==='rule'&&!confirm('確認套用此規則並重新索引全部系統？'))return;
     const r=await api(a,d);
-    if(a==='register'){sid=r.sid;reset()}
+    if(a==='register'||a==='import'){sid=r.sid;reset();if(a==='import')tab='cards'}
     if(a==='login'){tab='cards';reset()}
     if(a==='docs'){$('dialog').close();note('已儲存 '+r.count+' 筆對應')}
     if(r.secret)secret(r)
