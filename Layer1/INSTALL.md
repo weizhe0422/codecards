@@ -1,6 +1,6 @@
-# CodeCards Studio 2.8.1
+# CodeCards Studio 4.0.0
 
-2.8.1 新增 api-key 驗證並沿用 Ubuntu 獨立執行環境。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-2.8.1-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
+4.0.0 新增 api-key 驗證並沿用 Ubuntu 獨立執行環境。詳見 Layer1/FLOWMAP.md。Mac 版使用 CodeCards-4.0.0-Mac.zip，Apple Silicon 可沿用通過校驗的原生解析器。以下示範 Ubuntu。
 適合 Ubuntu 封閉網路的個人工作台。沿用 Synedria 的個人安裝、Console 四步設定及 Studio 操作方式。支援 Delphi 與 PL/SQL 建卡，不需安裝 Synedria 或啟動 Parser Agent。
 
 ## 初次使用
@@ -70,6 +70,6 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/2.8.1-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/4.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。

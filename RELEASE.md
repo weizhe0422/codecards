@@ -1,4 +1,13 @@
-# CodeCards Studio v2.8.1
+# CodeCards Studio v4.0.0
+
+## 4.0 團隊工作區
+
+先登入 Studio，再開啟「團隊工作區」。本機管理員可登錄多個 Git 分支，依序建立共享索引。系統保留每次建卡快照與人工驗證結果，提供工單搜尋、關聯追蹤、品質趨勢和文件網址對應。支援 Delphi / PL/SQL 與 C# 語法分析。Ubuntu x86-64 內附 Roslyn，Mac 需另建置 C# 工具。詳見操作指南。原有單次分析仍可獨立使用，團隊索引須重新登錄專案。
+
+- 支援手動輸入文件網址或貼上 title,url,card_id 對應表，不讀取文件內容。
+- 增加本機角色、可撤銷登入金鑰、推送佇列、增量解析、候選行缺口、規則核准與回歸檢查。
+- 地端問答先預覽證據再送出，核對引用 ID。需在自己的模型與標註集驗收，未宣稱檢索準確率。
+- 僅開放本機。未包含對外閘道、SSO 或專案隔離。Roslyn 僅分析語法，不載入私人專案依賴。
 
 ## 地端 LLM 驗證
 
@@ -16,7 +25,7 @@ Ubuntu 22.04 / 24.04 x86-64 隨附獨立的 CPython 3.12、SQLite / FTS5、OpenS
 
 - 從 [GitHub main](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 安裝，解壓後在 codecards-main 目錄執行 `sh offline/install.sh`。分檔會自動核對並合併。
 - 從 Release 安裝，核對 SHA256SUMS.txt 後，將 Ubuntu ZIP 解壓至空目錄並在其中執行 `sh install.sh`。
-- Mac 沿用 Python 3.9+ 與 Git，直接執行 `python3 -I CodeCards-2.8.1-Mac.zip`。Apple Silicon 首次建置外部解析器需 Apple 開發工具與原生 FPC。Intel Mac 僅支援內建解析器。Mac 版未經 Apple 公證。
+- Mac 沿用 Python 3.9+ 與 Git，直接執行 `python3 -I CodeCards-4.0.0-Mac.zip`。Apple Silicon 首次建置外部解析器需 Apple 開發工具與原生 FPC。Intel Mac 僅支援內建解析器。Mac 版未經 Apple 公證。
 
 ~~~sh
 ~/.local/bin/codecards doctor

@@ -1,0 +1,163 @@
+"""Git blob index for the Studio team workspace. No checkout or project evaluation."""
+import hashlib, json, os, re, subprocess, tempfile, time
+from pathlib import Path
+from collections import Counter, defaultdict
+import jobs, parser_port
+
+ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
+PAS = {'.pas','.dpr','.dpk','.inc'}
+SQL = {'.sql','.pls','.plsql','.pks','.pkb','.prc','.fnc','.trg'}
+DEFS = re.compile(r'(?i)^\s*(?:(?:create\s+(?:or\s+replace\s+)?)?(?:class\s+)?(?:procedure|function|constructor|destructor|trigger|package(?:\s+body)?)\s+)([\w.$#]+)')
+TABLE = re.compile(r'(?i)\b(from|join|delete\s+from|update|insert\s+into|merge\s+into|call|execute\s+procedure)\s+((?:"?[\w$#]+"?\.)?"?[\w$#]+"?)')
+ERROR = re.compile(r'(?i)\b(raise_application_error|raise|showmessage(?:fmt)?|messagedlg|messagebox(?:\.show)?|exception\.create(?:fmt)?|throw|log(?:error|exception)|sqlerrm|except|catch|when\s+others)\b')
+CANDIDATE = re.compile(r'(?i)\b(select|insert|update|delete|merge|execute\s+immediate|execsql|from|join|call|commandtext|sql\.add)\b')
+CALL = re.compile(r'(?i)\b([\w.]+)\s*\(')
+def digest(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+
+def parse(path, src, rules, scratch):
+    ext = Path(path).suffix.lower()
+    lines = src.splitlines()
+    methods, cards, gaps, metrics, events = [], [], [], {}, []
+    def gap(n, reason):
+        gaps.append(dict(file=path,line=n,reason=reason,text=lines[n-1][:200] if 0<n<=len(lines) else ''))
+    if ext in PAS:
+        seen = set()
+        for key in parser_port.LABEL:
+            if not parser_port.available(key):
+                metrics[key] = None
+                continue
+            t = time.monotonic()
+            try:
+                rows, notes = parser_port.run_one(key,src,path,scratch)
+                metrics[key] = [len(rows),round((time.monotonic()-t)*1000),len(notes)]
+                for a,b,name,*rest in rows:
+                    ref = a,name.split('.')[-1].lower()
+                    if ref not in seen:
+                        methods.append(dict(name=name,start=a,end=b))
+                        seen.add(ref)
+            except Exception:
+                gap(0,key+' 解析失敗')
+                metrics[key] = [0,round((time.monotonic()-t)*1000),1]
+    elif ext == '.cs':
+        try:
+            t = time.monotonic()
+            p = subprocess.run([str(ROSLYN)],input=src.encode(),timeout=45,capture_output=True,check=True)
+            out = json.loads(p.stdout)
+            methods,events = out['rows'],out['events']
+            metrics['Roslyn'] = [len(methods),round((time.monotonic()-t)*1000),out['diagnostics']]
+            if out['diagnostics']:gap(0,'Roslyn 語法診斷 '+str(out['diagnostics']))
+        except (OSError,ValueError,subprocess.SubprocessError):
+            metrics['Roslyn'] = None
+            gap(0,'Roslyn 不可用，僅擷取文字線索')
+    else:
+        for n,line in enumerate(lines,1):
+            match = DEFS.match(line)
+            if match:
+                if methods:methods[-1]['end']=n-1
+                methods.append(dict(name=match[1],start=n,end=len(lines)))
+    counts = Counter()
+    def add(kind,name,n,end=None,owner='',calls=None,note=''):
+        base = [path,kind,name.casefold(),owner]
+        counts[tuple(base)] += 1
+        key = digest(base+[counts[tuple(base)]])[:24]
+        block = '\n'.join(lines[n-1:end or n])
+        cards.append(dict(id=key,kind=kind,name=name,file=path,line=n,end=end or n,owner=owner,
+            text=(note+' '+block.strip()).strip()[:650],source=block[:32000] if kind=='CODE' else '',calls=calls or [],fp=digest([base,block,note])))
+        return key
+    starts, covered, candidates = defaultdict(list), set(), set()
+    for m in methods:
+        a,b=m['start'],m['end']
+        calls = m.get('calls')
+        if calls is None:
+            calls = sorted(set(CALL.findall('\n'.join(lines[a:b])))|set(re.findall(r'(?im)^\s*([\w.]+)\s*;', '\n'.join(lines[a:b]))))[:500]
+        m['id']=add('CODE',m['name'],a,b,calls=calls,note=m.get('routes',''))
+        starts[a].append(m)
+        covered.add(('CODE',a))
+        candidates.add(('CODE',a))
+    for e in events:
+        add('CODE',e['source']+' → '+e['handler'],e['line'],calls=[e['handler']],note='event')
+    active=[]
+    suggestions=Counter()
+    for n,line in enumerate(lines,1):
+        active=[m for m in active if m['end']>=n]+starts[n]
+        owner=active[-1]['id'] if active else ''
+        if not line.strip() or line.lstrip().startswith(('//','--','(*','/*','{*')):continue
+        if ext!='.cs' and DEFS.match(line):candidates.add(('CODE',n))
+        if ext=='.cs' and re.search(r'\b(?:public|protected|private|internal)\b[^;=]*\w+\s*\(',line):
+            candidates.add(('CODE',n))
+            if owner:covered.add(('CODE',n))
+        sql = re.sub(r"""['"]\s*(?:\+|\|\|)\s*['"]""",'',line)
+        if CANDIDATE.search(line):candidates.add(('DATA',n))
+        for match in TABLE.finditer(sql):
+            obj=match[2].replace('"','')
+            if obj.lower() in ('set','where','of','select','dual','only'):continue
+            add('DATA',obj,n,owner=owner,note=match[1].upper())
+            covered.add(('DATA',n))
+        error=ERROR.search(line)
+        if error:
+            candidates.add(('ERROR',n))
+            code=re.search(r"(?i)\b(?:ORA-\d+|ERR[_\w-]+|E\d{3,})\b|-\d{4,}",line)
+            add('ERROR',code[0] if code else error[0],n,owner=owner,note=error[0])
+            covered.add(('ERROR',n))
+        for call in CALL.findall(line):
+            name=call.split('.')[-1].casefold()
+            if name in rules:
+                kind=rules[name]
+                candidates.add((kind,n))
+                if (kind,n) not in covered:
+                    add(kind,call,n,owner=owner,note='Pattern')
+                    covered.add((kind,n))
+            elif re.search('warn|error|fail|query|fetch|exec|notify|alert|sql',name) and not error and ('DATA',n) not in covered:
+                suggestions[name]+=1
+                candidates.add(('ERROR' if re.search('warn|error|fail|notify|alert',name) else 'DATA',n))
+    for kind,n in sorted(candidates-covered):gap(n,kind+' 候選行未建卡')
+    return dict(cards=cards,gaps=gaps,metrics=metrics,suggestions=dict(suggestions),
+        coverage={k:[sum(t==k for t,n in candidates&covered),sum(t==k for t,n in candidates)] for k in ('CODE','DATA','ERROR')})
+
+def link(cards):
+    lookup=defaultdict(list)
+    for c in cards:
+        if c['kind']=='CODE':
+            lookup[c['name'].split('.')[-1].casefold()].append(c)
+    edges=set()
+    for c in cards:
+        if c['owner']:edges.add((c['owner'],c['kind'],c['id']))
+        for name in c['calls']:
+            matches=lookup.get(name.split('.')[-1].casefold(),[])
+            if len(matches)==1 and matches[0]['id']!=c['id']:
+                edges.add((c['id'],'CALL',matches[0]['id']))
+    return sorted(edges)
+
+def scan(system,rules,cache):
+    repo,local=jobs.source_info(system['repo'])
+    with tempfile.TemporaryDirectory(prefix='cc-index-') as tmp:
+        work=Path(tmp)
+        jobs.git(work,'clone','--no-checkout','--no-local','--single-branch','--depth=1','--branch',system['branch'],'--',repo,'src',local=local)
+        root=work/'src'
+        rev=jobs.git(root,'rev-parse','HEAD')
+        tree=jobs.git(root,'ls-tree','-rlz','HEAD')
+        data, fresh, reused, size = {}, {}, 0, 0
+        for item in tree.split('\0'):
+            if not item:continue
+            meta,path=item.split('\t',1)
+            mode,typ,oid,length=meta.split()
+            if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs'}:continue
+            if path in data:raise ValueError('檔名編碼衝突')
+            key=digest(['4.0.0',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            if key in cache:
+                parsed=cache[key]
+                reused+=1
+            else:
+                if int(length)>8*1024*1024:raise ValueError('單檔超過 8 MiB，未更新索引')
+                size+=int(length)
+                if size>256*1024*1024:raise ValueError('變更檔案超過 256 MiB，請拆分專案')
+                raw=subprocess.run(['git','cat-file','blob',oid],cwd=root,timeout=60,check=True,capture_output=True,
+                    env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}).stdout
+                try:src=raw.decode('utf-8-sig')
+                except UnicodeError:src=raw.decode('cp950','replace')
+                parsed=parse(path,src,rules,work)
+                fresh[key]=parsed
+            data[path]=(key,parsed)
+        if not data:raise ValueError('找不到支援的原始碼')
+        return rev,data,fresh,reused
