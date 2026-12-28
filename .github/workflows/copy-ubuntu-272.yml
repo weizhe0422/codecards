@@ -1,0 +1,35 @@
+name: Verify and copy Ubuntu v2.7.2 into offline
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/copy-ubuntu-272.yml']
+permissions:
+  contents: write
+jobs:
+  copy:
+    if: github.repository == 'weizhe0422/codecards' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Copy only the checksum-pinned installer and verify the Git blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=CodeCards-2.7.2-Ubuntu.zip
+          sha=53fbbdca05acdb4845e62c3403f1b6f6ba111005018dbea7b4aff072ad9ec412
+          mkdir -p offline
+          test ! -e "offline/$file"
+          test ! -e offline/SHA256SUMS.txt
+          grep -Fx "$sha  $file" docs/SHA256SUMS.txt > offline/SHA256SUMS.txt
+          curl --proto '=https' -fsSL --retry 3 "https://github.com/weizhe0422/codecards/releases/download/v2.7.2/$file" -o "offline/$file"
+          (cd offline && sha256sum -c SHA256SUMS.txt && unzip -tq "$file")
+          git add -- "offline/$file" offline/SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Include checksum-verified Ubuntu v2.7.2 ZIP for offline installs from source checkouts"
+          git show "HEAD:offline/$file" | sha256sum -c <(echo "$sha  -")
+          git push origin HEAD:refs/heads/main
+          git rev-parse HEAD
+          git ls-tree -l HEAD offline/
+          curl --proto '=https' -fsSL --retry 3 "https://raw.githubusercontent.com/weizhe0422/codecards/$(git rev-parse HEAD)/offline/$file" | sha256sum -c <(echo "$sha  -")
