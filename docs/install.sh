@@ -1,37 +1,83 @@
 #!/bin/sh
-# CodeCards Studio 2.7.2 · Mac / Ubuntu · no sudo, no pip
-# Use a pinned digest. Never execute bytes from an incomplete download.
+# CodeCards Studio 2.8.0
 set -eu
 (
     umask 077
-    for tool in python3 git curl mktemp; do
-        command -v "$tool" >/dev/null || { printf '缺少 %s，請先準備必要工具。\n' "$tool" >&2; exit 1; }
-    done
-    python3 -I -c 'import sys,sqlite3,ssl,zlib; sys.exit(0 if sys.version_info >= (3,9) else "需要 Python 3.9 以上")'
-    folder=$(mktemp -d "${TMPDIR:-/tmp}/codecards.XXXXXXXX")
-    trap 'rm -rf -- "$folder"' EXIT
+    folder=$(mktemp -d)
+    trap 'rm -rf "$folder"' EXIT
     trap 'exit 130' INT TERM HUP
     case "$(uname -s)-$(uname -m)" in
-        Darwin-arm64|Darwin-x86_64) file=CodeCards-2.7.2-Mac.zip; sha='a0c03f80577dcfb04e279e9db75da32daf9313d087f0c51a2c29c7fe1a7c2230' ;;
-        Linux-x86_64) file=CodeCards-2.7.2-Ubuntu.zip; sha='53fbbdca05acdb4845e62c3403f1b6f6ba111005018dbea7b4aff072ad9ec412' ;;
+        Darwin-arm64|Darwin-x86_64)
+            file=CodeCards-2.8.0-Mac.zip; sha='f54b38736d22eee856fd3853b74fde7cafc361411fdb631d72db76c4875fb8e5'
+            python3 -I -c 'import sys,sqlite3,ssl,zlib;sys.exit(0 if sys.version_info >= (3,9) else "需要 Python 3.9 以上")'
+            command -v git >/dev/null
+            set -- python3 -I "$folder/$file"
+            ;;
+        Linux-x86_64)
+            file=CodeCards-2.8.0-Ubuntu.zip; sha='5ebec9ee32d2ee638161ac9fc0a4e6c7106584f283d3ee9d63f955c2256389b4'
+            cat >"$folder/install.sh" <<'UBUNTU_INSTALL'
+#!/bin/sh
+# Run from an extracted Ubuntu ZIP, the Git main offline/ directory, or the web bootstrap.
+set -eu
+umask 077
+[ "$(uname -sm)" = 'Linux x86_64' ] || { echo '需要 Ubuntu x86-64。' >&2; exit 1; }
+base=$HOME/.local/share/codecards
+mkdir -p "$base"
+tmp=$(mktemp -d "$base/.bootstrap.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 130' INT TERM HUP
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$here/runtime.tar.gz" ] && [ -f "$here/__main__.py" ]; then
+    archive=$here
+    bundle=$here/runtime.tar.gz
+else
+    archive="$tmp/CodeCards-2.8.0-Ubuntu.zip"
+    if [ -f "$here/CodeCards-2.8.0-Ubuntu.zip" ]; then
+        archive="$here/CodeCards-2.8.0-Ubuntu.zip"
+    else
+        (cd "$here" && sha256sum -c SHA256SUMS.txt)
+        cat "$here"/CodeCards-2.8.0-Ubuntu.zip.[0-9][0-9][0-9] > "$archive"
+    fi
+    echo "5ebec9ee32d2ee638161ac9fc0a4e6c7106584f283d3ee9d63f955c2256389b4  $archive" | sha256sum -c -
+    # First ZIP member is stored verbatim. No unzip or system Python required.
+    bundle=$tmp/runtime.tar.gz
+    head -c 41337469 "$archive" | tail -c 41337425 > "$bundle"
+fi
+echo "5687586925f79a5f99cfa04413a382c89dfaaf8e984994a12c322873f02e9604  $bundle" | sha256sum -c -
+mkdir "$tmp/runtime"
+tar -xzf "$bundle" -C "$tmp/runtime"
+rt="$tmp/runtime"
+# Local --no-local clones invoke this Git builtin through its dashed name.
+printf '%s\n' '#!/bin/sh' 'exec git upload-pack "$@"' > "$rt/git/exec/git-upload-pack"
+chmod 700 "$rt/git/exec/git-upload-pack"
+cat > "$rt/env.sh" <<'CODECARDS_ENV'
+export PATH="$rt/bin:$PATH"
+export LD_LIBRARY_PATH="$rt/extra"
+if [ -z "${SSL_CERT_FILE:-}" ]; then
+    if [ -s /etc/ssl/certs/ca-certificates.crt ]; then
+        SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    else
+        SSL_CERT_FILE="$rt/git/ca-certificates.crt"
+    fi
+    export SSL_CERT_FILE
+fi
+export GIT_SSL_CAINFO="${GIT_SSL_CAINFO:-$SSL_CERT_FILE}"
+CODECARDS_ENV
+. "$rt/env.sh"
+"$rt/bin/python3" -IB -X utf8 "$archive" "$@"
+UBUNTU_INSTALL
+            set -- sh "$folder/install.sh"
+            ;;
         *) echo '需要 macOS 或 Ubuntu x86-64' >&2; exit 1 ;;
     esac
-    url='https://github.com/weizhe0422/codecards/releases/download/v2.7.2'
     echo "CodeCards · $file"
-    curl -fSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 1800 -o "$folder/$file" "$url/$file"
-    python3 -I - "$folder/$file" "$sha" <<'PY'
-import hashlib,sys
-h=hashlib.sha256()
-with open(sys.argv[1],'rb') as f:
-    for chunk in iter(lambda:f.read(1024*1024), b''):
-        h.update(chunk)
-if h.hexdigest()!=sys.argv[2]:
-    sys.exit('SHA-256 不符，已停止安裝。請核對下載來源與版本。')
-print('✓  SHA-256 驗證通過')
-PY
+    curl -fSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 1800 -o "$folder/$file" "https://github.com/weizhe0422/codecards/releases/download/v2.8.0/$file"
+    if [ "$(uname -s)" = Darwin ]; then
+        (cd "$folder" && echo "$sha  $file" | shasum -a 256 -c -)
+    fi
     if [ -t 1 ] && ( : </dev/tty ) 2>/dev/null; then
-        python3 -I "$folder/$file" </dev/tty
+        "$@" </dev/tty
     else
-        python3 -I "$folder/$file" --no-setup </dev/null
+        "$@" --no-setup </dev/null
     fi
 )

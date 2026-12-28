@@ -10,7 +10,10 @@ def supported():
 def infer(doc,text,extra,modes):
     if not supported():return {},'需要 Linux x86-64、CPython 3.12 及完整的離線模型包。'
     try:
-        p=subprocess.run([sys.executable,'-EsSB','-X','utf8',str(HOME/'offline_worker.py')],input=json.dumps(dict(doc=doc,text=text,extra=extra,modes=modes),ensure_ascii=False).encode(),cwd=HOME,env={'PATH':os.defpath,'LANG':'C.UTF-8'},timeout=300,close_fds=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+        env={'PATH':os.defpath,'LANG':'C.UTF-8'}
+        if (HOME/'.runtime/extra').is_dir():
+            env['LD_LIBRARY_PATH']=str(HOME/'.runtime/extra')
+        p=subprocess.run([sys.executable,'-EsSB','-X','utf8',str(HOME/'offline_worker.py')],input=json.dumps(dict(doc=doc,text=text,extra=extra,modes=modes),ensure_ascii=False).encode(),cwd=HOME,env=env,timeout=300,close_fds=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
         if p.returncode:raise ValueError()
         groups=json.loads(p.stdout)
         if set(groups)!=set(modes):raise ValueError()
