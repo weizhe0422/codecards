@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091727">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CodeCards Studio 4.0.0 操作指南</title>
+<link rel="icon" href="mark.svg">
+<style>
+:root{color-scheme:light;--mint:#67ead2;--ink:#102944;--rule:#d6e3ea;--sea:#006e67;--mono:ui-monospace,Consolas,monospace;font:16px/1.85 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f8fafc;scroll-padding-top:92px}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{overflow-wrap:anywhere}a{color:var(--sea);text-underline-offset:4px}header{position:sticky;z-index:4;top:0;background:#071423;color:white;border-bottom:1px solid #174456}
+.bar,.layout{width:min(1150px,91%);margin:auto}.bar,.brand,.related{display:flex;gap:18px;align-items:center}.bar{height:70px}.brand{margin-right:auto;gap:9px;letter-spacing:-.5px;font-size:21px;color:white;font-weight:740}.bar a{text-decoration:none}.related a{font-size:14px;color:#dbe8f5}.related a:hover,.brand:hover{color:var(--mint)}header i{position:absolute;bottom:-1px;height:2px;left:0;background:var(--mint);width:0;box-shadow:0 0 9px #66edd9}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(25px,6vw,76px);padding:36px 0 64px}aside{position:sticky;top:98px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin;padding:3px 10px 3px 3px}
+label,.eyebrow{font-size:12px;font-weight:680;letter-spacing:.14em;color:var(--sea)}input{display:block;margin:10px 0;width:100%;font:inherit;font-size:14px;border:1px solid #bccfdb;border-radius:10px;padding:9px 12px;background:white;color:var(--ink)}input:focus,button:focus-visible,a:focus-visible{outline:3px solid #17bfa9;outline-offset:2px}nav{margin-top:12px}nav a{display:block;font-size:14px;font-weight:650;color:#30485f;text-decoration:none;border-radius:9px;padding:7px 10px;line-height:1.5}nav .h3{padding-left:24px;color:#44617a;font-weight:450}nav a:hover{background:#edf2f5}nav [aria-current]{background:#ddf6f0;color:var(--sea);font-weight:680}#count{color:#53697d;font-size:13px}
+main{min-width:0;padding-top:6px}h1,h2,h3{letter-spacing:-.032em;line-height:1.45}h1{font-size:clamp(28px,3vw,40px);margin-top:8px}h2{font-size:27px}h3{font-size:21px}p,ul,ol{color:#364e65;margin:14px 0}li{margin:7px 0}ol,ul{padding-left:24px}li::marker{color:var(--sea);font-weight:680}section{border-top:1px solid var(--rule);padding-top:28px;margin-top:32px}section:target h2,section:target h3{color:var(--sea)}
+.scroll{overflow:auto;border-radius:14px;border:1px solid var(--rule);background:white;margin:16px 0}table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.65}th,td{padding:13px 17px;vertical-align:top}th{background:#e5f3f2;color:#075e5b}td{border-top:1px solid var(--rule)}td:first-child{font-weight:650;width:23%}code{font: .91em/1.65 var(--mono);color:#00615c;background:#e0efef;padding:1px 4px;border-radius:4px}pre code{padding:0;color:#defffa;background:none;font-size:14px}pre{overflow:auto;margin:0;line-height:1.6;padding:20px 86px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere}.snippet{border-radius:14px;margin:20px 0;background:linear-gradient(117deg,#0c2037,#102b41);position:relative}button{font:inherit;font-size:13px;border-radius:8px;cursor:pointer;padding:4px 12px;color:#d5f6ef;background:#163853;border:1px solid #39607a;position:absolute;right:12px;top:13px}button:hover{border-color:#71ecd9}footer{padding-top:36px;color:#61798b;font-size:14px}
+@media(max-width:820px){.layout{display:block;padding-top:18px}.bar{height:60px}.brand{font-size:18px}.brand img{width:30px}.related{gap:14px}.related a{font-size:13px}.optional{display:none}aside{position:static;max-height:none;padding:4px 3px 18px}nav{display:flex;gap:5px;overflow:auto;padding:4px 0}nav a,nav .h3{font-size:13px;flex:none;border:1px solid var(--rule);padding:7px 12px;background:white}nav.filtering{flex-wrap:wrap}main{font-size:15px}h2{font-size:23px}th,td{padding:10px 9px;font-size:13px}td:first-child{width:21%}.snippet{padding-top:38px}pre{padding:12px 16px 18px}pre code{font-size:13px}button{top:9px}}
+@media print{header,aside,button,footer{display:none}.layout{display:block}section{break-inside:avoid}pre code{color:black}a{color:inherit}}
+</style></head>
+<body id="top"><header><div class="bar"><a href="./" class="brand"><img alt="" src="mark.svg" width="36">CodeCards</a><div class="related"><a href="./#install">安裝</a><a href="team.html">團隊示範</a><a href="flow.html" class="optional">流程圖</a></div></div><i id="progress"></i></header>
+<div class="layout"><aside><label for="search">搜尋操作指南</label><input placeholder="例：Token、Roslyn、CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="章節"><a class="h2" href="#overview">4.0 功能速查</a>
+<a class="h2" href="#ubuntu">Ubuntu 安裝與升級</a>
+<a class="h2" href="#mac">macOS 安裝</a>
+<a class="h2" href="#team">團隊工作區</a>
+<a class="h3" href="#sources">匯入快照或登錄分支</a>
+<a class="h3" href="#links">從 E042 查到文件</a>
+<a class="h3" href="#issues">工單回歸與模型問答</a>
+<a class="h3" href="#quality">建卡品質與共用規則</a>
+<a class="h3" href="#roles">本機帳號與權限</a>
+<a class="h3" href="#gitlab">GitLab Push Hook</a>
+<a class="h2" href="#roslyn">Roslyn</a>
+<a class="h2" href="#llm">地端 LLM 驗證</a>
+<a class="h2" href="#headless">無桌面的 Ubuntu</a>
+<a class="h2" href="#single">Studio 單次分析</a>
+<a class="h2" href="#storage">版本及資料</a>
+<a class="h2" href="#build">原始碼建置與回放</a></nav></aside>
+<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 4.0.0 操作指南</h1>
+<p><a href="./">安裝首頁</a> · <a href="team.html">團隊工作區示範</a> · <a href="flow.html">流程圖</a></p>
+<p>第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。單次分析支援 Delphi / Pascal 和 PL/SQL。需要 C#、文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。</p>
+<section id="overview"><h2>4.0 功能速查</h2><div class="scroll"><table><thead><tr><th>我想做什麼</th><th>在哪裡操作</th><th>如何核對</th></tr></thead><tbody>
+<tr><td>沿用舊版分析</td><td>系統與佇列 → 匯入既有 Studio 分析</td><td>比對主解析器的卡片與關聯數</td></tr>
+<tr><td>比較版本差異</td><td>登錄 Git 分支 → 重新索引 → 建卡品質</td><td>核對 commit、重用檔案和異動清單</td></tr>
+<tr><td>追查錯誤碼</td><td>工單與卡片 → 搜尋 E042</td><td>點選觸發方法，再查表名、行號與文件</td></tr>
+<tr><td>找到建卡缺口</td><td>建卡品質 → 未涵蓋與診斷</td><td>核對候選行，審查共用規則的誤報</td></tr>
+<tr><td>連結現有手冊</td><td>文件對應 → 新增或貼上 CSV</td><td>以讀者帳號開啟卡片，確認連結和文件權限</td></tr>
+<tr><td>串接地端模型</td><td>工作區設定 → 地端模型</td><td>測試 API，預覽證據後再同意送出</td></tr>
+<tr><td>分析 C#</td><td>登錄 Git 分支 → 建卡品質</td><td>查看 Roslyn 是否就緒及語法診斷</td></tr>
+</tbody></table></div>
+<p><strong>第一次試用</strong>　先用<a href="team.html">團隊示範</a>選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。</p>
+<p><strong>從 2.8.1 升級</strong>　停止舊服務、備份工作區，再安裝 4.0.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。</p></section>
+<section id="ubuntu"><h2>Ubuntu 安裝與升級</h2><p>使用一般帳號。Ubuntu 22.04 / 24.04 x86-64 隨附 Python 3.12、SQLite、OpenSSL、Git、.NET 10、Roslyn 以及離線檢索依賴。請準備可執行二進位檔的家目錄、標準 shell、coreutils、tar 和 gzip。生成式模型由內部服務提供。</p>
+<p>先停止舊版服務。預設沿用 ~/.codecards-layer1，更新前請備份。若需完全獨立的試用資料夾，請在安裝及後續每次操作前，於該終端機執行以下指令。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>export CODECARDS_HOME=&quot;$HOME/.codecards-trial&quot;</code></pre></div>
+<p>取得 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>sh offline/install.sh
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start</code></pre></div>
+<p>若出現 <code>No module named _sqlite3</code>，請改用上方安裝命令及 <code>~/.local/bin/codecards</code> 入口，避免用主機 Python 直接執行程式碼。若出現 Permission denied，請確認家目錄可執行二進位檔。檢查碼失敗時請重新取得同一版本的完整 offline 目錄。</p>
+<p>加上 --no-setup 可跳過終端設定，在網頁完成。安裝成功後可移除下載與解壓的副本。更新失敗請保留舊版，若有上一版切換紀錄可停止服務後執行 sh offline/install.sh --undo。切回 2.7.x 仍需要舊版的系統 Python。</p>
+<ol>
+<li><strong>工作區</strong>　設定名稱、預設分支及範例或 Git 來源。</li>
+<li><strong>解析器</strong>　用方向鍵移動、空白鍵勾選、Enter 確認、Esc 退出。文字終端可輸入逗號分隔的序號。第一套產生主卡片，其餘用於比較。PL/SQL 使用共用解析器，三套選項只切換 Delphi 前端。</li>
+<li><strong>服務</strong>　預設埠為 8867，0 會自動分配。建議完成後清除暫存副本。</li>
+<li><strong>確認</strong>　核對後儲存。網頁和終端共用設定，埠號變更在重啟後生效。取消設定不會移除已安裝的程式。</li>
+</ol>
+<p>Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，請勿對外分享。可在另一個終端使用相同帳號與工作區查詢登入碼。登出使此服務現有瀏覽器工作階段失效。關閉分頁不會停止服務，請等任務完成後按 Ctrl+C。每次重啟會換登入碼。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>~/.local/bin/codecards token
+~/.local/bin/codecards status
+~/.local/bin/codecards console
+~/.local/bin/codecards setup</code></pre></div>
+<p>編輯終端設定前請先停止服務。若需非互動初始設定，執行 <code>~/.local/bin/codecards setup --defaults</code>，已有設定時會拒絕覆寫。</p></section>
+<section id="mac"><h2>macOS 安裝</h2><p>先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 <a href="https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Mac.zip">Mac ZIP</a>。在下載目錄執行下列命令。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>python3 -I CodeCards-4.0.0-Mac.zip
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start</code></pre></div>
+<p>Apple Silicon 首次使用外部 Delphi 解析器需 Apple 開發工具及 ARM64 Free Pascal。Intel Mac 可使用內建 Delphi 解析器。C# 另見 <a href="#roslyn">Roslyn 設定</a>。</p></section>
+<section id="team"><h2>團隊工作區</h2><p>用終端顯示的登入碼進入 Studio，再按「團隊工作區」。其他成員請用自己的本機帳號登入 <code>/hub</code>。工作區預設使用 <code>http://127.0.0.1:8867/hub</code>，埠號以啟動時顯示為準。私人分析不會自動分享。</p></section>
+<section id="sources"><h3>匯入快照或登錄分支</h3><div class="scroll"><table><thead><tr><th>項目</th><th>匯入既有 Studio 分析</th><th>登錄 Git 分支</th></tr></thead><tbody>
+<tr><td>入口</td><td>系統與佇列 → 匯入既有 Studio 分析</td><td>系統與佇列 → 登錄系統</td></tr>
+<tr><td>資料</td><td>已完成工作的主解析器卡片和關聯</td><td>系統、站點、Git 位址或本機絕對路徑、分支</td></tr>
+<tr><td>更新</td><td>固定快照，不接受同步與規則重建</td><td>可重新索引、批次排程或用 GitLab Push Hook</td></tr>
+<tr><td>搜尋</td><td>沿用原始 UI、SQL 路由與狀態關聯排序</td><td>使用團隊索引與文件標題，結果可能不同</td></tr>
+<tr><td>建卡品質</td><td>缺少的獨立候選行指標以「—」表示</td><td>可查看解析器比較、候選缺口、版本異動</td></tr>
+</tbody></table></div>
+<p>匯入會複製完整 <code>layer1.json</code> 到團隊資料庫，所有帳號可讀取卡片與程式片段。不要匯入不適合共用的專案。要看次要解析器的結果，請回原工作。</p>
+<p>登錄分支後，服務暫時淺層 clone，只讀取 Git 物件，不 checkout 或執行專案。正常結束清除暫存。再次同步時依 blob、路徑、解析器與規則重用結果，重新建立關聯。失敗保留上一版。單檔限 8 MiB，單次需解析的檔案共限 256 MiB。支援 UTF-8，解碼失敗會嘗試 CP950。</p></section>
+<section id="links"><h3>從 E042 查到文件</h3><ol>
+<li>在「工單與卡片」選擇圖書預約系統與版本，搜尋 <code>E042</code>。選取關聯的 <code>PKG_BOOK.RESERVE</code>，查看庫存判斷與 <code>BOOK_INVENTORY</code>。</li>
+<li>在最新版本的卡片按「＋ 對應文件」，填入標題及網址。要對應整個系統，在「文件對應」新增一筆並留空卡片 ID。</li>
+<li>若已有清單，在「文件對應」展開批次匯入並貼上 UTF-8 CSV 文字。可先下載<a href="document-links.csv">對應表範例</a>。請換成自己的文件網址和卡面上的 24 字元 ID。勿使用公開示範中的 ID 代替本機 ID。</li>
+</ol>
+<div class="snippet"><button type="button">複製</button><pre><code>title,url,card_id
+預約作業說明,https://docs.example.org/reserve,</code></pre></div>
+<p>欄位順序固定，最多 1,000 筆，整個請求上限 1 MiB。有一列無效會取消整批。同系統、同卡片和網址會更新標題。只接受 HTTP(S) 網址，不要放入帳密、簽名網址或金鑰。CodeCards 不抓取文件，實際閱讀權限由文件網站控管。卡片改名或移除後，請解除舊對應並重新指定。</p></section>
+<section id="issues"><h3>工單回歸與模型問答</h3><p>查詢後由審核者或編輯者在目標卡片按「設為此工單正解」，再按「測試 Top 5」。每個查詢保留一張正解。請另留一批未參與調整的工單驗收。</p>
+<p>管理員可在最新版本、不限卡片類別的搜尋結果按「預覽地端 LLM 提問」。檢查端點、模型、問題、commit、前五張卡片片段與直接對應的文件標題，確認後才會送出。模型看不到文件內文。系統核對引用 ID，答案是否正確仍需人工檢查。無模型時可直接查卡。</p></section>
+<section id="quality"><h3>建卡品質與共用規則</h3><ul>
+<li>方法、SQL、錯誤以候選行為分母。連結率為至少有一條關聯的卡片占比。人工判正確只計已審卡片。未被候選規則發現的遺漏仍可能存在。</li>
+<li>查看最近 50 個快照。每版列出前 250 筆異動與前 250 筆缺口，每張卡顯示前 650 字及前 40 條連結。審查結果依內容指紋保留。</li>
+<li>管理員可把候選呼叫短名核准為 DATA 或 ERROR。啟用、停用會重建所有已登錄分支，請用相同 commit 核對缺口和誤報。跨系統同名函式可能語意不同。</li>
+<li>17 張已知工單的匯入快照回放有 16 張建出目標方法，Top 1 為 6/17，Top 5 為 7/17。HeidiSQL #1557 在匯入快照排名第一，直接登錄 Git 的本機試跑則未進前五。這組數字不能用於預估新工單表現。</li>
+</ul></section>
+<section id="roles"><h3>本機帳號與權限</h3><div class="scroll"><table><thead><tr><th>角色</th><th>能做什麼</th></tr></thead><tbody>
+<tr><td>讀者</td><td>查詢所有系統、卡片、關聯與文件對應</td></tr>
+<tr><td>審核者</td><td>另可判定卡片正誤、標註工單正解</td></tr>
+<tr><td>編輯者</td><td>另可管理文件對應、同步已登錄分支</td></tr>
+<tr><td>管理員</td><td>使用 Studio 登入碼，另可管理帳號、專案、規則、Webhook 和模型問答</td></tr>
+</tbody></table></div>
+<p>管理員在「帳號權限」建立帳號，立即複製只顯示一次的登入金鑰，透過安全管道交付。成員用獨立瀏覽器設定檔開啟 <code>/hub</code>，登入有效 8 小時，撤銷帳號會終止其存取權。請勿分享管理員登入碼或已登入的瀏覽器。不同系統間沒有獨立讀取權限。</p>
+<p>團隊資料位於工作區 <code>runs/team.sqlite</code>，包含程式片段、文件網址、工單查詢及審查紀錄。快照會持續累積。停止服務再備份整個工作區，請監控磁碟空間。</p></section>
+<section id="gitlab"><h3>GitLab Push Hook</h3><p>服務只綁定 127.0.0.1。管理員在「系統與佇列」選擇已登錄分支，產生此系統的金鑰。遠端 GitLab 需要由受控轉送服務只轉送指定的 <code>POST /api/gitlab/系統編號</code>，使用本機 Host，保留 <code>X-Gitlab-Token</code>、<code>X-Gitlab-Event</code>（Push Hook）和 <code>X-Gitlab-Event-UUID</code>。相同識別碼不重複排程。工作執行時讀取該分支最新狀態。請勿直接公開整套 Studio。內網部署仍需自行配置 TLS、網路存取控管和反向代理。</p></section>
+<section id="roslyn"><h2>Roslyn</h2><p>Ubuntu x86-64 套件內含 .NET 10 與 Roslyn。在「團隊工作區」登錄 C# 專案後，可於「建卡品質」查看 Roslyn 狀態。只讀取語法樹，不編譯目標專案或載入 .NET Framework 4.7 相依。方法、屬性、路由標註、事件及呼叫為靜態線索。動態 SQL、多載及條件編譯仍可能誤判。</p>
+<p>Mac 可在原始碼根目錄用 .NET 10 SDK 建置，Intel 改為 <code>osx-x64</code>。每次啟動前須在相同終端設定路徑。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o &quot;$HOME/cc-roslyn&quot;
+export CODECARDS_ROSLYN=&quot;$HOME/cc-roslyn/CodeCards.Roslyn&quot;
+~/.local/bin/codecards start</code></pre></div></section>
+<section id="llm"><h2>地端 LLM 驗證</h2><p>在「工作區設定 → 地端模型 → 設定並測試 LLM」輸入內網 OpenAI 相容的完整 Chat Completions URL、模型 ID，選擇 A 或 B，填入金鑰本身。只輸入值，不要附標頭。兩種方式擇一，不會自動改用另一種重試。</p>
+<ul>
+<li>A（預設）送出 <code>Authorization: Bearer &lt;token&gt;</code>。</li>
+<li>B 送出 <code>api-key: &lt;token&gt;</code>。</li>
+<li>若端點不用驗證，可留空。請優先使用 HTTPS，可填入主機上的 CA 檔案絕對路徑。測試只送 JSON 格式檢查，不送程式碼。通過後重新載入已開啟的分析頁面。</li>
+<li>補卡、語意卡、規則庫和工單擴詞共用設定。金鑰只在服務記憶體，重啟服務或更換驗證方式、URL、HTTP 選項或 CA 後需重填。選擇不沿用金鑰並留空儲存即可清除。</li>
+<li>公用 SQL 元件探索使用獨立的環境設定，<code>CODECARDS_AUTH_MODE</code> 可為 <code>bearer</code> 或 <code>api-key</code>，金鑰由 <code>CODECARDS_KEY</code> 提供。請參閱 Layer1/DISCOVERY.md。</li>
+</ul></section>
+<section id="headless"><h2>無桌面的 Ubuntu</h2><p>若網路政策允許 SSH 轉送，先在 Ubuntu 主機啟動服務。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>~/.local/bin/codecards start --no-browser --port 8867</code></pre></div>
+<p>接著在工作站開啟另一個終端機，將 user 和 ubuntu-host 改成實際帳號及主機。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host</code></pre></div>
+<p>工作站以瀏覽器開啟 http://127.0.0.1:8867/ 並輸入登入碼。分支路徑、Git 憑證及 CA 憑證均以 Ubuntu 主機為準。</p></section>
+<section id="single"><h2>Studio 單次分析</h2><p>先選「圖書範例」，依序勾選 CodeCards、DelphiAST、Tree-sitter Pascal，預覽後確認。這組範例預期主解析器有 6 張程式卡、3 張資料卡、1 張錯誤卡、8 條關聯。按「卡片關聯」選 PKG_BOOK.RESERVE，核對 BOOK_INVENTORY、RESERVATION、E042 和程式行號。按「解析覆蓋率」切換 Delphi 及 PL/SQL 查看未涵蓋區段。行覆蓋率只說明是否落在可辨識的程式範圍內，不代表所有 SQL 和錯誤都已正確建卡。</p>
+<p>官網可下載的四檔範例只有 3 張程式卡、2 張資料卡、1 張錯誤卡和 6 條關聯。內建版另外包含共用元件。</p>
+<p>切換「Git 儲存庫」可填主機上的絕對路徑或內部 Git HTTPS、SSH URL 和分支。勿把憑證放在 URL。先在相同帳號完成 Git 驗證。請只選擇允許存取的目的地。清除僅限此次 clone 暫存，原始 Git、結果 ZIP、來源資訊及可能含程式碼的紀錄會保留。請按資料保存規定保管工作區與結果檔。</p>
+<p>建卡不需 LLM。從「工作區設定」開啟「設定並測試 LLM」，填入內部 OpenAI 相容的完整 Chat Completions URL、模型名稱、金鑰和選用的 CA 檔。金鑰只在該服務的記憶體內，重啟需重填。送出程式片段前請核對目的地與資料。其他功能請從「工程工具」及「進階模式」進入。</p></section>
+<section id="storage"><h2>版本及資料</h2><p>安裝版本放在 ~/.local/share/codecards/releases/4.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。</p>
+<p>完整測試可在解壓後進入 Layer1，執行 <code>python3 -EsB -X utf8 -m unittest -q</code>。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。</p></section>
+<section id="build"><h2>原始碼建置與回放</h2><p>從原始碼的 <code>Layer1</code> 目錄執行 <code>python3 -B validate_team.py</code>，以固定的 17 張歷史工單及修復前快照重測匯入後的搜尋。限有可執行 Tree-sitter Pascal 的 Linux x86-64。這是回歸集，不能當成新盲測。</p>
+<p>建置者可在準備好 vendor/runtime.tar.gz 後執行 bash tools/add_roslyn.sh 再封裝 Ubuntu。此步驟需 Linux x64、.NET 10 SDK 與建置端網路。執行端不需下載套件。 .NET 和 Roslyn 隨附授權與第三方聲明放在 .runtime/roslyn。原始碼見 https://github.com/dotnet/runtime 與 https://github.com/dotnet/roslyn 。</p></section>
+<footer><a href="#top">回到目錄 ↑</a>　·　<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md">GitHub 原始文件 ↗</a></footer></main></div>
+<script>
+const find=id=>document.getElementById(id),menu=document.querySelector('nav'),search=find('search');
+const items=Array.from(menu.querySelectorAll('a'),a=>({a,s:find(a.hash.slice(1))}));
+function filter(){
+ const q=search.value.toLowerCase().trim(),hits=[];
+ for(const item of items){
+  item.a.hidden=!item.s.textContent.toLowerCase().includes(q);
+  if(!item.a.hidden)hits.push(item)
+ }
+ menu.classList.toggle('filtering',!!q);
+ find('count').textContent=q?(hits.length?'符合 '+hits.length+' 個章節，按 Enter 到第一筆':'找不到相符章節'):'';
+ return hits
+}
+search.addEventListener('input',filter);
+search.addEventListener('keydown',e=>{if(e.key==='Enter')filter()[0]?.a.click()});
+menu.addEventListener('click',e=>{if(e.target.closest('a')){search.value='';filter()}});
+let ticking=false;
+function position(){
+ ticking=false;
+ const root=document.documentElement;
+ const ratio=scrollY/Math.max(1,root.scrollHeight-innerHeight);
+ find('progress').style.width=Math.min(100,100*ratio)+'%';
+ let active=items[0];
+ for(const item of items)if(item.s.getBoundingClientRect().top<122)active=item;
+ for(const {a} of items)if(a===active.a)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(position)}},{passive:true});
+position();
+for(const btn of document.querySelectorAll('.snippet button'))btn.onclick=async()=>{
+ const code=btn.nextElementSibling;
+ try{await navigator.clipboard.writeText(code.textContent);btn.textContent='已複製'}
+ catch{const range=document.createRange();range.selectNodeContents(code);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);btn.textContent='已選取'}
+ setTimeout(()=>btn.textContent='複製',2000)
+};
+</script></body></html>

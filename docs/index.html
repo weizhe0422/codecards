@@ -11,7 +11,7 @@
 <div class="night">
 <header class="wrap bar">
 <a href="#top" class="brand"><img alt="" src="mark.svg?v=ffa31df974">CodeCards</a>
-<nav aria-label="主要導覽"><a href="#install">安裝</a><a href="#guide">使用指南</a><a href="#demo">示範專案</a><a href="flow.html?v=df5e7a9a02">互動流程圖 <span>↗</span></a></nav>
+<nav aria-label="主要導覽"><a href="#install">安裝</a><a href="#guide">4.0 功能</a><a href="guide.html">操作指南</a><a href="#demo">範例</a><a href="flow.html?v=df5e7a9a02">流程圖 <span>↗</span></a></nav>
 <a class="git" href="https://github.com/weizhe0422/codecards" aria-label="GitHub · CodeCards"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.65 22.4c.58.1.8-.25.8-.55v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.26 3.38.96.11-.75.41-1.26.75-1.55-2.57-.29-5.27-1.28-5.27-5.71 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.18 1.19a10.9 10.9 0 0 1 5.81 0c2.2-1.5 3.18-1.19 3.18-1.19.63 1.59.23 2.77.11 3.07.74.81 1.2 1.84 1.2 3.11 0 4.44-2.71 5.41-5.28 5.7.42.36.78 1.06.78 2.14v3.2c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg>GitHub <span>↗</span></a>
 </header>
 <section class="hero">
@@ -20,7 +20,7 @@
 <div class="lead">
 <a class="version" href="https://github.com/weizhe0422/codecards/releases/tag/v4.0.0"><i></i> STUDIO　v4.0.0 <em></em> 版本紀錄 <span>↗</span></a>
 <h1>從一張工單，<br><span>找到關鍵程式碼</span><b>。</b></h1>
-<p>將 Delphi、PL/SQL 與 C# 轉成彼此關聯的卡片。從錯誤碼追到方法、資料表與操作手冊。</p>
+<p>把 Delphi、PL/SQL 與 C# 轉成關聯卡片。<br>從錯誤碼追到方法、資料表和操作手冊。</p>
 <div class="row"><a class="button primary" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>安裝 CodeCards</a><a class="button" href="team.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>體驗團隊工作區</a></div>
 <div class="assurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-5"/></svg>本機建卡<span>·</span>無須上傳原始碼<span>·</span>可離線使用</div>
 </div>
@@ -112,7 +112,7 @@
 <div class="row sub"><a href="install.sh">檢閱安裝腳本 ↗</a><a href="SHA256SUMS.txt">檢查碼 ↗</a><span>個人目錄安裝　·　無需 sudo</span></div>
 <div class="warn sub" id="local" hidden>正在離線預覽安裝頁，可切換至 ZIP 離線安裝。</div></div>
 <div id="offline" role="tabpanel" aria-labelledby="zip"><p>先在可連外的電腦下載 ZIP，再依存取規範移入封閉環境。Ubuntu 請解壓縮到空目錄，Mac 可直接執行 ZIP。</p>
-<div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon 可編譯或沿用原生解析器。Intel Mac 使用內建 Delphi 解析器。C# 需<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md#roslyn">另建 Roslyn 工具</a>。</p>
+<div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon 可編譯或沿用原生解析器。Intel Mac 使用內建 Delphi 解析器。C# 需<a href="guide.html#roslyn">另建 Roslyn 工具</a>。</p>
 <a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Mac.zip">下載 ZIP ↓ · 18.2 MiB</a>
 <div class="command"><code id="cmdMac">python3 -I CodeCards-4.0.0-Mac.zip</code><button data-copy="cmdMac">複製</button></div>
 <details><summary>核對 SHA-256</summary><p><code>shasum -a 256 CodeCards-4.0.0-Mac.zip</code></p><code>d55c41df7aeedada7dae6df1fa7f55ca3e1c026c09c783576f386d28fc012219</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>內建 Python 3.12、SQLite、OpenSSL、Git、三套 Delphi 解析器和 .NET 10 / Roslyn。解壓後在該目錄執行。</p>
@@ -126,7 +126,7 @@
 </div>
 <div class="wrap">
 <section id="guide" class="section">
-<div class="bar"><h2>團隊工作區</h2><a class="button" href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md">完整操作手冊 ↗</a></div>
+<div class="bar"><h2>4.0 團隊工作區</h2><a class="button" href="guide.html">完整操作手冊 ↗</a></div>
 <p>登入 Studio，開啟「團隊工作區 → 系統與佇列」。依照要保留的資料，選擇下列其中一種方式。</p>
 <div class="grid">
 <article class="tile"><svg class="micrograph" viewBox="0 0 560 158" aria-hidden="true"><defs><pattern id="dotsA" patternUnits="userSpaceOnUse" width="13" height="13"><circle cx="3" cy="3" r=".85" fill="#568d9d" opacity=".32"/></pattern></defs><rect width="560" height="158" fill="url(#dotsA)"/><g fill="none" stroke-width="1.7" stroke="#408d99" stroke-linecap="round" stroke-linejoin="round"><path d="M155 79H254L310 42H358M253 79l57 37h48" class="route"/><g transform="translate(60 31)"><rect x="13" y="13" width="112" height="86" rx="11" stroke="#24ab9c" fill="#a7ede0"/><rect x="6" y="6" width="112" height="86" rx="11" fill="#d4f8f2"/><rect width="112" height="86" rx="11" fill="#102944" stroke="#102944"/><path d="M36 17 23 27l13 10m28-20 13 10-13 10M53 13l-7 28" stroke="#72f4da" stroke-width="4"/><path d="M24 57h44m7 0h12M24 68h28m9 0h16" stroke="#a0bfcd" stroke-width="3"/></g><circle cx="202" cy="79" r="4" fill="#168b86"/><circle cx="253" cy="79" r="6" fill="white"/><g transform="translate(347 23)"><rect width="134" height="38" rx="10" fill="#fff" stroke="#b6d5db"/><rect x="11" y="10" width="18" height="18" rx="5" fill="#547ebf" stroke="none"/><text x="20" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="white" stroke="none">D</text><text x="39" y="23" stroke="none" font-family="monospace" font-size="12" font-weight="bold" fill="#1b3a53">INVENTORY</text></g><g transform="translate(347 97)"><rect width="134" height="38" rx="10" fill="#fff" stroke="#b6d5db"/><rect x="11" y="10" width="18" height="18" rx="5" fill="#d36c45" stroke="none"/><text x="20" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="white" stroke="none">!</text><text x="39" y="23" stroke="none" font-family="monospace" font-size="12" font-weight="bold" fill="#1b3a53">E042</text></g></g></svg><small>01　/　已有建卡結果</small><h3>匯入一份分析快照</h3>
@@ -134,7 +134,15 @@
 <a href="team.html">用 E042 試查卡片與文件 ↗</a></article>
 <article class="tile"><svg class="micrograph" viewBox="0 0 560 158" aria-hidden="true"><defs><pattern id="dotsB" patternUnits="userSpaceOnUse" width="13" height="13"><circle cx="3" cy="3" r=".85" fill="#568d9d" opacity=".32"/></pattern></defs><rect width="560" height="158" fill="url(#dotsB)"/><g fill="none" stroke-width="1.7" stroke="#408d99" stroke-linecap="round" stroke-linejoin="round"><path d="M50 53H510" stroke="#6f99d3"/><path d="M164 53C202 53 194 106 232 106H341C390 106 380 53 418 53" class="route" stroke="#188b82" stroke-width="2.8"/><circle cx="76" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="164" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="280" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="418" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="488" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="164" cy="53" r="3" fill="#688bdd" stroke="none"/><circle cx="418" cy="53" r="12" stroke="#14ada4" fill="#c0ede9"/><path d="m413 53 3 3 7-7" stroke="#0d726c" stroke-width="2.4"/><rect x="221" y="87" width="116" height="38" rx="10" fill="#122e4b" stroke="#122e4b"/><path d="M242 99v14m9-14v3q0 5-9 5" stroke="#7cf4d7" stroke-width="2.5"/><text x="264" y="111" font-family="monospace" font-size="14" fill="white" stroke="none">feature</text><text x="58" y="34" font-family="monospace" font-size="14" fill="#274570" stroke="none">main</text></g></svg><small>02　/　持續追蹤版本</small><h3>登錄 Git 分支</h3>
 <p>填寫系統、站點、儲存庫與分支。重新索引會重用未變更的檔案。到「建卡品質」比對版本、查看缺口與人工審核結果。C# 專案從這裡加入。</p>
-<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md#roslyn">查看 C# 環境需求 ↗</a></article>
+<a href="guide.html#roslyn">查看 C# 環境需求 ↗</a></article>
+</div>
+<div class="row sub" style="margin:20px 0 26px;font-size:14px;font-weight:610">
+<a href="guide.html#quality">建卡品質與規則 ↗</a>
+<a href="guide.html#links">文件對應 ↗</a>
+<a href="guide.html#llm">地端 LLM 設定 ↗</a>
+<a href="guide.html#roles">帳號權限 ↗</a>
+<a href="guide.html#gitlab">GitLab Push Hook ↗</a>
+<a href="guide.html#roslyn">C# Roslyn ↗</a>
 </div>
 <details><summary>既有文件如何連到卡片？</summary><p>選最新版本，按卡片上的「＋ 對應文件」填寫標題與網址。也可把 CSV 貼入「文件對應」，欄位依序為 <code>title,url,card_id</code>。留空 ID 對應整個系統。服務不抓取文件內文。</p><a href="document-links.csv" download>下載 CSV 範本 ↓</a></details>
 <details><summary>誰可以看到團隊資料？</summary><p>本機帳號可讀取工作區的全部系統。審核者可標註工單，編輯者可維護文件與同步。管理員負責帳號、規則及模型設定。成員使用獨立瀏覽器工作階段登入 <code>/hub</code>。預設僅開放本機，請勿分享管理員登入碼。</p></details>

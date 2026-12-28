@@ -4,6 +4,22 @@
 
 第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。單次分析支援 Delphi / Pascal 和 PL/SQL。需要 C#、文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
+## 4.0 功能速查
+
+| 我想做什麼 | 在哪裡操作 | 如何核對 |
+|---|---|---|
+| 沿用舊版分析 | 系統與佇列 → 匯入既有 Studio 分析 | 比對主解析器的卡片與關聯數 |
+| 比較版本差異 | 登錄 Git 分支 → 重新索引 → 建卡品質 | 核對 commit、重用檔案和異動清單 |
+| 追查錯誤碼 | 工單與卡片 → 搜尋 E042 | 點選觸發方法，再查表名、行號與文件 |
+| 找到建卡缺口 | 建卡品質 → 未涵蓋與診斷 | 核對候選行，審查共用規則的誤報 |
+| 連結現有手冊 | 文件對應 → 新增或貼上 CSV | 以讀者帳號開啟卡片，確認連結和文件權限 |
+| 串接地端模型 | 工作區設定 → 地端模型 | 測試 API，預覽證據後再同意送出 |
+| 分析 C# | 登錄 Git 分支 → 建卡品質 | 查看 Roslyn 是否就緒及語法診斷 |
+
+**第一次試用**　先用[團隊示範](https://weizhe0422.github.io/codecards/team.html)選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。
+
+**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 4.0.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+
 ## Ubuntu 安裝與升級
 
 使用一般帳號。Ubuntu 22.04 / 24.04 x86-64 隨附 Python 3.12、SQLite、OpenSSL、Git、.NET 10、Roslyn 以及離線檢索依賴。請準備可執行二進位檔的家目錄、標準 shell、coreutils、tar 和 gzip。生成式模型由內部服務提供。
@@ -14,7 +30,7 @@
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -44,7 +60,7 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 
 ## macOS 安裝
 
-先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及對應版本的 Mac ZIP。在下載目錄執行下列命令。
+先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Mac.zip)。在下載目錄執行下列命令。
 
 ~~~sh
 python3 -I CodeCards-4.0.0-Mac.zip
@@ -139,10 +155,15 @@ export CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"
 
 ## 無桌面的 Ubuntu
 
-若網路政策允許 SSH 轉送，Ubuntu 執行第一個指令，工作站執行第二個指令，將 user 和 ubuntu-host 改成實際帳號及主機。
+若網路政策允許 SSH 轉送，先在 Ubuntu 主機啟動服務。
 
 ```sh
 ~/.local/bin/codecards start --no-browser --port 8867
+```
+
+接著在工作站開啟另一個終端機，將 user 和 ubuntu-host 改成實際帳號及主機。
+
+```sh
 ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 ```
 

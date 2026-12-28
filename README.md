@@ -1,10 +1,16 @@
 # CodeCards Studio v4.0.0
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.0.0) · [操作指南](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.0.0) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
 
 將 Delphi / Pascal、Oracle PL/SQL 與 C# 轉成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
 示範專案以虛構的圖書館為背景。讀者申請的冊數超過可用庫存時，預約程序會回報 E042。
+
+## 4.0 快速入口
+
+[版本功能速查](https://weizhe0422.github.io/codecards/guide.html#overview) · [Ubuntu 升級](https://weizhe0422.github.io/codecards/guide.html#ubuntu) · [地端 LLM](https://weizhe0422.github.io/codecards/guide.html#llm) · [團隊權限](https://weizhe0422.github.io/codecards/guide.html#roles)
+
+官網的三層卡片可以直接操作。選擇程式卡、資料卡或錯誤卡，再按下方的「流程圖」，即可從對應節點查看原始碼行號與關聯。支援鍵盤和觸控操作。
 
 ## 先選擇工作方式
 
@@ -16,7 +22,7 @@
 | 將操作手冊連到錯誤卡 | 工單與卡片 → ＋ 對應文件，或在「文件對應」貼上 [CSV 範例](docs/document-links.csv) |
 | 由工單定位程式碼 | 選系統與版本，輸入錯誤碼、資料表或方法名，再按關聯回到來源。管理員可預覽後交給地端模型 |
 
-團隊帳號可讀取此工作區的全部系統。匯入前先確認分享範圍。服務預設只監聽本機，文件僅保存手動對應，金鑰只保留在服務記憶體。詳見[操作指南](GUIDE.md)。
+團隊帳號可讀取此工作區的全部系統。匯入前先確認分享範圍。服務預設只監聽本機，文件僅保存手動對應，金鑰只保留在服務記憶體。詳見[線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)。
 
 ### 兩份圖書範例
 
