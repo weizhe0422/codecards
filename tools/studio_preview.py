@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 L = ROOT / 'Layer1'
 sys.path.insert(0, str(L))
 from jobs import Manager
