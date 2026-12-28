@@ -1,0 +1,30 @@
+name: Check new homepage and assets on Pages
+on:
+  push:
+    branches: [build/optical-tour-4.0.0]
+    paths: [.github/workflows/live-coast.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8ee99efe5e365f9bd455db18e78543e486e2cf18
+          persist-credentials: false
+      - name: Check public copies against the reviewed docs
+        run: |
+          set -eu
+          for file in index.html guide.html coast.css optics.js team.html flow.html install.sh SHA256SUMS.txt; do
+            for attempt in {1..14}; do
+              if curl -fsSL --max-time 25 "https://weizhe0422.github.io/codecards/$file?rev=8ee99efe5e" -o "$RUNNER_TEMP/page" && cmp "$RUNNER_TEMP/page" "docs/$file"; then
+                echo "Verified $file"
+                break
+              fi
+              test "$attempt" -lt 14
+              sleep 6
+            done
+          done
