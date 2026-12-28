@@ -1,0 +1,52 @@
+name: Sync Ubuntu offline installer
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-ubuntu.yml
+      - tools/sync_ubuntu.py
+      - tools/test_sync_ubuntu.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codecards-ubuntu-offline
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'weizhe0422/codecards' &&
+      (github.event_name != 'release' || (!github.event.release.draft && !github.event.release.prerelease))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Test update, failure and rollback protection
+        run: python3 -IB tools/test_sync_ubuntu.py
+      - name: Verify the latest stable release and prepare the offline folder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB tools/sync_ubuntu.py
+      - name: Commit the verified pair together
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd offline && sha256sum -c SHA256SUMS.txt)
+          git add -A -- offline/SHA256SUMS.txt 'offline/CodeCards-*-Ubuntu.zip'
+          if git diff --cached --quiet; then
+            echo 'Already up to date.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Sync verified $(awk '{print $2}' offline/SHA256SUMS.txt) for offline installs"
+            git push origin HEAD:refs/heads/main
+            echo "Updated main at $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat offline/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
