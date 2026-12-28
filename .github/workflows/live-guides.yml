@@ -1,0 +1,49 @@
+name: Verify live 4.0 documentation
+on:
+  push:
+    branches: [build/pages-guide-4.0.0]
+    paths: [.github/workflows/live-guides.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c83efc66ff9a26b6390eac3d449e04e289b2156a
+          persist-credentials: false
+      - name: Check public copies against the reviewed docs
+        run: |
+          set -eu
+          for file in team.html index.html document-links.csv flow.html studio.html install.sh SHA256SUMS.txt; do
+            for attempt in {1..14}; do
+              if curl -fsSL --max-time 25 "https://weizhe0422.github.io/codecards/$file?rev=c83efc66ff" -o "$RUNNER_TEMP/page" && cmp "$RUNNER_TEMP/page" "docs/$file"; then
+                echo "Verified $file"
+                break
+              fi
+              test "$attempt" -lt 14
+              sleep 6
+            done
+          done
+      - name: Synchronize release notes without touching binaries or tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api repos/weizhe0422/codecards/commits/v4.0.0 --jq .sha)" = "734ef52f87f0b922e3d67faf4eb3cac5a93ab871"
+          test "$(gh api repos/weizhe0422/codecards/commits/main --jq .sha)" = "c83efc66ff9a26b6390eac3d449e04e289b2156a"
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/weizhe0422/codecards/contents/RELEASE.md?ref=734ef52f87f0b922e3d67faf4eb3cac5a93ab871' > "$RUNNER_TEMP/old"
+          gh release view v4.0.0 --json body --jq '.body' > "$RUNNER_TEMP/body"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          from pathlib import Path
+          import sys
+          folder=Path(sys.argv[1])
+          if (folder/'body').read_text().strip() not in ((folder/'old').read_text().strip(),Path('RELEASE.md').read_text().strip()):
+              raise SystemExit('Remote notes were edited. Preserving the live notes.')
+          PY
+          gh release edit v4.0.0 --notes-file RELEASE.md
+          test "$(gh release view v4.0.0 --json body --jq '.body' | tr -d '\r')" = "$(cat RELEASE.md)"
+          echo 'Updated v4.0.0 documentation only'
