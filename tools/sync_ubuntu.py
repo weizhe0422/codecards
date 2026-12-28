@@ -4,11 +4,12 @@ import json
 import re
 import subprocess
 import tempfile
+import zipfile
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bootstrap
-import zipfile
+
 
 REPO = 'weizhe0422/codecards'
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'

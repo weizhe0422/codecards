@@ -270,7 +270,11 @@ def install():
             p.chmod(0o700 if name in ('native/astcli','native/tscli','Start-Ubuntu.sh','Start.command') else 0o600)
         names=mac(stage,temp,old,args) if ismac else []
         if runtime:
-            shutil.copytree(runtime,stage/'.runtime',symlinks=True)
+            # Materialize the packaged in-tree aliases so reinstall checks reject any new symlink.
+            for link in runtime.rglob('*'):
+                if link.is_symlink():
+                    require(link.resolve(strict=True).is_relative_to(runtime),'執行環境連結超出目錄。')
+            shutil.copytree(runtime,stage/'.runtime')
         status=probe(stage)
         print('Parser',status)
         require(all(status[k] for k,f in [('ast','astcli'),('tree','tscli')] if f in names),'Mac 解析器驗證失敗。')
