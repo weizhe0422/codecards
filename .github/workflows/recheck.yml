@@ -1,39 +1,46 @@
-name: Verify the Studio ZIP on the current macOS runner
+name: Check the 4.0.1 candidate against all packaged files
 on:
   push:
     branches: [build/desktop-4.0.1]
     paths: [.github/workflows/recheck.yml]
 permissions:
-  actions: read
   contents: read
+  actions: read
 jobs:
-  mac:
-    permissions:
-      contents: read
-      actions: read
-    runs-on: macos-latest
-    timeout-minutes: 14
+  preflight:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      TARGET: fde987e65a360b757d853181239a59b50db0557f
+      TAG: v4.0.1
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          name: release-4.0.1
-          run-id: 52346010661
-          github-token: ${{ github.token }}
-      - name: Verify macOS installer on Apple Silicon
+          ref: fde987e65a360b757d853181239a59b50db0557f
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Compare both installers with committed checksums and all offline parts
         run: |
           set -euo pipefail
-          uname -m
-          sw_vers
-          echo "860411d517444c9a92070a98531ab6eef0e6d4969f33448395caed7e0feaa95c  CodeCards-4.0.1-Mac.zip" | shasum -a 256 -c -
-          grep 'Mac.zip' SHA256SUMS.txt | shasum -a 256 -c -
-          if [ "$(uname -m)" = arm64 ] && ! command -v fpc; then
-            HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc
-          fi
-          export HOME="$RUNNER_TEMP/Test Home"
-          mkdir -p "$HOME"
-          python3 -I CodeCards-4.0.1-Mac.zip --no-setup --require-all
-          cli="$HOME/.local/bin/codecards"
-          "$cli" --version | grep 4.0.1
-          "$cli" setup --defaults
-          "$cli" doctor
-          echo 'macOS installer and parser checks PASS'
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          gh run download 52346010661 -n release-4.0.1 --dir dist
+          git fetch --depth=1 origin d89193f5ed496827a8ad548e3e8cb28fe020e2d5
+          test "$(git diff --name-only d89193f5ed496827a8ad548e3e8cb28fe020e2d5 "$TARGET")" = ".github/workflows/desktop.yml"
+          test "$(wc -l < offline/SHA256SUMS.txt)" -eq 4
+          cmp docs/SHA256SUMS.txt dist/SHA256SUMS.txt
+          (cd dist && sha256sum -c SHA256SUMS.txt && sha256sum git-source.tar.gz)
+          (cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-4.0.1-Ubuntu.zip.??? | cmp - ../dist/CodeCards-4.0.1-Ubuntu.zip)
+          python3 -IB tools/check_release.py
+          python3 -I dist/CodeCards-4.0.1-Mac.zip --help
+          unzip -q dist/CodeCards-4.0.1-Mac.zip -d "$RUNNER_TEMP/mac"
+          (cd "$RUNNER_TEMP/mac/Layer1" && python3 -EsB -m unittest -v test_studio)
+          python3 - <<'PY'
+          import zipfile, pathlib
+          with zipfile.ZipFile("dist/CodeCards-4.0.1-Mac.zip") as mac, zipfile.ZipFile("dist/CodeCards-4.0.1-Ubuntu.zip") as ubuntu:
+              for f in mac.namelist():
+                  if f.endswith(('.css','.js','.html','.template','.svg','.py')):
+                      assert mac.read(f)==ubuntu.read(f),f
+              print('Mac and Ubuntu app, templates and UI files identical PASS')
+          PY
