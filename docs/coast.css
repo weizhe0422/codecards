@@ -76,3 +76,15 @@ header nav{order:3;width:100%;justify-content:space-between;gap:7px}header nav a
 @media(max-width:360px){h1{font-size:32px}.hero .button{font-size:12px;padding:11px 8px}.lead .row{gap:7px}.assurance{font-size:10px}.strip{grid-template-columns:1fr}.strip>div+div{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){h1 span,h1 b{color:CanvasText;-webkit-text-fill-color:CanvasText}.tag{border:2px solid ButtonText}.tag[aria-pressed=true]{outline:3px solid SelectedItem}#terrain{display:none}}
+
+.lead>p{text-wrap:balance}
+.layer{cursor:pointer}
+#proof span:last-child{color:var(--mint);font-weight:620}
+#proof:hover{text-decoration:none}
+#proof:hover span:last-child{text-decoration:underline;text-underline-offset:4px}
+.tile .micrograph{display:block;width:calc(100% + 60px);margin:-27px -30px 22px;border-radius:17px 17px 0 0;background:linear-gradient(125deg,#edf7f9,#e5f4f3);border-bottom:1px solid #d5e5e8}
+#guide .tile:nth-child(2) .micrograph{background:linear-gradient(120deg,#ecf1ff,#e9f4fc)}
+.micrograph .route{stroke-dasharray:4 7;stroke-dashoffset:0;transition:stroke-dashoffset 1s ease}
+.tile:is(:focus-within,:hover) .route{stroke-dashoffset:-55}
+@media(max-width:710px){.tile .micrograph{width:calc(100% + 34px);margin:-20px -17px 18px}}
+@media(max-width:520px){#proof{font-size:11px;gap:7px}#where{font-size:10px;padding-right:7px}#proof span:last-child{white-space:nowrap}.tag{min-height:44px}}

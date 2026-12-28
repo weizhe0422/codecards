@@ -7,14 +7,15 @@ const fine=matchMedia('(hover:hover) and (pointer:fine) and (forced-colors:none)
 const trace=get('trace'), panel=trace.querySelector('.scene'), beam=get('laser');
 const layers=['code','data','error'].map(k=>get(k+'Layer'));
 const evidence={
- code:['L2–17','檢視預約程序'],
- data:['L6','讀取並鎖定庫存'],
- error:['L8–9','申請量超過庫存']
+ code:['L2–17','預約程序','C03'],
+ data:['L6','讀取並鎖定庫存','D01'],
+ error:['L8–9','申請量超過庫存','E01']
 };
 let scanFrame=0;
 function scan(name,entrance=false){
  cancelAnimationFrame(scanFrame);
  const target=Object.keys(evidence).indexOf(name),start=performance.now();
+ layers[target].firstElementChild.append(beam.parentNode);
  function paint(now){
   const elapsed=now-start, progress=Math.min(1,elapsed/(entrance?1150:790));
   const k=reduced.matches?1:progress;
@@ -33,11 +34,15 @@ function scan(name,entrance=false){
 }
 function choose(name,entrance=false){
  trace.dataset.on=name;
+ get('proof').hash=evidence[name][2];
  for(const btn of trace.querySelectorAll('[data-layer]'))btn.setAttribute('aria-pressed',String(btn.dataset.layer===name));
  get('where').textContent='PKG_BOOK.pkb　'+evidence[name][0];get('fact').textContent=evidence[name][1];
  scan(name,entrance);
 }
 trace.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.layer)));
+for(const layer of layers){
+ layer.addEventListener('click',()=>choose(layer.dataset.pick))
+}
 choose('code',true);
 
 // One sampled pointer drives both adjacent border lights and the stack's tilt.
