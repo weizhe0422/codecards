@@ -1,4 +1,18 @@
-# CodeCards 2.6｜Ubuntu 封閉網路操作手冊
+# CodeCards Studio 4.0.0｜Ubuntu 封閉網路
+
+Ubuntu 22.04 / 24.04 x86-64 請用內附的 Python、SQLite、OpenSSL、Git 與 Roslyn。先停止舊服務並備份工作區。在原始碼 ZIP 解壓後的 codecards-main 目錄執行下列指令。保留整個 offline 目錄，四個分卷由安裝器核對後合併。
+
+~~~sh
+sh offline/install.sh
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start
+~~~
+
+若拿到的是單一 Ubuntu Release ZIP，請解壓至空目錄，第一行改用 `sh install.sh`。不需 sudo、pip 或系統 Python。詳見 [安裝說明](INSTALL.md) 與[團隊工作區操作指南](https://github.com/weizhe0422/codecards/blob/main/GUIDE.md)。
+
+## 歷史版本的進階工具
+
+以下保留 2.6 及更早版本的開發用指令。僅適用於已準備好主機 Python 和依賴的原始碼環境。一般安裝請使用上方 `codecards` 命令。
 
 新版請先看 INSTALL.md。以下保留歷版功能說明。進階建卡入口在工作台的「進階模式」，工單與模型工具在「工程工具」。開啟服務後請輸入終端顯示的登入碼。
 
@@ -15,7 +29,7 @@
 先開啟 sample/Cards.html 體驗新版卡片工作台。由錯誤碼反查程式與資料、內建核對流程及紀錄保存方式請見 CARD_DESK.md。
 
 新增 Parser Pattern Library。先讀 PATTERN_LIBRARY.md，或用 sh Start-Ubuntu.sh --practice 建立獨立的練習環境。
-## 第一次啟動
+### 歷史版原始碼啟動方式
 
 將 ZIP 解壓到可執行原生檔案的本機目錄，使用一般帳號。服務預設只監聽 127.0.0.1。若曾使用舊版，請先停止舊服務，解壓到新目錄。
 
@@ -42,7 +56,7 @@ ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@ubuntu-host
 
 工作站瀏覽器開啟 http://127.0.0.1:8787 。請使用相同的 Port 和 127.0.0.1，以符合本機 Host 驗證。Repo 路徑、模型 localhost 與 CA 路徑均以 Ubuntu 主機為準。這是單人本機工具，無多使用者驗證，避免在不受信任的共用主機或公開反向代理提供服務。
 
-## 主機需求與查核
+### 舊版主機需求與查核
 
 - 建議以 Ubuntu 22.04 或 24.04 x86-64 試辦。外部 Parser 為 x86-64 ELF，兩者依賴 libc，符號版本最高 GLIBC_2.34。ARM、舊版 libc 及 noexec 掛載可能只可用內建 Parser。請以 --check 實測。啟動會核對兩個 Linux 執行檔的 SHA-256，必要時加上擁有者執行權限。
 - 需已安裝 Python 3.9 以上，含 sqlite3、ssl，建議有 SQLite FTS5，另需 Git 和現代瀏覽器。無需 pip、Docker、外部 CDN、編譯器或網際網路。ZIP 不含 Python、Git、作業系統、模型伺服器及模型權重。缺少系統套件時請透過內部允許的管道準備。舊 Python 的相容性仍請執行自測。
@@ -50,7 +64,7 @@ ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@ubuntu-host
 - 本機 Repo 可完全離線掃描。遠端 Repo 必須能連內部 GitLab 且已設定非互動憑證。模型補卡需另有可連線的內部服務。介面使用本機資源，未設定模型仍可建卡與比較。
 - 此次實測使用 Debian 13 x86-64。未在實體 Ubuntu 或私有網路上驗證。實際驗收請確認三個 Parser 都顯示 True，並以本地樣本核對 CA、金鑰、模型 JSON 格式與程式碼保存限制。
 
-## 設定與第一次分析
+### 舊版設定與第一次分析
 
 1. 按「工程工具」中的「地端 LLM 補卡」。使用 OpenAI 相容 Chat Completions 的完整 POST 網址，例如 http://127.0.0.1:11434/v1/chat/completions 或 https://llm.intra.example/v1/chat/completions 。範例只說明格式，請使用實際內部位址。請勿只填 /v1 或其他原生 API。
 2. 填模型 ID、選填 Bearer 金鑰、選填 Ubuntu 上的 CA PEM/CRT 絕對路徑、單次逾時秒數。私有 CA 可使用系統已信任的根憑證或指定檔案。HTTPS 驗證憑證及主機名。送出前會檢查所有 DNS 位址，只接受 loopback、RFC1918 或 IPv6 ULA。若使用環境採用其他位址，這版會拒絕傳送。不使用環境代理、不跟隨重新導向。跨主機 HTTP 明文須自行明確啟用，建議使用 HTTPS。
@@ -61,7 +75,7 @@ ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@ubuntu-host
 7. 每段可採納或退回，退回後可改回待核對。重新分析會取代該段待核對草稿。開啟「Parser 改善建議」看原因、原文、改善方式和回歸測試。跨檔候選按同次掃描、語言及原因分組，重複語法會將名稱和字面值簡化為 ID、STR、N，列出出現於多個不同檔案的詞序和檔案數。僅為線索，沒有自動改寫 Parser 或執行模型輸出。
 8. 匯出完整 JSON 含所有缺口和審核結果。匯出已採納卡片含 CODE、DATA 或 ERROR 草稿與 Git 證據。匯出回歸案例含採納片段、上下文、建議和預期卡片。建議工程師挑正例與反例，在測試分支修改 Parser，使用相同 Commit 和編譯條件重跑，對照原本命中、誤判和缺漏。匯出為獨立 GapReview.1、GapCards.1、GapFixtures.1 格式，沒有覆寫 layer1.json、cards.sqlite 或原始 Parser 覆蓋率。
 
-## 資料邊界
+### 舊版資料邊界
 
 - 單段補卡每次送出一個缺口的語言、行號與原文（最多 50 行），及前後最多 3 行上下文（每行至多 400 字）。原文可能包含密碼、註解與 SQL 字面值，未自動遮罩。請遵循程式碼管控，確認模型服務不會再轉送到外網。請求上限 64,000 bytes，回應上限 262,144 bytes。超出時拒收。舊版 1.7 工作沒有上下文，建議重新掃描。
 - 分析只針對共同未涵蓋區段，未判讀、部分未涵蓋及已在 CODE 範圍內的其他 SQL 或 ERROR 線索，請另由覆蓋率頁核對。資料表關係、動態 SQL 或錯誤語意仍需人工核實。會檢查模型引用的起訖、原文與名稱，無法保證語意正確或防止所有誤判。

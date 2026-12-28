@@ -17,7 +17,8 @@ def render():
     if data['doc'] != doc:
         raise ValueError('Re-export the public flow from the updated sample first.')
     view = atlas.payload(doc, data.get('proof'), data.get('engine', ''))
-    page = atlas.page(view, offline=True)
+    from team_preview import flow_link
+    page = flow_link(atlas.page(view, offline=True))
     digest = hashlib.sha256(page.encode('utf8')).hexdigest()[:10]
     return page, 'flow.html?v=' + digest
 

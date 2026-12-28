@@ -1,14 +1,26 @@
 # CodeCards Studio v4.0.0
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.0.0) · [操作指南](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.0.0) · [操作指南](GUIDE.md)
 
-將 Delphi / Pascal 和 Oracle PL/SQL 靜態解析成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
+將 Delphi / Pascal、Oracle PL/SQL 與 C# 轉成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
 示範專案以虛構的圖書館為背景。讀者申請的冊數超過可用庫存時，預約程序會回報 E042。
 
-## 4.0 團隊工作區
+## 先選擇工作方式
 
-先登入 Studio，再開啟「團隊工作區」。本機管理員可登錄多個 Git 分支，依序建立共享索引。系統保留每次建卡快照與人工驗證結果，提供工單搜尋、關聯追蹤、品質趨勢和文件網址對應。支援 Delphi / PL/SQL 與 C# 語法分析。Ubuntu x86-64 內附 Roslyn，Mac 需另建置 C# 工具。詳見操作指南。原有單次分析仍可獨立使用，團隊索引須重新登錄專案。
+| 想完成的工作 | 從哪裡開始 |
+|---|---|
+| 比較 Delphi 解析器、檢視原始碼覆蓋率 | Studio 的單次分析。勾選順序決定主解析器 |
+| 讓團隊查詢已完成的分析 | 團隊工作區 → 系統與佇列 → 匯入既有 Studio 分析。複製主解析器快照，原工作不變 |
+| 持續追蹤 Git 分支、分析 C# | 團隊工作區 → 系統與佇列 → 登錄系統。再次同步時重用未變更檔案 |
+| 將操作手冊連到錯誤卡 | 工單與卡片 → ＋ 對應文件，或在「文件對應」貼上 [CSV 範例](docs/document-links.csv) |
+| 由工單定位程式碼 | 選系統與版本，輸入錯誤碼、資料表或方法名，再按關聯回到來源。管理員可預覽後交給地端模型 |
+
+團隊帳號可讀取此工作區的全部系統。匯入前先確認分享範圍。服務預設只監聽本機，文件僅保存手動對應，金鑰只保留在服務記憶體。詳見[操作指南](GUIDE.md)。
+
+### 兩份圖書範例
+
+[網頁示範](https://weizhe0422.github.io/codecards/team.html)與下載的四檔專案共 6 張卡、6 條關聯。Studio 內建圖書範例包含額外元件，共 10 張卡、8 條關聯。兩者都能追查 `E042`。
 
 ## 線上安裝
 
@@ -21,7 +33,7 @@
 
 ### Ubuntu 從原始碼目錄安裝
 
-取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
+取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v4.0.0 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
 
 ~~~sh
 sh offline/install.sh
@@ -29,7 +41,7 @@ sh offline/install.sh
 ~/.local/bin/codecards start
 ~~~
 
-適用 Ubuntu 22.04、24.04 x86-64。安裝器自動核對分檔及完整 ZIP，再於家目錄啟用 Python 3.12、SQLite、OpenSSL 及 Git。無需系統 Python、sudo、pip、unzip 或網路。需要可執行程式的家目錄、標準 shell、coreutils、tar 和 gzip，建議預留 2 GiB。企業 CA 請沿用主機信任設定或指定 SSL_CERT_FILE。
+適用 Ubuntu 22.04、24.04 x86-64。安裝器自動核對分檔及完整 ZIP，再於家目錄啟用 Python 3.12、SQLite、OpenSSL、Git 及獨立的 .NET 10 / Roslyn C# 解析工具。無需系統 Python、sudo、pip、unzip 或網路。需要可執行程式的家目錄、標準 shell、coreutils、tar 和 gzip，建議預留 2 GiB。企業 CA 請沿用主機信任設定或指定 SSL_CERT_FILE。
 
 #### 發布後自動同步
 
@@ -47,7 +59,7 @@ sh offline/install.sh
 
     python3 -I CodeCards-4.0.0-Mac.zip
 
-Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 僅提供內建解析器。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
+Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 的 Delphi 分析僅提供內建解析器。macOS 的 C# 解析工具需[另外建置](GUIDE.md#roslyn)。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 
 ### Ubuntu
 
@@ -73,6 +85,10 @@ doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析�
 - 若端點不用驗證，可留空。請優先使用 HTTPS，可填入主機上的 CA 檔案絕對路徑。測試只送 JSON 格式檢查，不送程式碼。通過後重新載入已開啟的分析頁面。
 - 補卡、語意卡、規則庫和工單擴詞共用設定。金鑰只在服務記憶體，重啟服務或更換驗證方式、URL、HTTP 選項或 CA 後需重填。選擇不沿用金鑰並留空儲存即可清除。
 - 公用 SQL 元件探索使用獨立的環境設定，`CODECARDS_AUTH_MODE` 可為 `bearer` 或 `api-key`，金鑰由 `CODECARDS_KEY` 提供。請參閱 Layer1/DISCOVERY.md。
+
+## 搜尋實測範圍
+
+[17 張歷史工單回放](https://github.com/weizhe0422/codecards/actions/runs/52337223285)採用修復前的 Tree-sitter Pascal 匯入快照，16 張建出目標方法，6 張排名第一，7 張進入前五名。HeidiSQL #1557 排名第一。直接登錄 Git 使用另一套索引，在同一張工單的本機試跑中，目標方法沒進前五名。這批資料曾用於回歸測試，不能推估新專案的命中率。
 
 ## 原始碼及建置
 

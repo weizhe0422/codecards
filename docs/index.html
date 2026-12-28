@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f8fa"><meta name="description" content="CodeCards Studio 將 Delphi 和 PL/SQL 轉成可追溯的程式卡、資料卡與錯誤卡。支援 curl 與 ZIP 離線安裝。">
+<meta name="theme-color" content="#f5f8fa"><meta name="description" content="用 CodeCards Studio 管理 Delphi、PL/SQL 與 C# 卡片，從工單追到程式碼與文件。提供 Mac 和 Ubuntu 離線安裝。">
 <title>CodeCards Studio 4.0.0　｜　安裝與示範</title>
 <link rel="icon" href="mark.svg?v=ffa31df974">
 <style>
@@ -17,11 +17,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 @media(max-width:710px){.bar{gap:10px}.brand{font-size:21px}.brand img{width:33px}nav{gap:13px;font-size:13px}nav .more{display:none}nav .button{padding:7px 11px;font-size:13px}.hero{grid-template-columns:1fr;padding:42px 0 18px}.hero h1{font-size:clamp(39px,9vw,56px)}.hero p{font-size:16px;margin-bottom:22px}.visual{max-width:390px}.install,.tile{padding:19px 16px}.install .bar{padding-top:0}h2{font-size:23px}.tabs{width:100%}.tabs button{flex:1;padding:8px 3px}.command{padding:12px;gap:8px}.command code{font-size:13px}.command:before{display:none}.command button{padding:8px;font-size:12px}.command button:before{display:none}.start{display:block}.start .command{margin:9px 0 0}.section{padding-top:39px}.strip{gap:17px}.hero .row{gap:10px}.row{gap:11px}.brand{gap:5px}footer{margin-top:35px}}
 @media(max-width:390px){nav a:first-child{display:none}.hero h1{font-size:36px}.tile .command{flex-wrap:wrap}.tile .command code{min-width:100%}}
 </style></head>
-<body><header><div class="wrap bar"><a href="#top" class="brand"><img alt="" src="mark.svg?v=ffa31df974">CodeCards</a><nav><a href="#install">安裝</a><a href="#guide" class="more">使用指南</a><a href="#demo">示範專案</a><a class="button" href="flow.html?v=96367eb73f">體驗流程圖 ↗</a></nav></div></header>
+<body><header><div class="wrap bar"><a href="#top" class="brand"><img alt="" src="mark.svg?v=ffa31df974">CodeCards</a><nav><a href="#install">安裝</a><a href="#guide" class="more">使用指南</a><a class="more" href="https://github.com/weizhe0422/codecards">GitHub ↗</a><a href="#demo">示範專案</a><a class="button" href="flow.html?v=df5e7a9a02">體驗流程圖 ↗</a></nav></div></header>
 <main id="top" class="wrap"><section class="hero"><div><div class="eyebrow">CODECARDS STUDIO　/　4.0.0</div>
 <h1>從一張工單，<br><span>找到關鍵程式碼。</span></h1>
-<p>把 Delphi、PL/SQL 與 C# 轉成彼此關聯的卡片。從錯誤訊息回到觸發條件、呼叫方法與資料表，逐行核對原始碼。</p>
-<div class="row"><a class="button primary" href="#install">安裝 CodeCards ↓</a><a class="button" href="https://github.com/weizhe0422/codecards">GitHub ↗</a></div></div>
+<p>把 Delphi、PL/SQL 與 C# 轉成彼此關聯的卡片。從錯誤碼追到方法、資料表和原始碼，再連到團隊的操作手冊。</p>
+<div class="row"><a class="button primary" href="#install">安裝 CodeCards ↓</a><a class="button" href="team.html">體驗團隊工作區 ↗</a></div></div>
 <figure class="visual"><svg viewBox="0 0 500 365" role="img" aria-label="預約程序會更新 BOOK_INVENTORY，若預約量大於庫存量會觸發 E042 錯誤。">
 <defs><linearGradient id="p" x2="1" y2=".8"><stop stop-color="#204566"/><stop offset="1" stop-color="#0d263e"/></linearGradient><linearGradient id="e" x2="1" y2="1"><stop stop-color="#fff9f4"/><stop offset="1" stop-color="#ffebe4"/></linearGradient><linearGradient id="g" x2="1" y2="1"><stop stop-color="#f1fffa"/><stop offset="1" stop-color="#ccf5e8"/></linearGradient></defs>
 <g fill="none" stroke-width="1.6"><path d="M154 130v165q0 16 16 16h102" stroke="#d65c3c" stroke-width="2" stroke-dasharray="5 5"/><path d="M264 80h93q15 0 15 15v42" stroke="#078678" stroke-width="2"/><circle cx="154" cy="311" r="79" stroke="#e6744326"/><circle cx="385" cy="64" r="54" stroke="#08777727"/></g>
@@ -32,30 +32,47 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 <text x="93" y="233" font-size="13" fill="#aa3718">觸發</text><text x="396" y="100" font-size="13" fill="#006456">存取</text></svg></figure></section>
 <section class="install" id="install"><div class="bar"><h2>安裝 CodeCards</h2>
 <div role="tablist" aria-label="安裝方式" class="tabs"><button role="tab" aria-controls="online" id="curl" aria-selected="true">curl 一鍵安裝</button><button role="tab" id="zip" aria-selected="false" aria-controls="offline">ZIP 離線安裝</button></div></div>
+<p class="sub">更新前請先停止舊服務並備份工作區。無法存取 Release 時，請選 <a href="#zip" id="chooseZip">ZIP 離線安裝</a>，使用 Ubuntu 原始碼安裝方式。</p>
 <div role="tabpanel" id="online" aria-labelledby="curl"><p>macOS 與 Ubuntu 共用一條指令。自動辨識處理器、選擇安裝包並核對 SHA-256。</p>
 <div class="command"><code id="onlineCmd">curl -fsSL https://weizhe0422.github.io/codecards/install.sh | sh</code><button data-copy="onlineCmd">複製</button></div>
 <div class="row sub"><a href="install.sh">檢閱安裝腳本 ↗</a><a href="SHA256SUMS.txt">檢查碼 ↗</a><span>個人目錄安裝　·　無需 sudo</span></div>
-<div class="warn sub" id="local" hidden>這是本機預覽。請在發布後確認上方網址可用，再複製指令。</div></div>
+<div class="warn sub" id="local" hidden>正在離線預覽安裝頁，可切換至 ZIP 離線安裝。</div></div>
 <div id="offline" role="tabpanel" aria-labelledby="zip"><p>先在可連外的電腦下載 ZIP，再依存取規範移入封閉環境。Ubuntu 請解壓縮到空目錄，Mac 可直接執行 ZIP。</p>
-<div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon 可編譯或沿用原生解析器。Intel Mac 使用內建解析器。</p>
+<div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon 可編譯或沿用原生解析器。Intel Mac 使用內建 Delphi 解析器。C# 需<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md#roslyn">另建 Roslyn 工具</a>。</p>
 <a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Mac.zip">下載 ZIP ↓ · 18.2 MiB</a>
 <div class="command"><code id="cmdMac">python3 -I CodeCards-4.0.0-Mac.zip</code><button data-copy="cmdMac">複製</button></div>
-<details><summary>核對 SHA-256</summary><p><code>shasum -a 256 CodeCards-4.0.0-Mac.zip</code></p><code>d55c41df7aeedada7dae6df1fa7f55ca3e1c026c09c783576f386d28fc012219</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>內建 Python 3.12、SQLite、OpenSSL、Git 和三套解析器。解壓後在該目錄執行。</p>
+<details><summary>核對 SHA-256</summary><p><code>shasum -a 256 CodeCards-4.0.0-Mac.zip</code></p><code>d55c41df7aeedada7dae6df1fa7f55ca3e1c026c09c783576f386d28fc012219</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>內建 Python 3.12、SQLite、OpenSSL、Git、三套 Delphi 解析器和 .NET 10 / Roslyn。解壓後在該目錄執行。</p>
 <a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v4.0.0/CodeCards-4.0.0-Ubuntu.zip">下載 ZIP ↓ · 182.0 MiB</a>
 <div class="command"><code id="cmdUbuntu">sh install.sh</code><button data-copy="cmdUbuntu">複製</button></div>
 <details><summary>核對 SHA-256</summary><p><code>sha256sum CodeCards-4.0.0-Ubuntu.zip</code></p><code>62be0826a9faea2ab392814f44372ce9f729d94930e46843b625d972a1f55720</code></details></article></div><div class="row sub"><a href="SHA256SUMS.txt" download>下載檢查碼 ↓</a><a href="https://github.com/weizhe0422/codecards/releases/tag/v4.0.0">版本紀錄 ↗</a></div></div>
-<article class="tile"><h3>Ubuntu · 從原始碼離線安裝</h3><p>可從 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 取得完整安裝檔。解壓後在 codecards-main 內執行，保留 offline 內所有分檔。</p><div class="command"><code id="cmdParts">sh offline/install.sh</code><button data-copy="cmdParts">複製</button></div></article>
+<article class="tile"><h3>Ubuntu · 從原始碼離線安裝</h3><p>可從 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 取得完整安裝檔。解壓後進入 <code>codecards-main</code>。保留 <code>offline/</code> 的腳本、檢查碼和全部分卷（本版 .001 到 .004），執行下方指令自動驗證並合併。</p><div class="command"><code id="cmdParts">sh offline/install.sh</code><button data-copy="cmdParts">複製</button></div></article>
 <div class="row start"><strong>安裝後啟動</strong><div class="command"><code id="startCmd">~/.local/bin/codecards start</code><button data-copy="startCmd">複製</button></div></div>
 <p class="sub">Mac 需 Python 3.9+、Git。Apple Silicon 若要首次啟用三套解析器，請先備妥 Xcode 命令列工具與 ARM64 Free Pascal。已有修復版可沿用。Ubuntu 22.04 / 24.04 x86-64 不需要系統 Python、Git 或 sudo。線上安裝另需 curl。建卡可完全在本機執行，不需要 LLM。</p></section>
-<section id="guide" class="section"><details><summary>4.0 團隊工作區 · 文件對應與工單查詢</summary><p>安裝後登入 Studio，開啟「團隊工作區」，登錄 Git 分支並建立索引。在卡片下方加入文件網址，或貼上 CSV 對應表。Ubuntu 隨附 C# Roslyn，Mac 可另外建置。<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md">操作指南 ↗</a></p></details><details><summary>地端 LLM · Bearer 或 api-key</summary><p>工作區設定 → 地端模型 → 設定並測試 LLM。選擇驗證方式，只填入金鑰原始值。測試不會傳送程式碼。服務重啟後需要重新輸入金鑰。</p></details><div class="row"><h2>第一次開啟 Studio</h2><a class="button" href="studio.html?v=4.0.0">預覽工作台 ↗</a></div>
+<section id="guide" class="section">
+<div class="bar"><h2>團隊工作區</h2><a class="button" href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md">完整操作手冊 ↗</a></div>
+<p>登入 Studio，開啟「團隊工作區 → 系統與佇列」。依照要保留的資料，選擇下列其中一種方式。</p>
+<div class="grid">
+<article class="tile"><small>01　/　已有建卡結果</small><h3>匯入一份分析快照</h3>
+<p>選擇已完成的 Studio 工作，把主解析器的卡片、關聯與證據分享給團隊。這份快照保留原本的搜尋線索，不會隨 Git 更新。</p>
+<a href="team.html">用 E042 試查卡片與文件 ↗</a></article>
+<article class="tile"><small>02　/　持續追蹤版本</small><h3>登錄 Git 分支</h3>
+<p>填寫系統、站點、儲存庫與分支。重新索引會重用未變更的檔案。到「建卡品質」比對版本、查看缺口與人工審核結果。C# 專案從這裡加入。</p>
+<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.md#roslyn">查看 C# 環境需求 ↗</a></article>
+</div>
+<details><summary>既有文件如何連到卡片？</summary><p>選最新版本，按卡片上的「＋ 對應文件」填寫標題與網址。也可把 CSV 貼入「文件對應」，欄位依序為 <code>title,url,card_id</code>。留空 ID 對應整個系統。服務不抓取文件內文。</p><a href="document-links.csv" download>下載 CSV 範本 ↓</a></details>
+<details><summary>誰可以看到團隊資料？</summary><p>本機帳號可讀取工作區的全部系統。審核者可標註工單，編輯者可維護文件與同步。管理員負責帳號、規則及模型設定。成員使用獨立瀏覽器工作階段登入 <code>/hub</code>。預設僅開放本機，請勿分享管理員登入碼。</p></details>
+<details><summary>如何連接地端 LLM？</summary><p>從「工作區設定 → 地端模型 → 設定並測試 LLM」輸入完整 Chat Completions URL 和模型名稱，選擇 <code>Authorization: Bearer</code> 或 <code>api-key</code>，只填入金鑰原始值。重啟後需重新輸入。測試不傳程式碼。</p><p>管理員搜尋最新版本，預覽問題、卡片片段及對應文件標題後再確認送出。模型只看到這次提供的證據，請核對引用與原始碼。</p></details>
+<details><summary>搜尋命中率如何驗證？</summary><p>匯入修復前的 Tree-sitter Pascal 快照，用 17 張歷史工單回放。16 張建出目標方法，6 張排第一，7 張進入前五名。HeidiSQL #1557 排第一。直接登錄 Git 的索引方式不同，這張工單在該路徑的本機試跑未進前五名。</p><a href="https://github.com/weizhe0422/codecards/actions/runs/52337223285">查看回歸紀錄 ↗</a></details>
+</section>
+<section class="section"><div class="row"><h2>第一次開啟 Studio</h2><a class="button" href="studio.html?v=4.0.0-guide">預覽工作台 ↗</a></div>
 <div class="strip"><div><small>01　/　WORKSPACE</small><h3>建立工作區</h3><p>沿用預設目錄或設定 <code>CODECARDS_HOME</code>，輸入預設 Git 分支。</p></div><div><small>02　/　PARSER</small><h3>選擇解析器</h3><p>選一套或多套。第一套產生主卡片，其他用來比較結果。</p></div><div><small>03　/　SERVICE</small><h3>設定本機服務</h3><p>預設使用 8867 埠。可選建卡後清除暫存副本。</p></div><div><small>04　/　STUDIO</small><h3>確認並啟動</h3><p>儲存設定後執行啟動指令，依終端機顯示的網址和登入碼進入工作台。</p></div></div>
 <details><summary>環境檢查與管理指令</summary><div class="command"><code id="doctorCmd">~/.local/bin/codecards doctor</code><button data-copy="doctorCmd">複製</button></div><p>使用 <code>codecards token</code> 查詢登入碼、<code>codecards status</code> 查看服務狀態。若未設定 PATH，請在指令前加 <code>~/.local/bin/</code>。按 Ctrl+C 停止服務。選用的神經檢索需 CPython 3.12、Linux x86-64 與 libseccomp.so.2。生成式 LLM 由內網另行提供。</p></details></section>
 <section class="section" id="demo"><h2>選個專案試跑</h2><p>先用小型專案核對卡片，再用真實工單練習找程式。示範只做靜態解析，不會執行資料表操作。</p>
 <div class="grid"><article class="tile"><small>01　/　DELPHI ＋ PL/SQL</small><h3>圖書預約為什麼出現 E042？</h3>
-<p>下載四個示範檔案，在 ZIP 所在目錄執行以下指令建立本機儲存庫。無需資料庫或 Delphi 編譯器。</p>
+<p>四檔下載版有 6 張卡、6 條關聯。Studio 內建版另含共用元件，有 10 張卡、8 條關聯。兩者都能追查 E042。下列指令需 Python 3 和 Git，請在備有工具的電腦執行。</p>
 <a class="button" href="codecards-demo.zip" download>下載範例 ZIP ↓</a>
 <div class="command"><code id="gitCmd">mkdir codecards-demo &amp;&amp; cd codecards-demo &amp;&amp; python3 -I -m zipfile -e ../codecards-demo.zip . &amp;&amp; git init -b main &amp;&amp; git add Reserve.pas Reserve.dfm PKG_BOOK.pkb README.md &amp;&amp; git -c user.name=Demo -c user.email=demo@example.invalid commit -m Demo &amp;&amp; pwd</code><button data-copy="gitCmd">複製</button></div>
-<ol><li>將輸出的完整路徑貼到 Git 儲存庫，分支填 <code>main</code>。</li><li>搜尋 <code>E042</code>，回到 <code>PKG_BOOK.RESERVE</code> 檢視庫存判斷。</li><li>核對 3 張程式卡、2 張資料卡、1 張錯誤卡與 6 條關聯。</li></ol><a href="flow.html?v=96367eb73f">從互動流程圖核對 E042 ↗</a></article>
+<ol><li>在 Studio 單次分析的「Git 儲存庫」貼上完整路徑，分支填 <code>main</code>。</li><li>搜尋 <code>E042</code>，回到 <code>PKG_BOOK.RESERVE</code> 檢視庫存判斷。</li><li>核對 3 張程式卡、2 張資料卡、1 張錯誤卡與 6 條關聯。</li></ol><a href="flow.html?v=df5e7a9a02">從互動流程圖核對 E042 ↗</a></article>
 <article class="tile"><small>02　/　GITHUB ＋ DELPHI</small><h3>HeidiSQL 為何無法清空 SQLite 資料表？</h3><p>以 <a href="https://github.com/HeidiSQL/HeidiSQL/issues/1557">Issue #1557 ↗</a> 追蹤歷史問題。現行版本的 SQL 路徑已改變。</p>
 <a class="button" href="https://github.com/HeidiSQL/HeidiSQL">開啟 GitHub ↗</a>
 <div class="command"><code id="repoCmd">https://github.com/HeidiSQL/HeidiSQL.git</code><button data-copy="repoCmd">複製</button></div>
@@ -75,6 +92,8 @@ tabs.forEach((t,i)=>{t.onclick=()=>pick(t);t.onkeydown=e=>{if(['ArrowLeft','Arro
 const preview=location.protocol!=='https:';
 by('local').hidden=!preview;
 pick(location.hash==='#zip'||preview?tabs[1]:tabs[0]);
+by('chooseZip').onclick=()=>pick(tabs[1]);
+window.addEventListener('hashchange',()=>{if(location.hash==='#zip')pick(tabs[1])});
 let timer;
 for(const button of document.querySelectorAll('button[data-copy]')){
  button.onclick=async()=>{
