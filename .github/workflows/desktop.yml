@@ -1,0 +1,149 @@
+name: Verify CodeCards Studio 4.0.1 for macOS and offline Ubuntu
+on:
+  push:
+    branches: [build/desktop-4.0.1]
+    paths-ignore: [.github/workflows/promote.yml, .github/workflows/recheck.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Restore pinned runtime and models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vendor
+          (cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-4.0.0-Ubuntu.zip.??? > "$RUNNER_TEMP/old.zip")
+          python3 -IB tools/restore_models.py "$RUNNER_TEMP/old.zip"
+          unzip -p "$RUNNER_TEMP/old.zip" runtime.tar.gz > vendor/runtime.tar.gz
+          mkdir "$RUNNER_TEMP/previous"
+          unzip -q "$RUNNER_TEMP/old.zip" -d "$RUNNER_TEMP/previous"
+          gh release download v4.0.0 -p git-source.tar.gz -D vendor
+          test "$(gh api repos/weizhe0422/codecards/releases/tags/v4.0.0 --jq '.assets[]|select(.name=="git-source.tar.gz").digest')" = "sha256:$(sha256sum vendor/git-source.tar.gz | cut -d' ' -f1)"
+          node --check Layer1/studio.js
+          node --check Layer1/hub/ui.js
+          node --check Layer1/gap.js
+          node --check Layer1/discovery.js
+          (cd Layer1 && python3 -EsB -m unittest -v test_llm_auth test_gap_review)
+          python3 -IB tools/test_sync_ubuntu.py
+          python3 -B tools/test_mac.py
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          (cd Layer1 && PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_team_browser.py)
+      - name: Build all assets
+        run: |
+          python3 -IB tools/studio_assets.py
+          python3 -IB tools/studio_preview.py
+          python3 -IB tools/build.py
+          python3 -IB tools/check_release.py
+          python3 -IB tools/sync_ubuntu.py dist/CodeCards-4.0.1-Ubuntu.zip
+          sh -n docs/install.sh
+          "$RUNNER_TEMP/qa/bin/python" -B tools/test_public_pages.py
+          cat docs/SHA256SUMS.txt
+          ls -lh offline
+          mkdir -p unpacked
+          unzip -q dist/CodeCards-4.0.1-Ubuntu.zip -d unpacked
+      - name: Offline Ubuntu smoke tests
+        run: |
+          for image in ubuntu:22.04 ubuntu:24.04; do
+            docker run --rm --user 65534:65534 --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD/offline:/src/offline:ro" -v "$PWD/unpacked:/src/unpacked:ro" -v "$PWD/tools/test_portable.sh:/src/test.sh:ro" "$image" bash /src/test.sh
+          done
+      - name: Upgrade, rollback, regression and checksum checks
+        run: |
+          bash tools/test_upgrade.sh "$RUNNER_TEMP/previous"
+      - name: Prepare verified release files
+        run: |
+          cp vendor/git-source.tar.gz dist/
+          git add -A docs offline Layer1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --stat
+          git commit -m "Build tested installers, Pages and offline parts for CodeCards v4.0.1"
+          git push origin HEAD:refs/heads/build/verified-4.0.1-${{ github.run_id }}
+          echo "CANDIDATE=$(git rev-parse HEAD)"
+          git rev-parse HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-4.0.1
+          path: dist/*
+          retention-days: 3
+          compression-level: 0
+  replay:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Replay archived issues on pre-fix snapshots
+        working-directory: Layer1
+        run: |
+          chmod +x native/tscli
+          python3 -EsB validate_team.py | tee "$RUNNER_TEMP/benchmark"
+          python3 - "$RUNNER_TEMP/benchmark" <<'PY'
+          import sys,json
+          rows=[json.loads(line) for line in open(sys.argv[1]) if line.startswith('{')]
+          assert len(rows)==17
+          assert any(r['id']=='1557' and (r['rank'] or 21)<=5 for r in rows)
+          assert sum((r['rank'] or 21)<=5 for r in rows)>=7
+          PY
+
+  ui:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check both Studio surfaces on real loopback server
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          if ! fc-list :lang=zh | grep -q .; then
+            sudo apt-get install -y -qq fonts-noto-cjk || true
+          fi
+          cd Layer1
+          STUDIO_CAPTURE=1 PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_studio_browser.py
+      - name: Review demo workspace
+        if: always()
+        run: |
+          for view in desk mobile team; do
+            if test -s /tmp/studio-$view.jpg; then
+              echo start-$view
+              base64 -w 4000 /tmp/studio-$view.jpg
+              echo end-$view
+            fi
+          done
+  mac:
+    needs: validate
+    permissions:
+      contents: read
+      actions: read
+    runs-on: macos-15
+    timeout-minutes: 14
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-4.0.1
+      - name: Verify macOS installer on Apple Silicon
+        run: |
+          set -euo pipefail
+          uname -m
+          grep 'Mac.zip' SHA256SUMS.txt | shasum -a 256 -c -
+          if [ "$(uname -m)" = arm64 ] && ! command -v fpc; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc
+          fi
+          export HOME="$RUNNER_TEMP/Test Home"
+          mkdir -p "$HOME"
+          python3 -I CodeCards-4.0.1-Mac.zip --no-setup --require-all
+          cli="$HOME/.local/bin/codecards"
+          "$cli" --version | grep 4.0.1
+          "$cli" setup --defaults
+          "$cli" doctor
+          echo 'macOS installer and parser checks PASS'

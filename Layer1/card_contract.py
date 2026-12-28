@@ -219,7 +219,7 @@ def viewer(doc,offline=True):
     policy=''
     if offline:
         policy="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">"""
-        template=template.replace('<link rel="stylesheet" href="/desk.css">','<style>'+(HOME/'desk.css').read_text(encoding='utf8')+'</style>')
+        template=template.replace('<link rel="stylesheet" href="/desk.css">','<style>'+(HOME/'desk.css').read_text(encoding='utf8')+'\n'+(HOME/'toolbar.css').read_text(encoding='utf8')+'</style>')
         template=template.replace('<script src="/desk.js"></script>','<script>'+(HOME/'desk.js').read_text(encoding='utf8')+'</script>')
     payload=json.dumps(doc,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     return template.replace('@POLICY@',policy).replace('@DATA@',payload)

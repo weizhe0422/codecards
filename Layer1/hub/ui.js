@@ -35,13 +35,14 @@ async function load(){
  s=data;sid=s.sid;
  if(!s.systems.length)tab='systems';
  $('who').innerHTML=badge(roles[s.role])+' '+esc(s.actor)+(admin()?'<a href="/">回 Studio</a>':b('logout','登出'));
- $('top').innerHTML=row('<div><small>CODECARDS　/　TEAM</small><h1>團隊工作區</h1></div><div class="row">'+
+ $('top').innerHTML='<div class="row ocean"><div><small>CODECARDS　/　TEAM</small><h1>團隊工作區</h1></div><div class="row">'+
  (sid?'<select id="system" aria-label="選擇系統">'+options(s.systems.map(x=>[x.id,x.name+' · '+x.site+' / '+x.branch]),sid)+'</select>':'')+
  (s.history.length?'<select id="version" aria-label="檢視版本">'+options(s.history.map((x,i)=>[i?x.id:0,(i?'#'+x.id:'最新')+' · '+x.rev.slice(0,8)+' · '+x.created.slice(5,16)]),snap)+'</select>':'')+
- (edit()&&live()?b('sync','重新索引','','primary'):'')+'</div>');
+ (edit()&&live()?b('sync','重新索引','','primary'):'')+'</div></div>';
  const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',...(admin()?{users:'帳號權限'}:{})};
  if(!(tab in tabs))tab='cards';
  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>b('tab',v,k,k===tab?'on':'')).join('');
+ $('tabs').querySelector('.on').setAttribute('aria-current','page');
  $('view').innerHTML=(s.busy?'<p>正在建立索引，完成前保留上次結果。 '+b('refresh','更新狀態')+'</p>':'')+
  (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{cards,quality,docs,patterns,systems,users}[tab]());
  if(s.busy)poll=setTimeout(function tick(){if(document.querySelector('input:focus,textarea:focus,select:focus,dialog[open]')||Array.from(document.forms).some(f=>Array.from(f.elements).some(x=>x.value!==x.defaultValue&&['INPUT','TEXTAREA'].includes(x.tagName))))poll=setTimeout(tick,2500);else load().catch(e=>note(e.message))},2500)
@@ -53,9 +54,10 @@ function cards(){
  if(!s.total)return html+card('找不到符合條件的卡片','請換個關鍵字，或到建卡品質查看未涵蓋的候選行。');
  for(const c of s.cards){
  const id=c.id;
- html+='<article>'+row(badge(c.kind,c.kind)+'<strong class="grow">'+esc(c.name)+'</strong>'+(c.status?badge((c.status==='pass'?'正確':'有誤')+' · '+c.by,c.status):'')+
+ html+='<article class="evidence" data-kind="'+esc(c.kind)+'">'+row(badge(c.kind,c.kind)+'<strong class="grow">'+esc(c.name)+'</strong>'+(c.status?badge((c.status==='pass'?'正確':'有誤')+' · '+c.by,c.status):'')+
  (review()?b('pass','正確',id)+b('fail','有誤',id):''))+
- '<small>'+esc(c.file)+' · L'+c.line+'–'+c.end+'　<code>'+id+'</code></small>'+pre(c.text)+
+ row('<small class="grow">'+esc(c.file)+' · L'+c.line+'–'+c.end+'　<code>'+esc(id)+'</code></small>'+b('copy','複製片段',id)).replace('class="row"','class="row location"')+
+ pre(c.text)+
  row(c.links.slice(0,40).map(l=>b('open',l.rel+' '+l.name,l.id)).join('')+(c.links.length>40?'另有 '+(c.links.length-40)+' 條關聯':'')+s.docs.filter(d=>d.uid===id).map(link).join('')+(edit()&&latest()?b('map','＋ 對應文件',id):'')+(review()&&q?b('case','設為此工單正解',id):''))+'</article>'
  }
  return html+row((start?b('prev','上一頁'):'')+(start+25<s.total?b('next','下一頁'):''))
@@ -98,6 +100,12 @@ function users(){
 function secret(d){show('<h2>請立即保存金鑰</h2><p>僅顯示一次。請以安全方式交付使用者。</p>'+pre(d.secret))}
 async function click(a,k){
  switch(a){
+ case 'copy':{
+   const text=s.cards.find(c=>String(c.id)===k)?.text;
+   if(!text)return note('沒有可複製的片段');
+   try{await navigator.clipboard.writeText(text);note('已複製卡片片段')}
+   catch{note('瀏覽器未允許複製，請直接選取片段。')}
+   return}
  case 'tab':tab=k;break;
  case 'all':case 'select':case 'orphans':q=uid=kind='';start=0;tab='cards';if(a==='select'){sid=+k;reset()}if(a==='orphans')kind='orphan';break;
  case 'logout':await api(a);reset();sid=0;s={};break;

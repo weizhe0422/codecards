@@ -56,7 +56,7 @@ for page in [*Path('Layer1').glob('*.html'),*Path('Layer1').glob('*.template'),
     check(all(d in body for d in paths), 'Logo mismatch: '+str(page))
     check('color-scheme:dark' not in body, 'Old theme: '+str(page))
 preview = Path('docs/studio.html').read_text(encoding='utf8')
-for asset in ('studio.css', 'studio.js'):
+for asset in ('studio.css', 'surface.css', 'studio.js'):
     check((Path('Layer1')/asset).read_text(encoding='utf8') in preview, 'Stale preview: '+asset)
 for style in Path('Layer1').glob('*.css'):
     check('color-scheme:dark' not in style.read_text(), str(style))

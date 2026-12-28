@@ -16,7 +16,7 @@ def render(flow_url):
 
 def studio_link(html):
     # Only the public preview is patched. Never alter Studio's authenticated UI.
-    marker = '<nav id="nav">'
+    marker = '<nav id="nav"'
     if marker not in html:
         raise ValueError('Studio navigation changed')
     return html.replace(marker, '<a class="tour" href="team.html">團隊工作區示範 ↗</a>'+marker, 1).replace(

@@ -12,7 +12,7 @@ const icon={
 };
 const logo=document.querySelector('.brand .mark svg').outerHTML;
 let ws,c,parsers,jobs=[],git=true,view='desk',mode,sel,tid,busy=false;
-const title=(s,tag='私人工作區')=>'<div class="eyebrow">'+esc(c.name)+'　/　'+tag+'　/　'+(snap?'互動預覽':'STUDIO 4.0.0')+'</div><h1>'+s+'</h1>';
+const title=(s,tag='私人工作區')=>'<div class="ocean mast"><span class="stack" aria-hidden="true"><i></i><i></i><i></i></span><div class="eyebrow">'+esc(c.name)+'　/　'+(snap?'互動預覽':tag)+'</div><h1>'+s+'</h1>'+(['desk','jobs'].includes(view)?'<div id="status"></div>':'')+'</div>';
 const b=(act,label,cls='')=>'<button type="button" data-act="'+act+'" class="'+cls+'">'+label+'</button>';
 const link=(href,label,cls='')=>'<a class="btn '+cls+'" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>';
 const checked=x=>x?' checked':'';
@@ -45,7 +45,7 @@ function bindPicker(container,keys){
 }
 function banner(){
  const nums=[['可用解析器',Object.values(parsers).filter(Boolean).length],['建卡紀錄',jobs.length],['執行中',jobs.filter(j=>j.state==='running').length]];
- return '<section class="banner"><div><small>執行環境</small><strong>'+(snap?'離線預覽 · 內建實測快照':(git?'本機建卡':'找不到 Git')+' · '+(ws.model?'已設定 '+esc(ws.model):'未設定模型'))+'</strong></div><div class="metrics">'+nums.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></section>'
+ return '<section class="banner"><div class="runtime"><strong>'+(snap?'離線預覽 · 內建實測快照':(git?'本機建卡':'找不到 Git')+' · '+(ws.model?'已設定 '+esc(ws.model):'未設定模型'))+'</strong></div><div class="metrics">'+nums.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></section>'
 }
 function task(j){
  const state=j.state,n=j.counts||{},key=j.id,done=state==='done',running=state==='running',cov=j.coverage||{};
@@ -58,13 +58,14 @@ function task(j){
 }
 function historyBox(){return '<section class="panel"><div class="head"><h2>'+(view==='desk'?'近期任務':'所有任務')+'</h2>'+b('refresh','更新')+'</div><div id="list"></div></section>'}
 function update(){
- if($('status'))$('status').innerHTML=banner();
- if($('list'))$('list').innerHTML=jobs.length?jobs.slice(0,view==='desk'?3:jobs.length).map(task).join('')+(jobs.length>3&&view==='desk'?'<div class="actions">'+b('jobs','檢視全部紀錄 →')+'</div>':''):'<div class="empty"><div class="mark">'+logo+'</div><h3>尚無建卡任務</h3><p>先試跑圖書預約範例，完成後就能查看卡片與原始碼的關聯。</p></div>';
+ if($('status')&&$('status').innerHTML!==banner())$('status').innerHTML=banner();
+ if($('list')){const html=jobs.length?jobs.slice(0,view==='desk'?3:jobs.length).map(task).join('')+(jobs.length>3&&view==='desk'?'<div class="actions">'+b('jobs','檢視全部紀錄 →')+'</div>':''):'<div class="empty"><div class="emptyArt" aria-hidden="true">'+logo+'</div><h3>尚無建卡任務</h3><p>先試跑圖書預約範例，完成後就能查看卡片與原始碼的關聯。</p></div>';
+ if($('list').lastMarkup!==html){$('list').innerHTML=html;$('list').lastMarkup=html}}
  if($('start'))$('start').disabled=!git||jobs.some(j=>j.state==='running')||busy
 }
 function desk(){
  sel=c.parsers.filter(k=>parsers[k]);if(!sel.length)sel=['builtin'];
- app.innerHTML=title('工作台')+'<div id="status"></div><div class="cols"><section class="panel"><div class="head"><h2>新增建卡任務</h2><code>LAYER 01</code></div><div class="tabs row">'+b('demo','圖書範例')+b('git','Git 儲存庫')+'</div>'+
+ app.innerHTML=title('工作台')+'<div class="cols"><section class="panel"><div class="head"><h2>新增建卡任務</h2><code class="layer">LAYER 01</code></div><div class="tabs row" role="group" aria-label="建卡來源">'+b('demo','圖書範例')+b('git','Git 儲存庫')+'</div>'+
  '<div id="intro"><h3>圖書預約系統</h3><p>由 Delphi 按鈕事件追到 PL/SQL 預約程序，核對資料表與錯誤訊息的來源。</p></div>'+
  '<div id="source">'+field('repo','Git repo 路徑','','/srv/git/book 或內部 GitLab URL',2048)+'<div class="pair">'+field('branch','Branch',c.branch)+field('system','系統名稱','','依儲存庫命名',160)+'</div><details><summary>站點、環境與公用元件</summary><div class="pair">'+field('fab','站點','','選填',160)+field('environment','環境','','TEST',160)+'</div>'+field('wrappers','SQL 元件名稱','Db.Call, Db.ExecProc','',1200)+field('defines','Delphi 條件編譯','VER150,WIN32','',2048)+'</details></div>'+
  '<div class="spacer">解析器 <small>　依勾選順序比對</small></div>'+picker(sel)+
@@ -72,7 +73,7 @@ function desk(){
  bindPicker(app,sel);source(mode);update()
 }
 function source(k){
- mode=k;$('source').hidden=k!=='git';$('intro').hidden=k!=='demo';app.querySelectorAll('.tabs button').forEach(el=>el.classList.toggle('on',el.dataset.act===k))
+ mode=k;$('source').hidden=k!=='git';$('intro').hidden=k!=='demo';app.querySelectorAll('.tabs button').forEach(el=>el.setAttribute('aria-pressed',el.classList.toggle('on',el.dataset.act===k)))
 }
 let pending;
 function review(){
@@ -110,9 +111,9 @@ async function next(back=false){
 }
 function show(k){
  view=k;
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.act===k));
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.classList.toggle('active',x.dataset.act===k)?'page':'false'));
  if(k==='desk')desk();
- if(k==='jobs'){app.innerHTML=title(labels.jobs)+'<div id="status"></div>'+historyBox();update()}
+ if(k==='jobs'){app.innerHTML=title(labels.jobs)+historyBox();update()}
  if(k==='settings')settings();
  if(k==='cards'){
  app.innerHTML=title(labels.cards)+'<section class="panel"><h2>程式卡、資料卡與錯誤卡</h2><p>選擇任務查看關聯，或切換到語意卡核對用途、條件與異常情境。</p><div class="row">'+(snap?b('sample','圖書預約 · 10 張卡片','primary')+b('semantic','語意卡 · 六卡樣本'):link('/map-demo','互動流程圖範例 ↗','primary')+link('/sample','範例關聯 ↗')+link('/semantic','語意卡工作台 ↗'))+'</div>'+jobs.filter(j=>j.state==='done').map(task).join('')+'</section>'
@@ -122,7 +123,7 @@ function show(k){
  app.innerHTML=title('工程工具')+(snap?'<p>以下工具需安裝後使用。此處可先查看解析覆蓋率或語意卡範例。</p><div class="tabs row">'+b('parser','解析覆蓋率')+b('semantic','語意卡')+'</div>':'')+'<div class="grid">'+tools.map(([url,t,d])=>'<section class="panel"><h3>'+t+'</h3><p>'+d+'</p>'+(snap?'':link(url,'開啟 ↗'))+'</section>').join('')+'</div>'
  }
  if(k==='install'){
- app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>Ubuntu 22.04 / 24.04 x86-64 隨附 Python、SQLite、OpenSSL 和 Git。Mac 需 Python 3.9 以上與 Git。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-4.0.0-Mac.zip\n# Ubuntu · main 根目錄\nsh offline/install.sh\n# 或解壓 Ubuntu Release ZIP 後\nsh install.sh</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
+ app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>Ubuntu 22.04 / 24.04 x86-64 隨附 Python、SQLite、OpenSSL 和 Git。Mac 需 Python 3.9 以上與 Git。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-4.0.1-Mac.zip\n# Ubuntu · main 根目錄\nsh offline/install.sh\n# 或解壓 Ubuntu Release ZIP 後\nsh install.sh</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
  }
  window.scrollTo(0,0)
 }
@@ -150,7 +151,7 @@ async function action(id){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a)action(a.dataset.act).catch(e=>say(e.message))});
 async function init(){
  $('nav').innerHTML=Object.entries(labels).map(([k,v])=>b(k,'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="'+icon[k]+'"/></svg>'+v)).join('');
- if(!snap){const hub=document.createElement('button');hub.textContent='團隊工作區　↗';hub.onclick=()=>location.assign('/hub');$('nav').prepend(hub)}
+ if(!snap){const hub=document.createElement('button');hub.className='teamLink';hub.innerHTML='<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 5q6 3 0 6m2 3q4 1 4 6"/></svg>團隊工作區　↗';hub.onclick=()=>location.assign('/hub');$('nav').prepend(hub)}
  if(snap){ws=snap.workspace;parsers={builtin:true,ast:true,tree:true};jobs=[snap.job]}
  else{[ws,parsers]=await Promise.all([api('workspace'),api('parser-options')]);await refresh()}
  c=ws.config;mode=c.mode;
