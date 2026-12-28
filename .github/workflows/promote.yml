@@ -1,0 +1,63 @@
+name: Publish verified CodeCards v2.8.0
+on:
+  push:
+    branches: [build/ubuntu-runtime-2.8.0]
+    paths: [.github/workflows/promote.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      TARGET: 8878bcfa8dfc063e9fc6b19baf186636694a46b0
+      TAG: v2.8.0
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Compare both installers with committed checksums and all offline parts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          gh run download 52262962934 -n release-2.8.0 --dir dist
+          cmp docs/SHA256SUMS.txt dist/SHA256SUMS.txt
+          (cd dist && sha256sum -c SHA256SUMS.txt && sha256sum git-source.tar.gz)
+          (cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-2.8.0-Ubuntu.zip.??? | cmp - ../dist/CodeCards-2.8.0-Ubuntu.zip)
+          python3 -IB tools/check_release.py
+      - name: Publish only after draft asset verification
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --target "$TARGET" --title "CodeCards Studio v2.8.0" --notes-file RELEASE.md --draft dist/CodeCards-2.8.0-{Mac,Ubuntu}.zip dist/SHA256SUMS.txt dist/git-source.tar.gz
+          gh api repos/weizhe0422/codecards/releases --jq '.[] | select(.tag_name=="v2.8.0")' > "$RUNNER_TEMP/draft.json"
+          python3 - "$RUNNER_TEMP/draft.json" <<'PY'
+          import sys,json,os,hashlib,pathlib
+          meta=json.load(open(sys.argv[1]))
+          assert meta['draft'] and meta['target_commitish']==os.environ['TARGET']
+          assert len(meta['assets'])==4
+          for obj in meta['assets']:
+              src=pathlib.Path('dist')/obj['name']
+              assert obj['size']==src.stat().st_size and obj['digest']=='sha256:'+hashlib.sha256(src.read_bytes()).hexdigest()
+              print(obj['name'],obj['digest'])
+          PY
+          gh release edit "$TAG" --target "$TARGET" --draft=false --latest
+          gh release view "$TAG" --json tagName,url,isDraft,isPrerelease
+          test "$(gh api repos/weizhe0422/codecards/commits/$TAG --jq .sha)" = "$TARGET"
+      - name: Check public downloads, Pages and post-release sync
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 20); do
+            if curl -fsSL https://weizhe0422.github.io/codecards/install.sh | cmp - docs/install.sh; then break; fi
+            sleep 6
+          done
+          curl -fsSL https://weizhe0422.github.io/codecards/install.sh | cmp - docs/install.sh
+          curl -fsSL https://weizhe0422.github.io/codecards/SHA256SUMS.txt | cmp - docs/SHA256SUMS.txt
+          python3 -IB tools/sync_ubuntu.py
+          git diff --exit-code --stat offline
+          test -z "$(git status --porcelain -- offline)"
+          HOME=$(mktemp -d) sh docs/install.sh </dev/null
+          echo 'Public downloads and portable shell installer PASS'
