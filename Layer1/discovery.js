@@ -105,7 +105,7 @@ function focusCard(restore=null){
   const fail=e=>{if(state===generation)d('advice').textContent=e.message};
   try{
    const r=await api('inspect',body);if(state!==generation)return;
-   d('advice').innerHTML=`<div class="introbox">${r.enabled?'目的地 '+h(r.destination):'尚未設定 CODECARDS_URL 與 CODECARDS_MODEL，僅供預覽。'}<pre>${h(JSON.stringify(r.payload,null,2))}</pre>${r.enabled?'<button class="secondary" id="ask">送出本次統計，取得建議</button>':''}<div id="answer"></div></div>`;
+   d('advice').innerHTML=`<div class="introbox">${r.enabled?'目的地 '+h(r.destination)+' · '+(r.auth==='api-key'?'api-key':'Bearer'):'尚未設定 CODECARDS_URL 與 CODECARDS_MODEL，僅供預覽。'}<pre>${h(JSON.stringify(r.payload,null,2))}</pre>${r.enabled?'<button class="secondary" id="ask">送出本次統計，取得建議</button>':''}<div id="answer"></div></div>`;
    if(r.enabled)d('ask').onclick=async()=>{
     d('ask').disabled=true;d('answer').textContent='模型分析中…';
     try{

@@ -22,16 +22,31 @@ function lock(){
   $('approved').disabled=!doc.rows.some(r=>status(r)==='accepted'&&r.answer.cards.length)
  }
 }
+const authName=mode=>mode==='api-key'?'api-key':'Bearer';
+function credentials(){
+ const apiKey=$('auth').value==='api-key';
+ $('keyLabel').textContent=apiKey?'API Key':'Bearer Token';
+ $('key').placeholder=apiKey?'只填金鑰，不含 api-key 標頭':'只填 Token，不含 Bearer';
+ $('authInfo').textContent='有填金鑰時只傳送 '+(apiKey?'api-key: ••••••••':'Authorization: Bearer ••••••••')+'。重啟後需重新輸入。';
+}
 function profile(v){
  settings={...settings,...v};
  for(const k of ['model','url','ca','timeout'])$(k).value=v.config[k];
+ $('auth').value=v.config.auth||'bearer';credentials();
  $('key').value='';$('keep').checked=true;$('keepLabel').hidden=!v.hasKey;$('http').checked=v.config.http;
- $('dest').textContent=v.config.model?v.config.model+'　·　'+v.config.url+(v.hasKey?'　·　含金鑰':'　·　無金鑰'):'尚未設定';
+ $('dest').textContent=v.config.model?v.config.model+'　·　'+v.config.url+'　·　'+authName(v.config.auth)+(v.hasKey?'　·　含金鑰':'　·　無金鑰'):'尚未設定';
  dirty=false
 }
-$('cfg').oninput=()=>{dirty=true;$('dest').textContent='設定有變更，請儲存後再分析'};
+$('cfg').oninput=e=>{
+ dirty=true;
+ if(['auth','url','ca','http'].includes(e.target.id)){
+  $('key').value='';$('keep').checked=false;$('keepLabel').hidden=true;
+  credentials();
+  $('dest').textContent='連線條件已變更，需要驗證時請重新輸入金鑰';
+ }else $('dest').textContent='設定有變更，請儲存後再分析';
+};
 async function configure(test){
- const o={version:settings.version,http:$('http').checked,keep:$('keep').checked,timeout:Number($('timeout').value)};
+ const o={version:settings.version,auth:$('auth').value,http:$('http').checked,keep:$('keep').checked,timeout:Number($('timeout').value)};
  for(const k of ['model','url','ca','key'])o[k]=$(k).value.trim();
  profile(await api('configure',o));
  if(test){msg('已儲存，測試中…');await api('test',{version:settings.version})}
@@ -39,7 +54,7 @@ async function configure(test){
 }
 $('test').onclick=()=>task(()=>configure(true));$('apply').onclick=()=>task(()=>configure(false));
 async function init(){
- const v=await api('settings');profile(v);$('setup').open=!v.config.url;
+ const v=await api('settings');profile(v);$('setup').open=!v.config.url||!v.hasKey;
  $('job').innerHTML=v.jobs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('');
  if(v.jobs.some(s=>s.id===location.hash.slice(1)))$('job').value=location.hash.slice(1);
  await load()

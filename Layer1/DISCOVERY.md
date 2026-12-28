@@ -44,7 +44,7 @@ export CODECARDS_MODEL="internal-model"
 python3 app.py
 ~~~
 
-可用環境變數 CODECARDS_KEY 由管理員指定方式注入 Bearer 認證，CODECARDS_CA 指向 PEM 格式的自訂 CA。不要將金鑰寫入程式、Repo 路徑或規則。介面只顯示目的網址和請求內容，不顯示權杖。逾時 90 秒，回應限制 256 KiB。
+可用環境變數 CODECARDS_KEY 由管理員注入金鑰，CODECARDS_AUTH_MODE 預設 bearer，可改為 api-key，CODECARDS_CA 指向 PEM 格式的自訂 CA。不要將金鑰寫入程式、Repo 路徑或規則。介面只顯示目的網址和請求內容，不顯示權杖。逾時 90 秒，回應限制 256 KiB。
 
 送出的業務資訊包含方法名稱、參數總數、匿名分組、參數位置、組合方式、SQL 動詞、可否解析與次數。方法名稱也可能敏感。系統不會把 SQL 字串、原始碼、表名、Repo、分支、Commit 或人員紀錄放入這個請求。模型只能以 JSON 回傳判斷、位置建議、原因與待查證據。格式不符、位置未觀測、伺服器錯誤都不會發布規則。無模型仍可試跑與覆核。
 

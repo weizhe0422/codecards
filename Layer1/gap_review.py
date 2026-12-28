@@ -90,7 +90,7 @@ class Desk:
         self.lock=threading.Lock()
         self.busy=threading.Lock()
         self.key='';self.version=secrets.token_hex(16)
-        self.cfg=dict(url='',model='',http=False,timeout=90,ca='')
+        self.cfg=dict(url='',model='',http=False,timeout=90,ca='',auth='bearer')
         if self.path.exists():
             try:self.cfg=gap_model.parse(json.loads(self.path.read_text(encoding='utf8')))
             except (ValueError,OSError,AttributeError):pass
@@ -102,10 +102,12 @@ class Desk:
         if self.busy.locked():raise Problem('模型正在處理請求，請稍後再儲存設定。')
         cfg=gap_model.parse(obj)
         key=obj.get('key','')
-        if not isinstance(key,str) or not re.fullmatch(r'[!-~]{0,4096}',key):raise Problem('API Key 格式不符。')
+        gap_model.auth_headers(cfg['auth'],key)
         with self.lock:
             if obj.get('version')!=self.version:raise Problem('設定已變更，請重新載入。')
-            if obj.get('keep') is True and not key and self.cfg['url']==cfg['url'] and self.cfg['http']==cfg['http']:key=self.key
+            same_target=all(self.cfg[k]==cfg[k] for k in ('auth','url','http','ca'))
+            if obj.get('keep') is True and not key and same_target:
+                key=self.key
             save(self.path,cfg)
             self.cfg,self.key,self.version=cfg,key,secrets.token_hex(16)
         return self.settings()
