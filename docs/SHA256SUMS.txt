@@ -1,2 +1,2 @@
-3cf02e24807f87268c1da37510dc56df374af57846602cf7e9dfba2257f5ddce  CodeCards-5.0.0-Mac.zip
-c509a471c683b30d62aaccf77f88d53e6bcccb75a0efcd87f41cf4bc0c2f9bb7  CodeCards-5.0.0-Ubuntu.zip
+b143c7658641a89b378348776bd8674ded61284f0e011263173f91c36be8fe02  CodeCards-5.1.0-Mac.zip
+4444298e1b6535de133b5db0a064fa3e68d6accf53e65583d5f17091b63ad2fa  CodeCards-5.1.0-Ubuntu.zip

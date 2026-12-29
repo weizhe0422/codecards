@@ -133,7 +133,7 @@ function header(){
 function fold(hide){$('catalogBody').hidden=hide;$('fold').setAttribute('aria-expanded',String(!hide));$('fold').textContent=hide?'展開索引　'+d.cards.length:'收合'}
 const cleanText=x=>x.toLowerCase().replace(/[&.()\s…]/g,'');
 const aliases=new Map([...captions].map(([k,v])=>[k,v.map(cleanText).join('|')]));
-const indexText=new Map(all.map(c=>[c.id,[c.name,c.id,c.uid,c.path,ev(c)?.path,...Object.values(c.fields),...(captions.get(c.id)||[]),...links.get(c.id).flatMap(e=>[e.event,e.literal])].join(' ').toLowerCase()]));
+const indexText=new Map(all.map(c=>[c.id,[c.name,c.id,c.uid,c.path,ev(c)?.path,ev(c)?.snippet,...Object.values(c.fields),...(captions.get(c.id)||[]),...links.get(c.id).flatMap(e=>[e.event,e.literal])].join(' ').toLowerCase()]));
 for(const x of routes)for(const k of [x.entry,x.getter,x.config,x.executor,x.ref])indexText.set(k,indexText.get(k)+' '+[x.branch,x.setting,x.prefix].join(' ').toLowerCase());
 const rank=(c,q)=>aliases.get(c.id)?.split('|').includes(cleanText(q))?4:routes.some(x=>x.entry===c.id&&[x.setting,x.prefix.trim()].some(y=>y.toLowerCase()===q))?3:c.id.toLowerCase()===q?2:1;
 function index(){

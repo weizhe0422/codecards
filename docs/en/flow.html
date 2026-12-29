@@ -51,7 +51,7 @@ a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
 @media(max-width:365px){#language svg{display:none}}
 header{flex-wrap:wrap;height:auto}</style><!--/locale--></head>
 <body>
-<header><div class="brand"><svg width="39" height="39" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards <small>STUDIO 5.0.0</small></div>
+<header><div class="brand"><svg width="39" height="39" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards <small>STUDIO 5.1.0</small></div>
 <div class="row"><a href="team.html">Team workspace demo ↗</a><!--locale--><a id="language" href="../flow.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><a hidden id="back" href="/">Back to Studio</a><a id="retrieve" hidden href="/retrieval">Find code from issues ↗</a><button id="load">Open cards JSON</button><input hidden type="file" id="input" accept=".json"><button id="download" class="primary">Export graph ↓</button></div></header>
 <main>
 <div class="heading"><div><div class="eyebrow" id="scope"></div><h1>Interactive graph</h1></div><div class="row" id="stats"></div></div>
@@ -311,6 +311,7 @@ $('check').onclick=()=>{
 function init(p,id){
  const graph=indexDoc(p.doc,p.proof);
  g=graph;current=p;
+ window.dispatchEvent(new CustomEvent('cc-snapshot',{detail:p.doc.scope.snapshot}));
  const d=g.d,s=d.scope;
  set('scope',[s.system,s.fab,s.environment,(s.revision||'').slice(0,10),p.engine].filter(Boolean).join('   /   '));
  put('stats',[[' cards',g.cards.size],[' links',g.edges.size],['Candidate',d.edge.filter(pending).length],['Evidence mismatch',p.proof?g.bad.size:'Unverified']].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join(''));
@@ -378,6 +379,13 @@ $('html').onclick=async()=>{
    meta.content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
    copy.querySelector('meta[charset]').after(meta)
   }
+  if($('sourceIndex')&&JSON.parse($('sourceIndex').textContent).snapshot===g.d.scope.snapshot){
+   const idx=$('sourceIndex').cloneNode(true),src=document.createElement('script');
+   src.id='sourceScript';
+   src.textContent=data.offline?$('sourceScript').textContent:await (await fetch('/source.js')).text();
+   if(!data.offline)await inline('link[href="/source.css"]','style','/source.css');
+   copy.querySelector('body').append(idx,src)
+  }else copy.querySelector('link[href="/source.css"]')?.remove();
   save('FlowMap.html','<!doctype html>'+copy.outerHTML,'text/html')
  }catch(_){$('exports').close();message('Offline resources unavailable. Check that Studio is running.')}
 };
