@@ -16,7 +16,7 @@ jobs:
       - run: |
           bash tools/publish_roslyn.sh
           git rev-parse HEAD:tools/roslyn >vendor/roslyn.sha
-          tar -C vendor -czf "$RUNNER_TEMP/compilers.tgz" roslyn.sha osx-* linux-x64
+          tar -C vendor -czf "$RUNNER_TEMP/compilers.tgz" roslyn.sha osx-arm64 osx-x64 linux-x64
       - uses: actions/upload-artifact@v4
         with:
           name: compilers

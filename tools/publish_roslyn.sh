@@ -10,6 +10,7 @@ for rid in linux-x64 osx-arm64 osx-x64; do
         test -s "$origin"
         cp "$origin" "$folder/$file"
     done
+    cp "$HOME/.nuget/packages/microsoft.codeanalysis.common/4.14.0/ThirdPartyNotices.rtf" "$folder/" 2>/dev/null || true
     file "$folder/CodeCards.Roslyn"
 done
 printf 'class A { void Test() { Db.Call("PKG.RUN"); }}' | vendor/linux-x64/CodeCards.Roslyn | grep PKG.RUN
