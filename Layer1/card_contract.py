@@ -37,11 +37,11 @@ def schema(legacy=False):
     pos = dict(type='integer', minimum=1)
     sha = dict(type='string', pattern='^[a-f0-9]{64}$')
     subtypes = dict(
-        CODE=object_spec(language=enum('PL/SQL','Delphi'), kind=enum('method','procedure','function'),
+        CODE=object_spec(language=enum('PL/SQL','Delphi','C#'), kind=enum('method','procedure','function'),
                          qualified_name=value, signature_raw=optional),
         DATA=object_spec(raw_name=value, owner=optional, object_type=optional,
                          resolution=enum('UNRESOLVED'), reference_scope=value),
-        ERROR=object_spec(mechanism=enum('RAISE_APPLICATION_ERROR','DELPHI_RAISE'), error_number=dict(type=['integer','null']),
+        ERROR=object_spec(mechanism=enum('RAISE_APPLICATION_ERROR','DELPHI_RAISE','CSHARP_THROW'), error_number=dict(type=['integer','null']),
                           message_literal=optional, guard_raw=optional, site_no=pos))
     variants = [object_spec(id=value, uid=sha, match_key=sha, type=enum(kind), name=text,
                             evidence_id=value, fields=spec) for kind,spec in subtypes.items()]
@@ -178,7 +178,7 @@ def validate(doc, assign=False):
         elif c['type']=='DATA':
             check(uses[ident]>0 and c['name']==f['raw_name'],ident+' 資料引用')
         else:
-            valid=(f['error_number'] is None and f['message_literal'] is None and bool(c['name'])) if f['mechanism']=='DELPHI_RAISE' else (type(f['error_number'])==int and c['name']==f['message_literal'])
+            valid=(f['error_number'] is None and f['message_literal'] is None and bool(c['name'])) if f['mechanism'] in ('DELPHI_RAISE','CSHARP_THROW') else (type(f['error_number'])==int and c['name']==f['message_literal'])
             check(uses[ident]==1 and valid,ident+' 拋錯位置')
             parent=cards[parents[ident]]['match_key']
         key=match_key(scope,c,v['path'],parent,ordinals[group],doc['schema_version'])

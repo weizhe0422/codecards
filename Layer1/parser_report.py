@@ -58,7 +58,7 @@ def comparison(stage,s,stats):
         if set(item['runs'])!=set(ids):raise ValueError('file list mismatch')
         item['issues']=any(v['state']!='ok' for v in item['runs'].values())
     rows=[entries[x] for x in sorted(entries)]
-    original=sources(stage.parent/'clone',s['commit'],'cp950',True)[0]
+    original=sources(stage.parent/'clone',s['commit'],'cp950',True,s.get('languages'))[0]
     for p,group in groupby(rows,key=lambda r:r['path']):
         lines=original[p].splitlines()
         for row in group:
@@ -68,7 +68,7 @@ def comparison(stage,s,stats):
             row['snippet']='\n'.join(lines[a-1:min(last,a+17)])[:1600]
             row['cut']=len(row['snippet'])>=1600 or last>a+17
     doc={k:s[k] for k in ('system','branch','commit','parsers','defines','preprocess','parser_demo')}
-    doc.update(extensions=s.get('extensions',[]),metrics=metrics,files=list(files.values()),rows=rows)
+    doc.update(language_files=s.get('language_files',{}),languages=s.get('languages'),extensions=s.get('extensions',[]),metrics=metrics,files=list(files.values()),rows=rows)
     doc['coverage']=source_audit.from_git(stage,doc,original,files)
     doc['fingerprint']=hashlib.sha256(dump([doc['commit'],doc['extensions'],ids,doc['defines'],doc['preprocess'],[(r['path'],r['start'],r['name'],r['runs']) for r in rows]]).encode()).hexdigest()
     return doc

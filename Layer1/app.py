@@ -66,7 +66,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/studio.js':return self.send((HOME/'studio.js').read_bytes(),'text/javascript; charset=utf-8')
         if self.path=='/api/workspace':
             root=self.server.manager.root.parent
-            return self.send(dict(config=studio_config.read(root),ready=(root/'workspace.json').exists(),
+            import polyglot
+            if not hasattr(self.server,'roslyn_ready'):self.server.roslyn_ready=polyglot.ready()
+            return self.send(dict(roslyn=self.server.roslyn_ready,config=studio_config.read(root),ready=(root/'workspace.json').exists(),
                 port=self.server.server_port,private=bool(self.server.login),model=self.server.gaps.settings()['config']['model']))
         if self.path=='/semantic':
             return self.send((HOME/'semantic.html').read_text(encoding='utf8').replace('@TOKEN@',self.server.token).replace('@EXAMPLE@','null').encode(),'text/html; charset=utf-8')

@@ -44,7 +44,7 @@ function bindPicker(container,keys){
  })
 }
 function banner(){
- const nums=[['可用解析器',Object.values(parsers).filter(Boolean).length],['建卡紀錄',jobs.length],['執行中',jobs.filter(j=>j.state==='running').length]];
+ const nums=[['可用解析器',Object.values(parsers).filter(Boolean).length+1+Number(!!ws.roslyn)],['建卡紀錄',jobs.length],['執行中',jobs.filter(j=>j.state==='running').length]];
  return '<section class="banner"><div class="runtime"><strong>'+(snap?'離線預覽 · 內建實測快照':(git?'本機建卡':'找不到 Git')+' · '+(ws.model?'已設定 '+esc(ws.model):'未設定模型'))+'</strong></div><div class="metrics">'+nums.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></section>'
 }
 function task(j){
@@ -52,8 +52,8 @@ function task(j){
  const count=Object.values(cov).reduce((s,v)=>s+(v.common||0),0);
  const a=snap?b('sample','卡片關聯','primary')+b('parser','解析覆蓋率'):
  link('/api/'+key+'/map','互動流程圖 ↗','primary')+link('/api/'+key+'/study','卡片關聯 ↗')+link('/parser.html#'+key,'解析覆蓋率 ↗')+link('/semantic#'+key,'語意卡 ↗')+link('/api/'+key+'/download','下載 ZIP');
- return '<article class="task"><div class="head"><h3>'+esc(j.system)+'</h3><span class="pill '+(done?'ok':running?'':'bad')+'">'+(done?'✓ 已完成':running?'建卡中':'失敗')+'</span></div><p>'+esc(j.branch)+'　·　'+esc(j.commit?.slice(0,8)||'等待 Git')+'　·　'+esc(j.started.slice(0,16).replace('T',' '))+'</p><p>'+esc((j.parsers||[]).map(k=>names[k]).join('  /  '))+'</p>'+
- (done?'<div class="numbers"><span>程式卡 '+(n.CODE||0)+'</span><span>資料卡 '+(n.DATA||0)+'</span><span>錯誤卡 '+(n.ERROR||0)+'</span><span>關聯 '+(n.edges||0)+'</span></div><p>'+(j.coverage?'所有已選解析器均未涵蓋 '+count+' 行　·　':'')+(j.work==='cleaned'?'已清除暫存':j.work==='warning'?'清除異常':'保留暫存')+'</p><div class="row">'+a+'</div>':(running?'<progress max="5" value="'+(Number(j.step)+1)+'"></progress>':'')+'<p>'+esc(j.note)+'</p>')+
+ return '<article class="task"><div class="head"><h3>'+esc(j.system)+'</h3><span class="pill '+(done?'ok':running?'':'bad')+'">'+(done?'✓ 已完成':running?'建卡中':'失敗')+'</span></div><p>'+esc(j.branch)+'　·　'+esc(j.commit?.slice(0,8)||'等待 Git')+'　·　'+esc(j.started.slice(0,16).replace('T',' '))+'</p><p>'+esc(j.language_files?Object.entries(j.language_files).map(([k,n])=>langNames[k]+' × '+n+(k==='pas'?' · '+j.parsers.map(v=>names[v]).join(' / '):'')).join('　'):(j.parsers||[]).map(k=>names[k]).join('  /  '))+'</p>'+
+ (done?'<div class="numbers"><span>程式卡 '+(n.CODE||0)+'</span><span>資料卡 '+(n.DATA||0)+'</span><span>錯誤卡 '+(n.ERROR||0)+'</span><span>關聯 '+(n.edges||0)+'</span></div><p>'+(j.coverage&&(cov.pas?.files||cov.sql?.files)?'Delphi / PL/SQL · 未涵蓋 '+count+' 行　·　':'')+'　'+(n.gaps||0)+' gaps · '+(j.work==='cleaned'?'已清除暫存':j.work==='warning'?'清除異常':'保留暫存')+'</p><div class="row">'+a+'</div>':(running?'<progress max="5" value="'+(Number(j.step)+1)+'"></progress>':'')+'<p>'+esc(j.note)+'</p>')+
  (!snap&&['warning','kept'].includes(j.work)?'<div class="row">'+b('clean-'+key,'清除暫存')+'</div>':'')+'</article>'
 }
 function historyBox(){return '<section class="panel"><div class="head"><h2>'+(view==='desk'?'近期任務':'所有任務')+'</h2>'+b('refresh','更新')+'</div><div id="list"></div></section>'}
@@ -63,28 +63,46 @@ function update(){
  if($('list').lastMarkup!==html){$('list').innerHTML=html;$('list').lastMarkup=html}}
  if($('start'))$('start').disabled=!git||jobs.some(j=>j.state==='running')||busy
 }
+const langNames={cs:'C# · Roslyn',pas:'Delphi',sql:'PL/SQL'};
+function languages(){
+ return '<section class="languages"><div class="head"><h3>程式語言</h3><label class="check"><input id="detect" type="checkbox" checked>自動偵測</label></div>'+
+ '<div class="row">'+Object.entries(langNames).map(([id,name])=>'<label class="parser"><input type="checkbox" data-lang="'+id+'" checked>'+name+(id==='cs'&&!ws.roslyn?' · 未就緒':'')+'</label>').join('')+'</div>'+
+ '<small id="langHelp"></small></section>'
+}
+function selected(){return Array.from(app.querySelectorAll('[data-lang]:checked'),el=>el.dataset.lang)}
+function languageState(){
+ const keys=selected(),auto=$('detect').checked;
+ $('pasOptions').hidden=!keys.includes('pas');
+ $('langHelp').textContent=auto?'依分支檔案選用解析器，可取消勾選以限定範圍。':'只處理勾選的語言。跨語言呼叫請一併選取目標語言。'
+}
 function desk(){
  sel=c.parsers.filter(k=>parsers[k]);if(!sel.length)sel=['builtin'];
- app.innerHTML=title('工作台')+'<div class="cols"><section class="panel"><div class="head"><h2>新增建卡任務</h2><code class="layer">LAYER 01</code></div><div class="tabs row" role="group" aria-label="建卡來源">'+b('demo','圖書範例')+b('git','Git 儲存庫')+'</div>'+
+ app.innerHTML=title('工作台')+'<div class="cols"><section class="panel"><div class="head"><h2>新增建卡任務</h2><code class="layer">LAYER 01</code></div><div class="tabs row" role="group" aria-label="建卡來源">'+(snap?'':b('demo','圖書範例'))+b('mixed','混合範例')+b('git','Git 儲存庫')+'</div>'+
  '<div id="intro"><h3>圖書預約系統</h3><p>由 Delphi 按鈕事件追到 PL/SQL 預約程序，核對資料表與錯誤訊息的來源。</p></div>'+
  '<div id="source">'+field('repo','Git repo 路徑','','/srv/git/book 或內部 GitLab URL',2048)+'<div class="pair">'+field('branch','Branch',c.branch)+field('system','系統名稱','','依儲存庫命名',160)+'</div><details><summary>站點、環境與公用元件</summary><div class="pair">'+field('fab','站點','','選填',160)+field('environment','環境','','TEST',160)+'</div>'+field('wrappers','SQL 元件名稱','Db.Call, Db.ExecProc','',1200)+field('defines','Delphi 條件編譯','VER150,WIN32','',2048)+'</details></div>'+
- '<div class="spacer">解析器 <small>　依勾選順序比對</small></div>'+picker(sel)+
+ languages()+'<div id="pasOptions"><div class="spacer">Delphi 解析器 <small>　依勾選順序比對</small></div>'+picker(sel)+'</div>'+
  '<label class="check"><input id="auto" type="checkbox"'+checked(c.auto)+'>完成後清除暫存副本，保留卡片與報告</label><div class="actions"><button class="primary" id="start" data-act="run">預覽建卡　→</button>'+(snap?b('install','安裝指南'):link('/advanced','進階模式 ↗'))+'</div><div class="hint">'+(snap?'預覽不會讀取你的儲存庫或執行 Git。':'建卡只執行靜態解析，不呼叫模型。')+'</div></section><div>'+historyBox()+'</div></div>';
- bindPicker(app,sel);source(mode);update()
+ $('detect').onchange=()=>{if($('detect').checked)app.querySelectorAll('[data-lang]').forEach(x=>x.checked=true);languageState()};
+ app.querySelectorAll('[data-lang]').forEach(x=>x.onchange=()=>{$('detect').checked=false;languageState()});
+ bindPicker(app,sel);source(snap&&mode==='demo'?'mixed':mode);languageState();update()
 }
 function source(k){
- mode=k;$('source').hidden=k!=='git';$('intro').hidden=k!=='demo';app.querySelectorAll('.tabs button').forEach(el=>el.setAttribute('aria-pressed',el.classList.toggle('on',el.dataset.act===k)))
+ mode=k;$('source').hidden=k!=='git';$('intro').hidden=k==='git';
+ $('intro').querySelector('p').textContent=k==='mixed'?'從兩個用戶端追到同一支預約程序，檢查庫存與錯誤卡。':'由 Delphi 按鈕事件追到 PL/SQL 預約程序，核對資料表與錯誤訊息的來源。';
+ app.querySelectorAll('.tabs button').forEach(el=>el.setAttribute('aria-pressed',el.classList.toggle('on',el.dataset.act===k)))
 }
 let pending;
 function review(){
- if(!sel.length)throw Error('請選擇解析器');
- pending={demo:mode==='demo',parsers:[...sel],auto:$('auto').checked,cards_only:true};
+ const keys=selected();
+ if(!keys.length)throw Error('請至少選擇一種語言');
+ if(keys.includes('pas')&&!sel.length)throw Error('請選擇解析器');
+ pending={demo:mode!=='git',mixedDemo:mode==='mixed',languages:$('detect').checked?'auto':keys,parsers:keys.includes('pas')?[...sel]:[],auto:$('auto').checked,cards_only:true};
  if(!pending.demo){
  for(let id of ['repo','branch','system','fab','environment','wrappers','defines'])pending[id]=$(id).value.trim();
  if(!pending.repo||!pending.branch)throw Error('請填入 Git 路徑和分支。');
  if(/https?:\/\/[^/]*@|[?#]/i.test(pending.repo))throw Error('請移除網址內的憑證或查詢參數。')
  }
- modal('確認建卡',summary([['來源',pending.demo?'內建圖書範例':pending.repo],['分支',pending.branch||'demo/main'],['主解析器',names[sel[0]]],['比較',sel.slice(1).map(k=>names[k]).join('、')||'單一解析器'],['暫存',pending.auto?'完成後清除':'手動清除']])+'<p>'+(snap?'預覽只開啟先前使用三套解析器完成的範例快照，欄位變更不影響結果。':'結果會保留原始碼片段、行號與關聯。請依團隊規範保管。')+'</p>'+b('confirm',snap?'開啟實測卡片':'確認並開始','primary'))
+ modal('確認建卡',summary([['來源',pending.mixedDemo?'混合範例':pending.demo?'內建圖書範例':pending.repo],['分支',pending.branch||'demo/main'],['程式語言',(pending.languages==='auto'?'自動偵測 · ':'')+keys.map(k=>langNames[k]).join(' / ')],...(keys.includes('pas')?[['Delphi',sel.map(k=>names[k]).join(' → ')]]:[]),['暫存',pending.auto?'完成後清除':'手動清除']])+'<p>'+(snap?'預覽只開啟先前使用三套解析器完成的範例快照，欄位變更不影響結果。':'結果會保留原始碼片段、行號與關聯。請依團隊規範保管。')+'</p>'+b('confirm',snap?'開啟實測卡片':'確認並開始','primary'))
 }
 function summary(values){return '<dl>'+values.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
 function settings(){
@@ -116,7 +134,7 @@ function show(k){
  if(k==='jobs'){app.innerHTML=title(labels.jobs)+historyBox();update()}
  if(k==='settings')settings();
  if(k==='cards'){
- app.innerHTML=title(labels.cards)+'<section class="panel"><h2>程式卡、資料卡與錯誤卡</h2><p>選擇任務查看關聯，或切換到語意卡核對用途、條件與異常情境。</p><div class="row">'+(snap?b('sample','圖書預約 · 10 張卡片','primary')+b('semantic','語意卡 · 六卡樣本'):link('/map-demo','互動流程圖範例 ↗','primary')+link('/sample','範例關聯 ↗')+link('/semantic','語意卡工作台 ↗'))+'</div>'+jobs.filter(j=>j.state==='done').map(task).join('')+'</section>'
+ app.innerHTML=title(labels.cards)+'<section class="panel"><h2>程式卡、資料卡與錯誤卡</h2><p>選擇任務查看關聯，或切換到語意卡核對用途、條件與異常情境。</p><div class="row">'+(snap?b('sample','混合範例','primary')+b('semantic','語意卡 · 六卡樣本'):link('/map-demo','互動流程圖範例 ↗','primary')+link('/sample','範例關聯 ↗')+link('/semantic','語意卡工作台 ↗'))+'</div>'+jobs.filter(j=>j.state==='done').map(task).join('')+'</section>'
  }
  if(k==='tools'){
  const tools=[['/map-demo','互動流程圖','從 E042 反查呼叫路徑，核對原始碼並匯出工作流程。'],['/gap.html','地端 LLM 補卡','設定模型、檢視遺漏片段，核對候選卡。'],['/library.html','Parser Pattern Library','審查共通規則，驗證套用前後差異。'],['/retrieval','工單找程式','以工單描述尋找程式卡、資料與狀態線索。'],['/advanced','進階建卡','設定元件規則，執行跨方法追蹤及變更影響分析。'],['/bench','工單案例庫','查看 HeidiSQL 六張歷史工單的測試結果。'],['/neural','離線檢索評估','檢視離線 CPU 模型的回歸報告。']];
@@ -133,7 +151,7 @@ async function refresh(){
 }
 async function action(id){
  if(id in labels)return show(id);
- if(['demo','git'].includes(id))return source(id);
+ if(['demo','mixed','git'].includes(id))return source(id);
  if(id==='close')return pop.close();
  if(id==='setup'){draft={...c,parsers:c.parsers.filter(k=>parsers[k])};return wizard(0)}
  if(id==='next'||id==='back')return next(id==='back');

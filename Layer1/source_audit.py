@@ -185,7 +185,11 @@ def audit(files,inv,ids,evidence,flags,enabled,parser_files):
 def from_git(stage,doc,original,parser_files):
     ids=doc['parsers']
     records={k:persisted(stage if k==ids[0] else stage/k) for k in ids}
-    return audit(original,inventory(stage.parent/'clone',doc['commit']),ids,records,doc['defines'],doc['preprocess'],parser_files)
+    from polyglot import language
+    inventory_rows=inventory(stage.parent/'clone',doc['commit'])
+    if doc.get('languages'):
+        inventory_rows=[r for r in inventory_rows if language(r[0]) is None or language(r[0]) in doc['languages']]
+    return audit(original,inventory_rows,ids,records,doc['defines'],doc['preprocess'],parser_files)
 
 def export(z,doc,safe):
     data=doc['coverage'];keys=doc['parsers']

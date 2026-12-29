@@ -76,12 +76,12 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     for x in sorted(facts['symbols'],key=lambda x:(x['kind']!='method',x['path'],x['start'])):
         if x['kind']=='event':continue
         pas=x['kind']=='method'
-        lang='Delphi' if pas else 'PL/SQL'
+        lang=x.get('language') or ('Delphi' if pas else 'PL/SQL')
         # Display only a one-line declaration. A complete signature resolver is out of scope.
         raw=snippet(x).splitlines()[0].strip()
         if not (raw.endswith(';') if pas else raw.upper().endswith((' IS',' AS'))):
             raw=None
-        if pas and cfg.get('parser') in ('ast','tree'):
+        if lang=='Delphi' and cfg.get('parser') in ('ast','tree'):
             import delphi
             # Include multiline declaration up to the first top-level semicolon.
             declaration=snippet(x)
@@ -153,7 +153,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         kind=x['kind']
         name=x['dst']
         if kind in ('CALLS','BINDS','DB_CALL'):
-            targets=by_name[name.casefold()]
+            targets=[cid for cid in by_name[name.casefold()] if key_by_id[cid][0]!='C#']
             if x.get('dest_path'):
                 targets=[v for obj,v in symbols[x['dest_path'],name.casefold()] if obj['start']==x['dest_start']]
             if len(targets)!=1 or x['resolution'] not in ('static','candidate'):
@@ -174,7 +174,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
             if key not in refs:
                 refs[key]=new('DATA',['REF',*key],name,ev)
                 db.execute('INSERT INTO data_card VALUES(?,?,?,?,?,?)',(refs[key],name,None,None,'UNRESOLVED',refscope))
-            lid=link(src,kind,refs[key],ev,name,'CANDIDATE' if rule else 'STATIC')
+            lid=link(src,kind,refs[key],ev,name,'CANDIDATE' if rule or x.get('resolution')=='candidate' else 'STATIC')
             if rule:
                 flowmap[x['flow_id']]['edge_ids'].append(lid)
                 db.execute('INSERT INTO flow_edge VALUES(?,?)',(x['flow_id'],lid))
@@ -191,6 +191,16 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         db.execute('INSERT INTO error_card VALUES(?,?,?,?,?,?)',
                    (target,'RAISE_APPLICATION_ERROR',int(x['code']),x['message'],x['condition'],error_sites[k]))
         link(src,'RAISES',target,ev)
+    for x in facts['throws']:
+        src=caller(x)
+        if not src:continue
+        ev=evidence(x)
+        message=snippet(x).strip()[:200] or 'throw'
+        error_sites[src]+=1
+        number=error_sites[src]
+        target=new('ERROR',['CS_THROW',key_by_id[src],number],message,ev)
+        db.execute('INSERT INTO error_card VALUES(?,?,?,?,?,?)',(target,'CSHARP_THROW',None,None,None,number))
+        link(src,'RAISES',target,ev)
     import delphi_routes
     delphi_routes.enrich(lines,symbols,db,evidence,new,link,gap)
     assert not list(db.execute('PRAGMA foreign_key_check'))
@@ -203,7 +213,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     for c in cards:
         c['logical_key']=json.loads(c['logical_key'])
         c['fields']={k:v for k,v in subtype[c['id']].items() if k!='id'}
-    result={'extension_hits':extension_hits,'impact_methods':sorted(i for i in covered_methods if i),'call_sites':sites,'flows':flows,'observations':observations,'pattern_candidates':patterns,'ui_label':rows('ui_label'),'sql_route':rows('sql_route'),'sql_calls':rows('sql_call'),'scope':rows('scope')[0],'cards':cards,**{t:rows(t) for t in ('binding','edge','gap','evidence')}}
+    result={'language_files':facts['language_files'],'extension_hits':extension_hits,'impact_methods':sorted(i for i in covered_methods if i),'call_sites':sites,'flows':flows,'observations':observations,'pattern_candidates':patterns,'ui_label':rows('ui_label'),'sql_route':rows('sql_route'),'sql_calls':rows('sql_call'),'scope':rows('scope')[0],'cards':cards,**{t:rows(t) for t in ('binding','edge','gap','evidence')}}
     try:
         card_contract.export(result,db,out)
         db.commit()

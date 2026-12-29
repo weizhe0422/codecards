@@ -10,6 +10,7 @@ from pathlib import Path
 import code_index as legacy
 import delphi
 import plsql
+import polyglot
 
 def serialize(item):
     return json.dumps(item, ensure_ascii=False, sort_keys=True, indent=2)
@@ -18,7 +19,8 @@ def save_new(path,data):
     with path.open('x',encoding='utf-8',newline='\n') as f:
         f.write(data+'\n')
 
-def sources(source, ref, encoding, allow_empty=False):
+def sources(source, ref, encoding, allow_empty=False, languages=None):
+    allowed=set.union(*(polyglot.LANG[k] for k in (languages or polyglot.LANG)))
     """Read only committed blobs when --ref supplied. Ignore symlinks."""
     source=source.resolve(strict=True)
     if not source.is_dir():
@@ -34,7 +36,7 @@ def sources(source, ref, encoding, allow_empty=False):
                 info,name=entry.split(b'\t',1)
                 mode,kind,oid=info.split()
                 path=name.decode('utf-8',errors='backslashreplace')
-                if kind==b'blob' and mode in (b'100644',b'100755') and Path(path).suffix.lower() in legacy.SUPPORTED:
+                if kind==b'blob' and mode in (b'100644',b'100755') and Path(path).suffix.lower() in allowed:
                     yield path,oid
         def blobs():
             # Stream only supported committed files, without checking out files or running filters.
@@ -63,7 +65,7 @@ def sources(source, ref, encoding, allow_empty=False):
                 dirs[:]=[d for d in sorted(dirs) if d not in ('.git','.svn') and not (Path(root)/d).is_symlink()]
                 for name in sorted(names):
                     f=Path(root)/name
-                    if f.suffix.lower() in legacy.SUPPORTED and not f.is_symlink() and f.is_file():
+                    if f.suffix.lower() in allowed and not f.is_symlink() and f.is_file():
                         yield f.relative_to(source).as_posix(),f.read_bytes()
     files={};manifest={};gaps=[]
     for path,raw in blobs():
@@ -92,7 +94,7 @@ def build(source,conf,out,ref=None):
     if not isinstance(terms,dict) or not all(isinstance(d,dict) and all(
             isinstance(k,str) and isinstance(v,str) and k and v for k,v in d.items()) for d in terms.values()):
         raise ValueError('請依程序名稱將 terms 設為兩層詞彙對照表。')
-    files,manifest,skips,sha=sources(Path(source),ref,conf.get('fallback_encoding','cp950'),conf.get('allow_empty',False))
+    files,manifest,skips,sha=sources(Path(source),ref,conf.get('fallback_encoding','cp950'),conf.get('allow_empty',False),conf.get('languages',['pas','sql']))
     scope={key:conf.get(key) or '未核對' for key in ('system','fab','environment','revision')}
     if any(not isinstance(x,str) for x in scope.values()):
         raise ValueError('scope 欄位應為字串')
@@ -141,6 +143,8 @@ def build(source,conf,out,ref=None):
             e['resolution']='static'
     data['external']=db.get('external',[])
     data['edges']=edges
+    polyglot.attach(data,files,conf)
+    data['language_files']=dict(__import__('collections').Counter(polyglot.language(p) for p in manifest))
     covered={r['path'] for r in symbols+data['gaps']}
     for path in files:
         if path not in covered:

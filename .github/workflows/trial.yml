@@ -1,0 +1,26 @@
+name: Test mixed-language code cards
+on:
+  push:
+    branches: [build/polyglot-4.2.0]
+    paths: ['.github/workflows/trial.yml','Layer1/polyglot.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  mixed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          name: compilers
+          github-token: ${{ github.token }}
+          run-id: 52441572432
+          path: vendor
+      - run: |
+          tar xzf vendor/compilers.tgz -C vendor
+          test "$(git rev-parse HEAD:tools/roslyn)" = "$(cat vendor/roslyn.sha)"
+          echo "CODECARDS_ROSLYN=$PWD/vendor/linux-x64/CodeCards.Roslyn" >> "$GITHUB_ENV"
+      - run: |
+          cd Layer1
+          python3 -EsB -m unittest -v test_polyglot test_layer1
