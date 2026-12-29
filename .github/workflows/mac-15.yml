@@ -1,4 +1,4 @@
-name: Validate 5.1.0 on macOS 15 with the original 5.0.0 installer
+name: Verify the exact release artifact on macOS latest independently of the Linux build queue
 on:
   push:
     branches: [build/check-upgrade-5.1.0]
@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 14
     steps:
       - uses: actions/download-artifact@v4
