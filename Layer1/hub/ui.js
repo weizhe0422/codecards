@@ -30,21 +30,25 @@ function login(){
 function reset(){snap=start=0;q=kind=uid=''}
 async function load(){
  clearTimeout(poll);let n=++last;
- const data=await api('state',{snap,q,uid,kind,start});
+ const data=await api('state',{snap,q,uid,kind,start,patterns:tab==='patterns',summaryOnly:['fleet','agents','systems','users'].includes(tab)});
  if(!data||n!==last)return;
  s=data;sid=s.sid;
- if(!s.systems.length)tab='systems';
+ if(!s.systems.length&&tab!=='fleet')tab='systems';
+ if(tab==='fleet'){
+  fleetPage=await api('fleet',filters);
+  if(n!==last)return
+ }
  $('who').innerHTML=badge(roles[s.role])+' '+esc(s.actor)+(admin()?'<a href="/">回 Studio</a>':b('logout','登出'));
  $('top').innerHTML='<div class="row ocean"><div><small>CODECARDS　/　TEAM</small><h1>團隊工作區</h1></div><div class="row">'+
  (sid?'<select id="system" aria-label="選擇系統">'+options(s.systems.map(x=>[x.id,x.name+' · '+x.site+' / '+x.branch]),sid)+'</select>':'')+
  (s.history.length?'<select id="version" aria-label="檢視版本">'+options(s.history.map((x,i)=>[i?x.id:0,(i?'#'+x.id:'最新')+' · '+x.rev.slice(0,8)+' · '+x.created.slice(5,16)]),snap)+'</select>':'')+
  (edit()&&live()?b('sync','重新索引','','primary'):'')+'</div></div>';
- const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',...(s.role!=='reader'&&sid?{guard:'安全與接手'}:{}),...(admin()?{users:'帳號權限'}:{})};
+ const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',fleet:'系統總覽',...(admin()&&sid?{agents:'Expert Agent'}:{}),...(s.role!=='reader'&&sid?{guard:'安全與接手'}:{}),...(admin()?{users:'帳號權限'}:{})};
  if(!(tab in tabs))tab='cards';
  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>b('tab',v,k,k===tab?'on':'')).join('');
  $('tabs').querySelector('.on').setAttribute('aria-current','page');
  $('view').innerHTML=(s.busy?'<p>正在建立索引，完成前保留上次結果。 '+b('refresh','更新狀態')+'</p>':'')+
- (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{cards,quality,docs,patterns,systems,users,guard}[tab]());
+ (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{cards,quality,docs,patterns,systems,users,guard,fleet,agents}[tab]());
  if(s.busy)poll=setTimeout(function tick(){if(document.querySelector('input:focus,textarea:focus,select:focus,dialog[open]')||Array.from(document.forms).some(f=>Array.from(f.elements).some(x=>x.value!==x.defaultValue&&['INPUT','TEXTAREA'].includes(x.tagName))))poll=setTimeout(tick,2500);else load().catch(e=>note(e.message))},2500)
 }
 const modeLabel=g=>({locked:'待驗證',ready:'唯讀問答已啟用',paused:'已暫停'})[g.status];
@@ -90,7 +94,7 @@ function decision(d){
  if($('dialog').open)$('body').innerHTML=html;else show(html)
 }
 let pendingCall=0;
-$('dialog').addEventListener('close',()=>{pendingCall++;consent=null});
+$('dialog').addEventListener('close',()=>{pendingCall++;consent=null;pendingCsv=null;$('body').replaceChildren()});
 async function guarded(action,params){
  const request=++pendingCall;
  $('body').innerHTML='<h2>等待模型回覆…</h2><p>可以暫停本系統的團隊問答並丟棄尚未顯示的回覆。</p>'+b('pause','暫停問答','','stop');
@@ -104,7 +108,7 @@ async function guarded(action,params){
 }
 
 function cards(){
- let html=card('從工單追查程式',(s.role!=='reader'?guardBar():'')+form('search',input('q','輸入錯誤碼、方法、資料表或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
+ let html=card('從工單追查程式',(s.role!=='reader'?guardBar():'')+form('search',input('q','輸入錯誤碼、方法、資料表或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯'],['fail','人工判錯'],['pass','人工通過'],['open','尚未審核']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
  row('<span class="grow">'+(uid?'關聯卡片 '+b('back','返回清單'):q?'相關結果 · 最多 20 筆':'共 '+s.total+' 張')+'　<small>'+esc(s.rev.slice(0,12))+'</small></span>'+(review()&&q?b('manual','交給人工'):'')+(admin()&&q&&latest()&&!uid&&!kind?'<input id="ticket" aria-label="工單編號" placeholder="INC-123（選填）" maxlength="60">'+b('preview','預覽地端 LLM 提問'):'')+(s.cases?b('evaluate','測試 Top 5 · '+s.cases):''))+
  s.docs.filter(d=>!d.uid).map(link).join('　'));
  if(!s.total)return html+card('找不到符合條件的卡片','請換個關鍵字，或到建卡品質查看未涵蓋的候選行。');
@@ -113,7 +117,8 @@ function cards(){
  html+='<article class="evidence" data-kind="'+esc(c.kind)+'">'+row(badge(c.kind,c.kind)+'<strong class="grow">'+esc(c.name)+'</strong>'+(c.status?badge((c.status==='pass'?'正確':'有誤')+' · '+c.by,c.status):'')+
  (review()?b('pass','正確',id)+b('fail','有誤',id):''))+
  row('<small class="grow">'+esc(c.file)+' · L'+c.line+'–'+c.end+'　<code>'+esc(id)+'</code></small>'+b('copy','複製片段',id)).replace('class="row"','class="row location"')+
- pre(c.text)+
+ (c.why?'<p class="match">'+esc(c.why.join('　·　'))+'</p>':'')+pre(c.text)+
+ row(b('trace','資料流與影響',id,'primary')+b('feedback','審核履歷',id))+
  row(c.links.slice(0,40).map(l=>b('open',l.rel+' '+l.name,l.id)).join('')+(c.links.length>40?'另有 '+(c.links.length-40)+' 條關聯':'')+s.docs.filter(d=>d.uid===id).map(link).join('')+(edit()&&latest()?b('map','＋ 對應文件',id):'')+(review()&&q?b('case','設為此工單正解',id):''))+'</article>'
  }
  return html+row((start?b('prev','上一頁'):'')+(start+25<s.total?b('next','下一頁'):''))
@@ -122,7 +127,7 @@ function quality(){
  const ratio=([a,n])=>n?Math.round(a/n*100)+'%':'—', pass=s.review.pass||0, reviewed=pass+(s.review.fail||0);
  return '<div class="stats">'+Object.entries(s.coverage).map(([k,v])=>card(({CODE:'方法',DATA:'SQL',ERROR:'錯誤',LINK:'有關聯卡片'})[k],'<strong>'+ratio(v)+'</strong><progress max="'+(v[1]||1)+'" value="'+v[0]+'"></progress>'+v.join(' / '))).join('')+card('人工判正確','<strong>'+ratio([pass,reviewed])+'</strong>'+pass+' / '+reviewed+' 已審')+'</div>'+
  '<p>前三項以解析結果與候選行規則合併計算，不代表全部程式行或語意正確率。'+s.files+' 個檔案，重用 '+s.reused+' 個，'+s.edges+' 條關聯。'+b('orphans','查看無關聯卡片')+'</p>'+
- card('解析器比較',table(['解析器','符號數','累計 ms','診斷數'],Object.entries(s.parsers).map(([k,v])=>[esc(k),...(v||['未就緒','—','—'])]))+'<small>跨檔加總，含快取初次解析所需時間。SQL 文字規則另計。</small>')+
+ auditPanel()+card('解析器比較',table(['解析器','符號數','累計 ms','診斷數'],Object.entries(s.parsers).map(([k,v])=>[esc(k),...(v||['未就緒','—','—'])]))+'<small>跨檔加總，含快取初次解析所需時間。SQL 文字規則另計。</small>')+
  card('版本趨勢',table(['版本','卡片','異動','缺口','方法','SQL','錯誤','規則數'],s.history.map(x=>[b('snap','#'+x.id+' · '+x.rev.slice(0,8),x.id),x.cards,x.changes,x.gaps,...['CODE','DATA','ERROR'].map(k=>ratio(x.coverage[k])),Object.keys(x.rules).length])))+
  card('未涵蓋與診斷 · '+s.gaps+'（前 250 筆）',table(['位置','原因','片段'],s.missing.map(x=>[esc(x.file)+':'+x.line,esc(x.reason),esc(x.text)])))+
  card('與上次索引比較 · '+s.changes+'（前 250 筆）',table(['變更','卡片','位置'],s.delta.map(x=>[x.op,x.op==='-'?esc(x.name):b('open',x.name,x.id),esc(x.file)+':'+x.line])))
@@ -142,7 +147,7 @@ function patterns(){
 function systems(){
  return (admin()?card('登錄系統',form('register',input('name','系統名稱')+input('site','站點或環境')+input('repo','Git HTTPS、SSH 或絕對路徑')+input('branch','Branch','required value="main"')+button('加入並索引'))+'<small>只讀取指定分支。每次在暫存目錄淺層複製，結束後清除。請勿在網址中加入密碼。</small>'):'')+
  (admin()&&s.jobs.length?card('匯入既有 Studio 分析','<p>選擇已完成的工作，複製主解析器的卡片與關聯。所有團隊帳號均可讀取。匯入的是固定快照，不重新同步或套用規則。</p>'+form('import','<select aria-label="分析工作" name="job">'+options(s.jobs.map(j=>[j.id,j.name+' · '+j.branch+' · '+j.rev.slice(0,10)+' · '+j.id]),'')+'</select>'+button('匯入團隊'))):'')+
- card('系統清單　'+(admin()&&sid?b('batch','全部排程'):'') ,table(['編號','系統','站點','分支'],s.systems.map(x=>[x.id,b('select',x.name,x.id),esc(x.site),esc(x.branch)])))+
+ card('系統清單 · '+s.systems.length+'　'+(admin()&&sid?b('batch','全部排程'):'') ,row(b('tab','系統總覽與批次登錄','fleet'))+table(['編號','系統','站點','分支'],s.systems.slice(0,25).map(x=>[x.id,b('select',x.name,x.id),esc(x.site),esc(x.branch)])))+
  (admin()&&live()?card('GitLab Push Hook',row('<code>'+esc(location.origin)+'/api/gitlab/'+sid+'</code>'+b('hook','產生或輪替金鑰')+b('unhook','停用'))+'<small>僅限本機。遠端 GitLab 需另設受控轉送，僅允許這個路徑。</small>'):'')+
  card('近期工作　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],s.queue.map(x=>[x.id,x.sid,esc(x.created.slice(0,19)),({done:'完成',failed:'失敗',queued:'等候',running:'執行中'})[x.status],esc(x.detail)])))
 }
@@ -172,7 +177,25 @@ async function click(a,k){
  case 'back':uid='';break;
  case 'fill':$('ruleName').value=k;$('ruleName').focus();return;
  case 'map':show('<h2>新增卡片對應</h2>'+mapForm(k));return;
- case 'pass':case 'fail':await api('review',{uid:k,fp:s.cards.find(c=>c.id===k).fp,status:a});break;
+ case 'pass':case 'fail':case 'feedback':return showFeedback(k,a);
+ case 'trace':return displayTrace(k);
+ case 'reviewList':reset();kind=k;tab='cards';break;
+ case 'agent_revoke':if(!confirm('撤銷此金鑰？現有客戶端將無法繼續讀取。'))return;await api(a,{id:k});break;
+ case 'fleetPage':filters.offset=+k;break;
+ case 'resetFleet':filters={filter:'',site:'',status:'',offset:0};break;
+ case 'choose':{
+  const boxes=[...document.querySelectorAll('input.check')];
+  const value=boxes.some(el=>!el.checked);
+  boxes.forEach(el=>el.checked=value);return}
+ case 'schedule':{
+  const ids=[...document.querySelectorAll('input.check:checked')].map(x=>+x.value);
+  if(!ids.length)return note('請先勾選系統');
+  if(!confirm('將選取的 '+ids.length+' 個系統加入索引佇列？'))return;
+  const r=await api(a,{ids});note('已排程 '+r.queued+'，略過 '+r.skipped);break}
+ case 'bulk_register':{
+  if(!pendingCsv)return;
+  const r=await api(a,pendingCsv);pendingCsv=null;$('dialog').close();
+  note('新增 '+r.added+' 個系統，略過 '+r.skipped+' 列');filters.offset=0;break}
  case 'case':if(!confirm('將這張卡設為此查詢的唯一正解？'))return;await api('case',{q,uid:k});break;
  case 'hook':case 'unhook':case 'revoke':case 'disable':case 'unlink':case 'batch':{
    if(!confirm('確認執行「'+({hook:'產生或輪替金鑰',unhook:'停用 Webhook',revoke:'撤銷帳號',disable:'停用規則並重建',unlink:'解除對應',batch:'全部排程'})[a]+'」？'))return;
@@ -217,7 +240,20 @@ document.addEventListener('submit',async e=>{
  const d=Object.fromEntries(new FormData(f));const btn=f.querySelector('button');btn.disabled=true;
  try{
    if(a==='search'){q=d.q.trim();kind=d.kind;uid='';start=0}
+   else if(a==='filter'){filters={...d,offset:0}}
+   else if(a==='trace'){await displayTrace(d.uid,d.mode,+d.depth);return}
+   else if(a==='bulk_preview'){
+    const r=await api(a,d);
+    pendingCsv={csv:d.csv,digest:r.digest};
+    show('<h2>確認批次登錄</h2><p>共 '+r.total+' 列，將登錄並排程 '+r.added+' 個系統，略過 '+r.skipped+' 列。所有團隊帳號均可讀取建卡結果。</p>'+
+     '<small>前八筆新增項目</small>'+table(['系統','站點','分支'],r.sample.map(i=>[esc(i.name),esc(i.site),esc(i.branch)]))+
+     (r.added?b('bulk_register','確認登錄並排程','','primary'):''));return}
    else{
+    if(a==='agent_create'){
+     d.snippets=d.snippets==='on';
+     if(d.snippets&&!confirm('允許讀取已通過審核的程式片段？請先確認服務位於受信任的地端環境。'))return
+    }
+    if(a==='review')d.snap=+d.snap;
     if(a==='import'&&!confirm('此工作包含程式片段，確認要開放給全部團隊帳號？'))return;
     if(a==='rule'&&!confirm('確認套用此規則並重新索引全部系統？'))return;
     if(a==='handoff')Object.assign(d,{q,uid,snap:s.snap});
@@ -226,6 +262,7 @@ document.addEventListener('submit',async e=>{
     if(a==='register'||a==='import'){sid=r.sid;reset();if(a==='import')tab='cards'}
     if(a==='login'){tab='cards';reset()}
     if(a==='docs'){$('dialog').close();note('已儲存 '+r.count+' 筆對應')}
+    if(a==='review'){$('dialog').close();note('已儲存審核紀錄')}
     if(r.secret)secret(r)
    }
    await load()

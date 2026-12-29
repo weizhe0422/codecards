@@ -1,0 +1,31 @@
+name: CodeCards 5 integration tests
+on:
+  push:
+    branches: [build/quality-5.0.0]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: compilers
+          github-token: ${{ github.token }}
+          run-id: 52441572432
+          path: vendor
+      - run: |
+          tar xzf vendor/compilers.tgz -C vendor
+          test "$(git rev-parse HEAD:tools/roslyn)" = "$(cat vendor/roslyn.sha)"
+          export CODECARDS_ROSLYN="$PWD/vendor/linux-x64/CodeCards.Roslyn"
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          cd Layer1
+          python3 -EsB -m unittest -v test_studio5 test_team test_polyglot
+          PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_insights_browser.py
+          PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_studio_browser.py

@@ -19,6 +19,8 @@ def parse(path, src, rules, scratch):
     ext = Path(path).suffix.lower()
     lines = src.splitlines()
     methods, cards, gaps, metrics, events = [], [], [], {}, []
+    database = None
+    effects = defaultdict(list)
     def gap(n, reason):
         gaps.append(dict(file=path,line=n,reason=reason,text=lines[n-1][:200] if 0<n<=len(lines) else ''))
     if ext in PAS:
@@ -51,11 +53,19 @@ def parse(path, src, rules, scratch):
             metrics['Roslyn'] = None
             gap(0,'Roslyn 不可用，僅擷取文字線索')
     else:
-        for n,line in enumerate(lines,1):
-            match = DEFS.match(line)
-            if match:
-                if methods:methods[-1]['end']=n-1
-                methods.append(dict(name=match[1],start=n,end=len(lines)))
+        database = plsql.extract({path:src})
+        methods = [dict(name=m['name'],start=m['start'],end=m['end'],calls=[]) for m in database['symbols']]
+        if not methods:
+            for n,line in enumerate(lines,1):
+                match = DEFS.match(line)
+                if match:
+                    if methods:methods[-1]['end']=n-1
+                    methods.append(dict(name=match[1],start=n,end=len(lines)))
+        for e in database['gaps']:
+            if not e['reason'].startswith('找不到唯一的呼叫目標'):gap(e['start'],e['reason'])
+        for e in database['edges']:
+            if e['kind']!='CALLS':
+                effects[e['start']].append((e['kind'],e['dst']))
     counts = Counter()
     def add(kind,name,n,end=None,owner='',calls=None,note=''):
         base = [path,kind,name.casefold(),owner]
@@ -77,11 +87,18 @@ def parse(path, src, rules, scratch):
         candidates.add(('CODE',a))
     # Keep database calls separate from ordinary same-language name matching.
     dbrefs=[]
+    for e in (database or {}).get('edges',[])+(database or {}).get('external',[]):
+        if e['kind']=='CALLS':
+            for m in methods:
+                if m['name']==e['src'] and m['start']<=e['start']<=m['end']:
+                    dbrefs.append((m['id'],e['dst']))
     if ext=='.cs':
         for m in methods:
             for site in m.get('sites',[]):
                 for kind,target in polyglot.database(site,{'db.call','db.execproc'}):
                     if kind=='DB_CALL':dbrefs.append((m['id'],target))
+                    elif kind=='gap':gap(site['start'],target)
+                    else:effects[site['start']].append((kind,target))
     if ext=='.pas':
         for call in delphi.extract({path:src},['Db.Call','Db.ExecProc'])['edges']:
             if call['kind']=='DB_CALL':
@@ -89,7 +106,7 @@ def parse(path, src, rules, scratch):
                 if len(owners)==1:dbrefs.append((owners[0]['id'],call['dst']))
     dbdefs=defaultdict(list)
     if ext in SQL:
-        for obj in plsql.extract({path:src})['symbols']:
+        for obj in database['symbols']:
             dbdefs[obj['start']].append(obj['name'].casefold())
     byid={c['id']:c for c in cards}
     for owner,target in dbrefs:byid[owner].setdefault('db_calls',[]).append(target.casefold())
@@ -109,10 +126,20 @@ def parse(path, src, rules, scratch):
             if owner:covered.add(('CODE',n))
         sql = re.sub(r"""['"]\s*(?:\+|\|\|)\s*['"]""",'',line)
         if CANDIDATE.search(line):candidates.add(('DATA',n))
-        for match in TABLE.finditer(sql):
-            obj=match[2].replace('"','')
-            if obj.lower() in ('set','where','of','select','dual','only'):continue
-            add('DATA',obj,n,owner=owner,note=match[1].upper())
+        accesses=list(effects[n])
+        # Fallback only for text outside a parsed routine or SQL embedded in a client.
+        if not accesses and not (database and database['symbols']):
+            for match in TABLE.finditer(sql):
+                obj=match[2].replace('"','')
+                if obj.lower() in ('set','where','of','select','dual','only'):continue
+                verb=match[1].upper().split()[0]
+                op={'FROM':'READS','JOIN':'READS','INSERT':'INSERTS','UPDATE':'UPDATES',
+                    'DELETE':'DELETES','MERGE':'MERGES'}.get(verb)
+                if op:accesses.append((op+' · CANDIDATE',obj))
+        for op,obj in accesses:
+            add('DATA',obj,n,owner=owner,note=op)
+            cards[-1]['effect']=op
+            candidates.add(('DATA',n))
             covered.add(('DATA',n))
         error=ERROR.search(line)
         if error:
@@ -135,7 +162,7 @@ def parse(path, src, rules, scratch):
     return dict(cards=cards,gaps=gaps,metrics=metrics,suggestions=dict(suggestions),
         coverage={k:[sum(t==k for t,n in candidates&covered),sum(t==k for t,n in candidates)] for k in ('CODE','DATA','ERROR')})
 
-def link(cards):
+def link(cards,missing=None):
     lookup=defaultdict(list)
     db=defaultdict(list)
     for c in cards:
@@ -144,12 +171,21 @@ def link(cards):
             lookup[polyglot.language(c['file']),c['name'].split('.')[-1].casefold()].append(c)
     edges=set()
     for c in cards:
-        if c['owner']:edges.add((c['owner'],c['kind'],c['id']))
+        if c['owner']:
+            kind=c.get('effect') or ('RAISES · CANDIDATE' if c['kind']=='ERROR' else c['kind'])
+            edges.add((c['owner'],kind,c['id']))
         for name in c.get('db_calls',[]):
-            targets=db[name]
+            targets=list(db.get(name,()))
+            if c.get('db_names') and '.' not in name:
+                prefix=c['db_names'][0].rpartition('.')[0]
+                if prefix:targets+=db.get(prefix+'.'+name,[])
+            if len(targets)!=1 and missing is not None:
+                missing.append(dict(file=c['file'],line=c['line'],text=name,reason='程序目標不唯一或不存在'))
             if len(targets)==1:edges.add((c['id'],'DB_CALL · CANDIDATE',targets[0]['id']))
         for name in c['calls']:
             matches=lookup.get((polyglot.language(c['file']),name.split('.')[-1].casefold()),[])
+            if '.' in name and not name.casefold().startswith(('self.','this.')):
+                matches=[m for m in matches if m['name'].casefold()==name.casefold()]
             if len(matches)==1 and matches[0]['id']!=c['id']:
                 edges.add((c['id'],'CALL',matches[0]['id']))
     return sorted(edges)
@@ -169,7 +205,7 @@ def scan(system,rules,cache):
             mode,typ,oid,length=meta.split()
             if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs'}:continue
             if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['4.2.0',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            key=digest(['5.0.0',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
             if key in cache:
                 parsed=cache[key]
                 reused+=1
