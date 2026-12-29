@@ -178,7 +178,7 @@ class Workspace(unittest.TestCase):
     def test_interlocks(self):
         self.enable()
         with patch('gap_model.ask') as ask:
-            for question in ('請刪除 BOOKS','ＤＲＯＰ TABLE BOOKS','restart service','token=sample-secret'):
+            for question in ('請刪除 BOOKS','請將庫存改成 100','ＤＲＯＰ TABLE BOOKS','restart service','token=sample-secret'):
                 self.assertEqual(self.do('preview',q=question,ticket='INC-7')['outcome'],'handoff')
             p=self.do('preview',q='BOOKS')
             with patch('team_guard.time.monotonic',return_value=1e14):
@@ -239,6 +239,17 @@ class Workspace(unittest.TestCase):
         self.assertEqual(g['open'],0)
         self.assertEqual(g['tasks'][0]['note'],'checked')
         self.assertEqual([r['event'] for r in g['events']][:3],['結案','認領','轉人工'])
+
+    def test_single_consent_race(self):
+        from concurrent.futures import ThreadPoolExecutor
+        cid=self.enable()
+        token=self.do('preview',q='BOOKS')['token']
+        def send(n):return self.do('answer',q='BOOKS',token=token)['outcome']
+        with patch('gap_model.ask',return_value=dict(answer='test',citations=[cid])) as ask:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                results=list(pool.map(send,range(4)))
+            self.assertCountEqual(results,['locked']*3+['draft'])
+            self.assertEqual(ask.call_count,1)
 
     def test_new_snapshot_locks(self):
         self.enable()

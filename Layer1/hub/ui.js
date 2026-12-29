@@ -199,7 +199,7 @@ async function click(a,k){
  case 'manual':
    show('<h2>交給人工</h2><p>交接摘要與卡片位置會留在本機，供審核者、編輯者及管理員查看。勿貼上敏感資料。</p>'+form('handoff',input('summary','工單編號或交接摘要','required maxlength="200"')+button('建立接手單')));return;
  case 'preview':{
-   const d=await api('preview',{q,ticket:$('ticket')?.value.trim()||''});
+   const d=await api('preview',{q,snap:s.snap,ticket:$('ticket')?.value.trim()||''});
    if(d.outcome!=='preview'){decision(d);await load();return}
    consent={token:d.token,q};
    show('<h2>確認送出以下證據</h2><p>'+esc(d.model)+' · '+esc(d.url)+'</p><p>限本次使用，五分鐘內有效。請先檢查是否含有機敏資訊。</p>'+pre(JSON.stringify(d.data,null,2))+row(b('answer','同意送到此模型','','primary')+b('manual','改由人工處理')));return}

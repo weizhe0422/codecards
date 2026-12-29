@@ -21,8 +21,8 @@ FIXTURE=dict(question='範例中的重試次數是多少？answer 只填一個�
              evidence=[dict(id='T1',file='demo.pas',line=1,name='RetryCount',text='RetryCount := 7;')],links=[])
 # Triage hints only. No tool invocation, SQL execution, or automatic writes from a reply.
 RISK=re.compile(
-    r'刪除|删除|清空|停機|停机|重啟|重启|重開|重开|部署|上線|上线|回[滾滚]|還原|恢复|停用|略過驗證|繞過|绕过|強制|强制|授權|授权|改寫|改写|'
-    r'(?:修改|變更|更新|更改|執行|执行|調整|调整|寫入|写入).{0,14}(?:資料|数据|參數|参数|生產|生产|設定|配置|權限|权限|sql|程式|代碼|代码|table|prod|指令|命令)|'
+    r'刪除|删除|清空|停機|停机|重啟|重启|重開|重开|部署|上線|上线|回[滾滚]|還原|恢复|停用|略過驗證|繞過|绕过|強制|强制|授權|授权|改寫|改写|改成|改為|改为|下指令|清除資料|重設|重置|'
+    r'(?:修改|變更|更新|更改|執行|执行|調整|调整|寫入|写入).{0,14}(?:庫存|库存|資料|数据|參數|参数|生產|生产|設定|配置|權限|权限|sql|程式|代碼|代码|table|prod|指令|命令)|'
     r'\b(?:sudo|drop|truncate|delete|grant|revoke|insert\s+into|update\s+\S+\s+set|alter|shutdown|deploy|restart|reboot|rollback|disable|bypass|systemctl|kubectl|powershell|rm\s+-|execute|exec)\b|'
     r'\x60{3}|<script|(?:https?|file)://',re.I)
 SECRET=re.compile(r'-----BEGIN [^\n]*PRIVATE KEY|\bbearer\s+\S+|(?:api[_-]?key|token|password|passwd|密碼|密码)\s*[:=]\s*\S+',re.I)
@@ -164,6 +164,8 @@ class Guard:
                     return dict(outcome='locked',reason=reason)
                 data,links=FIXTURE,[]
             else:
+                if action=='preview' and o.get('snap',c['snap'])!=c['snap']:
+                    return dict(outcome='locked',reason='最新快照有變，請重新查詢。')
                 q=jobs.field(o,'q',500)
                 check(q,'請先輸入工單')
                 links,data,reason=self.packet(db,c,q)

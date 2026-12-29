@@ -90,7 +90,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.locator('#dialog form[method=dialog] button').click()
         page.fill('input[name=q]','請重啟服務')
         page.locator('input[name=q]').press('Enter')
-        page.wait_for_function("document.querySelector('input[name=q]').defaultValue==='請重啟服務'")
+        page.locator('input[name=q][value="請重啟服務"]').wait_for()
         page.fill('#ticket','INC-42')
         act('preview')
         act('queue')
