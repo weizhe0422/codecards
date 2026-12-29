@@ -1,0 +1,35 @@
+name: Validate corrected Roslyn layout with the previous Mac payload
+on:
+  push:
+    branches: [build/installer-check-5]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52442315417
+          name: release-4.2.0
+      - run: |
+          set -euo pipefail
+          grep Mac.zip SHA256SUMS.txt | shasum -a 256 -c -
+          unzip -q CodeCards-4.2.0-Mac.zip -d testzip
+          cp tools/installer.py testzip/__main__.py
+          if ! command -v fpc; then HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc; fi
+          export HOME="$RUNNER_TEMP/Test Home"
+          mkdir -p "$HOME"
+          python3 -I testzip --no-setup --require-all
+          "$HOME/.local/bin/codecards" setup --defaults
+          "$HOME/.local/bin/codecards" doctor
+          cd "$HOME"/.local/share/codecards/releases/4.2.0-*
+          test -x .runtime/roslyn/CodeCards.Roslyn
+          python3 -EsB -m unittest -v test_polyglot

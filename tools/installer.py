@@ -269,7 +269,7 @@ def install():
                 rel=PurePosixPath('.runtime/roslyn',*rel.parts[2:])
             data=read('Layer1/'+name)
             require(hashlib.sha256(data).hexdigest()==sha,'檔案核對失敗 '+name)
-            p=stage/name
+            p=stage/rel
             p.parent.mkdir(parents=True,exist_ok=True)
             p.write_bytes(data)
             p.chmod(0o700 if rel.name=='CodeCards.Roslyn' or name in ('native/astcli','native/tscli','Start-Ubuntu.sh','Start.command') else 0o600)
