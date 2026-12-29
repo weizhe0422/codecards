@@ -46,7 +46,7 @@ def translate(source):
             for key in ('cards', 'semantic', 'parser'):
                 snap[key] = translate(snap[key])
             snap['workspace']['config']['name'] = 'Demo workspace'
-            snap['job']['system'] = 'Library reservations'
+            snap['job']['system'] = 'Library reservations · C# + Delphi + PL/SQL'
             raw = json.dumps(snap, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
             parts[i] = tag + '>' + raw + '</script>'
     return ''.join(parts)
@@ -149,7 +149,7 @@ def generate(check=False):
             en = en.replace('https://github.com/weizhe0422/codecards/blob/main/GUIDE.md','guide.html')
         if name == 'index':
             en = re.sub(r'optics\.js\?v=[a-f0-9]+','optics.js?v='+hashlib.sha256(optics.encode()).hexdigest()[:10],en)
-        en = re.sub(r'((?:href|src)=")(mark\.svg|coast\.css|install\.sh|document-links\.csv|codecards-demo\.zip|SHA256SUMS\.txt)(?=["?])',r'\1../\2',en)
+        en = re.sub(r'((?:href|src)=")(mark\.svg|coast\.css|install\.sh|document-links\.csv|systems\.csv|codecards-demo\.zip|SHA256SUMS\.txt)(?=["?])',r'\1../\2',en)
         write(path, decorate(zh, name, False))
         write(DOCS/'en'/path.name, decorate(en, name, True))
 

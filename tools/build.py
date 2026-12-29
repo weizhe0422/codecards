@@ -41,15 +41,26 @@ for osname in ('Mac','Ubuntu'):
                     if sha(data)!=expected.get(name) or name in files:raise ValueError(name)
                     files[name]=data
         if any(k not in files or sha(files[k])!=v for k,v in expected.items()):raise ValueError('models')
-    out=dist/('CodeCards-4.1.0-'+osname+'.zip')
+    out=dist/('CodeCards-5.0.0-'+osname+'.zip')
     hashes={}
     with zipfile.ZipFile(out,'w') as z:
         if not mac:
             runtime=Path('vendor/runtime.tar.gz').read_bytes()
             add(z,'runtime.tar.gz',runtime)
-            add(z,'install.sh',bootstrap.script('4.1.0',runtime).encode())
+            add(z,'install.sh',bootstrap.script('5.0.0',runtime).encode())
         add(z,'__main__.py',Path('tools/installer.py').read_bytes())
-        for name in ['README.md','THIRD_PARTY.md','GUIDE.md','RELEASE.md']:add(z,name,Path(name).read_bytes())
+        for name in ['README.md','THIRD_PARTY.md','GUIDE.md','GUIDE.en.md','RELEASE.md']:add(z,name,Path(name).read_bytes())
+        if mac:
+            for rid in ('osx-arm64','osx-x64'):
+                base=Path('vendor')/rid
+                for needed in ('CodeCards.Roslyn','libcoreclr.dylib','Microsoft.CodeAnalysis.CSharp.dll','LICENSE.txt','ThirdPartyNotices.txt'):
+                    if not (base/needed).is_file():raise ValueError(rid+' missing '+needed)
+                for path in sorted(base.rglob('*')):
+                    if not path.is_file():continue
+                    name='.bundled/'+rid+'/'+path.relative_to(base).as_posix()
+                    data=path.read_bytes()
+                    hashes[name]=sha(data)
+                    add(z,'Layer1/'+name,data)
         for name,data in sorted(files.items()):
             if mac and name in ('native/astcli','native/tscli','native/tscli.exe','native/astcli.exe'):continue
             hashes[name]=sha(data)
@@ -57,7 +68,7 @@ for osname in ('Mac','Ubuntu'):
         add(z,'manifest.json',json.dumps(dict(os=osname,files=hashes),sort_keys=True).encode())
     digest=sha(out.read_bytes())
     if not mac:
-        tokens['@BOOT@']=bootstrap.for_zip(out,'4.1.0',digest).rstrip()
+        tokens['@BOOT@']=bootstrap.for_zip(out,'5.0.0',digest).rstrip()
     tokens['@'+osname+'SHA@']=digest
     tokens['@'+osname+'SIZE@']='%.1f MiB'%(out.stat().st_size/1048576)
     checks+=digest+'  '+out.name+'\n'

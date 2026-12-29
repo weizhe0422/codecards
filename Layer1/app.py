@@ -1,6 +1,6 @@
 """Local-only UI for the Layer 1 scanner. Run python app.py."""
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
-import argparse,studio_config,team
+import argparse,studio_config,team,expert
 from http.cookies import SimpleCookie
 import card_contract
 import ai_review, gap_review, pp_library, pilot
@@ -53,8 +53,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(data,('text/css' if css else 'text/javascript')+'; charset=utf-8')
     def do_GET(self):
         if not self.allowed():return self.send({},status=403)
-        if self.path in ('/hub','/hub/ui.js','/hub/ui.css'):
-            name,kind={'/hub':('index.html','text/html'),'/hub/ui.js':('ui.js','text/javascript'),'/hub/ui.css':('ui.css','text/css')}[self.path]
+        if self.path in ('/hub','/hub/insights.js','/hub/ui.js','/hub/ui.css'):
+            name,kind={'/hub/insights.js':('insights.js','text/javascript'),'/hub':('index.html','text/html'),'/hub/ui.js':('ui.js','text/javascript'),'/hub/ui.css':('ui.css','text/css')}[self.path]
             return self.send((HOME/'hub'/name).read_bytes().replace(b'@HUB@',self.server.hub.csrf.encode()),kind+'; charset=utf-8')
         if self.path in ('/favicon.ico','/mark.svg'):
             return self.send((HOME/'mark.svg').read_bytes(),'image/svg+xml')
@@ -66,7 +66,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/studio.js':return self.send((HOME/'studio.js').read_bytes(),'text/javascript; charset=utf-8')
         if self.path=='/api/workspace':
             root=self.server.manager.root.parent
-            return self.send(dict(config=studio_config.read(root),ready=(root/'workspace.json').exists(),
+            import polyglot
+            if not hasattr(self.server,'roslyn_ready'):self.server.roslyn_ready=polyglot.ready()
+            return self.send(dict(roslyn=self.server.roslyn_ready,config=studio_config.read(root),ready=(root/'workspace.json').exists(),
                 port=self.server.server_port,private=bool(self.server.login),model=self.server.gaps.settings()['config']['model']))
         if self.path=='/semantic':
             return self.send((HOME/'semantic.html').read_text(encoding='utf8').replace('@TOKEN@',self.server.token).replace('@EXAMPLE@','null').encode(),'text/html; charset=utf-8')
@@ -198,6 +200,7 @@ class Handler(BaseHTTPRequestHandler):
             except (InputError,OSError,zipfile.BadZipFile,KeyError):pass
         self.send({'error':'找不到結果檔。'},status=404)
     def do_POST(self):
+        if self.path==expert.ROUTE:return expert.post(self)
         if self.path=="/api/hub" or self.path.startswith("/api/gitlab/"):return team.post(self)
         if self.path=='/api/login' and self.allowed() and self.server.login and self.headers.get_content_type()=='application/json':
             try:

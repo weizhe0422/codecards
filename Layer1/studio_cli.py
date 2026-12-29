@@ -12,7 +12,7 @@ def ink(t,color='0;166;149'):
 
 def title(n=0):
     if rich():print('\033[2J\033[H',end='')
-    print('\n  '+ink('  ╭────╮')+'    CodeCards  /  STUDIO 4.1.0\n  '+ink('  ╰─</>╯','82;203;182')+'     程式碼卡片工作台\n')
+    print('\n  '+ink('  ╭────╮')+'    CodeCards  /  STUDIO 5.0.0\n  '+ink('  ╰─</>╯','82;203;182')+'     程式碼卡片工作台\n')
     if n:print('   '.join(ink('▸ '+s) if i==n else ('✓ ' if i<n else '  ')+s for i,s in enumerate(['01 工作區','02 解析器','03 服務','04 確認'],1))+'\n')
 
 def ask(label,value):
@@ -130,16 +130,19 @@ def serve(root,port=None,no_browser=False):
 def main():
     os.umask(0o077)
     cli=argparse.ArgumentParser(prog='codecards')
-    cli.add_argument('--version',action='version',version='CodeCards Studio 4.1.0')
+    cli.add_argument('--version',action='version',version='CodeCards Studio 5.0.0')
     cmds=cli.add_subparsers(dest='command')
     cmds.add_parser('setup').add_argument('--defaults',action='store_true')
     run=cmds.add_parser('start',aliases=['serve'])
     run.add_argument('--port',type=int)
     run.add_argument('--no-browser',action='store_true')
-    for keyname in ['console','status','token','doctor']:cmds.add_parser(keyname)
+    for keyname in ['console','status','token','doctor','mcp']:cmds.add_parser(keyname)
     a=cli.parse_args()
     root=cfg.home()
     cmd=a.command
+    if cmd=='mcp':
+        import expert_mcp
+        return expert_mcp.serve()
     if cmd in ('console',None):
         cmd=choose(0,'工作區  '+str(root),dict(start='啟動 Studio',setup='工作區設定',status='查看狀態',doctor='環境檢查',exit='離開'),['start'])
     if cmd=='setup':setup(root,getattr(a,'defaults',False))

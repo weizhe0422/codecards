@@ -1,11 +1,11 @@
-"""Studio 4.0 workspace service. Loopback only, single writer queue."""
+"""Studio workspace service. Loopback only, single writer queue."""
 import csv, zlib, zipfile, card_contract, retrieve, io, json, re, secrets, sqlite3, threading, time
 from pathlib import Path
 from collections import Counter, defaultdict
 from contextlib import contextmanager
 from urllib.parse import urlsplit
 from http.cookies import SimpleCookie
-import team_guard
+import team_guard, evidence_rank, lineage, portfolio, expert
 import gap_model, jobs, hub_index as ix
 
 SCHEMA = """
@@ -34,16 +34,21 @@ def tokens(s):
     text=re.sub(r'([a-z])([A-Z])',r'\1 \2',s).lower()
     return set(re.findall(r'(?=([\u3400-\u9fff]{2}))',text)) | set(re.findall(r'[a-z0-9]{2,}',text))
 
-def rank(cards,edges,docs,q,original=None):
+def rank(cards,edges,docs,q,original=None,why=None):
+    why={} if why is None else why
     if original:
         # Preserve all parser-specific hints, SQL routes, state and UI bindings.
         names={c['id']:c['match_key'][:24] for c in original['cards']}
-        primary=[names[h['id']] for h in retrieve.retrieve(retrieve.index(original),q)[:20]]
+        evidence={}
+        primary=[names[h['id']] for h in evidence_rank.rerank(retrieve.index(original),q,evidence)[:20]]
+        why.update((names[key],reasons) for key,reasons in evidence.items())
         exact=[d['uid'] for d in docs if d['uid'] and q.casefold() in d['title'].casefold()]
         exact.extend(c['id'] for c in cards if q.casefold() in c['name'].casefold())
         # Handle error messages, literals and terms outside the method tokenizer.
         more=[c['id'] for c in cards if q.casefold() in c['text'].casefold()]
         if primary or exact or more:
+            for key in exact:why[key]=['卡名或文件標題直接符合']
+            for key in more:why.setdefault(key,['片段包含查詢文字'])
             return list(dict.fromkeys(exact+primary+more))[:20]
 
     # Pass method evidence and edges through Studio's hybrid/state-flow ranker.
@@ -64,15 +69,21 @@ def rank(cards,edges,docs,q,original=None):
         score=4*len(terms&tokens(label))+len(terms&tokens(c['file']))+len(terms&tokens(c['text']))
         if q.casefold() in label.casefold():score+=35
         if q.casefold() in c['text'].casefold():score+=5
-        if score:weights[uid]=score
+        if score:
+            weights[uid]=score
+            why[uid]=['卡名或文件標題直接符合' if q.casefold() in label.casefold() else '檔名或片段符合']
+            if label.split(' ')[0].casefold()==q.casefold():weights[uid]+=32
     for a,k,b in edges:
         doc['edge'].append(dict(src=a,dst=b,kind='CALLS' if k=='CALL' else k,resolution='CANDIDATE'))
-    for h in retrieve.retrieve(retrieve.index(doc),q)[:30]:
+    context={}
+    for h in evidence_rank.rerank(retrieve.index(doc),q,context)[:30]:
+        why.setdefault(h['id'],[]).extend(context.get(h['id'],[]))
         weights[h['id']]+=16*h['score']
     direct=weights.copy()
     for a,_,b in edges:
         for origin,target in ((a,b),(b,a)):
             if direct[origin]:weights[target]=max(weights[target],direct[target]+direct[origin]*.35)
+    for key in weights:why.setdefault(key,['相鄰卡片的關聯'])
     return [uid for uid,_ in weights.most_common(20)]
 
 def frozen(doc):
@@ -84,7 +95,7 @@ def frozen(doc):
         v=ev[c['evidence_id']]
         cards.append(dict(id=ids[c['id']],kind=c['type'],name=c['name'],file=v['path'],line=v['start_line'],
             end=v['end_line'],text=v['snippet'][:650],source=v['snippet'][:32000],fp=ix.digest([c['match_key'],v['snippet']])))
-    edges=[(ids[e['src']],e['kind'],ids[e['dst']]) for e in doc['edge'] if e['src'] in ids and e['dst'] in ids]
+    edges=[(ids[e['src']],e['kind']+(' · CANDIDATE' if e['resolution']=='CANDIDATE' else ''),ids[e['dst']]) for e in doc['edge'] if e['src'] in ids and e['dst'] in ids]
     linked={i for a,k,b in edges for i in (a,b)}
     missing=[dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]
     rev=doc['scope']['revision']
@@ -103,7 +114,7 @@ def summarize(files,old,rev,reused):
         for k,v in r['metrics'].items():
             if v is None:parsers.setdefault(k,None)
             else:parsers[k]=[x+y for x,y in zip(parsers.get(k) or [0,0,0],v)]
-    edges=ix.link(cards)
+    edges=ix.link(cards,gaps)
     linked={i for a,k,b in edges for i in (a,b)}
     cov['LINK']=[len(linked),len(cards)]
     now={c['id']:c for c in cards}
@@ -125,7 +136,7 @@ class Hub:
         self.csrf=secrets.token_urlsafe(32)
         self.running=False
         with self.db() as db:
-            db.executescript(SCHEMA+team_guard.SCHEMA)
+            db.executescript(SCHEMA+team_guard.SCHEMA+portfolio.SCHEMA+expert.SCHEMA)
             self.guard=team_guard.Guard(self)
             db.execute("update queue set status='queued' where status='running'")
             if db.execute("select 1 from queue where status='queued'").fetchone():self.wake()
@@ -240,9 +251,14 @@ class Hub:
             actor,role=self.actor(db,owner,cookie)
             if not role:raise PermissionError
             if action=='state':return self.state(db,sid,o,actor,role)
+            if action=='trace':return lineage.explore(db,sid,int(o['snap']),o)
+            if action=='fleet':return portfolio.listing(db,o)
+            if action=='feedback':return portfolio.history(db,sid,int(o['snap']),field(o,'uid'))
             allowed={'reader':set(),'reviewer':{'review','case'},'editor':{'review','case','docs','unlink','sync'}}
             if role!='owner' and action not in allowed[role]:raise PermissionError
             db.execute('insert into audit(created,actor,action,sid) values(?,?,?,?)',(jobs.now(),actor,action,sid))
+            if action in ('bulk_preview','bulk_register','schedule'):
+                return portfolio.manage(self,db,o)
             if action in ('user','revoke'):
                 name=field(o,'name',48)
                 check(name.lower()!='studio' and re.fullmatch(r'[\w.-]+',name))
@@ -275,6 +291,8 @@ class Hub:
                 for s in db.execute("select id from systems where repo<>''"):self.enqueue(db,s[0])
                 return {}
             check(db.execute('select 1 from systems where id=?',(sid,)).fetchone(),'請先選擇系統')
+            if action in ('agent_create','agent_revoke'):
+                return expert.manage(db,sid,o)
             if action in ('sync','hook'):check(db.execute("select 1 from systems where id=? and repo<>''",(sid,)).fetchone(),'匯入快照不可同步')
             if action in ('case','docs','unlink','review'):self.guard.invalidate(sid)
             if action=='sync':self.enqueue(db,sid);return {}
@@ -312,6 +330,7 @@ class Hub:
                     db.execute('insert or replace into cases values(?,?,?)',(sid,field(o,'q',500),uid))
                 else:
                     check(fp==o['fp'] and o['status'] in ('pass','fail'),'版本有異動，請重閱')
+                    portfolio.record(db,sid,snap,uid,fp,actor,o)
                     db.execute('insert or replace into reviews values(?,?,?,?,?)',(sid,uid,fp,o['status'],actor))
                 return {}
             raise ValueError('不支援的動作')
@@ -326,11 +345,14 @@ class Hub:
             patterns=rows(db,'select * from patterns'),suggestions=[],history=[],cards=[],total=0,
             users=rows(db,'select name,role from users') if owner else [],audit=rows(db,'select * from audit order by id desc limit 25') if owner else [])
         result['jobs']=[dict(id=j['id'],name=j['system'],branch=j['branch'],rev=j.get('commit','') or '') for j in self.manager.list() if j['state']=='done'] if owner else []
-        if with_guard:result["guard"]=self.guard.status(db,sid,role)
+        if with_guard:
+            result['guard']=self.guard.status(db,sid,role)
+            if owner:result['agents']=expert.listing(db,sid)
         history=rows(db,'select id,rev,created,stats from snapshots where sid=? order by id desc limit 50',sid)
         suggestions=Counter()
-        for row in db.execute('select stats from snapshots where id in (select max(id) from snapshots group by sid)'):
-            suggestions.update(json.loads(row[0])['suggestions'])
+        if with_guard and o.get('patterns',True):
+            for row in db.execute('select stats from snapshots where id in (select max(id) from snapshots group by sid)'):
+                suggestions.update(json.loads(row[0])['suggestions'])
         result['suggestions']=suggestions.most_common(40)
         if not history:return result
         selected=int(o.get('snap') or history[0]['id'])
@@ -339,6 +361,7 @@ class Hub:
             result['history'].append(dict(row,**{k:stats[k] for k in ('coverage','cards','gaps','changes','rules')}))
             if row['id']==selected:result.update(stats,snap=selected,suggestions=suggestions.most_common(40))
         check('snap' in result,'版本已超出近期清單')
+        if with_guard and o.get('summaryOnly'):return result
         edges=json.loads(db.execute('select edges from snapshots where id=?',(selected,)).fetchone()[0])
         cards={}
         for body,status,by in db.execute('select c.body,r.status,r.actor from cards c left join reviews r on r.uid=c.uid and r.fp=c.fp and r.sid=? where c.snap=?',(sid,selected)):
@@ -355,11 +378,16 @@ class Hub:
         if q or o.get('evaluate'):
             row=db.execute('select compressed from originals where snap=?',(selected,)).fetchone()
             if row:original=json.loads(zlib.decompress(row[0]))
+        why={}
         if uid:keys=[uid] if uid in cards else []
-        elif q:keys=rank(cards.values(),edges,result['docs'],q,original)
+        elif q:keys=rank(cards.values(),edges,result['docs'],q,original,why)
         else:keys=list(cards)
+        if with_guard:
+            result['quality']=portfolio.quality(db,sid,cards,selected)
+            for k in keys:
+                if k in why:cards[k]['why']=why[k][:4]
         kind=o.get('kind')
-        if kind:keys=[k for k in keys if (not cards[k]['links'] if kind=='orphan' else cards[k]['kind']==kind)]
+        if kind:keys=[k for k in keys if (not cards[k]['links'] if kind=='orphan' else (cards[k]['status'] or 'open')==kind if kind in ('open','fail','pass') else cards[k]['kind']==kind)]
         start=max(0,int(o.get('start',0)))
         result.update(total=len(keys),cards=[{a:b for a,b in cards[k].items() if a!='source'} for k in keys[start:start+25]])
         cases=rows(db,'select q,uid from cases where sid=?',sid)

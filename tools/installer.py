@@ -1,6 +1,6 @@
 import argparse,contextlib,fcntl,hashlib,json,os,platform,shlex,shutil,subprocess,sys,tempfile,zipfile
 from pathlib import Path,PurePosixPath
-VERSION='4.1.0'
+VERSION='5.0.0'
 MARK='# managed by CodeCards Studio'
 BASE=Path.home()/'.local/share/codecards/releases'
 BIN=Path.home()/'.local/bin/codecards'
@@ -210,7 +210,7 @@ print(json.dumps(parser_port.check_native()))"""
     return json.loads(cmd([sys.executable,'-IB','-X','utf8','-c',program,stage],stage))
 
 def install():
-    parser=argparse.ArgumentParser(description='CodeCards Studio 4.1.0')
+    parser=argparse.ArgumentParser(description='CodeCards Studio 5.0.0')
     parser.add_argument('--no-setup',action='store_true')
     parser.add_argument('--rebuild',action='store_true',help='重新編譯 Mac 解析器')
     parser.add_argument('--require-all',action='store_true',help='三套解析器均就緒才安裝')
@@ -234,11 +234,11 @@ def install():
             try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise ValueError('請先停止 Studio 或等另一個安裝完成。')
         old=current()
-        saved=BASE/'.previous-4.1.0'
+        saved=BASE/'.previous-5.0.0'
         if args.undo:
             require(old and saved.is_file(),'沒有復原紀錄。')
             a,b=saved.read_text().splitlines()
-            require(old.name==a and old.name.startswith('4.1.0-') and Path(b).name==b and b not in ('','.','..'),'復原版本不符。')
+            require(old.name==a and old.name.startswith('5.0.0-') and Path(b).name==b and b not in ('','.','..'),'復原版本不符。')
             switch(old,BASE/b)
             print('已切回',b)
             return
@@ -259,15 +259,20 @@ def install():
         temp=Path(ctx.enter_context(tempfile.TemporaryDirectory(dir=BASE)))
         stage=temp/'staging'
         stage.mkdir()
+        rid={'arm64':'osx-arm64','x86_64':'osx-x64'}.get(platform.machine().lower())
+        if ismac:require(rid,'不支援此 Mac 架構。')
         for name,sha in manifest['files'].items():
             rel=PurePosixPath(name)
             require(not rel.is_absolute() and '..' not in rel.parts and rel.as_posix()==name and '\\' not in name,'安裝路徑異常。')
+            if rel.parts[0]=='.bundled':
+                if not ismac or rel.parts[1]!=rid:continue
+                rel=PurePosixPath('.runtime/roslyn',*rel.parts[2:])
             data=read('Layer1/'+name)
             require(hashlib.sha256(data).hexdigest()==sha,'檔案核對失敗 '+name)
-            p=stage/name
+            p=stage/rel
             p.parent.mkdir(parents=True,exist_ok=True)
             p.write_bytes(data)
-            p.chmod(0o700 if name in ('native/astcli','native/tscli','Start-Ubuntu.sh','Start.command') else 0o600)
+            p.chmod(0o700 if rel.name=='CodeCards.Roslyn' or name in ('native/astcli','native/tscli','Start-Ubuntu.sh','Start.command') else 0o600)
         names=mac(stage,temp,old,args) if ismac else []
         if runtime:
             # Materialize the packaged in-tree aliases so reinstall checks reject any new symlink.
@@ -275,6 +280,11 @@ def install():
                 if link.is_symlink():
                     require(link.resolve(strict=True).is_relative_to(runtime),'執行環境連結超出目錄。')
             shutil.copytree(runtime,stage/'.runtime')
+        tool=stage/'.runtime/roslyn/CodeCards.Roslyn'
+        result=subprocess.run([str(tool)],input=b'class A {void Ping(){Db.Call("PKG.PING");}}',
+            capture_output=True,timeout=45,check=True)
+        require(json.loads(result.stdout)['rows'][0]['sites'][0]['value']=='PKG.PING','Roslyn 測試未通過')
+        print('C# · Roslyn PASS',flush=True)
         status=probe(stage)
         print('Parser',status)
         require(all(status[k] for k,f in [('ast','astcli'),('tree','tscli')] if f in names),'Mac 解析器驗證失敗。')

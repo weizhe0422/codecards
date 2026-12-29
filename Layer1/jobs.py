@@ -150,7 +150,11 @@ class Manager:
             if s['work']=='warning':raise InputError('暫存目錄被占用或驗證失敗，請檢查後重試。')
     def start(self,obj):
         try:
-            selection=parser_port.options(obj)
+            import polyglot
+            choice=obj.get('languages','auto' if obj.get('cards_only') is True else ['pas','sql'])
+            languages=polyglot.select(choice)
+            selection=parser_port.options(obj if 'pas' in languages else dict(obj,parsers=['builtin']))
+            selection.update(languages=languages,detect=choice=='auto')
         except ValueError as e:raise InputError(str(e))
         auto=obj.get('auto',True)
         demo=obj.get('demo',False)
@@ -170,6 +174,8 @@ class Manager:
             raise InputError('資料庫別名只可使用英數、句點、底線或連字號。')
         rules=obj.get('patterns',[])
         if demo:rules=json.loads((HOME/'patterns.example.json').read_text(encoding='utf8'))
+        mixed_demo=demo and obj.get('mixedDemo') is True
+        if mixed_demo:title='圖書預約 · C# + Delphi + PL/SQL'
         flow_demo=demo and obj.get('flowDemo') is True
         branch_demo=demo and obj.get('branchDemo') is True
         parser_demo=demo and obj.get('parserDemo') is True
@@ -186,7 +192,7 @@ class Manager:
         with self.lock:
             if self.active:raise InputError('已有分析工作執行中，請等候完成。')
             j=uuid.uuid4().hex
-            s=dict(id=j,**selection,parser_demo=parser_demo,cards_only=cards_only,db_service=db_service,system=title,branch=branch,auto=auto,demo=demo,flow_demo=flow_demo,branch_demo=branch_demo,started=now(),state='running',step=0,
+            s=dict(id=j,**selection,mixed_demo=mixed_demo,parser_demo=parser_demo,cards_only=cards_only,db_service=db_service,system=title,branch=branch,auto=auto,demo=demo,flow_demo=flow_demo,branch_demo=branch_demo,started=now(),state='running',step=0,
                    note='準備暫存目錄',work='running',bytes=0,commit='',fab='DEMO' if demo else field(obj,'fab') or '未核對',
                    environment='TEST' if demo else field(obj,'environment') or '未核對')
             s['identity']=identity(repo,s)
@@ -222,6 +228,7 @@ class Manager:
                 else:
                     shutil.copytree(HOME/'example',demo)
                     shutil.copyfile(HOME/'BridgeDemo.pas',demo/'BridgeDemo.pas')
+                    if s.get('mixed_demo'):shutil.copyfile(HOME/'LibraryClient.cs',demo/'LibraryClient.cs')
                 git(demo,'init','-q')
                 git(demo,'symbolic-ref','HEAD','refs/heads/'+s['branch'])
                 git(demo,'add','--','.')
@@ -245,9 +252,9 @@ class Manager:
                 sha=git(clone,'rev-parse','--verify','HEAD^{commit}')
                 if sha!=git(clone,'rev-parse','--verify','refs/remotes/origin/'+s['branch']+'^{commit}'):
                     raise InputError('分支與提交不一致。')
-            self.update(s,step=2,note='正在解析 Delphi 與 PL/SQL、建立關聯',commit=sha)
+            self.update(s,step=2,note='正在偵測語言、解析原始碼與建立關聯',commit=sha)
             config={k:s[k] for k in ('system','fab','environment')}
-            config.update(db_service=s.get("db_service") or None,revision=sha,engine="cards-2.1",reviewed=s["reviewed"],patterns=rules,wrappers=wrappers,fallback_encoding='cp950')
+            config.update(languages=s.get('languages',['pas','sql']),db_service=s.get("db_service") or None,revision=sha,engine="cards-2.1",reviewed=s["reviewed"],patterns=rules,wrappers=wrappers,fallback_encoding='cp950')
             if s.get('extensions'):config['extensions']=s['extensions']
             stats={}
             stage=w/'stage'
@@ -263,7 +270,8 @@ class Manager:
                     str(HOME),sha,"1" if s["cards_only"] or i else "0",str(folder.resolve())],cwd=w,capture_output=True,timeout=3600,
                     env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')},encoding='utf8',errors='replace')
                 if proc.returncode:
-                    if '沒有可讀取的來源' in proc.stderr:raise InputError('分支沒有可讀取的 Delphi 或 PL/SQL 原始碼。')
+                    if 'ROSLYN_FAILED' in proc.stderr:raise InputError('Roslyn 無法完成 C# 解析。請執行 codecards doctor 並核對 CODECARDS_ROSLYN。')
+                    if '沒有可讀取的來源' in proc.stderr:raise InputError('分支沒有符合語言選擇的原始碼。')
                     if 'PARSER_FAILED' in proc.stderr:raise InputError(label+' 無法解析任何檔案，請核對原生程式執行權限、平台或單檔大小。')
                     raise InputError(label+' 建卡失敗，請核對編碼、記憶體或執行權限。')
                 elapsed=round(1000*(time.perf_counter()-begin),2)
@@ -273,12 +281,16 @@ class Manager:
                 if i==0:result=current
                 del current
             self.update(s,step=3,note='正在核對方法、行號與參數')
+            found=result.get('language_files',{})
+            if not found and s.get('cards_only') and not s.get('demo'):
+                raise InputError('分支沒有符合所選語言的原始碼。')
+            self.update(s,language_files=found)
             report=parser_report.comparison(stage,s,stats)
             coverage=report['coverage']['totals']
             counts=dict(Counter(c['type'] for c in result['cards']))
             counts.update(conditional_flows=sum(bool(f['conditions']) for f in result['flows']),flows=len(result['flows']),edges=len(result['edge']),gaps=len(result['gap']),cards=len(result['cards']))
             summary={k:s[k] for k in ('system','fab','environment','branch','commit','started','demo')}
-            summary.update(extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
+            summary.update(language_files=found,languages=s.get('languages'),detect=s.get('detect'),extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
             summary['candidates']=[{k:r[k] for k in ('call','sql_arg','operation','hits')} for r in result['pattern_candidates']]
             with zipfile.ZipFile(w/'pending.zip','x',compression=zipfile.ZIP_DEFLATED) as z:
                 for name in ('cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
@@ -303,7 +315,8 @@ class Manager:
             success=True
             note='分析完成' if counts['cards'] else '完成掃描，未辨識出可建卡的實作，請查看解析缺口。'
             if any(t['unknown'] for t in coverage.values()):note+=' · 有來源檔未能判讀，請查看覆蓋率清冊。'
-            if not coverage['pas']['files']:note+=' · 沒有 .pas 檔案，無法比較 Delphi 方法。'
+            if found.get('cs') and not coverage['pas']['files']:note+=' · C# 由 Roslyn 解析。'
+            elif not coverage['pas']['files']:note+=' · 沒有 .pas 檔案，無法比較 Delphi 方法。'
             elif any(f['issues'] for f in report['files']):note+=' · 部分檔案有警告或略過，請查看 Parser 報告。'
         except InputError as e:note=str(e)
         except subprocess.TimeoutExpired:note='Git 或解析作業逾時，請檢查連線及專案大小。'

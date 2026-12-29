@@ -16,6 +16,10 @@ function mount(d){
  $('title').textContent=d.system+'　／　'+(multi?'解析器比較':'單一解析器');
  $('scope').textContent=d.branch+'　·　'+d.commit+'　·　'+(d.preprocess?'編譯符號 '+(d.defines.join(', ')||'無'):'未套用共同前處理');
  $('mode').textContent=(d.coverage?.totals.pas.files??d.files.length)+' 份 .pas　·　'+(multi?'卡片頁採用 ':'')+labels[0];
+ if(d.language_files?.cs){
+   $('scope').textContent+=' · C# / Roslyn × '+d.language_files.cs;
+   if(!d.files.length)$('title').textContent=d.system+' · Roslyn'+(d.language_files.sql?' + PL/SQL':'')
+ }
  $('help').textContent=(d.parser_demo?'內建範例僅對 24 份核心程式計算 53 個預期方法，其他檔案另供條件編譯和容錯測試。':'本專案沒有預設標準答案。方法數和工具間的一致程度無法直接換算為正確率。')+' 預覽保留原始碼，可能包含未啟用的分支。'+(!(d.coverage?.totals.pas.files??d.files.length)?' 這個版本沒有 .pas 檔。':'');
  if(d.extensions?.length){
   $('help').textContent+=' 已啟用 '+d.extensions.map(x=>x.id+' ('+x.spec.family+')').join('、')+'。方法比較保留原生結果，行覆蓋率包含規則補卡。';
@@ -108,7 +112,8 @@ function mountCoverage(d){
  const sel=$('cvKind'),engine=$('cvEngine'),query=$('cvQuery');
  const tabs={common:multi?'共同未涵蓋':'未涵蓋',...(multi?{partial:'部分未涵蓋'}:{}),method:'疑似缺方法卡',data:'SQL 待核對',error:'疑似缺錯誤卡',unknown:'未判讀',files:'檔案清冊',outside:'其他來源'};
  let key='common',page=0,pools={},shown=[],size=15;
- if(!c.totals.pas.files&&c.totals.sql.files)sel.value='sql';
+ if(c.totals.cs)sel.add(new Option('C# · Roslyn','cs'));
+ if(!c.totals.pas.files)sel.value=c.totals.cs?'cs':c.totals.sql.files?'sql':'pas';
  engine.innerHTML='<option value="">所有解析器</option>'+ids.map(k=>'<option value="'+esc(k)+'">缺少 '+esc(labels.get(k))+'</option>').join('');
  function change(){
   const kind=sel.value,t=c.totals[kind],group=c.files.filter(f=>f.kind===kind);
@@ -118,6 +123,11 @@ function mountCoverage(d){
   $('cvInfo').textContent=(kind==='sql'?'PL/SQL 共用同一個分析模組。':'')+(t.eligible?(multi?'至少一套涵蓋 ':'已涵蓋 ')+t.union+' 行。':'沒有可計算的有效行。')+'行數只衡量程式卡範圍，範圍內也可能缺少方法、資料或錯誤卡。'+(t.unknown?'另有 '+t.unknown+' 份檔案未計入，請先檢查。':'');
   $('cvBase').textContent='已判讀來源共 '+t.lines+' 行，扣除空白、註解與指令 '+t.blank+' 行、未啟用 '+t.inactive+' 行、結構與宣告 '+t.structure+' 行，剩下 '+t.eligible+' 行。';
   $('cvOther').textContent='「其他來源」跨語言列出專案入口、Include、表單、其他語言或未展開的連結。其餘 Git 檔案依副檔名統計　'+(Object.entries(c.other).map(([k,n])=>k+' × '+n).join('、')||'無');
+  if(kind==='cs'){
+   $('cvBars').innerHTML='<div><span>Roslyn</span><progress aria-label="Roslyn" value="'+t.union+'" max="'+(t.eligible||1)+'"></progress><b>'+pct(t.union,t.eligible)+'</b></div>';
+   $('cvInfo').textContent='C# · Roslyn · 非空白行落在程式卡內的比例，包含註解及宣告。';
+   $('cvBase').textContent='C# · '+t.lines+' / '+t.eligible+' / '+t.union+'  (total / nonblank / covered)';
+  }
   pools=Object.fromEntries(Object.keys(tabs).map(k=>[k,[]]));
   for(const r of c.regions)if(filemap.get(r.path).kind===kind)pools[r.tag].push(r);
   pools.files=group.sort((a,b)=>(b.common??-1)-(a.common??-1));pools.unknown=group.filter(f=>f.state==='unknown');pools.outside=c.files.filter(f=>f.kind==='other');
@@ -126,7 +136,7 @@ function mountCoverage(d){
  }
  function render(){
   const listing=['unknown','outside','files'].includes(key);
-  engine.hidden=listing||!multi;
+  engine.hidden=sel.value==='cs'||listing||!multi;
   $('cvTabs').innerHTML=Object.entries(tabs).map(([k,v])=>'<button data-cv="'+k+'" aria-pressed="'+(key===k)+'">'+v+'　'+pools[k].length+'</button>').join('');
   const q=query.value.trim().toLowerCase();
   shown=pools[key].filter(r=>(listing||!engine.value||r.missing.includes(engine.value))&&(!q||[r.path,r.why,r.snippet||r.preview].join(' ').toLowerCase().includes(q)));

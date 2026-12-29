@@ -1,10 +1,12 @@
-# CodeCards Studio 4.1.0 安裝指南
+# CodeCards Studio 5.0.0 安裝指南
 
 [安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
-**4.1 團隊問答**　升級後預設關閉。在「安全與接手」回放至少一筆標註工單並驗證合成問題。查卡與人工交接無須模型。完整步驟請見安裝包 GUIDE.md。
+**5.0 團隊工作區**　系統總覽支援 CSV 批次登錄。開啟卡片可追蹤改版影響、審核內容及查閱歷史。Expert Agent 只查詢已審核的卡片，請參閱 GUIDE.md。
 
-第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。單次分析支援 Delphi / Pascal 和 PL/SQL。需要 C#、文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
+**團隊問答**　升級後預設關閉。在「安全與接手」回放至少一筆標註工單並驗證合成問題。查卡與人工交接無須模型。完整步驟請見安裝包 GUIDE.md。
+
+第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。首頁可選「混合範例」或 Git 分支，自動偵測 C#、Delphi / Pascal 與 PL/SQL。Mac 與 Ubuntu 已隨附 Roslyn。需要文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
 ## Ubuntu 安裝與升級
 
@@ -16,7 +18,7 @@
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v5.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -49,7 +51,7 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及對應版本的 Mac ZIP。在下載目錄執行下列命令。
 
 ~~~sh
-python3 -I CodeCards-4.1.0-Mac.zip
+python3 -I CodeCards-5.0.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -58,9 +60,9 @@ Apple Silicon 首次使用外部 Delphi 解析器需 Apple 開發工具及 ARM64
 
 ## 團隊工作區
 
-管理員登入 Studio，選「團隊工作區 → 系統與佇列」。匯入既有分析可共用一份固定快照。要追蹤分支或分析 C#，請登錄 Git 系統。Ubuntu x86-64 已隨附 .NET 10 / Roslyn。所有團隊帳號可讀取所有系統資料，請確認分享範圍。文件僅記錄標題和網址，支援手動對應與 CSV 貼上匯入。
+管理員登入 Studio，選「團隊工作區 → 系統與佇列」。匯入既有分析可共用一份固定快照。要持續追蹤分支，請登錄 Git 系統。Ubuntu x86-64 已隨附 .NET 10 / Roslyn。所有團隊帳號可讀取所有系統資料，請確認分享範圍。文件僅記錄標題和網址，支援手動對應與 CSV 貼上匯入。
 
-詳細操作、權限與 Mac 的 Roslyn 建置方法請見安裝包根目錄 GUIDE.md 或[線上手冊](https://github.com/weizhe0422/codecards/blob/main/GUIDE.md)。
+詳細操作、權限與 混合語言操作請見安裝包根目錄 GUIDE.md 或[線上手冊](https://github.com/weizhe0422/codecards/blob/main/GUIDE.md)。
 
 ## 地端 LLM 驗證
 
@@ -95,6 +97,6 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/4.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/5.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。

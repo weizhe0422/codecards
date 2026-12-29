@@ -94,7 +94,7 @@ def audit(files,inv,ids,evidence,flags,enabled,parser_files):
     result=[];regions=[];totals={};other=Counter()
     for path,mode,oid in inv:
         ext=Path(path).suffix.lower()
-        kind='pas' if ext=='.pas' else 'sql' if ext in SQL else 'other'
+        kind='pas' if ext=='.pas' else 'sql' if ext in SQL else 'cs' if ext=='.cs' and path in files else 'other'
         if kind=='other' and ext not in ('.dpr','.inc','.dpk','.dfm','.cs','.vb') and mode not in ('160000','120000'):
             other[ext or '(無副檔名)']+=1;continue
         src=files.get(path);raw=src.splitlines() if src is not None else []
@@ -122,10 +122,15 @@ def audit(files,inv,ids,evidence,flags,enabled,parser_files):
             if src is None:raise Unsupported('無法解碼或二進位檔')
             if src.startswith('version https://git-lfs.github.com/spec/v1'):raise Unsupported('Git LFS 指標，沒有實際檔案')
             sql=kind=='sql'
-            active=preprocess(files,path,flags,lookup) if not sql and enabled else src
-            if not sql and not enabled and re.search(r'(?:\{|\(\*)\s*\$\s*(?:IF\w*|I|INCLUDE)\b',src,re.I):
+            active=preprocess(files,path,flags,lookup) if kind=='pas' and enabled else src
+            if kind=='pas' and not enabled and re.search(r'(?:\{|\(\*)\s*\$\s*(?:IF\w*|I|INCLUDE)\b',src,re.I):
                 raise Unsupported('未套用共同前處理，無法確認有效分支')
-            lines,codes,inactive,structure,blank,literals=classify(src,active,sql)
+            if kind=='cs':
+                lines=raw
+                codes={i for i,line in enumerate(raw,1) if line.strip()}
+                blank=set(range(1,len(raw)+1))-codes
+                inactive,structure,literals=set(),set(),set()
+            else:lines,codes,inactive,structure,blank,literals=classify(src,active,sql)
         except Unsupported as ex:
             rec.update(state='unknown',why=str(ex),preview='\n'.join(raw[:12])[:1400])
             continue
@@ -160,6 +165,7 @@ def audit(files,inv,ids,evidence,flags,enabled,parser_files):
                 if current:put(current[3],*current[:3],rec['why'] or '此處未落在 CODE 卡的來源行範圍')
                 current=[no,no,absent,tag]
         if current:put(current[3],*current[:3],rec['why'] or '此處未落在 CODE 卡的來源行範圍')
+        if kind=='cs':continue
         for no in sorted(codes):
             line=lines[no-1]
             # Independent declaration hints can catch a missed local function
@@ -175,7 +181,8 @@ def audit(files,inv,ids,evidence,flags,enabled,parser_files):
             if sql and RAISE.search(line):
                 missing=[k for k in ids if no not in evidence[k][2].get(path,())]
                 if missing:put('error',no,no,missing,'疑似拋錯位置，該行沒有錯誤卡')
-    for kind in ('pas','sql'):
+    for kind in ('pas','sql','cs'):
+        if kind=='cs' and not any(r['kind']=='cs' for r in result):continue
         group=[r for r in result if r['kind']==kind]
         known=[r for r in group if r['state']=='ok']
         totals[kind]=dict(files=len(group),unknown=len(group)-len(known),counts={k:sum(f['counts'][k] for f in known) for k in ids},
@@ -185,7 +192,11 @@ def audit(files,inv,ids,evidence,flags,enabled,parser_files):
 def from_git(stage,doc,original,parser_files):
     ids=doc['parsers']
     records={k:persisted(stage if k==ids[0] else stage/k) for k in ids}
-    return audit(original,inventory(stage.parent/'clone',doc['commit']),ids,records,doc['defines'],doc['preprocess'],parser_files)
+    from polyglot import language
+    inventory_rows=inventory(stage.parent/'clone',doc['commit'])
+    if doc.get('languages'):
+        inventory_rows=[r for r in inventory_rows if language(r[0]) is None or language(r[0]) in doc['languages']]
+    return audit(original,inventory_rows,ids,records,doc['defines'],doc['preprocess'],parser_files)
 
 def export(z,doc,safe):
     data=doc['coverage'];keys=doc['parsers']

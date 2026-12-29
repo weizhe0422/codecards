@@ -49,3 +49,10 @@ dialog::backdrop{background:#041d36a6;backdrop-filter:blur(7px)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:520px){.ocean{border-radius:16px}.stack{right:0;transform:translateY(-50%) scale(.68)}}
+
+.languages{margin:18px 0 6px;padding:14px 16px;border-radius:15px;background:linear-gradient(120deg,#eff9f8,#f0f6fc);border:1px solid #d2e9e9}
+.languages .head{flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.languages .head h3,.languages .check{margin:0}
+.languages .parser{background:#fff}
+.languages small{display:block;margin-top:10px;color:#426078;line-height:1.65}
+#pasOptions[hidden]{display:none}

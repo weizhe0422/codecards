@@ -59,7 +59,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         page.wait_for_url('**/guide.html#llm')
         assert 'Authorization: Bearer' in page.locator('#llm').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth')<=width+1
-        assert page.locator('#overview table tbody tr').count()==7
+        assert 'codecards_trace' in page.locator('#expert').text_content()
+        assert page.locator('#overview table tbody tr').count()==10
         assert page.locator('#links a[href="document-links.csv"]').count()==1
         page.goto(url)
         page.locator('#curl').click()
@@ -122,7 +123,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         page.locator('#search').fill('api-key')
         page.locator('#search').press('Enter')
         page.wait_for_url('**/en/guide.html#llm')
-        assert page.locator('#overview tbody tr').count()==7
+        assert 'codecards_trace' in page.locator('#expert').text_content()
+        assert page.locator('#overview tbody tr').count()==10
         page.goto(url+'en/team.html')
         page.locator('#map').click()
         assert 'stock' in page.locator('#policy p').inner_text()
@@ -134,12 +136,21 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
             if name=='studio':
                 page.locator('#nav button').first.wait_for()
                 if width==1360:
+                    assert page.locator('#detect').is_checked()
+                    page.locator('[data-lang=pas]').uncheck()
+                    assert not page.locator('#pasOptions').is_visible()
+                    page.locator('#detect').check()
                     page.locator('#nav [data-act=cards]').click()
                     for action, selector in [('sample','#list'),('parser','#cvStats'),('semantic','#cards')]:
                         page.locator('[data-act='+action+']').first.click()
                         frame=page.frame_locator('#pop iframe')
                         frame.locator('html[lang=en]').wait_for(state='attached')
                         frame.locator(selector+' > *').first.wait_for(state='attached')
+                        if action=='parser':
+                            frame.locator('#cvKind').select_option('cs')
+                            assert 'Roslyn' in frame.locator('#cvInfo').inner_text()
+                        if action=='sample':
+                            assert 'LibraryClient' in frame.locator('#list').inner_text()
                         page.locator('[data-act=close]').click()
             if name=='flow':
                 page.locator('#focus').wait_for()

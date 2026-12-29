@@ -6,7 +6,7 @@ def check():
     try:import sqlite3,ssl
     except ImportError:raise SystemExit('請檢查 Python 的 sqlite3 和 ssl 模組。')
     from parser_port import check_native
-    if (Path(__file__).resolve().parent/'.runtime').is_dir():
+    if (Path(__file__).resolve().parent/'.runtime/bin/python3').is_file():
         print('Bundled Python',sys.executable)
     print(platform.system(),platform.machine(),platform.mac_ver()[0] if platform.system()=="Darwin" else platform.libc_ver(),'Python',platform.python_version(),'SQLite',sqlite3.sqlite_version,ssl.OPENSSL_VERSION)
     print(subprocess.check_output(['git','--version'],text=True).strip())
@@ -30,7 +30,8 @@ def check():
             try:p.chmod(p.stat().st_mode|0o100)
             except OSError:pass
     ok=check_native()
-    print('Parser',ok,flush=True)
+    import polyglot
+    print('Parser',ok,'PL/SQL: built-in', 'Roslyn:',polyglot.ready(),flush=True)
     if not all(ok.values()):
         if platform.system()=='Darwin':print('Mac 外部解析器未全部啟用。Apple Silicon 請備妥 Xcode 命令列工具與 ARM64 Free Pascal 後再執行安裝包。')
         else:print('部分外部解析器未就緒。請檢查 x86-64、glibc 2.34+、執行權限及 noexec 掛載。仍可使用內建解析器。')

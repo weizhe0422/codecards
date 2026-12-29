@@ -1,14 +1,34 @@
-# CodeCards Studio v4.1.0
+# CodeCards Studio v5.0.0
 
-[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=4.1.0)　私人與團隊介面採用相同的視覺設計。升級前請停止服務並備份工作區，4.0.0 的索引與帳號可沿用。
+[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=5.0.0)　私人與團隊介面採用相同的視覺設計。升級前請停止服務並備份工作區，4.0.0 的索引與帳號可沿用。
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v4.1.0) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v5.0.0) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
 
 將 Delphi / Pascal、Oracle PL/SQL 與 C# 轉成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
 示範專案以虛構的圖書館為背景。讀者申請的冊數超過可用庫存時，預約程序會回報 E042。
 
-## 4.1 快速入口
+## 5.0 團隊分析與 Expert Agent
+
+從 Studio 登入「團隊工作區」。第一次使用，先在首頁執行「混合範例」，再到「系統與佇列」匯入完成的工作。搜尋 `BOOK_INVENTORY`，從資料卡開啟「資料流與影響」，選上游追到 C# 與 Delphi 的呼叫方法。
+
+| 工作 | 入口 | 核對重點 |
+|---|---|---|
+| 分析改版 | [資料流與影響](GUIDE.md#影響追蹤與審核) | 快照、變更、檔名、行號、候選關聯 |
+| 驗證工單 | 工單與卡片 → 設為此工單正解 | 搜尋依據、前五名和歷史回歸 |
+| 評卡 | 建卡品質 → 查看有誤 | 備註、原因、內容指紋、待重審 |
+| 管理系統 | [系統總覽](GUIDE.md#批次管理系統) | [系統 CSV](docs/systems.csv)、站點、分支、佇列 |
+| 提供已審證據 | [Expert Agent](GUIDE.md#expert-agent) | 本機唯讀 HTTP 與 MCP stdio，金鑰依系統發放 |
+
+[中文手冊](GUIDE.md) · [English guide](GUIDE.en.md) · [升級說明](RELEASE.md) · [工單回放明細](REGRESSION.md)
+
+## 混合建卡
+
+首頁選「混合範例」或「Git 儲存庫」，預設自動辨識 C#、Delphi 和 PL/SQL。也可勾選語言，並調整 Delphi 解析器順序。Roslyn 及其執行環境已隨附於 Mac 和 Ubuntu 安裝包。試跑後搜尋 E042，沿 PKG_BOOK.RESERVE 核對兩個呼叫來源。候選連線需要工程師確認。
+
+[English guide](GUIDE.en.md) · [Mixed-language preview](https://weizhe0422.github.io/codecards/en/studio.html)
+
+## 快速入口
 
 [試看三種工單情境](https://weizhe0422.github.io/codecards/#safety) · [安全與接手](https://weizhe0422.github.io/codecards/guide.html#guard)
 
@@ -24,7 +44,7 @@
 |---|---|
 | 比較 Delphi 解析器、檢視原始碼覆蓋率 | Studio 的單次分析。勾選順序決定主解析器 |
 | 讓團隊查詢已完成的分析 | 團隊工作區 → 系統與佇列 → 匯入既有 Studio 分析。複製主解析器快照，原工作不變 |
-| 持續追蹤 Git 分支、分析 C# | 團隊工作區 → 系統與佇列 → 登錄系統。再次同步時重用未變更檔案 |
+| 持續追蹤 Git 分支 | 團隊工作區 → 系統與佇列 → 登錄系統。再次同步時重用未變更檔案 |
 | 將操作手冊連到錯誤卡 | 工單與卡片 → ＋ 對應文件，或在「文件對應」貼上 [CSV 範例](docs/document-links.csv) |
 | 由工單定位程式碼 | 選系統與版本，輸入錯誤碼、資料表或方法名，再按關聯回到來源。管理員驗證後可逐次確認送出 |
 
@@ -45,7 +65,7 @@
 
 ### Ubuntu 從原始碼目錄安裝
 
-取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v4.1.0 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
+取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v5.0.0 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
 
 ~~~sh
 sh offline/install.sh
@@ -63,15 +83,15 @@ sh offline/install.sh
 
 ### 從 Release 下載
 
-[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
+[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.0.0/CodeCards-5.0.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.0.0/CodeCards-5.0.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
 將對應的安裝 ZIP 和檢查碼下載後移入目標環境。SHA256SUMS.txt 對應 Release 安裝包。offline/SHA256SUMS.txt 對應分檔，offline/Ubuntu.sha256 對應合併後的完整原檔。
 
 ### macOS
 
-    python3 -I CodeCards-4.1.0-Mac.zip
+    python3 -I CodeCards-5.0.0-Mac.zip
 
-Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 的 Delphi 分析僅提供內建解析器。macOS 的 C# 解析工具需[另外建置](GUIDE.md#roslyn)。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
+Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 的 Delphi 分析僅提供內建解析器。macOS 隨附兩種架構的 [Roslyn](GUIDE.md#roslyn)，安裝時啟用相符版本。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 
 ### Ubuntu
 
@@ -100,7 +120,7 @@ doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析�
 
 ## 搜尋實測範圍
 
-[17 張歷史工單回放](https://github.com/weizhe0422/codecards/actions/runs/52337223285)採用修復前的 Tree-sitter Pascal 匯入快照，16 張建出目標方法，6 張排名第一，7 張進入前五名。HeidiSQL #1557 排名第一。直接登錄 Git 使用另一套索引，在同一張工單的本機試跑中，目標方法沒進前五名。這批資料曾用於回歸測試，不能推估新專案的命中率。
+[17 張歷史工單回放](REGRESSION.md)使用修復前的 Tree-sitter Pascal 匯入快照。16 張建出目標方法，7 張排第一，13 張進入前五名。HeidiSQL #1557 排名第一。這組資料參與過排序調整，無法據此推估新專案或直接登錄 Git 的表現。
 
 ## 原始碼及建置
 
@@ -113,6 +133,11 @@ doctor 若有外部解析器未就緒會回傳 2。可單獨使用內建解析�
 python3 -B tools/restore_models.py ubuntu.zip
 python3 -m zipfile -e ubuntu.zip tmp-build
 cp tmp-build/runtime.tar.gz vendor/
+# Build on Linux x64 with .NET 10 SDK. Restore required NuGet dependencies first.
+bash tools/add_roslyn.sh
+export CODECARDS_ROSLYN="$PWD/vendor/linux-x64/CodeCards.Roslyn"
+python3 -IB tools/studio_assets.py
+python3 -IB tools/studio_preview.py
 python3 -B tools/build.py
 python3 -B tools/test_mac.py
 (cd Layer1 && python3 -EsB -X utf8 -m unittest -q && node test_atlas.js)
