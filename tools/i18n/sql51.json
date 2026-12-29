@@ -1,0 +1,20 @@
+{
+  "從 C# 字串找出資料表": "Find Oracle tables in C# strings",
+  "查看 SQL 操作指南": "Read the SQL guide",
+  "選一個案例，對照原始碼與靜態解析結果。這 19 個範例每次發版都會重新驗證。": "Choose a case to compare the original code with its static analysis. All 19 examples are checked in release tests.",
+  "寫法": "example",
+  "完整表名即使只出現在註解或未建卡區段，也能從原文命中查到檔名與行號。原文命中不代表程式已讀寫該表。": "Source matches include file names and lines in comments and unindexed card regions. A text match alone does not prove that a table was read or written.",
+  "候選 · 含執行期參數": "Candidate · runtime parameter",
+  "已解析 · 靜態參照": "Parsed · static reference",
+  "已解析": "Parsed",
+  "未解析": "Unresolved",
+  "原文命中": "Source matches",
+  "僅表示文字出現，含註解與未建卡區段": "Literal matches include comments and lines outside cards",
+  "找不到連續文字。請另查已還原的資料表卡片。": "No literal match. Check reconstructed table references.",
+  "已建立靜態資料表關聯": "Static table reference",
+  "還原的": "Reconstructed",
+  "完整解析": "Fully parsed",
+  "組 SQL 呼叫與路徑。只計入已偵測的 SQL，不含程序名稱。點選資料列可查看原因與來源。": "detected SQL calls and paths. Routine names are excluded. Click a row to see its source and diagnostics.",
+  "結果含已索引的原始碼，請妥善保管。": "Results contain indexed source. Share with care.",
+  "結果 ZIP 與離線檢視器會保留已索引檔案的完整原始碼。請限制存取與分享。": "The ZIP and offline viewers include the full indexed source. Restrict access and sharing."
+}

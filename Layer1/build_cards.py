@@ -216,10 +216,8 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         c['fields']={k:v for k,v in subtype[c['id']].items() if k!='id'}
     # Full text and the SQL AST are local sidecars. The portable card
     # contract stays compatible and the Expert Agent never reads the index.
-    search=dict(revision=scope['revision'],snapshot=scope['snapshot'],files=originals or {p:'\n'.join(v) for p,v in lines.items()},
+    search=dict(revision=scope['revision'],snapshot=scope['snapshot'],files={p:'\n'.join(originals.get(p,v)) for p,v in lines.items()},
                 sql=csharp_sql.report(facts.get('sql_sites',[])))
-    for p,v in lines.items():
-        if p not in search['files']:search['files'][p]='\n'.join(v)
     (out/'SourceIndex.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf8')
     (out/'SQLCoverage.json').write_text(json.dumps(search['sql'],ensure_ascii=False,indent=2),encoding='utf8')
     result={'language_files':facts['language_files'],'extension_hits':extension_hits,'impact_methods':sorted(i for i in covered_methods if i),'call_sites':sites,'flows':flows,'observations':observations,'pattern_candidates':patterns,'ui_label':rows('ui_label'),'sql_route':rows('sql_route'),'sql_calls':rows('sql_call'),'scope':rows('scope')[0],'cards':cards,**{t:rows(t) for t in ('binding','edge','gap','evidence')}}

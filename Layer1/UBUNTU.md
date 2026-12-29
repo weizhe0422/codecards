@@ -1,4 +1,6 @@
-# CodeCards Studio 5.0.0｜Ubuntu 封閉網路
+# CodeCards Studio 5.1.0｜Ubuntu 封閉網路
+
+**5.1 升級**　先備份並停止舊版。重新分析並匯入固定快照，或對 Git 分支重新索引，才能使用 C# SQL 報告及全文搜尋。自訂 CODECARDS_ROSLYN 請改用 5.1 執行檔。結果 ZIP、離線 HTML、團隊索引保留完整已索引原始碼。請依權限分享。
 
 Ubuntu 22.04 / 24.04 x86-64 請用內附的 Python、SQLite、OpenSSL、Git 與 Roslyn。先停止舊服務並備份工作區。在原始碼 ZIP 解壓後的 codecards-main 目錄執行下列指令。保留整個 offline 目錄，四個分卷由安裝器核對後合併。
 

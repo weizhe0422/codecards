@@ -218,7 +218,8 @@ class Project:
                 record=sql_site(answer,loc,trace+used_fields[:8],uncertain,short in DB_PROC or k.casefold() in self.wrappers or short in self.wrappers)
                 if problem:record['reasons'].append(problem)
                 bucket=self.by_site[path,op['line'],k,row['name']]
-                if len(bucket)<64:bucket.setdefault((answer,tuple(t['method'] for t in trace)),record)
+                if len(bucket)<64:
+                    bucket.setdefault((answer,record['status']),record)
             elif mode in ('set','append'):
                 before=env.get(k,HOLE)
                 if mode=='append':

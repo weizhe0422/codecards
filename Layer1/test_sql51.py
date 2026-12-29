@@ -132,6 +132,7 @@ class SQL51(unittest.TestCase):
             root=Path(tmp)
             p=root/'src';p.mkdir()
             jobs.git(p,'init','-q','-b','main')
+            (p/'Support.pas').write_text('unit Support;\ninterface\nimplementation\n// PASCAL_LITERAL\nend.\n')
             def commit():
                 jobs.git(p,'add','.')
                 jobs.git(p,'-c','user.name=Tests','-c','user.email=test@example.org','commit','-qm','fixture')
@@ -159,7 +160,7 @@ class SQL51(unittest.TestCase):
                 self.assertEqual(new['cards'][0]['name'],'TAB_NEW')
                 self.assertFalse(go('source_page',sid=sid,snap=new['snap'],q='TAB_OLD')['items'])
                 self.assertTrue(go('source_page',sid=sid,snap=old['snap'],q='TAB_OLD')['items'])
-                job=h.manager.start(dict(repo=str(p),branch='main',languages=['cs'],cards_only=True,parsers=[],auto=True))
+                job=h.manager.start(dict(repo=str(p),branch='main',languages=['cs','pas'],cards_only=True,parsers=['builtin'],auto=True))
                 wait()
                 self.assertEqual(h.manager.items[job]['state'],'done')
                 with zipfile.ZipFile(h.manager.folder(job)/'result.zip') as z:
@@ -171,6 +172,7 @@ class SQL51(unittest.TestCase):
                 imported=go('import',job=job)['sid']
                 for selected in (sid,imported):
                     search=go('state',sid=selected,q='ONLY_IN_TEXT',sqlPanel=True)
+                    self.assertEqual(go('source_page',sid=selected,snap=search['snap'],q='PASCAL_LITERAL')['items'][0]['line'],4)
                     self.assertEqual(search['sourceMatches']['items'][0]['line'],1)
                     self.assertEqual(search['sqlCoverage']['summary']['parsed'],1)
                 with self.assertRaises(ValueError):go('source_page',sid=imported,snap=new['snap'],q='TAB_NEW')
