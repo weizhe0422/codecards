@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091727">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>CodeCards Studio 4.1.0 guide</title>
+<title>CodeCards Studio 4.2.0 guide</title>
 <link rel="icon" href="../mark.svg">
 <style>
 :root{color-scheme:light;--mint:#67ead2;--ink:#102944;--rule:#d6e3ea;--sea:#006e67;--mono:ui-monospace,Consolas,monospace;font:16px/1.85 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f8fafc;scroll-padding-top:92px}
@@ -29,7 +29,7 @@ a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
 @media(max-width:660px){header .bar{flex-wrap:wrap;gap:6px;height:auto;padding:8px 0}
 header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:106px}}</style><!--/locale--></head>
 <body id="top"><header><div class="bar"><a href="./" class="brand"><img alt="" src="../mark.svg" width="36">CodeCards</a><!--locale--><a id="language" href="../guide.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><div class="related"><a href="./#install">Install</a><a href="team.html">Team demo</a><a href="flow.html" class="optional">Flow map</a></div></div><i id="progress"></i></header>
-<div class="layout"><aside><label for="search">Search guide</label><input placeholder="Try Token, Roslyn, CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="Contents"><a class="h2" href="#overview">What you can do in 4.1</a>
+<div class="layout"><aside><label for="search">Search guide</label><input placeholder="Try Token, Roslyn, CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="Contents"><a class="h2" href="#overview">What you can do in 4.2</a>
 <a class="h2" href="#ubuntu">Install or upgrade Ubuntu</a>
 <a class="h2" href="#mac">Install on macOS</a>
 <a class="h2" href="#team">Team workspace</a>
@@ -46,20 +46,20 @@ header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:10
 <a class="h2" href="#single">Single analysis</a>
 <a class="h2" href="#storage">Versions and storage</a>
 <a class="h2" href="#build">Source builds and replay</a></nav></aside>
-<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 4.1.0 guide</h1>
+<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 4.2.0 guide</h1>
 <p><a href="./">Install</a> · <a href="team.html">Team demo</a> · <a href="flow.html">Flow map</a></p>
-<p>Start with the built-in library example. You can explore Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for C#, shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.</p>
-<section id="overview"><h2>What you can do in 4.1</h2><div class="scroll"><table><thead><tr><th>Goal</th><th>Where to start</th><th>Check</th></tr></thead><tbody>
+<p>Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.</p>
+<section id="overview"><h2>What you can do in 4.2</h2><div class="scroll"><table><thead><tr><th>Goal</th><th>Where to start</th><th>Check</th></tr></thead><tbody>
 <tr><td>Reuse a run</td><td>Systems and queue → Import</td><td>Primary parser card and link totals</td></tr>
 <tr><td>Compare revisions</td><td>Register a branch → Reindex → Quality</td><td>Commit, reused files and changes</td></tr>
 <tr><td>Investigate an error</td><td>Issues and cards → E042</td><td>Method, table, lines and guide</td></tr>
 <tr><td>Find gaps</td><td>Quality → Gaps and diagnostics</td><td>Candidate lines and false positives</td></tr>
 <tr><td>Link a manual</td><td>Documents → Add or paste CSV</td><td>Open the link as a reader</td></tr>
 <tr><td>Connect a model</td><td>Settings → Local model</td><td><a href="#guard">Validate</a> and confirm each request</td></tr>
-<tr><td>Analyze C#</td><td>Register a branch → Quality</td><td>Roslyn readiness and syntax diagnostics</td></tr>
+<tr><td>Analyze C#</td><td>Studio → Mixed demo or Git repository</td><td>Roslyn, coverage and candidate links</td></tr>
 </tbody></table></div>
 <p><strong>First visit</strong>  Open the <a href="team.html">team demo</a>, select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.</p>
-<p><strong>Upgrades</strong>  Stop Studio and back up the workspace before replacing the application. Version 4.1.0 reuses 4.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.</p></section>
+<p><strong>Upgrades</strong>  Stop Studio and back up the workspace before replacing the application. Version 4.2.0 reuses 4.0.x and 4.1.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.</p></section>
 <section id="ubuntu"><h2>Install or upgrade Ubuntu</h2><p>Use a regular account on Ubuntu 22.04 or 24.04 x86-64 with an executable home directory, shell, coreutils, tar and gzip. The package includes Python 3.12, SQLite, OpenSSL, Git, .NET 10, Roslyn and offline retrieval dependencies. Generative models run on your own service.</p>
 <p>The default workspace is <code>~/.codecards-layer1</code>. For a separate trial, run this before installation and in each subsequent terminal.</p>
 <div class="snippet"><button type="button">Copy</button><pre><code>export CODECARDS_HOME=&quot;$HOME/.codecards-trial&quot;</code></pre></div>
@@ -80,8 +80,8 @@ header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:10
 ~/.local/bin/codecards console
 ~/.local/bin/codecards setup</code></pre></div>
 <p>Stop the service before terminal configuration. For unattended setup, <code>~/.local/bin/codecards setup --defaults</code> refuses to overwrite existing settings.</p></section>
-<section id="mac"><h2>Install on macOS</h2><p>Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the <a href="https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip">Mac ZIP</a> and run these commands from Downloads.</p>
-<div class="snippet"><button type="button">Copy</button><pre><code>python3 -I CodeCards-4.1.0-Mac.zip
+<section id="mac"><h2>Install on macOS</h2><p>Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the <a href="https://github.com/weizhe0422/codecards/releases/download/v4.2.0/CodeCards-4.2.0-Mac.zip">Mac ZIP</a> and run these commands from Downloads.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>python3 -I CodeCards-4.2.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start</code></pre></div>
 <p>On Apple Silicon the first build of external Delphi parsers needs Apple developer tools and ARM64 Free Pascal. Intel Macs can use the built-in parser. See <a href="#roslyn">Roslyn</a> for C#.</p></section>
@@ -136,11 +136,14 @@ Reservation guide,https://docs.example.org/reserve,</code></pre></div>
 <p>Create accounts in Permissions. Copy the one-time key and deliver it securely. Members use separate browser profiles at <code>/hub</code>. Sessions last eight hours. Revocation ends access. Keep the administrator code and browser private. Read access spans all systems.</p>
 <p>The workspace database <code>runs/team.sqlite</code> contains excerpts, document URLs, queries and reviews. Snapshots accumulate. Monitor disk use and stop the service before backing up the whole workspace.</p></section>
 <section id="gitlab"><h3>GitLab Push Hook</h3><p>Studio binds to 127.0.0.1. In Systems and queue create a key for the registered branch. A remote GitLab needs a controlled relay for only <code>POST /api/gitlab/{system-id}</code>. Use a local Host and preserve <code>X-Gitlab-Token</code>, <code>X-Gitlab-Event</code> (Push Hook) and <code>X-Gitlab-Event-UUID</code>. Duplicate event IDs are ignored. Jobs read branch state at execution time. Keep Studio private. Configure TLS, network access controls and a reverse proxy for intranet use.</p></section>
-<section id="roslyn"><h2>Roslyn</h2><p>Ubuntu x86-64 includes .NET 10 and Roslyn. Register a C# project and check Quality. Syntax analysis reads methods, properties, route attributes, events and calls without building the project or loading .NET Framework 4.7 dependencies. Verify dynamic SQL, overloads and conditional compilation.</p>
-<p>On Mac use the .NET 10 SDK at the source root. For Intel substitute <code>osx-x64</code>. Export the path in the launch terminal before each start.</p>
-<div class="snippet"><button type="button">Copy</button><pre><code>dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o &quot;$HOME/cc-roslyn&quot;
-export CODECARDS_ROSLYN=&quot;$HOME/cc-roslyn/CodeCards.Roslyn&quot;
-~/.local/bin/codecards start</code></pre></div></section>
+<section id="roslyn"><h2>Roslyn</h2><p>The Mac ZIP bundles self-contained .NET 10 and Roslyn for Apple Silicon and Intel. Only the matching runtime is installed. Ubuntu x86-64 also includes Roslyn. No target SDK download is needed. Mac still needs Git and Python 3.9+. Clear stale overrides with <code>unset CODECARDS_ROSLYN</code> and verify Roslyn with <code>~/.local/bin/codecards doctor</code>.</p>
+<ol>
+<li>Choose Mixed demo or Git repository on the home screen. Enter your repository and branch for Git. Auto detection selects supported extensions in a single commit. Select languages manually to narrow the run.</li>
+<li>C# uses Roslyn and PL/SQL uses the shared parser. Select Delphi engines in priority order. The first builds primary cards. Preview and confirm the run. The website opens a fixed snapshot only.</li>
+<li>Search E042 in Links. Follow PKG_BOOK.RESERVE to TReserveForm.Submit and LibraryClient.Reserve. The mixed demo yields 13 cards and 11 links. Include candidates on the map. Import this snapshot to share it with the team.</li>
+<li>In Coverage select C#. The denominator includes all nonblank lines including declarations and comments. It measures ranges only. The ZIP keeps cards, evidence, graphs and coverage after temporary clone cleanup.</li>
+</ol>
+<p>Syntax analysis does not build the target .NET Framework 4.7 project. Supported evidence includes literal first arguments to Db.Call, Db.ExecProc and configured wrappers, literal CommandText assignments, common SQL operations, throw sites and some method calls. Ambiguous database targets become gaps. Check overloads, generated SQL, conditional branches, service routing and deployed databases manually. Advanced Delphi mode retains its existing scope.</p></section>
 <section id="llm"><h2>Local LLM authentication</h2><p>In Settings → Local model enter the full internal OpenAI-compatible Chat Completions URL, model ID and key value alone. Choose one mode. Studio never retries with the other scheme.</p>
 <ul>
 <li>A (default) sends <code>Authorization: Bearer &lt;token&gt;</code>.</li>
@@ -158,7 +161,7 @@ export CODECARDS_ROSLYN=&quot;$HOME/cc-roslyn/CodeCards.Roslyn&quot;
 <p>The four-file website download yields 3 code cards, 2 data cards, 1 error and 6 links. The built-in sample adds shared components.</p>
 <p>For Git use an absolute path or approved internal HTTPS or SSH URL and branch. Authenticate as the same account beforehand. Keep credentials out of URLs. Cleanup removes the temporary clone only. Secure the original repository, ZIP, source metadata and any logs containing code.</p>
 <p>Analysis works without a model. For optional assistance review the destination and excerpts before sending. Explore Tools and Advanced mode for more workflows.</p></section>
-<section id="storage"><h2>Versions and storage</h2><p>Releases live under <code>~/.local/share/codecards/releases/4.1.0-&lt;digest&gt;</code> with launcher <code>~/.local/bin/codecards</code>. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.</p>
+<section id="storage"><h2>Versions and storage</h2><p>Releases live under <code>~/.local/share/codecards/releases/4.2.0-&lt;digest&gt;</code> with launcher <code>~/.local/bin/codecards</code>. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.</p>
 <p>From Layer1 run <code>python3 -EsB -X utf8 -m unittest -q</code>. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.</p></section>
 <section id="build"><h2>Source builds and replay</h2><p>From Layer1 run <code>python3 -B validate_team.py</code> on Linux x86-64 with executable Tree-sitter Pascal to replay 17 known issues on pre-fix snapshots. This is a regression set.</p>
 <p>With vendor/runtime.tar.gz prepared, run <code>bash tools/add_roslyn.sh</code> before Ubuntu packaging. Builders need Linux x64, the .NET 10 SDK and network access. The target runs offline. Licenses and notices are under .runtime/roslyn. See <a href="https://github.com/dotnet/runtime">runtime</a> and <a href="https://github.com/dotnet/roslyn">Roslyn</a>.</p></section>
