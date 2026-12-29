@@ -1,0 +1,135 @@
+name: Verify CodeCards 6.0.0 installers and public site
+on:
+  push:
+    branches: [build/verify-6.0.0]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Reassemble the reviewed release, using matching 5.1.0 entries
+        run: |
+          set -euo pipefail
+          mkdir prev dist
+          (cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-5.1.0-Ubuntu.zip.??? > ../prev/CodeCards-5.1.0-Ubuntu.zip)
+          base=https://github.com/weizhe0422/codecards/releases/download/v5.1.0
+          curl -fLsS --retry 4 --retry-all-errors "$base/CodeCards-5.1.0-Mac.zip" -o prev/CodeCards-5.1.0-Mac.zip
+          curl -fLsS --retry 4 --retry-all-errors "$base/git-source.tar.gz" -o dist/git-source.tar.gz
+          echo '7cb228d0968cd78197c99bb894fa598e4002727838e5804952779822fb560860  dist/git-source.tar.gz' | sha256sum -c -
+          gzip --version | head -1
+          python3 -IB .release/restore.py
+          echo 'a4d8bc7be3de7ef0bdb715658b0f1a858612c7f3753c624133205da8543105d0  dist/CodeCards-6.0.0-Mac.zip' | sha256sum -c -
+          echo 'd4f0aaa92c9d709a000ace4a2438664bdd29e790483db8c365bac15820846b85  dist/CodeCards-6.0.0-Ubuntu.zip' | sha256sum -c -
+          python3 -IB tools/sync_ubuntu.py dist/CodeCards-6.0.0-Ubuntu.zip
+          python3 -IB tools/check_packages6.py
+          python3 -IB tools/check_release.py
+          node tools/test_knowledge_ui.js
+          git diff --exit-code -- Layer1 docs tools
+      - name: Prepare offline files on an isolated validation branch
+        run: |
+          set -euo pipefail
+          git add -A -- offline/
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Verify and assemble the v6.0.0 Ubuntu offline parts'
+          git push origin "HEAD:refs/heads/build/verified-6.0.0-$GITHUB_RUN_ID"
+          echo "OFFLINE=$(git rev-parse HEAD:offline)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-6.0.0
+          path: dist/*
+          retention-days: 3
+          compression-level: 0
+  ubuntu:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['22.04', '24.04']
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-6.0.0
+          path: dist
+      - name: Install and test without networking, sudo, host Python or Git
+        run: |
+          set -euo pipefail
+          python3 -IB tools/sync_ubuntu.py dist/CodeCards-6.0.0-Ubuntu.zip
+          unzip -q dist/CodeCards-6.0.0-Ubuntu.zip -d unpacked
+          docker run --rm --user 65534:65534 --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD/offline:/src/offline:ro" -v "$PWD/unpacked:/src/unpacked:ro" -v "$PWD/tools/test_portable.sh:/src/test.sh:ro" ubuntu:${{ matrix.version }} bash /src/test.sh
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test the bilingual Pages site in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          "$RUNNER_TEMP/qa/bin/python" -B tools/test_public_pages.py
+  mac:
+    needs: prepare
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-6.0.0
+      - name: Verify installers and both Roslyn targets
+        run: |
+          set -euo pipefail
+          sw_vers
+          test "$(uname -m)" = "arm64"
+          curl -fsSL --retry 4 --retry-all-errors -o prev.zip https://github.com/weizhe0422/codecards/releases/download/v5.1.0/CodeCards-5.1.0-Mac.zip
+          echo 'b143c7658641a89b378348776bd8674ded61284f0e011263173f91c36be8fe02  prev.zip' | shasum -a 256 -c -
+          echo 'a4d8bc7be3de7ef0bdb715658b0f1a858612c7f3753c624133205da8543105d0  CodeCards-6.0.0-Mac.zip' | shasum -a 256 -c -
+          unzip -q CodeCards-6.0.0-Mac.zip 'Layer1/.bundled/*' -d "$RUNNER_TEMP/probe"
+          for rid in osx-arm64 osx-x64; do
+            file="$RUNNER_TEMP/probe/Layer1/.bundled/$rid/CodeCards.Roslyn"
+            chmod 700 "$file"
+            file "$file"
+            if [ "$rid" = osx-x64 ] && ! arch -x86_64 /usr/bin/true; then echo "Rosetta unavailable"; continue; fi
+            printf 'class Probe {void Run(){ Db.Call("PKG.PING"); }}' | "$file" | grep PKG.PING
+            echo "$rid Roslyn PASS"
+          done
+          if ! command -v fpc; then HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc; fi
+      - name: Preserve settings and compiled parsers while upgrading from 5.1.0 and switching back
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/Upgrade Home"
+          mkdir -p "$HOME"
+          cli="$HOME/.local/bin/codecards"
+          python3 -I prev.zip --no-setup --require-all
+          "$cli" setup --defaults
+          "$cli" --version | grep '5.1.0'
+          config="$HOME/.codecards-layer1/workspace.json"
+          cp "$config" "$RUNNER_TEMP/config"
+          python3 -I CodeCards-6.0.0-Mac.zip --no-setup --require-all
+          "$cli" doctor
+          "$cli" --version | grep '6.0.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          for f in astcli tscli; do
+            cmp "$HOME"/.local/share/codecards/releases/5.1.0-*/native/darwin-arm64/"$f" "$HOME"/.local/share/codecards/releases/6.0.0-*/native/darwin-arm64/"$f"
+          done
+          python3 -I CodeCards-6.0.0-Mac.zip --undo
+          "$cli" --version | grep '5.1.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          python3 -I CodeCards-6.0.0-Mac.zip --no-setup --require-all
+          "$cli" --version | grep '6.0.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          echo "macOS upgrade, parser reuse, rollback and reinstall PASS"
+          cd "$HOME"/.local/share/codecards/releases/6.0.0-*
+          test -x .runtime/roslyn/CodeCards.Roslyn
+          python3 -EsB -m unittest -v test_polyglot test_studio5 test_v6
