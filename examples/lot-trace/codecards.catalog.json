@@ -1,0 +1,75 @@
+{
+  "owner": "PROD",
+  "fab": "F1",
+  "environment": "TEST",
+  "db_service": "LAB",
+  "objects": [
+    {
+      "name": "PROD.LOT",
+      "type": "TABLE",
+      "columns": [
+        "ID",
+        "QTY"
+      ]
+    },
+    {
+      "name": "PROD.ARCHIVE",
+      "type": "TABLE",
+      "columns": [
+        "N"
+      ]
+    },
+    {
+      "name": "PROD.ACTIVE",
+      "type": "VIEW",
+      "sources": [
+        "PROD.LOT"
+      ],
+      "columns": {
+        "QTY": "PROD.LOT.QTY"
+      }
+    },
+    {
+      "name": "V_LOT",
+      "type": "SYNONYM",
+      "target": "PROD.ACTIVE"
+    },
+    {
+      "name": "LOT@REMOTE",
+      "type": "DBLINK",
+      "target": "PROD.LOT"
+    },
+    {
+      "name": "PROD.ZX_LOT_EVT",
+      "type": "TABLE",
+      "columns": [
+        "LOT_ID",
+        "EQP_ID",
+        "STEP_ID"
+      ]
+    },
+    {
+      "name": "PROD.ZX_LOT_EVT_HIST",
+      "type": "TABLE",
+      "columns": [
+        "LOT_ID",
+        "EQP_ID",
+        "STEP_ID"
+      ]
+    },
+    {
+      "name": "PROD.MACHINE",
+      "type": "TABLE",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "name": "PROD.STEP",
+      "type": "TABLE",
+      "columns": [
+        "ID"
+      ]
+    }
+  ]
+}

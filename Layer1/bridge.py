@@ -63,24 +63,17 @@ def literal(tokens,known):
     return ''.join(parts),start
 
 def identify(text):
+    import oracle_sql
     try:
         tokens=list(plsql._tokens(text))
-    except ValueError:return None,[]
-    keys=[t.key for t in tokens]
-    if keys and keys[-1]==';':keys.pop();tokens.pop()
-    if not keys or keys[0] not in ('SELECT','UPDATE','DELETE','INSERT'):return None,[]
-    op=keys[0]
-    if ';' in keys or any(k in ('@','WITH','RETURNING','UNION','MERGE','INTERSECT','MINUS') for k in keys) or keys.count('SELECT')>1:
-        return op,[]
-    if op!='SELECT' and 'SELECT' in keys:return op,[]
-    out={'edges':[],'gaps':[]}
-    plsql._effects(tokens,'sql','sql',out,[])
-    if out['gaps']:return op,[]
-    effects=[(e['kind'],e['dst']) for e in out['edges']]
-    if op=='DELETE':effects=[k for k in effects if k[0]=='DELETES']
-    required={'SELECT':'READS','UPDATE':'UPDATES','INSERT':'INSERTS','DELETE':'DELETES'}
-    if not any(e[0]==required[op] for e in effects):return op,[]
-    return op,effects
+        keys=[t.key for t in tokens]
+        if keys and keys[-1]==';':keys.pop()
+        if not keys or keys[0] not in oracle_sql.DML or ';' in keys:return None,[]
+        op='SELECT' if keys[0]=='WITH' else keys[0]
+        _,refs,notes=oracle_sql.analyze(text)
+        return op,[(r['kind'],r['name']) for r in refs]
+    except (ValueError,RecursionError):return None,[]
+
 
 def track(part,known):
     """Keep a small straight-line string environment. Forget it at unknown writes."""
@@ -141,7 +134,7 @@ def calls(lines,skip,routines=None):
                     shape='variable' if len(arg)==1 and arg[0].key in known else 'literal'
                     if len(arg)>1:shape='list' if arg[-1].key=='text' else 'concat'
                     if not raw:
-                        hint=any(a.text.startswith("'") and re.match(r"'\s*(?:select|update|insert|delete)\b",a.text,re.I) for a in arg)
+                        hint=any(a.text.startswith("'") and re.match(r"'\s*(?:select|update|insert|delete|merge|with)\b",a.text,re.I) for a in arg)
                         values.append(dict(sql=None,start=t.line,shape='dynamic',op=None,effects=[],hint=hint))
                     else:
                         sql,line=raw
@@ -177,6 +170,9 @@ def scan(lines,cfg,observations=None,analysis=None,flows=None):
     for at,call,key,values,conditional in events:
         signature=(key,len(values))
         rule=scoped.get(signature) or rules.get(key)
+        if at.get('component') and not rule:
+            rule=dict(id='delphi.dataset.v1',call=call,sql_arg=1,service='Delphi SQL.Text',
+                      mode='QUERY' if key.endswith('.open') else 'WRITE')
         match=[i for i,v in enumerate(values,1) if v['hint']]
         if not match and not rule and not any(v['shape']=='dynamic' for v in values):continue
         if observations is not None:

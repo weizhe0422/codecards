@@ -5,7 +5,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUGS = {
-    '5.1 功能速查': 'overview',
+    '從程式碼追到欄位與規則': 'knowledge',
+    '6.0 功能速查': 'overview',
     'C# SQL 解析與原文搜尋': 'sql',
     '影響追蹤與審核': 'lineage',
     '批次管理系統': 'fleet',
@@ -80,7 +81,7 @@ def render(english=False):
     md=(ROOT/('GUIDE.en.md' if english else 'GUIDE.md')).read_text(encoding='utf8')
     if english:
         md=md.replace(SITE+'en/', SITE)
-        anchors='overview sql lineage fleet expert ubuntu mac team sources links issues guard quality roles gitlab roslyn llm headless single storage build'.split()
+        anchors='overview knowledge sql lineage fleet expert ubuntu mac team sources links issues guard quality roles gitlab roslyn llm headless single storage build'.split()
         if set(anchors)!=set(SLUGS.values()):raise ValueError('Review English guide anchors')
     title=md.splitlines()[0].removeprefix('# ')
     source=re.split(r'^(#{2,3}) (.+)$',md,flags=re.M)

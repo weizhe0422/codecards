@@ -6,4 +6,4 @@ dist/
 .env.*
 .codecards-layer1/
 *.log
-vendor/*.zip
+vendor/

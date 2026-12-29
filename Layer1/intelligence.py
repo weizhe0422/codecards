@@ -19,8 +19,9 @@ def save_new(path,data):
     with path.open('x',encoding='utf-8',newline='\n') as f:
         f.write(data+'\n')
 
-def sources(source, ref, encoding, allow_empty=False, languages=None):
+def sources(source, ref, encoding, allow_empty=False, languages=None, extra=None):
     allowed=set.union(*(polyglot.LANG[k] for k in (languages or polyglot.LANG)))
+    if extra is not None:allowed=allowed|{'.ini','.xml','.config','.json'}
     """Read only committed blobs when --ref supplied. Ignore symlinks."""
     source=source.resolve(strict=True)
     if not source.is_dir():
@@ -36,6 +37,7 @@ def sources(source, ref, encoding, allow_empty=False, languages=None):
                 info,name=entry.split(b'\t',1)
                 mode,kind,oid=info.split()
                 path=name.decode('utf-8',errors='backslashreplace')
+                if path.lower().endswith('.json') and path!='codecards.catalog.json':continue
                 if kind==b'blob' and mode in (b'100644',b'100755') and Path(path).suffix.lower() in allowed:
                     yield path,oid
         def blobs():
@@ -64,11 +66,20 @@ def sources(source, ref, encoding, allow_empty=False, languages=None):
             for root,dirs,names in os.walk(source):
                 dirs[:]=[d for d in sorted(dirs) if d not in ('.git','.svn') and not (Path(root)/d).is_symlink()]
                 for name in sorted(names):
+                    if name.lower().endswith('.json') and name!='codecards.catalog.json':continue
                     f=Path(root)/name
                     if f.suffix.lower() in allowed and not f.is_symlink() and f.is_file():
                         yield f.relative_to(source).as_posix(),f.read_bytes()
     files={};manifest={};gaps=[]
     for path,raw in blobs():
+        if extra is not None and Path(path).suffix.lower() in ('.ini','.xml','.config','.json'):
+            if path.lower().endswith('.json') and path!='codecards.catalog.json':continue
+            if len(raw)>2*1024*1024:
+                gaps.append(dict(src='',path=path,start=1,end=1,reason='設定檔超過 2 MiB，未讀取'))
+                continue
+            try:extra[path]=legacy.source_text(raw,encoding)
+            except ValueError:gaps.append(dict(src='',path=path,start=1,end=1,reason='設定檔格式無法解析'))
+            continue
         manifest[path]=hashlib.sha256(raw).hexdigest()
         try:
             files[path]=legacy.source_text(raw,encoding).replace('\r\n','\n').replace('\r','\n')
@@ -94,12 +105,14 @@ def build(source,conf,out,ref=None):
     if not isinstance(terms,dict) or not all(isinstance(d,dict) and all(
             isinstance(k,str) and isinstance(v,str) and k and v for k,v in d.items()) for d in terms.values()):
         raise ValueError('請依程序名稱將 terms 設為兩層詞彙對照表。')
-    files,manifest,skips,sha=sources(Path(source),ref,conf.get('fallback_encoding','cp950'),conf.get('allow_empty',False),conf.get('languages',['pas','sql']))
+    extra={}
+    files,manifest,skips,sha=sources(Path(source),ref,conf.get('fallback_encoding','cp950'),conf.get('allow_empty',False),conf.get('languages',['pas','sql']),extra)
     scope={key:conf.get(key) or '未核對' for key in ('system','fab','environment','revision')}
     if any(not isinstance(x,str) for x in scope.values()):
         raise ValueError('scope 欄位應為字串')
     if sha:
         scope['revision']=sha
+    if extra:conf=dict(conf,configuration=hashlib.sha256(serialize(extra).encode()).hexdigest())
     scope['snapshot']=hashlib.sha256(serialize([manifest,conf,scope]).encode()).hexdigest()
     scope['origin']='git' if sha else 'folder'
     if 'parser' in conf:
@@ -140,8 +153,9 @@ def build(source,conf,out,ref=None):
             else:
                 e['resolution']='ambiguous' if options else 'unresolved'
         else:
-            e['resolution']='static'
+            e.setdefault('resolution','static')
     data['external']=db.get('external',[])
+    data['queries']=db.get('queries',[])
     data['edges']=edges
     polyglot.attach(data,files,conf)
     data['language_files']=dict(__import__('collections').Counter(polyglot.language(p) for p in manifest))
@@ -186,6 +200,7 @@ def build(source,conf,out,ref=None):
     finally:
         con.close()
     save_new(out/'facts.json',serialize(data))
+    data['aux']=extra
     if 'parser' in conf:data['originals']=originals
     return data
 

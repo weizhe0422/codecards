@@ -71,12 +71,17 @@ async function load(){
  (sid?'<select id="system" aria-label="選擇系統">'+options(s.systems.map(x=>[x.id,x.name+' · '+x.site+' / '+x.branch]),sid)+'</select>':'')+
  (s.history.length?'<select id="version" aria-label="檢視版本">'+options(s.history.map((x,i)=>[i?x.id:0,(i?'#'+x.id:'最新')+' · '+x.rev.slice(0,8)+' · '+x.created.slice(5,16)]),snap)+'</select>':'')+
  (edit()&&live()?b('sync','重新索引','','primary'):'')+'</div></div>';
- const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',fleet:'系統總覽',...(admin()&&sid?{agents:'Expert Agent'}:{}),...(s.role!=='reader'&&sid?{guard:'安全與接手'}:{}),...(admin()?{users:'帳號權限'}:{})};
+ const tabs={cards:'工單與卡片',...(s.knowledge_summary?{knowledge:'Code → Card'}:{}),quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',fleet:'系統總覽',...(admin()&&sid?{agents:'Expert Agent'}:{}),...(s.role!=='reader'&&sid?{guard:'安全與接手'}:{}),...(admin()?{users:'帳號權限'}:{})};
  if(!(tab in tabs))tab='cards';
  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>b('tab',v,k,k===tab?'on':'')).join('');
  $('tabs').querySelector('.on').setAttribute('aria-current','page');
  $('view').innerHTML=(s.busy?'<p>正在建立索引，完成前保留上次結果。 '+b('refresh','更新狀態')+'</p>':'')+
- (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{cards,quality,docs,patterns,systems,users,guard,fleet,agents}[tab]());
+ (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{knowledge:()=>'<article id="knowledgeView"></article>',cards,quality,docs,patterns,systems,users,guard,fleet,agents}[tab]());
+ if(tab==='knowledge'){
+  const report=await api('knowledge',{snap:s.snap});
+  if(n!==last)return;
+  if(report.summary)window.ccKnowledge($('knowledgeView'),report,null,true)
+ }
  if(s.busy)poll=setTimeout(function tick(){if(document.querySelector('input:focus,textarea:focus,select:focus,dialog[open]')||Array.from(document.forms).some(f=>Array.from(f.elements).some(x=>x.value!==x.defaultValue&&['INPUT','TEXTAREA'].includes(x.tagName))))poll=setTimeout(tick,2500);else load().catch(e=>note(e.message))},2500)
 }
 const modeLabel=g=>({locked:'待驗證',ready:'唯讀問答已啟用',paused:'已暫停'})[g.status];

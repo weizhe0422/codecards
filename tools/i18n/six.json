@@ -1,0 +1,6 @@
+{
+  "從三種語言追查資料表": "Find the tables across three languages",
+  "查看建卡與稽核指南": "Inspect cards and audit results",
+  "切換語言，對照原始碼、還原的查詢與讀寫資料表。每次發版驗證 57 個案例。": "Switch languages to compare source, recovered SQL and read or write targets. Each release checks 57 cases.",
+  "候選 · 需人工核對": "Candidate · Review required"
+}

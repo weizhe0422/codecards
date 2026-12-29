@@ -24,6 +24,15 @@ def now():
 
 class InputError(ValueError): pass
 
+def compiler_config(s,sha,wrappers,rules,k):
+    config={key:s[key] for key in ('system','fab','environment')}
+    config.update(languages=s.get('languages',['pas','sql']),db_service=s.get('db_service') or None,
+        revision=sha,engine='cards-2.1',reviewed=s.get('reviewed',[]),patterns=rules,wrappers=wrappers,
+        fallback_encoding='cp950',allow_empty=True,parser=k,preprocess=s['preprocess'],
+        defines=s['defines'],parser_version=parser_port.BUILD[k])
+    if s.get('extensions'):config['extensions']=s['extensions']
+    return config
+
 def save(p,d):
     tmp=p.with_suffix('.tmp')
     tmp.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf8')
@@ -253,16 +262,13 @@ class Manager:
                 if sha!=git(clone,'rev-parse','--verify','refs/remotes/origin/'+s['branch']+'^{commit}'):
                     raise InputError('分支與提交不一致。')
             self.update(s,step=2,note='正在偵測語言、解析原始碼與建立關聯',commit=sha)
-            config={k:s[k] for k in ('system','fab','environment')}
-            config.update(languages=s.get('languages',['pas','sql']),db_service=s.get("db_service") or None,revision=sha,engine="cards-2.1",reviewed=s["reviewed"],patterns=rules,wrappers=wrappers,fallback_encoding='cp950')
-            if s.get('extensions'):config['extensions']=s['extensions']
             stats={}
             stage=w/'stage'
             for i,k in enumerate(s['parsers']):
                 label=parser_port.LABEL[k]
                 self.update(s,step=2,note=f"建卡 {i+1}/{len(s['parsers'])} · {label}")
                 folder=stage/k if i else stage
-                config.update(allow_empty=True,parser=k,preprocess=s['preprocess'],defines=s['defines'],parser_version=parser_port.BUILD[k])
+                config=compiler_config(s,sha,wrappers,rules,k)
                 save(w/'config.json',config)
                 begin=time.perf_counter()
                 proc=subprocess.run([sys.executable,'-IB','-X','utf8','-c',
@@ -291,15 +297,16 @@ class Manager:
             counts.update(conditional_flows=sum(bool(f['conditions']) for f in result['flows']),flows=len(result['flows']),edges=len(result['edge']),gaps=len(result['gap']),cards=len(result['cards']))
             summary={k:s[k] for k in ('system','fab','environment','branch','commit','started','demo')}
             summary.update(language_files=found,languages=s.get('languages'),detect=s.get('detect'),extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
+            summary['knowledge_summary']=result['knowledge_summary']
             summary['sql_coverage']=json.loads((stage/'SQLCoverage.json').read_bytes())['summary']
             summary['candidates']=[{k:r[k] for k in ('call','sql_arg','operation','hits')} for r in result['pattern_candidates']]
             with zipfile.ZipFile(w/'pending.zip','x',compression=zipfile.ZIP_DEFLATED) as z:
-                for name in ('SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
+                for name in ('Knowledge.json','SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
                 for i,k in enumerate(s['parsers']):
                     folder=stage/k if i else stage
                     z.write(folder/'methods.json','parsers/'+k+'/methods.json')
                     if i:
-                        for name in ('SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','semantic.json','Cards.html'):
+                        for name in ('Knowledge.json','SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','semantic.json','Cards.html'):
                             z.write(folder/name,'parsers/'+k+'/'+name)
                 import atlas
                 atlas.add(z,stage,s['parsers'],clone,sha)

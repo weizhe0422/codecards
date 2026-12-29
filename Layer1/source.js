@@ -10,6 +10,7 @@ box.className='cc-source';
 box.id='sourcePanel';
 box.innerHTML='<div id="sourceMatches"></div><div id="sqlReport"></div>';
 (document.querySelector('main .toolbar')||document.querySelector('main .intro')).after(box);
+if(data.knowledge&&window.ccKnowledge)window.ccKnowledge(box,data.knowledge,input);
 const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
 const chips={parsed:'已解析',candidate:'候選',unresolved:'未解析'};
 const mark=(line,needle)=>{

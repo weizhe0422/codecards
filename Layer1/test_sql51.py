@@ -71,7 +71,7 @@ class Oracle(unittest.TestCase):
         self.assertIsNone(csharp_sql.status([])['percent'])
 
 
-@unittest.skipUnless(polyglot.ROSLYN.is_file(),'requires the installed 5.1 Roslyn helper')
+@unittest.skipUnless(polyglot.ROSLYN.is_file(),'requires the installed 6.0 Roslyn helper')
 class SQL51(unittest.TestCase):
     def test_original_19_exact_card_sets(self):
         self.assertEqual([r['id'] for r in ROWS],list(range(1,20)))

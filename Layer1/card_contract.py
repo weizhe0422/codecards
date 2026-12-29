@@ -178,7 +178,7 @@ def validate(doc, assign=False):
         elif c['type']=='DATA':
             check(uses[ident]>0 and c['name']==f['raw_name'],ident+' 資料引用')
         else:
-            valid=(f['error_number'] is None and f['message_literal'] is None and bool(c['name'])) if f['mechanism'] in ('DELPHI_RAISE','CSHARP_THROW') else (type(f['error_number'])==int and c['name']==f['message_literal'])
+            valid=(f['error_number'] is None and (f['message_literal'] is None or f['message_literal']==c['name']) and bool(c['name'])) if f['mechanism'] in ('DELPHI_RAISE','CSHARP_THROW') else (type(f['error_number'])==int and c['name']==f['message_literal'])
             check(uses[ident]==1 and valid,ident+' 拋錯位置')
             parent=cards[parents[ident]]['match_key']
         key=match_key(scope,c,v['path'],parent,ordinals[group],doc['schema_version'])
@@ -192,7 +192,7 @@ def validate(doc, assign=False):
     return True
 
 
-def export(result, db, out):
+def export(result, db, out, render=True):
     doc={k:result[k] for k in ('scope','edge','binding','evidence','gap','sql_calls','ui_label','sql_route')}
     used={x['evidence_id'] for group in ('cards','edge','binding') for x in result[group]}
     used.update(x['evidence_id'] for x in doc['ui_label'])
@@ -209,7 +209,7 @@ def export(result, db, out):
                    [(c['id'],c['uid'],c['match_key']) for c in doc['cards']])
     for name,data in [('layer1.json',doc),('layer1.schema.json',schema())]:
         (out/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
-    (out/'Cards.html').write_text(viewer(doc,search=json.loads((out/'SourceIndex.json').read_bytes()) if (out/'SourceIndex.json').is_file() else None),encoding='utf8')
+    if render:(out/'Cards.html').write_text(viewer(doc,search=json.loads((out/'SourceIndex.json').read_bytes()) if (out/'SourceIndex.json').is_file() else None),encoding='utf8')
     import semantic_cards
     (out/'semantic.json').write_text(json.dumps(semantic_cards.compile_semantics(doc),ensure_ascii=False),encoding='utf8')
 

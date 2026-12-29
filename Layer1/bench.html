@@ -18,5 +18,5 @@
 <p>以原始英文工單標題查詢，第二組另加人工從報案內文摘出的英文關鍵字。兩組均不帶正解、修復差異或方法名稱提示。排名依修復前的程式卡方法名、畫面標題、SQL 路徑與內文做詞彙比對，非地端 LLM 推理。搜尋中的數字代表排序，並非正確機率。</p>
 <p>每張工單指定一個維護者修改的方法與一個代表行號。核對修復前的行號、檔案、方法及原始碼文字。未建卡也計入總分母。前五名命中代表能在五個建議中找到目標方法，不保證已找出根因。不同 Parser 使用同一排序器。這組資料僅涵蓋一個 Delphi 專案。</p>
 <p>看見修復處並不等於驗證過修復行為。#1557 另外有 SQLite 測試，其他工單僅比對原始碼。手動切換條件只讀取已儲存的結果。執行 <code>sh Start-Ubuntu.sh --issue-bench</code> 重新解析與評分。</p></details>
-<footer>CodeCards Studio 5.1.0　·　所有回測資料內嵌，外部來源連結需連網。HeidiSQL 原始碼片段依上游授權提供。</footer></main>
+<footer>CodeCards Studio 6.0.0　·　所有回測資料內嵌，外部來源連結需連網。HeidiSQL 原始碼片段依上游授權提供。</footer></main>
 <script type="application/json" id="data">@DATA@</script><script src="/bench.js"></script></body></html>

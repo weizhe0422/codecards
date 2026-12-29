@@ -1,4 +1,8 @@
-# CodeCards 5.1 SQL 回歸測試
+# CodeCards 6.0 SQL 回歸測試
+
+[三語言測試資料](Layer1/sql57.json) · [離線驗證](Layer1/test_v6.py)
+
+下列 19 組讀寫目標各有 C#、Delphi 與 PL/SQL 三個版本，共 57 案。C# 使用原始輸入。Delphi 用相同查詢搭配字串組合及已設定的 Bridge.Query 或 Bridge.ExecSQL。PL/SQL 涵蓋 OPEN FOR、EXECUTE IMMEDIATE 與 DBMS_SQL.PARSE。各語言的寫法依可用語法調整。驗證項目包含讀寫集合完全相符、產生 QUERY 卡、表名能找到 DATA 卡。多出 CTE 別名或漏掉一張表皆視為失敗。下表的解析狀態僅對應原來的 C# 案例。
 
 [原始 C# 案例與預期讀寫表](Layer1/sql19.json) · [測試](Layer1/test_sql51.py) · [官網範例](https://weizhe0422.github.io/codecards/#sql)
 
@@ -28,11 +32,11 @@
 
 ## 重跑
 
-進入安裝後的版本目錄或原始碼 Layer1 目錄。使用原始碼時，以 CODECARDS_ROSLYN 指定 5.1 執行檔的絕對路徑。測試只分析範例，不連線 Oracle，也不執行受分析的 C#。
+進入安裝後的版本目錄或原始碼 Layer1 目錄。使用原始碼時，以 CODECARDS_ROSLYN 指定 6.0 執行檔的絕對路徑。測試只分析範例，不連線 Oracle，也不執行受分析的 C#。
 
 ~~~sh
 python3 -EsB -c 'import polyglot; assert polyglot.ready()'
-python3 -EsB -m unittest -v test_sql51
+python3 -EsB -m unittest -v test_sql51 test_v6
 ~~~
 
-額外檢查跨檔呼叫、動態名稱、巢狀 CTE、SQL 註解與引號、分頁、快照隔離、快取失效、混合語言匯入、未建卡原文命中和 HTML 轉義。瀏覽器驗收在 tools/test_sql_browser.py。日後加入未見過的內部案例時，請先移除帳密、主機及業務資訊並保留原來的串接方式。
+額外檢查跨方法條件回傳值、Delphi 元件配對與未執行的 SQL、跨檔呼叫、動態名稱、巢狀 CTE、SQL 註解與引號、分頁、快照隔離、快取失效、混合語言匯入、未建卡原文命中和 HTML 轉義。瀏覽器驗收在 tools/test_sql_browser.py。日後加入未見過的內部案例時，請先移除帳密、主機及業務資訊並保留原來的串接方式。

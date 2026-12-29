@@ -56,6 +56,13 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 assert page.locator('#sqlReport .cc-entry').count()==1
                 page.click('#sqlReport .cc-entry>summary')
                 assert '執行期' in page.locator('#sqlReport').inner_text()
+                page.locator('.k6 > summary').click()
+                page.locator('.k6 input').fill('ZX_LOT_EVT')
+                page.locator('.k6 select').select_option('DATA')
+                page.locator('.k6row',has_text='PROD.ZX_LOT_EVT').first.click()
+                page.locator('.k6edge').first.click()
+                page.locator('.k6bar button').last.click()
+                assert 'Knowledge' in page.locator('.k6 > summary').inner_text()
                 for w in (390,1360):
                     page.set_viewport_size(dict(width=w,height=880))
                     assert page.evaluate('document.documentElement.scrollWidth')<=w+1,(url,w)
@@ -69,6 +76,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.locator('.sqlSites details:only-child summary').click()
         page.locator('[data-act=lookupTable][data-key="PROD.ZX_LOT_EVT"]').click()
         page.locator('article[data-kind=DATA]').first.wait_for()
+        page.locator('[data-key=knowledge]').click()
+        page.locator('.k6 input').fill('ZX_LOT_EVT')
+        page.locator('.k6 select').select_option('DATA')
+        page.locator('.k6row',has_text='PROD.ZX_LOT_EVT').first.wait_for()
         assert not errors,errors
         print('SQL-19 Studio, offline viewers, team report filters, text fallback and table links PASS')
     finally:

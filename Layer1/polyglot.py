@@ -26,7 +26,20 @@ def select(choice):
 def analyze(src):
     p = subprocess.run([str(ROSLYN)],input=src.encode(),timeout=45,capture_output=True,check=True)
     result = json.loads(p.stdout)
-    if result.get('format')!=51 or not isinstance(result.get('rows'),list) or any('sites' not in row for row in result['rows']):
+    if result.get('format')!=60 or not isinstance(result.get('rows'),list) or any('sites' not in row for row in result['rows']):
+        raise ValueError('Incompatible Roslyn')
+    return result
+
+def analyze_project(files):
+    sources={k:v for k,v in files.items() if language(k)=='cs'}
+    if not sources:return {}
+    if len(sources)==1:
+        path,src=next(iter(sources.items()))
+        return {path:analyze(src)}
+    raw=json.dumps(sources,ensure_ascii=False).encode()
+    out=subprocess.run([str(ROSLYN),'--project'],input=raw,capture_output=True,check=True,timeout=150)
+    result=json.loads(out.stdout)
+    if result.keys()!=sources.keys() or any(r.get('format')!=60 for r in result.values()):
         raise ValueError('Incompatible Roslyn')
     return result
 
@@ -75,25 +88,35 @@ def attach(facts, files, cfg):
             db[s['name'].casefold()].append(s)
     methods=defaultdict(list)
     pending=[]
-    units={}
+    try:units=analyze_project(files)
+    except (OSError,ValueError,subprocess.SubprocessError) as exc:raise ValueError('ROSLYN_FAILED') from exc
     facts['throws']=[]
     wrappers={v.casefold() for v in cfg['wrappers']}
     for path,text in files.items():
         if language(path)!='cs':continue
         try:
-            output=analyze(text)
+            output=units[path]
         except (OSError,ValueError,subprocess.SubprocessError) as exc:
             raise ValueError('ROSLYN_FAILED') from exc
         units[path]=output
         if output['diagnostics'] or not output['rows']:
             facts['gaps'].append(dict(path=path,start=1,end=1,reason='Roslyn 語法診斷 '+str(output['diagnostics'])+' · 請核對可辨識的方法'))
         for m in output['rows']:
-            symbol=dict(path=path,name=m['name'],kind='method',language='C#',start=m['start'],end=m['end'])
+            symbol=dict(path=path,name=m['name'],kind='method',language='C#',start=m['start'],end=m['end'],offset=m.get('offset'))
             methods[m['name']].append(symbol)
             facts['symbols'].append(symbol)
-            for line in m['errors']:
-                facts['throws'].append(dict(path=path,start=line,end=line,src=m['name']))
+            for g in m.get('guards',[]):
+                facts['throws'].append(dict(path=path,start=g['line'],end=g['line'],src=m['name'],
+                    message=g['message'],guard=' && '.join(g['conditions']) or None))
             pending.append((symbol,m['sites']))
+    for path,out in units.items():
+        for ev in out['events']:
+            handlers=[s for name,group in methods.items() if name.split('.')[-1]==ev['handler'] for s in group]
+            if len(handlers)==1:
+                dest=handlers[0]
+                facts['edges'].append(dict(src=ev['source'],path=path,start=ev['line'],end=ev['line'],kind='BINDS',
+                    dst=dest['name'],dest_path=dest['path'],dest_start=dest['start'],resolution='candidate'))
+    by_offset={(s['path'],s['offset']):s for group in methods.values() for s in group}
     project=csharp_sql.Project(units,wrappers)
     facts['sql_sites']=[r for group in project.results.values() for r in group if not r.get('proc')]
     for s,sites in pending:
@@ -109,6 +132,7 @@ def attach(facts, files, cfg):
             pos=dict(path=s['path'],src=s['name'],start=rec['line'],end=rec['line'])
             for note in rec['reasons']:
                 facts['gaps'].append(dict(**pos,reason=note))
+            if rec.get('audit_only'):continue
             if rec.get('proc'):
                 name=rec['proc']
                 candidate('DB_CALL',name,db.get(name.casefold(),[]))
@@ -120,5 +144,10 @@ def attach(facts, files, cfg):
             target=site['target']
             local=s['name'].rpartition('.')[0]
             fullname=target if '.' in target and not target.startswith('this.') else local+'.'+target.split('.')[-1]
-            if fullname in methods:
+            resolved=site.get('resolved')
+            dest=by_offset.get((resolved['path'] or s['path'],resolved['offset'])) if resolved else None
+            if dest:
+                facts['edges'].append(dict(**pos,kind='CALLS',dst=dest['name'],resolution='candidate' if resolved['dispatch'] else 'static',
+                    dest_path=dest['path'],dest_start=dest['start'],dest_offset=dest['offset'],literal=resolved['signature']))
+            elif fullname in methods:
                 candidate('CALLS',target,methods[fullname])
