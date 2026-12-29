@@ -1,0 +1,30 @@
+name: Check both Mac architectures
+on:
+  push:
+    branches: [build/polyglot-4.2.0]
+    paths: [.github/workflows/recheck.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  architectures:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: compilers
+          github-token: ${{ github.token }}
+          run-id: 52441572432
+      - name: Inspect ARM64 and run Intel Roslyn using Rosetta where available
+        run: |
+          tar xzf compilers.tgz osx-arm64 osx-x64
+          for rid in osx-arm64 osx-x64; do
+            file "$rid/CodeCards.Roslyn"
+            if [ "$rid" = osx-x64 ] && ! arch -x86_64 /usr/bin/true; then
+              echo 'No x86_64 execution on this host'
+              continue
+            fi
+            printf 'class A {void Ping(){ Db.Call("PKG.RUN"); }}' | "$rid/CodeCards.Roslyn" | grep 'PKG.RUN'
+            echo "$rid smoke PASS"
+          done
