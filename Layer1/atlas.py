@@ -28,6 +28,9 @@ def payload(doc,proof=None,engine=''):
     return dict(doc=doc,proof=proof,engine=engine)
 
 def page(data,offline=False,job='',primary=True):
+    import source_view
+    data=dict(data)
+    search=data.pop('sourceIndex',None)
     template=(HERE/'atlas.html').read_text(encoding='utf8')
     if offline:
         css=(HERE/'atlas.css').read_text(encoding='utf8')+'\n'+(HERE/'toolbar.css').read_text(encoding='utf8')
@@ -35,7 +38,9 @@ def page(data,offline=False,job='',primary=True):
         csp="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">"""
         template=template.replace('<!--policy-->',csp).replace('<link rel="stylesheet" href="/atlas.css">','<style>'+css+'</style>').replace('<script src="/atlas.js"></script>','<script>'+js+'</script>')
     data=dict(data,job=job if not offline else '',primary=primary,offline=offline)
-    return template.replace('@PAYLOAD@',json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    page=template.replace('@PAYLOAD@',json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+
+    return source_view.decorate(page,search,offline)
 
 def add(z,stage,parsers,clone,sha):
     from intelligence import sources
@@ -46,7 +51,9 @@ def add(z,stage,parsers,clone,sha):
         d=json.loads((base/'layer1.json').read_bytes())
         r=receipt(d,original)
         z.writestr(prefix+'evidence-check.json',json.dumps(r))
-        z.writestr(prefix+'FlowMap.html',page(payload(d,r,engine),True).encode('utf8'))
+        info=payload(d,r,engine)
+        if (base/'SourceIndex.json').exists():info['sourceIndex']=json.loads((base/'SourceIndex.json').read_bytes())
+        z.writestr(prefix+'FlowMap.html',page(info,True).encode('utf8'))
 
 def read(manager,j,k):
     with manager.lock:
@@ -63,4 +70,6 @@ def read(manager,j,k):
         d=json.loads(z.read(prefix+'layer1.json'))
         name=prefix+'evidence-check.json'
         proof=json.loads(z.read(name)) if name in z.namelist() else None
-    return payload(d,proof,k),main
+        info=payload(d,proof,k)
+        if prefix+'SourceIndex.json' in z.namelist():info['sourceIndex']=json.loads(z.read(prefix+'SourceIndex.json'))
+    return info,main

@@ -7,6 +7,7 @@ import re
 import subprocess
 import code_index
 import plsql
+import csharp_sql
 
 ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
 LANG = {'cs': {'.cs'}, 'pas': code_index.DELPHI | {'.dfm'}, 'sql': code_index.SQL}
@@ -25,7 +26,7 @@ def select(choice):
 def analyze(src):
     p = subprocess.run([str(ROSLYN)],input=src.encode(),timeout=45,capture_output=True,check=True)
     result = json.loads(p.stdout)
-    if not isinstance(result.get('rows'),list) or any('sites' not in row for row in result['rows']):
+    if result.get('format')!=51 or not isinstance(result.get('rows'),list) or any('sites' not in row for row in result['rows']):
         raise ValueError('Incompatible Roslyn')
     return result
 
@@ -74,6 +75,7 @@ def attach(facts, files, cfg):
             db[s['name'].casefold()].append(s)
     methods=defaultdict(list)
     pending=[]
+    units={}
     facts['throws']=[]
     wrappers={v.casefold() for v in cfg['wrappers']}
     for path,text in files.items():
@@ -82,6 +84,7 @@ def attach(facts, files, cfg):
             output=analyze(text)
         except (OSError,ValueError,subprocess.SubprocessError) as exc:
             raise ValueError('ROSLYN_FAILED') from exc
+        units[path]=output
         if output['diagnostics'] or not output['rows']:
             facts['gaps'].append(dict(path=path,start=1,end=1,reason='Roslyn 語法診斷 '+str(output['diagnostics'])+' · 請核對可辨識的方法'))
         for m in output['rows']:
@@ -91,24 +94,30 @@ def attach(facts, files, cfg):
             for line in m['errors']:
                 facts['throws'].append(dict(path=path,start=line,end=line,src=m['name']))
             pending.append((symbol,m['sites']))
+    project=csharp_sql.Project(units,wrappers)
+    facts['sql_sites']=[r for group in project.results.values() for r in group if not r.get('proc')]
     for s,sites in pending:
+        def candidate(kind,name,options):
+            if len(options)!=1:
+                facts['gaps'].append(dict(**pos,reason=kind+' 找不到唯一目標 '+name))
+            else:
+                dest=options[0]
+                facts['edges'].append(dict(**pos,kind=kind,dst=dest['name'],resolution='candidate',
+                    dest_path=dest['path'],dest_start=dest['start'],literal=name))
+        for rec in project.results[s['path']]:
+            if rec['method']!=s['name'] or not s['start']<=rec['line']<=s['end']:continue
+            pos=dict(path=s['path'],src=s['name'],start=rec['line'],end=rec['line'])
+            for note in rec['reasons']:
+                facts['gaps'].append(dict(**pos,reason=note))
+            if rec.get('proc'):
+                name=rec['proc']
+                candidate('DB_CALL',name,db.get(name.casefold(),[]))
+            for ref in rec['refs']:
+                facts['edges'].append(dict(**pos,kind=ref['kind'],dst=ref['name'],
+                    resolution='candidate' if rec['status']!='parsed' else 'static'))
         for site in sites:
             pos=dict(path=s['path'],src=s['name'],start=site['start'],end=site['end'])
-            def candidate(kind,name,options):
-                if len(options)!=1:
-                    facts['gaps'].append(dict(**pos,reason=kind+' 找不到唯一目標 '+name))
-                else:
-                    dest=options[0]
-                    facts['edges'].append(dict(**pos,kind=kind,dst=dest['name'],resolution='candidate',
-                        dest_path=dest['path'],dest_start=dest['start'],literal=name))
             target=site['target']
-            for kind,name in database(site,wrappers):
-                if kind=='gap':
-                    facts['gaps'].append(dict(**pos,reason=name))
-                elif kind=='DB_CALL':
-                    candidate(kind,name,db.get(name.casefold(),[]))
-                else:
-                    facts['edges'].append(dict(**pos,kind=kind,dst=name,resolution='candidate'))
             local=s['name'].rpartition('.')[0]
             fullname=target if '.' in target and not target.startswith('this.') else local+'.'+target.split('.')[-1]
             if fullname in methods:

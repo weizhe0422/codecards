@@ -1,0 +1,193 @@
+[
+  {
+    "id": 1,
+    "title": "literal nested",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = @\"SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "REF_D",
+      "SYS_A",
+      "SYS_B"
+    ],
+    "writes": []
+  },
+  {
+    "id": 2,
+    "title": "variable",
+    "source": "class Demo {\n public void Find(){\nvar sql = @\"SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id\";\ncmd.CommandText = sql;\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "REF_D",
+      "SYS_A",
+      "SYS_B"
+    ],
+    "writes": []
+  },
+  {
+    "id": 3,
+    "title": "concat",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT a.id FROM SYS_A a \" +\n \"JOIN PROD.ZX_LOT_EVT c ON c.id=a.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 4,
+    "title": "interpolate",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = $\"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON a.id=c.id WHERE c.id={id}\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 5,
+    "title": "stringbuilder",
+    "source": "class Demo {\n public void Find(){\nvar b = new StringBuilder();\nb.Append(\"SELECT a.id FROM SYS_A a \");\nb.Append(\"JOIN \");\nb.Append(\"PROD.ZX_LOT_EVT c ON a.id=c.id\");\ncmd.CommandText = b.ToString();\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 6,
+    "title": "WITH CTE",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = @\"WITH x AS (SELECT id FROM PROD.ZX_LOT_EVT) SELECT a.id FROM SYS_A a JOIN x ON x.id=a.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 7,
+    "title": "custom",
+    "source": "class Demo {\n public void Find(){\nmyDal.GetData(\"SELECT * FROM PROD.ZX_LOT_EVT\");\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": []
+  },
+  {
+    "id": 8,
+    "title": "Oracle comma",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 9,
+    "title": "dblink",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = @\"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT@REMOTE c ON c.id=a.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT@REMOTE",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 10,
+    "title": "quoted",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT a.id FROM SYS_A a JOIN \\\"PROD\\\".\\\"ZX_LOT_EVT\\\" c ON c.id=a.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 11,
+    "title": "split name",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT * FROM PROD.ZX_LOT_\" +\n \"EVT\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": []
+  },
+  {
+    "id": 12,
+    "title": "stored field",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = SqlText;\n}\nconst string SqlText=\"SELECT * FROM PROD.ZX_LOT_EVT\";\nprivate void Other(){\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": []
+  },
+  {
+    "id": 13,
+    "title": "Dapper generic",
+    "source": "class Demo {\n public void Find(){\nvar rows = conn.Query<SomeRow>(\"SELECT * FROM PROD.ZX_LOT_EVT\");\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": []
+  },
+  {
+    "id": 14,
+    "title": "variable comma",
+    "source": "class Demo {\n public void Find(){\nstring query = \"SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id\";\ncmd.CommandText=query;\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 15,
+    "title": "variable JOIN newline",
+    "source": "class Demo {\n public void Find(){\nstring query = @\"SELECT a.id FROM SYS_A a JOIN\n  PROD.ZX_LOT_EVT c ON c.id=a.id\";\ncmd.CommandText=query;\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 16,
+    "title": "variable JOIN same line",
+    "source": "class Demo {\n public void Find(){\nstring query = @\"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON c.id=a.id\";\ncmd.CommandText=query;\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 17,
+    "title": "multi-line direct",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText = @\"SELECT a.id FROM SYS_A a JOIN\n  PROD.ZX_LOT_EVT c ON c.id=a.id\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 18,
+    "title": "field",
+    "source": "class Demo {\n public void Find(){\nvar x = 1;\n}\nprivate const string mySql = \"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON c.id=a.id\";\nprivate void Call(){\ncmd.CommandText = mySql;\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": []
+  },
+  {
+    "id": 19,
+    "title": "merge",
+    "source": "class Demo {\n public void Find(){\ncmd.CommandText=\"MERGE INTO SYS_A a USING PROD.ZX_LOT_EVT c ON (c.id=a.id) WHEN MATCHED THEN UPDATE SET a.val=c.val\";\n}\n}\n",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": [
+      "SYS_A"
+    ]
+  }
+]

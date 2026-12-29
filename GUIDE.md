@@ -1,10 +1,10 @@
-# CodeCards Studio 5.0.0 操作指南
+# CodeCards Studio 5.1.0 操作指南
 
 [安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
 第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。首頁可選「混合範例」或 Git 分支，自動偵測 C#、Delphi / Pascal 與 PL/SQL。Mac 與 Ubuntu 已隨附 Roslyn。需要文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
-## 5.0 功能速查
+## 5.1 功能速查
 
 | 我想做什麼 | 在哪裡操作 | 如何核對 |
 |---|---|---|
@@ -21,9 +21,42 @@
 
 **第一次試用**　先用[團隊示範](https://weizhe0422.github.io/codecards/team.html)選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。
 
-**從 4.0.x 或 4.1.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。5.0.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
+**從 4.0.x、4.1.x 或 5.0.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。5.1.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
 
-**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 5.0.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 5.1.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+
+## C# SQL 解析與原文搜尋
+
+1. 先停止舊版並備份工作區。登錄 Git 的系統按「重新索引」。固定快照請從 Studio 重新分析，再匯入團隊。舊結果仍可閱讀，不會自動補上全文或 SQL 報告。
+2. 在同一份分析開啟「卡片關聯」或「互動流程圖」，輸入資料表名稱。團隊工作區請到「工單與卡片」選「全部類別」。卡片和「原文命中」各自列出。展開原文列可以查看檔案與行號。若只看資料卡，選「資料卡」以排除純文字命中。
+3. 在個人檢視器展開「C# SQL 解析覆蓋率」。在團隊工作區選「建卡品質」。選「候選」或「未解析」，展開一列查看所在方法、檔案、行號、推導路徑、還原 SQL 和原因。請核對版本與實際參數。
+4. 搜尋完整名稱找不到時，先查部分表名與所在方法。原始碼搜尋逐行比對連續字串，忽略大小寫，包含註解與字串。跨行拼接的名稱須由還原結果命中。只索引已選語言、可解碼、已提交的檔案。
+
+~~~csharp
+var sql = new StringBuilder();
+sql.Append("WITH q AS (SELECT id FROM PROD.ZX_LOT_");
+sql.Append("EVT) SELECT * FROM q JOIN FAB.TOOL t ON q.id=t.id");
+cmd.CommandText = sql.ToString();
+~~~
+
+查詢 `ZX_LOT_EVT` 會找到 `PROD.ZX_LOT_EVT` 的讀取關聯，即使原始碼把表名拆成兩段。另一張來源表為 `FAB.TOOL`，CTE 名稱 q 只在查詢內有效。
+
+| 類別 | 如何判讀 |
+|---|---|
+| 已解析 | 從可還原 SQL 建立靜態讀寫關聯。不能據此判斷程式是否執行，也未連線確認物件存在。 |
+| 候選 | 有可辨識的表名，但含未知參數、條件分支、可變欄位或缺少可追蹤的執行點。 |
+| 未解析 | 來源或表名無法還原。保留原因和程式位置，未知部分以 ⟨?⟩ 表示。 |
+| 原文命中 | 在同一份快照的程式碼找到連續文字，包含註解。這類結果不會自動變成資料卡或 Agent 證據。 |
+
+覆蓋率是完整解析的 SQL 數除以偵測到的 SQL 呼叫與推導路徑數。沒有偵測到時顯示破折號。分母不含已辨識的純預存程序名稱、無法識別的 API 或執行時才產生的程式。這項比例不代表所有 SQL 的召回率。
+
+支援字串常值、一般欄位、區域變數、加號、插值、StringBuilder、常見 Format 與 Concat、可唯一辨識的跨方法參數與回傳值，最多追蹤八層。支援 OracleCommand、CommandText、常見 Dapper Query 與 Execute 呼叫及非同步形式。自訂 DAL 可在 Studio 的元件呼叫欄填入 `Repo.ReadData`，預設取第一個引數。直接登錄 Git 可在「共用規則」登錄 DATA 方法短名，重新索引後核對。
+
+Oracle 查詢樹追蹤 CTE、別名、巢狀查詢、逗號連接、JOIN、引號識別字、DB Link，以及 SELECT、INSERT、UPDATE、DELETE 與 MERGE 的讀寫分支。未展開資料庫端 View、Synonym、表函式或遠端資料字典。反射、任意執行路徑、同名多載和動態表名可能需要人工確認。
+
+**分享前請確認原始碼權限。** 結果 ZIP、其中的 Cards.html 與 FlowMap.html 含完整已索引來源。SourceIndex.json 保存本機全文，SQLCoverage.json 保存查詢樹、關聯、路徑與診斷。清除暫存只移除分析副本。團隊資料庫保留來源，所有工作區帳號均可搜尋。Expert Agent 僅能查詢已審核的卡片，不提供原文檢索。
+
+[檢視 19 個 SQL 案例](https://weizhe0422.github.io/codecards/#sql) · [回歸測試規格](https://github.com/weizhe0422/codecards/blob/v5.1.0/SQL-REGRESSION.md)
 
 ## 影響追蹤與審核
 
@@ -76,7 +109,7 @@ HTTP 使用 `POST /api/expert/v1`，僅接受 JSON。search 需要 query，可�
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v5.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v5.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -106,10 +139,10 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 
 ## macOS 安裝
 
-先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.0.0/CodeCards-5.0.0-Mac.zip)。在下載目錄執行下列命令。
+先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.1.0/CodeCards-5.1.0-Mac.zip)。在下載目錄執行下列命令。
 
 ~~~sh
-python3 -I CodeCards-5.0.0-Mac.zip
+python3 -I CodeCards-5.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -130,7 +163,7 @@ Apple Silicon 首次使用外部 Delphi 解析器需 Apple 開發工具及 ARM64
 | 搜尋 | 沿用原始 UI、SQL 路由與狀態關聯排序 | 使用團隊索引與文件標題，結果可能不同 |
 | 建卡品質 | 缺少的獨立候選行指標以「—」表示 | 可查看解析器比較、候選缺口、版本異動 |
 
-匯入會複製完整 `layer1.json` 到團隊資料庫，所有帳號可讀取卡片與程式片段。不要匯入不適合共用的專案。要看次要解析器的結果，請回原工作。
+匯入會複製完整 `layer1.json` 到團隊資料庫，所有帳號可讀取卡片與已索引原始碼。不要匯入不適合共用的專案。要看次要解析器的結果，請回原工作。
 
 登錄分支後，服務暫時淺層 clone，只讀取 Git 物件，不 checkout 或執行專案。正常結束清除暫存。再次同步時依 blob、路徑、解析器與規則重用結果，重新建立關聯。失敗保留上一版。單檔限 8 MiB，單次需解析的檔案共限 256 MiB。支援 UTF-8，解碼失敗會嘗試 CP950。
 
@@ -195,7 +228,7 @@ title,url,card_id
 
 管理員在「帳號權限」建立帳號，立即複製只顯示一次的登入金鑰，透過安全管道交付。成員用獨立瀏覽器設定檔開啟 `/hub`，登入有效 8 小時，撤銷帳號會終止其存取權。請勿分享管理員登入碼或已登入的瀏覽器。不同系統間沒有獨立讀取權限。
 
-團隊資料位於工作區 `runs/team.sqlite`，包含程式片段、文件網址、工單查詢及審查紀錄。快照會持續累積。停止服務再備份整個工作區，請監控磁碟空間。
+團隊資料位於工作區 `runs/team.sqlite`，包含完整已索引程式碼、文件網址、工單查詢及審查紀錄。快照會持續累積。停止服務再備份整個工作區，請監控磁碟空間。
 
 ### GitLab Push Hook
 
@@ -210,7 +243,7 @@ Mac ZIP 內含 Apple Silicon 與 Intel 兩套獨立的 .NET 10 / Roslyn，安裝
 3. 在「卡片關聯」搜尋 E042，沿 PKG_BOOK.RESERVE 查看 TReserveForm.Submit 和 LibraryClient.Reserve。混合範例共 13 張卡、11 條關聯。開啟流程圖時勾選「含候選」。若需團隊共用相同結果，匯入這次快照。
 4. 覆蓋率切換 C#，查看非空白行中落在程式卡範圍內的比例。它包含註解和宣告，不能當作正確率。ZIP 含卡片、來源證據、流程圖及覆蓋率，清除暫存不會刪除結果。
 
-只解析語法，不建置 .NET Framework 4.7 目標專案。可辨識 Db.Call、Db.ExecProc、首頁設定的元件第一個字串引數，以及 CommandText 的常值。可追蹤常見 SQL 讀寫、throw 與部分方法呼叫。資料庫呼叫需唯一對應，否則記錄缺口。多載、動態 SQL、條件編譯、跨服務路由和實際資料庫對象仍須核對。既有進階 Delphi 模式保留原範圍。
+只讀取受分析專案的語法樹，不編譯或執行該專案。請參閱 [C# SQL 解析與原文搜尋](#sql)。若有自訂 CODECARDS_ROSLYN，請換成 5.1 的工具或取消覆寫以使用隨附版本。
 
 ## 地端 LLM 驗證
 
@@ -250,7 +283,7 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/5.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/5.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。
 

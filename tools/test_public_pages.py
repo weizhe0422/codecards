@@ -6,6 +6,18 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 import shutil,os
 
+def check_sql_examples(page):
+    assert page.locator('#sqlCase option').count()==19
+    page.locator('#sqlCase').select_option('3')
+    assert 'ZX_LOT_EVT' in page.locator('#sqlTables').inner_text()
+    assert page.locator('#sqlStatus').inner_text()
+    page.locator('#sqlCase').select_option('18')
+    assert 'MERGE INTO' in page.locator('#sqlText').inner_text()
+    assert 'PROD.ZX_LOT_EVT' in page.locator('#sqlTables').inner_text()
+    assert 'SYS_A' in page.locator('#sqlTables [data-write]').inner_text()
+    print('19 SQL examples, interpolated parameter and MERGE PASS',page.url)
+
+
 root=Path(__file__).resolve().parent.parent
 handler=partial(SimpleHTTPRequestHandler,directory=str(root/'docs'))
 with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as p:
@@ -19,6 +31,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         page.set_default_timeout(8000)
         page.goto(url)
         page.wait_for_timeout(1300)
+        check_sql_examples(page)
         if width in (1360,390) and os.environ.get('CAPTURE_HOME'):
             page.screenshot(path='/tmp/home-'+str(width)+'.jpg',quality=80)
         assert page.evaluate('document.documentElement.scrollWidth')<=width+1
@@ -109,6 +122,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         assert commands==page.locator('.command code').all_text_contents()
         page.goto(url)
         page.wait_for_url(url+'en/')
+        check_sql_examples(page)
         page.locator('[data-case=write]').click()
         assert 'restart' in page.locator('#safetyText').inner_text()
         page.locator('[data-layer=error]').click()

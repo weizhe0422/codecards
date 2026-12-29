@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from urllib.parse import urlsplit
 from http.cookies import SimpleCookie
 import team_guard, evidence_rank, lineage, portfolio, expert
-import gap_model, jobs, hub_index as ix
+import gap_model, jobs, hub_index as ix, source_lookup
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,role TEXT,secret TEXT UNIQUE);
@@ -34,7 +34,7 @@ def tokens(s):
     text=re.sub(r'([a-z])([A-Z])',r'\1 \2',s).lower()
     return set(re.findall(r'(?=([\u3400-\u9fff]{2}))',text)) | set(re.findall(r'[a-z0-9]{2,}',text))
 
-def rank(cards,edges,docs,q,original=None,why=None):
+def rank(cards,edges,docs,q,original=None,why=None,limit=20):
     why={} if why is None else why
     if original:
         # Preserve all parser-specific hints, SQL routes, state and UI bindings.
@@ -49,7 +49,7 @@ def rank(cards,edges,docs,q,original=None,why=None):
         if primary or exact or more:
             for key in exact:why[key]=['卡名或文件標題直接符合']
             for key in more:why.setdefault(key,['片段包含查詢文字'])
-            return list(dict.fromkeys(exact+primary+more))[:20]
+            return list(dict.fromkeys(exact+primary+more))[:limit]
 
     # Pass method evidence and edges through Studio's hybrid/state-flow ranker.
     # Preserve literal error/table identifiers and linked document titles.
@@ -84,7 +84,7 @@ def rank(cards,edges,docs,q,original=None,why=None):
         for origin,target in ((a,b),(b,a)):
             if direct[origin]:weights[target]=max(weights[target],direct[target]+direct[origin]*.35)
     for key in weights:why.setdefault(key,['相鄰卡片的關聯'])
-    return [uid for uid,_ in weights.most_common(20)]
+    return [uid for uid,_ in weights.most_common(limit)]
 
 def frozen(doc):
     card_contract.validate(doc)
@@ -136,7 +136,7 @@ class Hub:
         self.csrf=secrets.token_urlsafe(32)
         self.running=False
         with self.db() as db:
-            db.executescript(SCHEMA+team_guard.SCHEMA+portfolio.SCHEMA+expert.SCHEMA)
+            db.executescript(SCHEMA+team_guard.SCHEMA+portfolio.SCHEMA+expert.SCHEMA+source_lookup.SCHEMA)
             self.guard=team_guard.Guard(self)
             db.execute("update queue set status='queued' where status='running'")
             if db.execute("select 1 from queue where status='queued'").fetchone():self.wake()
@@ -195,6 +195,8 @@ class Hub:
             db.executemany('insert or ignore into cache values(?,?)',[(k,json.dumps(v)) for k,v in fresh.items()])
             snap=db.execute('insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,?,?,?)',
                 (sid,rev,jobs.now(),json.dumps({p:k for p,(k,r) in data.items()}),json.dumps(stats),json.dumps(edges))).lastrowid
+            source_lookup.index(db,snap,{p:r['source_text'] for p,(_,r) in data.items() if 'source_text' in r},
+                [site for _,r in data.values() for site in r.get('sql_sites',[])])
             db.executemany('insert into cards values(?,?,?,?)',[(snap,c['id'],c['fp'],json.dumps(c)) for c in cards])
 
     def import_job(self,db,j):
@@ -203,13 +205,18 @@ class Hub:
             check(job and job['state']=='done','請選取已完成的 Studio 工作')
             path=self.manager.folder(j)/'result.zip'
             check(path.is_file() and not path.is_symlink())
-            with zipfile.ZipFile(path) as z:doc=json.loads(z.read('layer1.json'))
+            with zipfile.ZipFile(path) as z:
+                doc=json.loads(z.read('layer1.json'))
+                source=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None
         cards,edges,stats=frozen(doc)
         branch=job['branch']+' · 快照 '+j
         sid=db.execute("insert into systems(name,site,repo,branch) values(?,?,'',?)",(job['system'],job['fab'],branch)).lastrowid
         snap=db.execute("insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,'{}',?,?)",
             (sid,stats['rev'],jobs.now(),json.dumps(stats),json.dumps(edges))).lastrowid
         db.executemany('insert into cards values(?,?,?,?)',[(snap,c['id'],c['fp'],json.dumps(c)) for c in cards])
+        if source:
+            check(source['revision']==stats['rev'],'來源索引和快照版本不符')
+            source_lookup.index(db,snap,source['files'],source['sql']['sites'])
         db.execute('insert into originals values(?,?)',(snap,zlib.compress(json.dumps(doc,ensure_ascii=False).encode(),3)))
         return dict(sid=sid)
 
@@ -251,6 +258,12 @@ class Hub:
             actor,role=self.actor(db,owner,cookie)
             if not role:raise PermissionError
             if action=='state':return self.state(db,sid,o,actor,role)
+            if action in ('source_page','sql_coverage'):
+                snap=int(o.get('snap',0))
+                check(db.execute('SELECT 1 FROM snapshots WHERE sid=? AND id=?',(sid,snap)).fetchone(),'找不到指定版本')
+                offset=max(0,int(o.get('offset',0)))
+                if action=='source_page':return source_lookup.search(db,snap,field(o,'q',500),offset)
+                return source_lookup.coverage(db,snap,o.get('group',''),offset) or {}
             if action=='trace':return lineage.explore(db,sid,int(o['snap']),o)
             if action=='fleet':return portfolio.listing(db,o)
             if action=='feedback':return portfolio.history(db,sid,int(o['snap']),field(o,'uid'))
@@ -361,7 +374,10 @@ class Hub:
             result['history'].append(dict(row,**{k:stats[k] for k in ('coverage','cards','gaps','changes','rules')}))
             if row['id']==selected:result.update(stats,snap=selected,suggestions=suggestions.most_common(40))
         check('snap' in result,'版本已超出近期清單')
-        if with_guard and o.get('summaryOnly'):return result
+        if with_guard:
+            result['source_ready']=bool(db.execute('select 1 from sql_report where snap=?',(selected,)).fetchone())
+            if o.get('summaryOnly'):return result
+            if o.get('sqlPanel'):result['sqlCoverage']=source_lookup.coverage(db,selected,o.get('group',''),max(0,int(o.get('offset',0))))
         edges=json.loads(db.execute('select edges from snapshots where id=?',(selected,)).fetchone()[0])
         cards={}
         for body,status,by in db.execute('select c.body,r.status,r.actor from cards c left join reviews r on r.uid=c.uid and r.fp=c.fp and r.sid=? where c.snap=?',(sid,selected)):
@@ -380,7 +396,10 @@ class Hub:
             if row:original=json.loads(zlib.decompress(row[0]))
         why={}
         if uid:keys=[uid] if uid in cards else []
-        elif q:keys=rank(cards.values(),edges,result['docs'],q,original,why)
+        elif q:
+            keys=rank(cards.values(),edges,result['docs'],q,original,why,None if o.get('kind') else 20)
+            if with_guard and result['source_ready'] and not o.get('kind'):
+                result['sourceMatches']=source_lookup.search(db,selected,q,max(0,int(o.get('textOffset',0))))
         else:keys=list(cards)
         if with_guard:
             result['quality']=portfolio.quality(db,sid,cards,selected)
@@ -388,6 +407,7 @@ class Hub:
                 if k in why:cards[k]['why']=why[k][:4]
         kind=o.get('kind')
         if kind:keys=[k for k in keys if (not cards[k]['links'] if kind=='orphan' else (cards[k]['status'] or 'open')==kind if kind in ('open','fail','pass') else cards[k]['kind']==kind)]
+        if q and not uid:keys=keys[:20]
         start=max(0,int(o.get('start',0)))
         result.update(total=len(keys),cards=[{a:b for a,b in cards[k].items() if a!='source'} for k in keys[start:start+25]])
         cases=rows(db,'select q,uid from cases where sid=?',sid)
