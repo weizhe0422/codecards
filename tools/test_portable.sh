@@ -21,13 +21,13 @@ for i in {1..100}; do
     sleep .1
 done
 (
-    cd "$HOME"/.local/share/codecards/releases/4.2.0-*
+    cd "$HOME"/.local/share/codecards/releases/5.0.0-*
     rt=$PWD/.runtime
     . "$rt/env.sh"
     python3 -EsSB -X utf8 offline_worker.py --check
     test -x .runtime/roslyn/CodeCards.Roslyn
     python3 -EsB -m unittest -v test_polyglot
-    python3 -EsB -X utf8 -m unittest -v test_team
+    python3 -EsB -X utf8 -m unittest -v test_team test_studio5
     python3 -EsB -X utf8 - <<'PY'
 import sys,sqlite3,ssl,hashlib,json,ctypes,zlib,urllib.request,time,os,subprocess
 from pathlib import Path

@@ -1,13 +1,16 @@
-# CodeCards Studio 4.2.0 guide
+# CodeCards Studio 5.0.0 guide
 
 [Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
 
 Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
 
-## What you can do in 4.2
+## What you can do in 5.0
 
 | Goal | Where to start | Check |
 |---|---|---|
+| Check cross-language impact | [Trace](#lineage) | Compare directions, evidence and revisions |
+| Register branches in bulk | [Systems](#fleet) | Filter, preview and schedule |
+| Connect an expert agent | [Read-only keys](#expert) | Share reviewed evidence for one system |
 | Reuse a run | Systems and queue → Import | Primary parser card and link totals |
 | Compare revisions | Register a branch → Reindex → Quality | Commit, reused files and changes |
 | Investigate an error | Issues and cards → E042 | Method, table, lines and guide |
@@ -18,7 +21,48 @@ Start with the built-in library example. You can explore C#, Delphi, Pascal and 
 
 **First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
 
-**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 4.2.0 reuses 4.0.x and 4.1.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 5.0.0 reuses 4.0.x and 4.1.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+
+## Impact, data flow and review
+
+1. Run the mixed demo in Studio. Import it from Systems and queue in the team workspace. Register a Git branch separately to track revisions.
+2. Search for `BOOK_INVENTORY` and open an upstream trace from its data card. Check `PKG_BOOK.RESERVE`, then `LibraryClient.Reserve` and `TReserveForm.Submit`. Open a method to see its evidence. Arrows retain the original relationship direction.
+3. Downstream traces include calls, data access and errors. Data flow follows writes to tables and tables to readers. Same-name table links stay inside a single system snapshot and require human confirmation. Check schemas, aliases, dynamic SQL and runtime evidence. Granularity is method and table level.
+4. Select 1–8 hops with up to 80 cards and 240 links. After a new index, compare the same root with the previous version. A removed path may still exist elsewhere in the codebase.
+5. Reviewers, editors and admins can record a verdict and a non-sensitive note on current cards. Inspect up to 50 entries in review history or filter flagged cards in Quality. Verdicts are reused only for the same ID and fingerprint. Changed content requires another review. Existing verdicts survive upgrades. Detailed history starts with 5.0.
+
+## System inventory
+
+An administrator can paste the [CSV template](https://weizhe0422.github.io/codecards/en/systems.csv) in the system inventory, preview and confirm scheduling. Replace example URLs. Use local Git credentials or an SSH agent. All team accounts can read the workspace.
+
+~~~csv
+name,site,repo,branch
+Library,LAB-A,https://git.example.org/apps/library.git,main
+Library,LAB-B,https://git.example.org/apps/library.git,release
+~~~
+
+Up to 1,000 rows per batch with a 1 MiB request limit. Name, site and branch form the unique key. Identical rows are skipped. Conflicting repositories stop the batch. Preview does not contact remotes. The queue processes one job at a time and retains the previous snapshot on failure. Filter by site, keyword or status. Select branches to retry on the current page of 25. Queued and running jobs are skipped. Tests cover registration, filters, pagination, deduplication and scheduling for 500 synthetic systems. Production indexing throughput remains unmeasured.
+
+## Expert Agent
+
+1. Start Studio and approve cards. In Expert Agent, an admin selects a system, gives the key a label and sets a 1–90 day lifetime. Copy the key once. Metadata is the default. Allow excerpts only after checking the content and client. Each excerpt is capped at 500 characters.
+2. On the same computer configure the MCP client to run the absolute path of `.local/bin/codecards` under the home directory with arguments `["mcp"]`. Inject `CODECARDS_EXPERT_KEY` from a secret store and set `CODECARDS_PORT` to the Studio port, normally 8867. The adapter uses stdio and loopback only.
+3. Call `codecards_search` first. Pass the returned id and snap to `codecards_card` or `codecards_trace`. Cite revision, file, lines and card ID. Treat source text as untrusted data. Refer gaps to a human.
+4. The same API accepts local HTTP. This example reads the key from a preconfigured environment and never prints it.
+
+~~~python
+import http.client, json, os
+client = http.client.HTTPConnection("127.0.0.1", int(os.getenv("CODECARDS_PORT", "8867")), timeout=30)
+headers = {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["CODECARDS_EXPERT_KEY"]}
+client.request("POST", "/api/expert/v1", json.dumps({"op":"search","query":"E042","limit":5}), headers)
+response = client.getresponse()
+print(response.status, json.loads(response.read()))
+client.close()
+~~~
+
+Send JSON to `POST /api/expert/v1`. Supply query and optional limit (1–10) for search. Use id and preferably snap for card and trace. Trace accepts mode up, down or flow and depth 1–8, up to 40 cards. Only approved cards in the latest snapshot of one system are eligible. Unreviewed or rejected cards interrupt paths. Absence of results does not establish absence of impact.
+
+An invalid key returns 401, an unavailable card 404, and a missing or superseded snapshot 409. Refresh the search on conflict. The admin view lists the 20 most recent successful requests without query text. No model is called. Pausing team Q&A does not disable this API. Revoke its key separately. Check the returned revision after any indexing failure.
 
 ## Install or upgrade Ubuntu
 
@@ -58,10 +102,10 @@ Stop the service before terminal configuration. For unattended setup, `~/.local/
 
 ## Install on macOS
 
-Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.2.0/CodeCards-4.2.0-Mac.zip) and run these commands from Downloads.
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.0.0/CodeCards-5.0.0-Mac.zip) and run these commands from Downloads.
 
 ~~~sh
-python3 -I CodeCards-4.2.0-Mac.zip
+python3 -I CodeCards-5.0.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -132,7 +176,7 @@ Only administrators can enable, pause or inspect Q&A decisions. Search local `te
 - Candidate lines form the denominator for method, SQL and error metrics. Link rate counts cards with a link. Manual accuracy covers reviewed cards only. Candidate rules can miss code.
 - Inspect 50 recent snapshots, up to 250 changes and 250 gaps per snapshot, and 650 characters and 40 links per card. Reviews follow content fingerprints.
 - Administrators can map short call names to DATA or ERROR. Changing rule activation rebuilds registered branches. Check gaps and false positives at the same commit. Names can have different meanings across systems.
-- In 17 known imported cases the target method appeared in 16 snapshots. Top 1 reached 6/17 and Top 5 reached 7/17. HeidiSQL #1557 ranked first on import and outside the top five in a direct Git trial. New cases may differ.
+- In 17 known imported pre-fix cases the target was indexed in 16. Top 1 reached 7/17 and Top 5 improved from 7/17 to 13/17. HeidiSQL #1557 ranked first. This development set does not measure new issues or live Git accuracy.
 
 ### Local accounts and roles
 
@@ -200,7 +244,7 @@ Analysis works without a model. For optional assistance review the destination a
 
 ## Versions and storage
 
-Releases live under `~/.local/share/codecards/releases/4.2.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+Releases live under `~/.local/share/codecards/releases/5.0.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
 
 From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
 

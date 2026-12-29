@@ -1,7 +1,7 @@
-name: Verify CodeCards Studio 4.2.0 for macOS and offline Ubuntu
+name: Verify CodeCards Studio 5.0.0 for macOS and offline Ubuntu
 on:
   push:
-    branches: [build/polyglot-4.2.0]
+    branches: [build/studio-5.0.0]
     paths-ignore: [.github/workflows/promote.yml, .github/workflows/recheck.yml]
 permissions:
   actions: read
@@ -40,6 +40,7 @@ jobs:
           (cd Layer1 && python3 -EsB -m unittest -v test_polyglot)
           (cd Layer1 && python3 -EsB -m unittest -v test_team)
           node --check Layer1/hub/ui.js
+          node --check Layer1/hub/insights.js
           node --check Layer1/gap.js
           node --check Layer1/discovery.js
           (cd Layer1 && python3 -EsB -m unittest -v test_llm_auth test_gap_review)
@@ -54,14 +55,14 @@ jobs:
           python3 -IB tools/studio_preview.py
           python3 -IB tools/build.py
           python3 -IB tools/check_release.py
-          python3 -IB tools/sync_ubuntu.py dist/CodeCards-4.2.0-Ubuntu.zip
+          python3 -IB tools/sync_ubuntu.py dist/CodeCards-5.0.0-Ubuntu.zip
           sh -n docs/install.sh
-          python3 -I dist/CodeCards-4.2.0-Mac.zip --help
-          unzip -q dist/CodeCards-4.2.0-Mac.zip -d "$RUNNER_TEMP/mac"
+          python3 -I dist/CodeCards-5.0.0-Mac.zip --help
+          unzip -q dist/CodeCards-5.0.0-Mac.zip -d "$RUNNER_TEMP/mac"
           (cd "$RUNNER_TEMP/mac/Layer1" && python3 -EsB -m unittest -v test_studio test_team)
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile("dist/CodeCards-4.2.0-Mac.zip") as mac, zipfile.ZipFile("dist/CodeCards-4.2.0-Ubuntu.zip") as ubuntu:
+          with zipfile.ZipFile("dist/CodeCards-5.0.0-Mac.zip") as mac, zipfile.ZipFile("dist/CodeCards-5.0.0-Ubuntu.zip") as ubuntu:
               for f in mac.namelist():
                   if f.endswith(('.css','.js','.html','.template','.svg','.py')):
                       assert mac.read(f)==ubuntu.read(f),f
@@ -71,7 +72,7 @@ jobs:
           cat docs/SHA256SUMS.txt
           ls -lh offline
           mkdir -p unpacked
-          unzip -q dist/CodeCards-4.2.0-Ubuntu.zip -d unpacked
+          unzip -q dist/CodeCards-5.0.0-Ubuntu.zip -d unpacked
       - name: Offline Ubuntu smoke tests
         run: |
           for image in ubuntu:22.04 ubuntu:24.04; do
@@ -85,16 +86,17 @@ jobs:
         run: |
           cp vendor/git-source.tar.gz dist/
           git add -A docs offline Layer1
+          git diff --cached --check -- offline/install.sh
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git diff --cached --stat
-          git commit -m "Build tested installers, Pages and offline parts for CodeCards v4.2.0"
-          git push origin HEAD:refs/heads/build/verified-4.2.0-${{ github.run_id }}
+          git commit -m "Build tested installers, Pages and offline parts for CodeCards v5.0.0"
+          git push origin HEAD:refs/heads/build/verified-5.0.0-${{ github.run_id }}
           echo "CANDIDATE=$(git rev-parse HEAD)"
           git rev-parse HEAD
       - uses: actions/upload-artifact@v4
         with:
-          name: release-4.2.0
+          name: release-5.0.0
           path: dist/*
           retention-days: 3
           compression-level: 0
@@ -115,7 +117,10 @@ jobs:
           rows=[json.loads(line) for line in open(sys.argv[1]) if line.startswith('{')]
           assert len(rows)==17
           assert any(r['id']=='1557' and (r['rank'] or 21)<=5 for r in rows)
-          assert sum((r['rank'] or 21)<=5 for r in rows)>=7
+          assert sum((r['rank'] or 21)<=5 for r in rows)==13
+          assert sum(r['rank']==1 for r in rows)==7
+          assert sum(r['indexed'] for r in rows)==16
+          assert next(r for r in rows if r['id']=='1557')['rank']==1
           PY
 
   ui:
@@ -145,6 +150,7 @@ jobs:
             sudo apt-get install -y -qq fonts-noto-cjk || true
           fi
           cd Layer1
+          PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_insights_browser.py
           PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_studio_browser.py
   mac:
     needs: validate
@@ -156,7 +162,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: release-4.2.0
+          name: release-5.0.0
       - name: Verify macOS installer on Apple Silicon
         run: |
           set -euo pipefail
@@ -165,15 +171,24 @@ jobs:
           if [ "$(uname -m)" = arm64 ] && ! command -v fpc; then
             HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc
           fi
+          unzip -q CodeCards-5.0.0-Mac.zip 'Layer1/.bundled/*' -d "$RUNNER_TEMP/both"
+          for rid in osx-arm64 osx-x64; do
+            file="$RUNNER_TEMP/both/Layer1/.bundled/$rid/CodeCards.Roslyn"
+            chmod 700 "$file"
+            file "$file"
+            if [ "$rid" = osx-x64 ] && ! arch -x86_64 /usr/bin/true; then echo "Rosetta unavailable"; continue; fi
+            printf 'class Probe {void Run(){ Db.Call("PKG.PING"); }}' | "$file" | grep PKG.PING
+            echo "$rid Roslyn PASS"
+          done
           export HOME="$RUNNER_TEMP/Test Home"
           mkdir -p "$HOME"
-          python3 -I CodeCards-4.2.0-Mac.zip --no-setup --require-all
+          python3 -I CodeCards-5.0.0-Mac.zip --no-setup --require-all
           cli="$HOME/.local/bin/codecards"
-          "$cli" --version | grep 4.2.0
+          "$cli" --version | grep 5.0.0
           "$cli" setup --defaults
           "$cli" doctor
-          cd "$HOME"/.local/share/codecards/releases/4.2.0-*
+          cd "$HOME"/.local/share/codecards/releases/5.0.0-*
           test -x .runtime/roslyn/CodeCards.Roslyn
           file .runtime/roslyn/CodeCards.Roslyn
-          python3 -EsB -m unittest -v test_polyglot
+          python3 -EsB -m unittest -v test_polyglot test_studio5
           echo 'macOS installer and parser checks PASS'

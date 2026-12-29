@@ -59,7 +59,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         page.wait_for_url('**/guide.html#llm')
         assert 'Authorization: Bearer' in page.locator('#llm').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth')<=width+1
-        assert page.locator('#overview table tbody tr').count()==7
+        assert 'codecards_trace' in page.locator('#expert').text_content()
+        assert page.locator('#overview table tbody tr').count()==10
         assert page.locator('#links a[href="document-links.csv"]').count()==1
         page.goto(url)
         page.locator('#curl').click()
@@ -122,7 +123,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         page.locator('#search').fill('api-key')
         page.locator('#search').press('Enter')
         page.wait_for_url('**/en/guide.html#llm')
-        assert page.locator('#overview tbody tr').count()==7
+        assert 'codecards_trace' in page.locator('#expert').text_content()
+        assert page.locator('#overview tbody tr').count()==10
         page.goto(url+'en/team.html')
         page.locator('#map').click()
         assert 'stock' in page.locator('#policy p').inner_text()

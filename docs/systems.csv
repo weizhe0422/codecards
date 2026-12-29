@@ -1,0 +1,3 @@
+name,site,repo,branch
+Library,LAB-A,https://git.example.org/apps/library.git,main
+Library,LAB-B,https://git.example.org/apps/library.git,release

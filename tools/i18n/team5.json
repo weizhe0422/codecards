@@ -1,0 +1,12 @@
+{
+  "程式改版會影響誰？": "Which callers could a change affect?",
+  "從資料表反查程序、C# 和 Delphi 呼叫端。對照上一版的路徑與程式行，區分新增、移出與內容變動。": "Trace a table back to its procedure and C# and Delphi callers. Compare paths and lines across revisions.",
+  "追蹤影響與審核": "Trace impact and review cards",
+  "哪個分支需要重試？": "Which branches need another run?",
+  "以 CSV 預覽並登錄多個系統，依站點、分支和索引狀態找出待處理項目，選取後重新排程。": "Preview and register systems from CSV. Filter by site, branch and index status, then retry selected jobs.",
+  "批次管理系統": "Manage systems in bulk",
+  "哪些證據可交給 Agent？": "What can an agent read?",
+  "管理員為單一系統建立唯讀金鑰。透過 MCP 或本機 HTTP 取得已人工核對的最新卡片、版本與程式行。": "Create a read-only key for one system. Query reviewed cards in the latest snapshot with revision and line references over MCP or local HTTP.",
+  "查看串接範例": "View integration examples",
+  "匯入修復前的 Tree-sitter Pascal 快照，回放 17 張歷史工單。16 張建出目標方法，7 張排第一，13 張進入前五名。HeidiSQL #1557 排第一。這批資料曾用於調整，無法代表新工單或直接登錄 Git 的表現。": "On 17 historical tickets replayed against imported pre-fix Tree-sitter Pascal snapshots, 16 targets were indexed, 7 ranked first and 13 appeared in the top five. HeidiSQL #1557 ranked first. This development set does not measure accuracy on new tickets or the live Git index."
+}

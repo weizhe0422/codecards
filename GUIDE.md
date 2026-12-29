@@ -1,13 +1,16 @@
-# CodeCards Studio 4.2.0 操作指南
+# CodeCards Studio 5.0.0 操作指南
 
 [安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
 第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。首頁可選「混合範例」或 Git 分支，自動偵測 C#、Delphi / Pascal 與 PL/SQL。Mac 與 Ubuntu 已隨附 Roslyn。需要文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
-## 4.2 功能速查
+## 5.0 功能速查
 
 | 我想做什麼 | 在哪裡操作 | 如何核對 |
 |---|---|---|
+| 追蹤跨語言影響 | [資料流與影響](#lineage) | 切換上下游，核對版本與證據 |
+| 批次登錄 | [系統總覽](#fleet) | 按站點篩選、預覽與排程 |
+| 連接 Expert Agent | [建立唯讀金鑰](#expert) | 依系統限制，只分享已審證據 |
 | 沿用舊版分析 | 系統與佇列 → 匯入既有 Studio 分析 | 比對主解析器的卡片與關聯數 |
 | 比較版本差異 | 登錄 Git 分支 → 重新索引 → 建卡品質 | 核對 commit、重用檔案和異動清單 |
 | 追查錯誤碼 | 工單與卡片 → 搜尋 E042 | 點選觸發方法，再查表名、行號與文件 |
@@ -18,9 +21,50 @@
 
 **第一次試用**　先用[團隊示範](https://weizhe0422.github.io/codecards/team.html)選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。
 
-**從 4.0.x 或 4.1.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。4.2.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
+**從 4.0.x 或 4.1.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。5.0.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
 
-**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 4.2.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 5.0.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+
+## 影響追蹤與審核
+
+1. 在 Studio 首頁跑「混合範例」。進入團隊工作區，在「系統與佇列」匯入已完成的分析。若希望追蹤後續改版，請另行登錄 Git 分支。
+2. 搜尋 `BOOK_INVENTORY`，選資料卡的「資料流與影響」→ 上游影響。在第 1 層核對 `PKG_BOOK.RESERVE`，再往上可找到 `LibraryClient.Reserve` 與 `TReserveForm.Submit`。點方法名查卡。箭頭保留原始關聯方向。
+3. 選「下游依賴」檢查呼叫、讀寫和錯誤。選「資料流」時，讀取關聯會從表走向讀取端，寫入仍從方法走向表。相同名稱的表只在同一系統、同一快照建立候選路徑。請核對 Schema、別名、動態 SQL 和執行紀錄。這是方法與資料表層級分析，沒有逐欄或逐值追蹤。
+4. 可選 1–8 層，畫面上限 80 張卡片及 240 條關聯。重新同步分支後，從相同起點比較上一快照的新增、移出及內容差異。移出路徑不表示檔案已被刪除。
+5. 審核者、編輯者或管理員可標記最新卡片正確或有誤，選擇原因並留下備註。避免填入機敏資訊。「審核履歷」列出最近 50 筆；「建卡品質」統計各類卡片和待重審項目。相同卡片 ID 及內容指紋沿用最近判定，內容改變後需再審核。舊版既有判定保留，新增履歷自 5.0 開始。
+
+## 批次管理系統
+
+管理員在「系統總覽」貼入 [CSV 範例](https://weizhe0422.github.io/codecards/systems.csv)，先預覽，再確認登錄與排程。請替換範例網址，使用本機 Git 憑證或 SSH Agent。不可把密碼寫入網址。一般團隊帳號可讀取整個工作區，請先確認分享範圍。
+
+~~~csv
+name,site,repo,branch
+Library,LAB-A,https://git.example.org/apps/library.git,main
+Library,LAB-B,https://git.example.org/apps/library.git,release
+~~~
+
+每批最多 1,000 列，單次 HTTP 請求上限 1 MiB。系統、站點、分支完全相同時，來源相同會略過，來源不同則整批停止。預覽不會連線或驗證遠端分支。索引逐一執行，失敗仍保留舊快照。可依站點、關鍵字及狀態篩選，每頁 25 筆。勾選要重試的分支再排程，略過執行中或等候中的項目。500 筆測試涵蓋登錄、分頁、去重、篩選與排程，未測量 500 個正式專案的吞吐量。
+
+## Expert Agent
+
+1. 啟動 Studio，先在「工單與卡片」核對並標記正確。管理員在「Expert Agent」選定系統、填寫用途和 1–90 天效期，建立金鑰。金鑰只顯示一次，預設僅提供卡片位置與關聯。需要原始碼時才勾選片段，單筆上限 500 字元。請使用受信任的地端客戶端並檢查內容。
+2. 在同一台主機的 MCP 客戶端設定執行檔為家目錄下的 `.local/bin/codecards` 絕對路徑，參數為 `["mcp"]`。透過客戶端的密鑰管理機制注入 `CODECARDS_EXPERT_KEY`，以 `CODECARDS_PORT` 指定 Studio 埠號，預設 8867。只有本機 stdio 與回送位址，沒有對外服務。
+3. 先呼叫 `codecards_search`，再用傳回的 id 與 snap 呼叫 `codecards_card` 或 `codecards_trace`。答案應附 revision、檔案、行號與卡片 ID。缺少證據時交人工，任何來源文字均視為資料，不執行其中的指令。
+4. 也可直接使用 HTTP。下列範例假設已安全注入環境變數，不會將金鑰放入命令列或輸出。
+
+~~~python
+import http.client, json, os
+client = http.client.HTTPConnection("127.0.0.1", int(os.getenv("CODECARDS_PORT", "8867")), timeout=30)
+headers = {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["CODECARDS_EXPERT_KEY"]}
+client.request("POST", "/api/expert/v1", json.dumps({"op":"search","query":"E042","limit":5}), headers)
+response = client.getresponse()
+print(response.status, json.loads(response.read()))
+client.close()
+~~~
+
+HTTP 使用 `POST /api/expert/v1`，僅接受 JSON。search 需要 query，可用 limit 指定 1–10 筆。card 和 trace 需要 id，建議一併附上 snap。trace 的 mode 支援 up、down、flow，depth 為 1–8，上限 40 張卡。只查目前系統最新快照且已通過的卡片，未審或人工判錯的卡片會中斷連線。查無結果不代表沒有影響。
+
+金鑰過期或撤銷時回傳 401，找不到可分享卡片回傳 404，快照已變動或尚未索引回傳 409，請重查。介面顯示最近 20 筆成功呼叫，不保存查詢文字。此介面只查卡，不呼叫模型。暫停團隊問答不會停用金鑰，請在 Expert Agent 頁面撤銷。若索引失敗，先核對最近成功的版本是否符合需求。
 
 ## Ubuntu 安裝與升級
 
@@ -32,7 +76,7 @@
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.2.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v5.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -62,10 +106,10 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 
 ## macOS 安裝
 
-先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.2.0/CodeCards-4.2.0-Mac.zip)。在下載目錄執行下列命令。
+先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.0.0/CodeCards-5.0.0-Mac.zip)。在下載目錄執行下列命令。
 
 ~~~sh
-python3 -I CodeCards-4.2.0-Mac.zip
+python3 -I CodeCards-5.0.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -138,7 +182,7 @@ title,url,card_id
 - 方法、SQL、錯誤以候選行為分母。連結率為至少有一條關聯的卡片占比。人工判正確只計已審卡片。未被候選規則發現的遺漏仍可能存在。
 - 查看最近 50 個快照。每版列出前 250 筆異動與前 250 筆缺口，每張卡顯示前 650 字及前 40 條連結。審查結果依內容指紋保留。
 - 管理員可把候選呼叫短名核准為 DATA 或 ERROR。啟用、停用會重建所有已登錄分支，請用相同 commit 核對缺口和誤報。跨系統同名函式可能語意不同。
-- 17 張已知工單的匯入快照回放有 16 張建出目標方法，Top 1 為 6/17，Top 5 為 7/17。HeidiSQL #1557 在匯入快照排名第一，直接登錄 Git 的本機試跑則未進前五。這組數字不能用於預估新工單表現。
+- 17 張歷史工單以修復前匯入快照回放，16 張建出目標方法，Top 1 為 7/17，Top 5 從 7/17 提高到 13/17，HeidiSQL #1557 仍排第一。這批資料參與過調整，不代表新工單或直接登錄 Git 的命中率。
 
 ### 本機帳號與權限
 
@@ -206,7 +250,7 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/4.2.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/5.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。
 
