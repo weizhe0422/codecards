@@ -209,20 +209,21 @@ def export(result, db, out):
                    [(c['id'],c['uid'],c['match_key']) for c in doc['cards']])
     for name,data in [('layer1.json',doc),('layer1.schema.json',schema())]:
         (out/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
-    (out/'Cards.html').write_text(viewer(doc),encoding='utf8')
+    (out/'Cards.html').write_text(viewer(doc,search=json.loads((out/'SourceIndex.json').read_bytes()) if (out/'SourceIndex.json').is_file() else None),encoding='utf8')
     import semantic_cards
     (out/'semantic.json').write_text(json.dumps(semantic_cards.compile_semantics(doc),ensure_ascii=False),encoding='utf8')
 
 
-def viewer(doc,offline=True):
+def viewer(doc,offline=True,search=None):
     template=(HOME/'cards.template').read_text(encoding='utf8')
     policy=''
     if offline:
         policy="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">"""
         template=template.replace('<link rel="stylesheet" href="/desk.css">','<style>'+(HOME/'desk.css').read_text(encoding='utf8')+'\n'+(HOME/'toolbar.css').read_text(encoding='utf8')+'</style>')
         template=template.replace('<script src="/desk.js"></script>','<script>'+(HOME/'desk.js').read_text(encoding='utf8')+'</script>')
+    import source_view
     payload=json.dumps(doc,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-    return template.replace('@POLICY@',policy).replace('@DATA@',payload)
+    return source_view.decorate(template.replace('@POLICY@',policy).replace('@DATA@',payload),search,offline)
 
 
 if __name__=='__main__':

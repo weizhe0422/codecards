@@ -225,6 +225,7 @@ $('check').onclick=()=>{
 function init(p,id){
  const graph=indexDoc(p.doc,p.proof);
  g=graph;current=p;
+ window.dispatchEvent(new CustomEvent('cc-snapshot',{detail:p.doc.scope.snapshot}));
  const d=g.d,s=d.scope;
  set('scope',[s.system,s.fab,s.environment,(s.revision||'').slice(0,10),p.engine].filter(Boolean).join('   /   '));
  put('stats',[['卡片',g.cards.size],['關聯',g.edges.size],['候選',d.edge.filter(pending).length],['證據不符',p.proof?g.bad.size:'未核對']].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join(''));
@@ -292,6 +293,13 @@ $('html').onclick=async()=>{
    meta.content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
    copy.querySelector('meta[charset]').after(meta)
   }
+  if($('sourceIndex')&&JSON.parse($('sourceIndex').textContent).snapshot===g.d.scope.snapshot){
+   const idx=$('sourceIndex').cloneNode(true),src=document.createElement('script');
+   src.id='sourceScript';
+   src.textContent=data.offline?$('sourceScript').textContent:await (await fetch('/source.js')).text();
+   if(!data.offline)await inline('link[href="/source.css"]','style','/source.css');
+   copy.querySelector('body').append(idx,src)
+  }else copy.querySelector('link[href="/source.css"]')?.remove();
   save('FlowMap.html','<!doctype html>'+copy.outerHTML,'text/html')
  }catch(_){$('exports').close();message('無法取得離線資源，請確認 Studio 仍在執行')}
 };

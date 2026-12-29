@@ -1,10 +1,10 @@
-# CodeCards Studio 5.0.0 guide
+# CodeCards Studio 5.1.0 guide
 
 [Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
 
 Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
 
-## What you can do in 5.0
+## What you can do in 5.1
 
 | Goal | Where to start | Check |
 |---|---|---|
@@ -21,7 +21,40 @@ Start with the built-in library example. You can explore C#, Delphi, Pascal and 
 
 **First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
 
-**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 5.0.0 reuses 4.0.x and 4.1.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 5.1.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+
+## C# SQL analysis and source search
+
+1. Stop the previous version and back up your workspace. Reindex registered branches. For fixed snapshots, rerun Studio analysis and import the new job. Older snapshots remain readable without the new source index or SQL report.
+2. In the card viewer or flow map, enter a table name. In Team, choose Issues and cards and keep All categories selected. Source matches appear separately from cards. Expand a result to inspect its file and line. The DATA filter limits results to data cards.
+3. Expand C# SQL coverage in either viewer or open Quality in Team. Filter by candidate or unresolved, then open a row for the method, path, reconstructed statement, reasons and references. Verify the selected revision and runtime arguments.
+4. Try a partial table name if the full name is missing. Literal search is case-insensitive, includes comments, and matches consecutive characters on one line. A split name can match the reconstructed card instead. Search covers decodable committed files in the selected languages.
+
+~~~csharp
+var sql = new StringBuilder();
+sql.Append("WITH q AS (SELECT id FROM PROD.ZX_LOT_");
+sql.Append("EVT) SELECT * FROM q JOIN FAB.TOOL t ON q.id=t.id");
+cmd.CommandText = sql.ToString();
+~~~
+
+Searching for `ZX_LOT_EVT` should find a read of `PROD.ZX_LOT_EVT` even though the name spans two statements. The other table is `FAB.TOOL`. The local CTE name q is excluded from physical table references.
+
+| Classification | Interpretation |
+|---|---|
+| Parsed | Static references in reconstructed SQL. They do not establish execution or the existence of a database object. |
+| Candidate | Recognizable tables with unknown parameters, branches, mutable fields or no known command. |
+| Unresolved | No reliable table name or query. The report includes reasons and source locations. Unknown pieces appear as ⟨?⟩. |
+| Source match | Literal text in this snapshot, including comments. It creates no agent evidence. |
+
+Coverage divides fully parsed statements by detected SQL calls and analysis paths. An empty set has no percentage. The count excludes recognized procedure names, unknown APIs and code generated at runtime. It does not measure recall on unseen SQL.
+
+The analysis follows literals, fields, locals, concatenation, interpolation, StringBuilder, common Format and Concat calls, and uniquely resolved parameters and returns up to eight methods. It recognizes OracleCommand, CommandText, common Dapper Query and Execute calls and their async variants. For a custom DAL, add `Repo.ReadData` to the Studio wrapper list. The default SQL argument is the first. For registered Git branches add a DATA rule using the short method name and reindex.
+
+Oracle query trees cover CTEs, aliases, subqueries, comma joins, explicit joins, quoted names and DB links. They distinguish reads and writes for SELECT, INSERT, UPDATE, DELETE and MERGE. Database views, synonyms, table functions and remote catalogs are not expanded. Reflection, ambiguous overloads, dynamic names and complex control flow may require review.
+
+**Check source permissions before sharing.** The result ZIP and its Cards.html and FlowMap.html contain the indexed source files in full. SourceIndex.json holds local text. SQLCoverage.json includes query trees, references, paths and diagnostics. Cleaning the temporary clone keeps these artifacts. Every account in the same team workspace can search its indexed source. Expert Agent remains restricted to reviewed cards and cannot query the raw index.
+
+[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v5.1.0/SQL-REGRESSION.md)
 
 ## Impact, data flow and review
 
@@ -102,10 +135,10 @@ Stop the service before terminal configuration. For unattended setup, `~/.local/
 
 ## Install on macOS
 
-Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.0.0/CodeCards-5.0.0-Mac.zip) and run these commands from Downloads.
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.1.0/CodeCards-5.1.0-Mac.zip) and run these commands from Downloads.
 
 ~~~sh
-python3 -I CodeCards-5.0.0-Mac.zip
+python3 -I CodeCards-5.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -204,7 +237,7 @@ The Mac ZIP bundles self-contained .NET 10 and Roslyn for Apple Silicon and Inte
 3. Search E042 in Links. Follow PKG_BOOK.RESERVE to TReserveForm.Submit and LibraryClient.Reserve. The mixed demo yields 13 cards and 11 links. Include candidates on the map. Import this snapshot to share it with the team.
 4. In Coverage select C#. The denominator includes all nonblank lines including declarations and comments. It measures ranges only. The ZIP keeps cards, evidence, graphs and coverage after temporary clone cleanup.
 
-Syntax analysis does not build the target .NET Framework 4.7 project. Supported evidence includes literal first arguments to Db.Call, Db.ExecProc and configured wrappers, literal CommandText assignments, common SQL operations, throw sites and some method calls. Ambiguous database targets become gaps. Check overloads, generated SQL, conditional branches, service routing and deployed databases manually. Advanced Delphi mode retains its existing scope.
+Studio reads syntax without building or running the target project. See [SQL analysis and source lookup](#sql). Upgrade custom CODECARDS_ROSLYN overrides to the 5.1 format or remove them to use the bundled helper.
 
 ## Local LLM authentication
 
@@ -244,7 +277,7 @@ Analysis works without a model. For optional assistance review the destination a
 
 ## Versions and storage
 
-Releases live under `~/.local/share/codecards/releases/5.0.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+Releases live under `~/.local/share/codecards/releases/5.1.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
 
 From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
 

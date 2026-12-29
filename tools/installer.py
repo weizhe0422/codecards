@@ -1,6 +1,6 @@
 import argparse,contextlib,fcntl,hashlib,json,os,platform,shlex,shutil,subprocess,sys,tempfile,zipfile
 from pathlib import Path,PurePosixPath
-VERSION='5.0.0'
+VERSION='5.1.0'
 MARK='# managed by CodeCards Studio'
 BASE=Path.home()/'.local/share/codecards/releases'
 BIN=Path.home()/'.local/bin/codecards'
@@ -210,7 +210,7 @@ print(json.dumps(parser_port.check_native()))"""
     return json.loads(cmd([sys.executable,'-IB','-X','utf8','-c',program,stage],stage))
 
 def install():
-    parser=argparse.ArgumentParser(description='CodeCards Studio 5.0.0')
+    parser=argparse.ArgumentParser(description='CodeCards Studio 5.1.0')
     parser.add_argument('--no-setup',action='store_true')
     parser.add_argument('--rebuild',action='store_true',help='重新編譯 Mac 解析器')
     parser.add_argument('--require-all',action='store_true',help='三套解析器均就緒才安裝')
@@ -234,11 +234,11 @@ def install():
             try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise ValueError('請先停止 Studio 或等另一個安裝完成。')
         old=current()
-        saved=BASE/'.previous-5.0.0'
+        saved=BASE/'.previous-5.1.0'
         if args.undo:
             require(old and saved.is_file(),'沒有復原紀錄。')
             a,b=saved.read_text().splitlines()
-            require(old.name==a and old.name.startswith('5.0.0-') and Path(b).name==b and b not in ('','.','..'),'復原版本不符。')
+            require(old.name==a and old.name.startswith('5.1.0-') and Path(b).name==b and b not in ('','.','..'),'復原版本不符。')
             switch(old,BASE/b)
             print('已切回',b)
             return

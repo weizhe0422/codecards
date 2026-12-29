@@ -2,7 +2,7 @@
 import hashlib, json, os, re, subprocess, tempfile, time
 from pathlib import Path
 from collections import Counter, defaultdict
-import jobs, parser_port, polyglot, delphi, plsql
+import jobs, parser_port, polyglot, delphi, plsql, csharp_sql
 
 ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
 PAS = {'.pas','.dpr','.dpk','.inc'}
@@ -15,7 +15,8 @@ CALL = re.compile(r'(?i)\b([\w.]+)\s*\(')
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
-def parse(path, src, rules, scratch):
+def parse(path, src, rules, scratch, unit=None, reports=None):
+    sql_sites=[]
     ext = Path(path).suffix.lower()
     lines = src.splitlines()
     methods, cards, gaps, metrics, events = [], [], [], {}, []
@@ -51,8 +52,10 @@ def parse(path, src, rules, scratch):
     elif ext == '.cs':
         try:
             t = time.monotonic()
-            p = subprocess.run([str(ROSLYN)],input=src.encode(),timeout=45,capture_output=True,check=True)
-            out = json.loads(p.stdout)
+            out = unit if unit is not None else polyglot.analyze(src)
+            if not out:raise ValueError('Roslyn')
+            if reports is None:reports=csharp_sql.Project({path:out}).results[path]
+            sql_sites=[r for r in reports if not r.get('proc')]
             methods,events = out['rows'],out['events']
             metrics['Roslyn'] = [len(methods),round((time.monotonic()-t)*1000),out['diagnostics']]
             if out['diagnostics']:gap(0,'Roslyn 語法診斷 '+str(out['diagnostics']))
@@ -102,11 +105,15 @@ def parse(path, src, rules, scratch):
                     dbrefs.append((m['id'],e['dst'],e['start']))
     if ext=='.cs':
         for m in methods:
-            for site in m.get('sites',[]):
-                for kind,target in polyglot.database(site,{'db.call','db.execproc'}):
-                    if kind=='DB_CALL':dbrefs.append((m['id'],target,site['start']))
-                    elif kind=='gap':gap(site['start'],target)
-                    else:effects[site['start']].append((kind,target))
+            for r in reports or []:
+                n=r['line']
+                if m['name']!=r['method'] or not m['start']<=n<=m['end']:continue
+                if r.get('proc'):dbrefs.append((m['id'],r['proc'],n))
+                for reason in r['reasons']:gap(n,reason)
+                for ref in r['refs']:
+                    status='' if r['status']=='parsed' else ' · CANDIDATE'
+                    pair=(ref['kind']+status,ref['name'])
+                    if pair not in effects[n]:effects[n].append(pair)
     if ext=='.pas':
         pascal=delphi.extract({path:src},['Db.Call','Db.ExecProc'])
         for issue in pascal['gaps']:
@@ -169,11 +176,11 @@ def parse(path, src, rules, scratch):
             candidates.add(('CODE',n))
             if owner:covered.add(('CODE',n))
         sql = re.sub(r"""['"]\s*(?:\+|\|\|)\s*['"]""",'',line)
-        if CANDIDATE.search(line):candidates.add(('DATA',n))
+        if ext!='.cs' and CANDIDATE.search(line):candidates.add(('DATA',n))
         if n in linked_selects:covered.add(('DATA',n))
         accesses=list(effects.get(n,()))
         # Fallback only for text outside a parsed routine or SQL embedded in a client.
-        if not accesses and not (database and database['symbols']):
+        if ext!='.cs' and not accesses and not (database and database['symbols']):
             for match in TABLE.finditer(sql):
                 obj=match[2].replace('"','')
                 if obj.lower() in ('set','where','of','select','dual','only'):continue
@@ -204,7 +211,7 @@ def parse(path, src, rules, scratch):
                 suggestions[name]+=1
                 candidates.add(('ERROR' if re.search('warn|error|fail|notify|alert',name) else 'DATA',n))
     for kind,n in sorted(candidates-covered):gap(n,kind+' 候選行未建卡')
-    return dict(cards=cards,gaps=gaps,metrics=metrics,suggestions=dict(suggestions),
+    return dict(source_text=src,sql_sites=sql_sites,cards=cards,gaps=gaps,metrics=metrics,suggestions=dict(suggestions),
         coverage={k:[sum(t==k for t,n in candidates&covered),sum(t==k for t,n in candidates)] for k in ('CODE','DATA','ERROR')})
 
 def link(cards,missing=None):
@@ -247,13 +254,18 @@ def scan(system,rules,cache):
         rev=jobs.git(root,'rev-parse','HEAD')
         tree=jobs.git(root,'ls-tree','-rlz','HEAD')
         data, fresh, reused, size = {}, {}, 0, 0
+        # Invalidate dependencies when any C# file changes, including partial
+        # classes and helpers outside the edited file.
+        cs_digest=digest([v for v in tree.split('\0') if v.lower().endswith('.cs')])
+        units={}
+        pending={}
         for item in tree.split('\0'):
             if not item:continue
             meta,path=item.split('\t',1)
             mode,typ,oid,length=meta.split()
             if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
             if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['5.0.0/2',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            key=digest(['5.1.0/1',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
             if key in cache:
                 parsed=cache[key]
                 reused+=1
@@ -265,8 +277,19 @@ def scan(system,rules,cache):
                     env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}).stdout
                 try:src=raw.decode('utf-8-sig')
                 except UnicodeError:src=raw.decode('cp950','replace')
+                if path.lower().endswith('.cs'):
+                    try:units[path]=polyglot.analyze(src)
+                    except (OSError,ValueError,subprocess.SubprocessError):pass
+                    pending[path]=(key,src)
+                    continue
                 parsed=parse(path,src,rules,work)
                 fresh[key]=parsed
+            data[path]=(key,parsed)
+        wrappers=[k for k,v in rules.items() if v=='DATA']
+        project=csharp_sql.Project(units,wrappers)
+        for path,(key,src) in pending.items():
+            parsed=parse(path,src,rules,work,units.get(path,{}),project.results[path])
+            fresh[key]=parsed
             data[path]=(key,parsed)
         if not data:raise ValueError('找不到支援的原始碼')
         return rev,data,fresh,reused

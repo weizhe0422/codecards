@@ -53,12 +53,12 @@ foreach (var node in root.DescendantNodes()) {
     }
     rows.Add(new {
         name=string.Join(".",types.Append(name)), start=Line(node), end=Last(node),
-        routes=string.Join(" ",routes), calls=calls.Take(500), errors, sites
+        routes=string.Join(" ",routes), calls=calls.Take(500), errors, sites, flow=SqlSyntax.Flow(node)
     });
 }
 Console.Write(JsonSerializer.Serialize(new {
-    rows, diagnostics=tree.GetDiagnostics().Count(d=>d.Severity==DiagnosticSeverity.Error),
+    format=51, fields=SqlSyntax.Fields(root), rows, diagnostics=tree.GetDiagnostics().Count(d=>d.Severity==DiagnosticSeverity.Error),
     events=root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
         .Where(a=>a.IsKind(SyntaxKind.AddAssignmentExpression))
         .Select(a=>new {line=Line(a), source=a.Left.ToString(), handler=a.Right.DescendantTokens().LastOrDefault(t=>t.IsKind(SyntaxKind.IdentifierToken)).ValueText})
-}));
+}, new JsonSerializerOptions { MaxDepth=128 }));

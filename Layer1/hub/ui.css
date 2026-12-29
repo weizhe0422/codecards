@@ -95,3 +95,8 @@ form[data-action=bulk_preview] textarea{flex:1 1 100%;font-family:var(--mono)}
 .crumb{font-size:13px;color:#48677d;margin:0 0 7px}
 .maybe{color:#885216;background:#fff3d9}
 @media(max-width:760px){#tabs button{font-size:13px}#dialog{padding:16px}.step{gap:9px}}
+
+.rawMatches summary,.sqlSites summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.rawMatches section,.sqlSites details{border-top:1px solid #d4e1e7;padding:12px 0;overflow-wrap:anywhere}
+.sqlSites{margin-top:12px;max-height:520px;overflow:auto}
+.rawMatches pre,.sqlSites pre{white-space:pre-wrap;overflow-wrap:anywhere}
