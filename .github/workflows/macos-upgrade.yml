@@ -1,0 +1,63 @@
+name: Upgrade the public 4.1.0 installation on macOS 15
+on:
+  push:
+    branches: [build/check-upgrade-5.0.0]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  upgrade:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-5.0.0
+          github-token: ${{ github.token }}
+          run-id: 52460093029
+      - name: Verify installers and both Roslyn targets
+        run: |
+          set -euo pipefail
+          sw_vers
+          test "$(uname -m)" = "arm64"
+          curl -fsSL --retry 4 --retry-all-errors -o prev.zip https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip
+          echo 'da0b9d24d4b542bcc9a6ae3b0399e0c51e12b05c1a717b223f46f89220d811cb  prev.zip' | shasum -a 256 -c -
+          echo '3cf02e24807f87268c1da37510dc56df374af57846602cf7e9dfba2257f5ddce  CodeCards-5.0.0-Mac.zip' | shasum -a 256 -c -
+          unzip -q CodeCards-5.0.0-Mac.zip 'Layer1/.bundled/*' -d "$RUNNER_TEMP/probe"
+          for rid in osx-arm64 osx-x64; do
+            file="$RUNNER_TEMP/probe/Layer1/.bundled/$rid/CodeCards.Roslyn"
+            chmod 700 "$file"
+            file "$file"
+            if [ "$rid" = osx-x64 ] && ! arch -x86_64 /usr/bin/true; then echo "Rosetta unavailable"; continue; fi
+            printf 'class Probe {void Run(){ Db.Call("PKG.PING"); }}' | "$file" | grep PKG.PING
+            echo "$rid Roslyn PASS"
+          done
+          if ! command -v fpc; then HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc; fi
+      - name: Preserve settings and compiled parsers while upgrading from 4.1.0 and switching back
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/Upgrade Home"
+          mkdir -p "$HOME"
+          cli="$HOME/.local/bin/codecards"
+          python3 -I prev.zip --no-setup --require-all
+          "$cli" setup --defaults
+          "$cli" --version | grep '4.1.0'
+          config="$HOME/.codecards-layer1/workspace.json"
+          cp "$config" "$RUNNER_TEMP/config"
+          python3 -I CodeCards-5.0.0-Mac.zip --no-setup --require-all
+          "$cli" doctor
+          "$cli" --version | grep '5.0.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          for f in astcli tscli; do
+            cmp "$HOME"/.local/share/codecards/releases/4.1.0-*/native/darwin-arm64/"$f" "$HOME"/.local/share/codecards/releases/5.0.0-*/native/darwin-arm64/"$f"
+          done
+          python3 -I CodeCards-5.0.0-Mac.zip --undo
+          "$cli" --version | grep '4.1.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          python3 -I CodeCards-5.0.0-Mac.zip --no-setup --require-all
+          "$cli" --version | grep '5.0.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          echo "macOS upgrade, parser reuse, rollback and reinstall PASS"
+          cd "$HOME"/.local/share/codecards/releases/5.0.0-*
+          test -x .runtime/roslyn/CodeCards.Roslyn
+          python3 -EsB -m unittest -v test_polyglot test_studio5
