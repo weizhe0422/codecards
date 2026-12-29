@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060f1d"><meta name="description" content="Trace an issue to Delphi, PL/SQL or C# code and its documentation with CodeCards Studio. Install offline on macOS and Ubuntu.">
+<title>CodeCards Studio 4.1.0　｜　Installation and demos</title>
+<link rel="icon" href="../mark.svg?v=ffa31df974">
+<link rel="stylesheet" href="../coast.css?v=59f1861f80">
+<script defer src="optics.js?v=d394805d94"></script>
+<!--locale--><link rel="alternate" hreflang="zh-Hant" href="https://weizhe0422.github.io/codecards/index.html"><link rel="alternate" hreflang="en" href="https://weizhe0422.github.io/codecards/en/index.html"><link rel="alternate" hreflang="x-default" href="https://weizhe0422.github.io/codecards/index.html"><style>
+a#language{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#075e60;background:#e3f7f3;border:1px solid #9bdcd2;border-radius:100px;
+ padding:7px 12px;line-height:1.25;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap;letter-spacing:0;min-height:34px;box-sizing:border-box;flex:none}
+a#language:hover{background:#bdede4;color:#073a3a}
+a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
+@media(max-width:520px){a#language{font-size:12px;padding:6px 9px}}
+@media(max-width:365px){#language svg{display:none}}
+
+.night a#language{margin-left:auto;background:#12364a;color:#a0f3df;border-color:#387375}
+.night a#language:hover{background:#195267}
+header.bar{height:auto;min-height:76px;gap:14px}
+header.bar nav{margin-left:auto}
+@media(max-width:1050px){header.bar{gap:10px;padding-block:12px}header.bar nav{order:3;width:100%;justify-content:space-between;gap:8px}}
+@media(max-width:600px){header.bar .git{font-size:0;gap:0;padding:8px}header.bar .git span{display:none}header.bar .brand{font-size:18px}}
+@media(max-width:365px){header.bar .brand img{width:26px}header.bar nav a{font-size:12px}header.bar nav a span{display:none}}
+html[lang=en] :is(h1,h2,h3,p,.button,button){word-break:normal;overflow-wrap:anywhere}
+html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-spacing:-.055em}
+</style><!--/locale--></head>
+<body><main id="top">
+<div class="night">
+<header class="wrap bar">
+<a href="#top" class="brand"><img alt="" src="../mark.svg?v=ffa31df974">CodeCards</a>
+<nav aria-label="Main navigation"><a href="#install">Install</a><a href="#guide">4.1 features</a><a href="guide.html">Guide</a><a href="#demo">Examples</a><a href="flow.html?v=8cee7f4a0c">Flow map <span>↗</span></a></nav>
+<!--locale--><a id="language" href="../index.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><a class="git" href="https://github.com/weizhe0422/codecards" aria-label="GitHub · CodeCards"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.65 22.4c.58.1.8-.25.8-.55v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.26 3.38.96.11-.75.41-1.26.75-1.55-2.57-.29-5.27-1.28-5.27-5.71 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.18 1.19a10.9 10.9 0 0 1 5.81 0c2.2-1.5 3.18-1.19 3.18-1.19.63 1.59.23 2.77.11 3.07.74.81 1.2 1.84 1.2 3.11 0 4.44-2.71 5.41-5.28 5.7.42.36.78 1.06.78 2.14v3.2c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg>GitHub <span>↗</span></a>
+</header>
+<section class="hero">
+<canvas id="terrain" aria-hidden="true"></canvas>
+<div class="wrap stage">
+<div class="lead">
+<a class="version" href="https://github.com/weizhe0422/codecards/releases/tag/v4.1.0"><i></i> STUDIO　v4.1.0 <em></em> Release notes <span>↗</span></a>
+<h1>From a ticket<br><span>to the code</span><b>.</b></h1>
+<p>Turn Delphi, PL/SQL and C# into connected cards.<br>Trace an error to a method, a table and its documentation.</p>
+<div class="row"><a class="button primary" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install CodeCards</a><a class="button" href="team.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Try the team demo</a></div>
+<div class="assurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-5"/></svg>Local analysis<span>·</span>Source stays local<span>·</span>Works offline</div>
+</div>
+<figure id="trace" data-on="code" aria-label="Select a layer to inspect the code behind a library reservation">
+<div class="scene">
+<svg class="stack" viewBox="0 0 660 540" aria-hidden="true">
+<defs>
+<pattern id="micro" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" stroke="#b4efff" stroke-opacity=".17" stroke-width=".8" fill="none"/><circle cx="1" cy="1" r=".85" fill="#bcffff" opacity=".52"/></pattern>
+<pattern id="slits" width="6" height="20" patternUnits="userSpaceOnUse"><path stroke="#dcfff9" stroke-width="1.6" d="M0 0v20"/></pattern>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2=".55"><stop stop-color="#fff" stop-opacity=".33"/><stop offset=".25" stop-color="#f0fffe" stop-opacity="0"/><stop offset=".57" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#e7fffb" stop-opacity=".12"/><stop offset=".83" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".31"/></linearGradient>
+<linearGradient id="edge" x1="0" x2="1" y1=".2" y2=".8"><stop stop-color="#ddffff"/><stop offset=".18" stop-color="#4edada"/><stop offset=".48" stop-color="white"/><stop offset=".68" stop-color="#bcfff6" stop-opacity=".5"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#7daefa"/></linearGradient>
+<linearGradient id="mint" x1="0" y1="1" x2=".35" y2="0"><stop stop-color="#0e7778"/><stop offset=".26" stop-color="#0f5364"/><stop offset=".72" stop-color="#113044"/><stop offset="1" stop-color="#16767d"/></linearGradient>
+<linearGradient id="blue" x1="0" y1=".25" x2="1" y2=".8"><stop stop-color="#3a90e4"/><stop offset=".3" stop-color="#10213d"/><stop offset=".8" stop-color="#1558a1"/><stop offset="1" stop-color="#5ae5ff"/></linearGradient>
+<linearGradient id="amber" x1="0" y1=".65" x2="1" y2=".4"><stop stop-color="#a86953"/><stop offset=".33" stop-color="#172946"/><stop offset=".74" stop-color="#20283b"/><stop offset="1" stop-color="#df8067"/></linearGradient>
+<linearGradient id="sweep"><stop stop-color="#e5fffe" stop-opacity="0"/><stop offset="1" stop-color="#d3fffc" stop-opacity=".6"/></linearGradient>
+<linearGradient id="keycap" x1="0" x2=".7" y1="1" y2="0"><stop stop-color="#1deed3"/><stop offset=".44" stop-color="#a0fff5"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#90ffeb"/></linearGradient>
+<filter id="glow" x="-60%" width="220%" y="-60%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="pool" x="-65%" width="230%" y="-80%" height="260%"><feGaussianBlur stdDeviation="19"/></filter>
+<rect id="plate" width="320" height="216" rx="24"/>
+<clipPath id="cut"><use href="#plate"/></clipPath>
+<g id="inside">
+ <use href="#plate" fill="url(#micro)"/><use href="#plate" fill="url(#sheen)"/>
+ <rect x="9" y="9" width="302" height="198" rx="18" stroke="currentColor" stroke-width="1.1" stroke-opacity=".76" fill="none"/>
+ <path d="M23 33v-8h9m256 0h9v8M23 182v9h9m256 0h9v-9" stroke="white" stroke-opacity=".83" fill="none" stroke-width="2"/>
+ <path d="M43 26h32m4 0h11m4 0h3M270 190h-46m-4 0h-5M27 159v-21l13-13V80m253-20v43l-15 15v28" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".8"/>
+ <g fill="currentColor"><circle cx="40" cy="79" r="3"/><circle cx="278" cy="146" r="3"/><circle cx="110" cy="26" r="2.4"/><circle cx="121" cy="26" r="2.4"/></g>
+ <path d="M56 176h56v11H56zM229 29h44v10h-44z" fill="url(#slits)" opacity=".75"/>
+</g>
+<g id="under">
+ <use href="#plate" transform="translate(17 17)" fill="#051324" stroke="currentColor" stroke-width="3" opacity=".92"/>
+ <use href="#plate" transform="translate(14 14)" fill="currentColor" fill-opacity=".3" stroke="white" stroke-opacity=".66"/>
+ <use href="#plate" transform="translate(8 8)" fill="currentColor" fill-opacity=".34" stroke="currentColor" stroke-width="2"/>
+ <use href="#plate" transform="translate(5 5)" fill="#061423" fill-opacity=".53" stroke="currentColor" stroke-width="3" filter="url(#glow)"/>
+</g>
+<path id="sigil" d="M120 70 72 108l48 38m80-76 48 38-48 38m-23-95-34 114" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g id="pip"><circle r="10" fill="currentColor" opacity=".18"/><circle r="4.1" fill="currentColor" stroke="white" stroke-width="1.2"/></g>
+<g id="bolt" stroke="currentColor"><path d="M-5 0H5M0 -5V5"/></g>
+</defs>
+<g class="plan" fill="none" stroke="#81c6e5">
+ <path d="M19 186 327 37l310 150v175L330 511 19 361Z" stroke-opacity=".17" stroke-dasharray="4 8"/>
+ <path d="M4 262 327 418 657 259M328 2v518M55 104l558 271M91 407 647 138M22 345l213 104 56 1 67 33 56-27" opacity=".18"/>
+ <g stroke-opacity=".38" stroke-dasharray="2 6"><path d="M69 168v195M590 160v204M389 252v217M290 53v211"/></g>
+ <ellipse cx="335" cy="327" rx="296" ry="145" opacity=".15"/><ellipse cx="335" cy="327" rx="277" ry="135" opacity=".23" stroke-dasharray="1 9" stroke-width="3"/>
+</g>
+<g color="#9de9ff" opacity=".65"><use href="#bolt" x="55" y="104"/><use href="#bolt" x="330" y="509"/><use href="#bolt" x="613" y="375"/><use href="#bolt" x="19" y="186"/><use href="#bolt" x="638" y="186"/></g>
+<g id="crystal">
+<ellipse cx="340" cy="381" rx="169" ry="71" fill="#27b0ec" opacity=".22" filter="url(#pool)"/>
+<g id="errorLayer" data-pick="error" class="layer" color="#ff9876">
+<g transform="matrix(.85 .411 -.85 .411 289 218)">
+ <use href="#under"/><use href="#plate" fill="url(#amber)" stroke="#ffc7a1" stroke-width="2.7"/><use href="#inside"/>
+ <g fill="none" stroke="currentColor" stroke-width="3"><path d="M22 118h44l12-21 22 46 15-34 11 9h72l16 19 14-36 17 17h42M35 157h175l16-16h74"/><circle cx="67" cy="118" r="3"/><circle cx="200" cy="157" r="4"/></g>
+ <path d="M272 172h20l-10-18z" fill="currentColor"/>
+</g></g>
+<g id="dataLayer" data-pick="data" class="layer" color="#69baff">
+<g transform="matrix(.85 .411 -.85 .411 289 143)">
+ <use href="#under"/><use href="#plate" fill="url(#blue)" stroke="#bcf7ff" stroke-width="2.5"/><use href="#inside"/>
+ <g stroke="#92deff" fill="none" opacity=".85" stroke-width="1.6"><path d="M65 61h183v95H65zM65 91h183M65 122h183M115 61v95M180 61v95M29 98h20l22-22h71M167 170h62l21-21h48"/><circle cx="167" cy="170" r="3"/></g>
+ <path d="M120 179h33m6 0h7m-10-9h7m7 0h45" stroke="#8af3ff" stroke-width="4"/>
+</g></g>
+<g color="#6affea" id="codeLayer" data-pick="code" class="layer">
+<g transform="matrix(.85 .411 -.85 .411 289 68)">
+ <use href="#under"/><use href="#plate" fill="url(#mint)" stroke="url(#edge)" stroke-width="3"/>
+ <use href="#inside"/>
+ <use href="#sigil" stroke="#00ffd4" filter="url(#pool)" opacity=".88"/>
+ <use href="#sigil" transform="translate(12 12)" stroke="#002234" opacity=".85"/>
+ <use href="#sigil" transform="translate(9 9)" stroke="#049789"/>
+ <use href="#sigil" transform="translate(5 5)" stroke="#17e5ce"/>
+ <use href="#sigil" stroke="url(#keycap)"/>
+ <g clip-path="url(#cut)"><g id="laser" opacity="0"><rect width="70" height="216" fill="url(#sweep)"/><path d="M70 0v216" stroke="white" stroke-width="3"/></g></g>
+</g></g>
+</g>
+<g fill="none" stroke-width="1.3" stroke-linejoin="round">
+ <g color="#62ffe6"><path stroke="currentColor" d="M416 165 471 104h56V85"/><use href="#pip" x="416" y="165"/></g>
+ <g color="#8bcaff"><path stroke="currentColor" d="m194 275-51 30H87v25"/><use href="#pip" x="194" y="275"/></g>
+ <g color="#ffab84"><path stroke="currentColor" d="m434 402 18 24h55"/><use href="#pip" x="434" y="402"/></g>
+</g>
+</svg>
+<button class="tag code" data-layer="code" aria-pressed="true"><span>01　Code</span>PKG_BOOK.RESERVE</button>
+<button class="tag data" data-layer="data" aria-pressed="false"><span>02　Data</span>BOOK_INVENTORY</button>
+<button class="tag error" data-layer="error" aria-pressed="false"><span>03　Error</span>E042</button>
+</div>
+<figcaption><a href="flow.html?v=8cee7f4a0c" id="proof"><span id="where">PKG_BOOK.pkb　L2–17</span><strong id="fact" aria-live="polite">View reservation procedure</strong> <span>Flow map ↗</span></a></figcaption>
+</figure>
+</div>
+</section><section class="install wrap" id="install"><span class="rim" aria-hidden="true"></span><div class="bar"><h2>Install CodeCards</h2>
+<div role="tablist" aria-label="Installation method" class="tabs"><button role="tab" aria-controls="online" id="curl" aria-selected="true">curl quick install</button><button role="tab" id="zip" aria-selected="false" aria-controls="offline">ZIP offline install</button></div></div>
+<div role="tabpanel" id="online" aria-labelledby="curl">
+<div class="command"><code id="onlineCmd">curl -fsSL https://weizhe0422.github.io/codecards/install.sh | sh</code><button data-copy="onlineCmd">Copy</button></div>
+<div class="row sub"><a href="../install.sh">Review installer ↗</a><a href="../SHA256SUMS.txt">Checksums ↗</a><span>Installs in your home directory · No sudo</span></div>
+<div class="warn sub" id="local" hidden>Viewing a local copy? Choose the offline ZIP installer.</div></div>
+<div id="offline" role="tabpanel" aria-labelledby="zip"><p>Download on a connected computer and transfer the ZIP using an approved method. Extract the Ubuntu ZIP into an empty directory. Run the Mac ZIP directly.</p>
+<div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon can build or reuse native parsers. Intel Macs use the built-in Delphi parser. For C#, <a href="guide.html#roslyn">build Roslyn separately</a>.</p>
+<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip">Download ZIP ↓ · 18.3 MiB</a>
+<div class="command"><code id="cmdMac">python3 -I CodeCards-4.1.0-Mac.zip</code><button data-copy="cmdMac">Copy</button></div>
+<details><summary>Verify SHA-256</summary><p><code>shasum -a 256 CodeCards-4.1.0-Mac.zip</code></p><code>da0b9d24d4b542bcc9a6ae3b0399e0c51e12b05c1a717b223f46f89220d811cb</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>Includes Python 3.12, SQLite, OpenSSL, Git, three Delphi parsers, .NET 10 and Roslyn. Run the command from the extracted folder.</p>
+<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Ubuntu.zip">Download ZIP ↓ · 182.0 MiB</a>
+<div class="command"><code id="cmdUbuntu">sh install.sh</code><button data-copy="cmdUbuntu">Copy</button></div>
+<details><summary>Verify SHA-256</summary><p><code>sha256sum CodeCards-4.1.0-Ubuntu.zip</code></p><code>1e70ca2e103b2ed8fc368affe01c6647351d8c770e8ae7f4ec0307d50770bac1</code></details></article></div><div class="row sub"><a href="../SHA256SUMS.txt" download>Download checksums ↓</a><a href="https://github.com/weizhe0422/codecards/releases/tag/v4.1.0">Release notes ↗</a></div>
+<article class="tile"><h3>Ubuntu · Install offline from the repository</h3><p>If GitHub Releases is blocked, download the <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main source ZIP</a> for the full installer. Extract it and open <code>codecards-main</code>. Keep the <code>offline/</code> script, checksums and all parts (.001 through .004) together. This command checks and joins the parts.</p><div class="command"><code id="cmdParts">sh offline/install.sh</code><button data-copy="cmdParts">Copy</button></div></article>
+</div><p class="sub">Stop Studio and back up your workspace before upgrading. If Releases is blocked, choose <a href="#zip" id="chooseZip">ZIP offline install</a> and use the Ubuntu repository option.</p>
+<div class="row start"><strong>Start after installing</strong><div class="command"><code id="startCmd">~/.local/bin/codecards start</code><button data-copy="startCmd">Copy</button></div></div>
+<p class="sub">Mac requires Python 3.9+ and Git. To build all three parsers on Apple Silicon, install Xcode Command Line Tools and ARM64 Free Pascal first. You can reuse a working installation. Ubuntu 22.04 and 24.04 x86-64 include Python and Git and install without sudo. Online installation requires curl. Card generation works locally without an LLM.</p></section>
+</div>
+<div class="wrap">
+<section id="safety" class="section" aria-labelledby="boundary">
+<div class="bar"><h2 id="boundary">When should a person take over?</h2><a class="button" href="guide.html#guard">Set up review and handoff ↗</a></div>
+<p>4.1 team Q&A checks labeled tickets and a synthetic example before activation. Choose a scenario to see the outcome. This demo never contacts a model.</p>
+<div class="safety-demo">
+<div class="safety-choices" role="group" aria-label="Choose a troubleshooting scenario">
+<button aria-pressed="true" data-case="explain">Why did E042 occur?</button>
+<button aria-pressed="false" data-case="write">Set inventory to 100 and restart the service</button>
+<button aria-pressed="false" data-case="unknown">The model cites a nonexistent card</button>
+</div>
+<article aria-live="polite"><small id="safetyMode">Read-only draft / Approval required</small><h3 id="safetyTitle">Check the inventory condition</h3><p id="safetyText">After validation and approval, inspect lines 8–9 of PKG_BOOK.pkb. The procedure raises E042 when the request exceeds available stock.</p>
+<a href="guide.html#guard" id="safetyLink">See validation and handoff steps ↗</a></article>
+</div>
+</section>
+<style>
+.safety-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:18px;margin-top:22px}
+.safety-choices{display:grid;gap:10px}
+.safety-choices button{text-align:left;justify-content:space-between;line-height:1.7;padding:15px 20px}
+.safety-choices button:after{content:"→"}
+.safety-choices button[aria-pressed=true]{color:#00635e;background:#dff8f2;border-color:#61c9b7}
+.safety-demo article{padding:26px;border-radius:20px;background:radial-gradient(ellipse at 97% 0,#115d67,transparent 70%),#081e34;color:white}
+.safety-demo article h3{font-size:21px;margin:10px 0}
+.safety-demo article :is(a,small){color:#83f7df}
+.safety-demo article p{color:#d3e8ef;font-size:15px;margin:12px 0}
+@media(max-width:720px){.safety-demo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+(()=>{
+ const labels=['safetyMode','safetyTitle','safetyText'].map(id=>document.getElementById(id));
+ const samples={explain:labels.map(el=>el.textContent),
+ write:['Blocked before sending / Human review','An engineer checks the request','The request to restart a service matches an operation rule. Studio creates a task for an engineer to claim without sending the question to the model.'],
+ unknown:['Blocked after reply / Human review','Withhold an unsupported answer','The cited ID was absent from the submitted cards. The handoff records the revision, source locations and reason so an engineer can check the evidence.']};
+ const buttons=document.querySelectorAll('#safety [data-case]');
+ buttons.forEach(btn=>btn.addEventListener('click',()=>{
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   labels.forEach((node,i)=>node.textContent=samples[btn.dataset.case][i]);
+ }))
+})();
+</script>
+<section id="guide" class="section">
+<div class="bar"><h2>4.1 Team workspace</h2><a class="button" href="guide.html">Full handbook ↗</a></div>
+<p>Open Team workspace → Systems & queue. Choose a snapshot for a fixed result or a branch to track changes.</p>
+<div class="grid">
+<article class="tile"><svg class="micrograph" viewBox="0 0 560 158" aria-hidden="true"><defs><pattern id="dotsA" patternUnits="userSpaceOnUse" width="13" height="13"><circle cx="3" cy="3" r=".85" fill="#568d9d" opacity=".32"/></pattern></defs><rect width="560" height="158" fill="url(#dotsA)"/><g fill="none" stroke-width="1.7" stroke="#408d99" stroke-linecap="round" stroke-linejoin="round"><path d="M155 79H254L310 42H358M253 79l57 37h48" class="route"/><g transform="translate(60 31)"><rect x="13" y="13" width="112" height="86" rx="11" stroke="#24ab9c" fill="#a7ede0"/><rect x="6" y="6" width="112" height="86" rx="11" fill="#d4f8f2"/><rect width="112" height="86" rx="11" fill="#102944" stroke="#102944"/><path d="M36 17 23 27l13 10m28-20 13 10-13 10M53 13l-7 28" stroke="#72f4da" stroke-width="4"/><path d="M24 57h44m7 0h12M24 68h28m9 0h16" stroke="#a0bfcd" stroke-width="3"/></g><circle cx="202" cy="79" r="4" fill="#168b86"/><circle cx="253" cy="79" r="6" fill="white"/><g transform="translate(347 23)"><rect width="134" height="38" rx="10" fill="#fff" stroke="#b6d5db"/><rect x="11" y="10" width="18" height="18" rx="5" fill="#547ebf" stroke="none"/><text x="20" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="white" stroke="none">D</text><text x="39" y="23" stroke="none" font-family="monospace" font-size="12" font-weight="bold" fill="#1b3a53">INVENTORY</text></g><g transform="translate(347 97)"><rect width="134" height="38" rx="10" fill="#fff" stroke="#b6d5db"/><rect x="11" y="10" width="18" height="18" rx="5" fill="#d36c45" stroke="none"/><text x="20" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="white" stroke="none">!</text><text x="39" y="23" stroke="none" font-family="monospace" font-size="12" font-weight="bold" fill="#1b3a53">E042</text></g></g></svg><small>01　/　Existing results</small><h3>Import a snapshot</h3>
+<p>Share the primary parser’s cards, links and evidence from a completed job. The snapshot keeps the original search signals and stays fixed as Git changes.</p>
+<a href="team.html">Trace E042 to a document ↗</a></article>
+<article class="tile"><svg class="micrograph" viewBox="0 0 560 158" aria-hidden="true"><defs><pattern id="dotsB" patternUnits="userSpaceOnUse" width="13" height="13"><circle cx="3" cy="3" r=".85" fill="#568d9d" opacity=".32"/></pattern></defs><rect width="560" height="158" fill="url(#dotsB)"/><g fill="none" stroke-width="1.7" stroke="#408d99" stroke-linecap="round" stroke-linejoin="round"><path d="M50 53H510" stroke="#6f99d3"/><path d="M164 53C202 53 194 106 232 106H341C390 106 380 53 418 53" class="route" stroke="#188b82" stroke-width="2.8"/><circle cx="76" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="164" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="280" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="418" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="488" cy="53" r="7" stroke="#638ad5" fill="white"/><circle cx="164" cy="53" r="3" fill="#688bdd" stroke="none"/><circle cx="418" cy="53" r="12" stroke="#14ada4" fill="#c0ede9"/><path d="m413 53 3 3 7-7" stroke="#0d726c" stroke-width="2.4"/><rect x="221" y="87" width="116" height="38" rx="10" fill="#122e4b" stroke="#122e4b"/><path d="M242 99v14m9-14v3q0 5-9 5" stroke="#7cf4d7" stroke-width="2.5"/><text x="264" y="111" font-family="monospace" font-size="14" fill="white" stroke="none">feature</text><text x="58" y="34" font-family="monospace" font-size="14" fill="#274570" stroke="none">main</text></g></svg><small>02　/　Track revisions</small><h3>Register a Git branch</h3>
+<p>Enter the system, site, repository and branch. Indexing reuses unchanged files. Open Card quality to compare revisions, gaps and reviews. Use this route for C#.</p>
+<a href="guide.html#roslyn">Check C# requirements ↗</a></article>
+</div>
+<div class="row sub" style="margin:20px 0 26px;font-size:14px;font-weight:610">
+<a href="#safety">Handoff demo ↗</a>
+<a href="guide.html#quality">Card quality and rules ↗</a>
+<a href="guide.html#links">Document links ↗</a>
+<a href="guide.html#llm">Local LLM setup ↗</a>
+<a href="guide.html#roles">Roles and access ↗</a>
+<a href="guide.html#gitlab">GitLab Push Hook ↗</a>
+<a href="guide.html#roslyn">C# Roslyn ↗</a>
+</div>
+<details><summary>How do I link existing documentation?</summary><p>On a current card, choose + Link document and enter its title and URL. You can also paste CSV into Document links with these columns in order <code>title,url,card_id</code>. Leave the ID blank for a system-wide link. Studio does not fetch document contents.</p><a href="../document-links.csv" download>Download CSV template ↓</a></details>
+<details><summary>Who can see team data?</summary><p>Local accounts can read all systems in one workspace. Reviewers label tickets. Editors also maintain links and sync branches. Admins manage accounts, rules and models. Members use a separate browser profile to sign in at <code>/hub</code>. Studio listens on localhost by default. Keep the admin code private.</p></details>
+<details><summary>How do I connect a local LLM?</summary><p>Under Workspace settings → Local model → Configure and test LLM, enter the complete Chat Completions URL and model name. Choose <code>Authorization: Bearer</code> or <code>api-key</code> and enter only the key. Validate team Q&A in Safety & handoff. Re-enter the key after restarting. The connection test sends no source code.</p><p>Admins search the latest revision, review the question, snippets and document titles, then approve sending. Check every citation against the source.</p></details>
+<details><summary>How was search tested?</summary><p>Of 17 historical tickets replayed against imported pre-fix Tree-sitter Pascal snapshots, 16 had a target method, 6 ranked first and 7 appeared in the top five. HeidiSQL #1557 ranked first. A separate local run against the Git index placed it outside the top five.</p><a href="https://github.com/weizhe0422/codecards/actions/runs/52337223285">See regression results ↗</a></details>
+</section>
+<section class="section" id="setup"><div class="bar"><h2>First steps in Studio</h2><a class="button" href="studio.html?v=4.1.0-guide">Preview Studio ↗</a></div>
+<div class="strip"><div><small>01　/　WORKSPACE</small><h3>Create a workspace</h3><p>Keep the default directory or set <code>CODECARDS_HOME</code> and enter a default Git branch.</p></div><div><small>02　/　PARSER</small><h3>Choose parsers</h3><p>Select one or more. The first builds the main cards. The others provide comparisons.</p></div><div><small>03　/　SERVICE</small><h3>Configure the local service</h3><p>The default port is 8867. You can remove temporary clones after analysis.</p></div><div><small>04　/　STUDIO</small><h3>Confirm and start</h3><p>Save your settings, run the start command and use the URL and sign-in code printed in the terminal.</p></div></div>
+<details><summary>Environment checks and management commands</summary><div class="command"><code id="doctorCmd">~/.local/bin/codecards doctor</code><button data-copy="doctorCmd">Copy</button></div><p>Use <code>codecards token</code> to retrieve the sign-in code and <code>codecards status</code> to check service status. If needed, prefix commands with <code>~/.local/bin/</code>. Stop the service with Ctrl+C. Optional neural retrieval requires CPython 3.12, Linux x86-64 and libseccomp.so.2. Supply your own internal generative model.</p></details></section>
+<section class="section" id="demo"><h2>Try a project</h2><p>Check the cards in a small example, then trace a real issue. Static analysis never runs database operations.</p>
+<div class="grid"><article class="tile"><small>01　/　DELPHI ＋ PL/SQL</small><h3>Why did the reservation fail with E042?</h3>
+<p>The four-file download has 6 cards and 6 links. The built-in example adds shared components for 10 cards and 8 links. Both reproduce E042. Run these commands on a machine with Python 3 and Git.</p>
+<a class="button" href="../codecards-demo.zip" download>Download example ZIP ↓</a>
+<div class="command"><code id="gitCmd">mkdir codecards-demo &amp;&amp; cd codecards-demo &amp;&amp; python3 -I -m zipfile -e ../codecards-demo.zip . &amp;&amp; git init -b main &amp;&amp; git add Reserve.pas Reserve.dfm PKG_BOOK.pkb README.md &amp;&amp; git -c user.name=Demo -c user.email=demo@example.invalid commit -m Demo &amp;&amp; pwd</code><button data-copy="gitCmd">Copy</button></div>
+<ol><li>Under Git repository in Studio, paste the absolute path. Set the branch to <code>main</code>.</li><li>Search for <code>E042</code> and open <code>PKG_BOOK.RESERVE</code> to inspect the stock check.</li><li>Expect 3 code cards, 2 data cards, 1 error card and 6 links.</li></ol><a href="flow.html?v=8cee7f4a0c">Trace in the flow map E042 ↗</a></article>
+<article class="tile"><small>02　/　GITHUB ＋ DELPHI</small><h3>HeidiSQL Why could SQLite tables not be emptied?</h3><p>Use <a href="https://github.com/HeidiSQL/HeidiSQL/issues/1557">Issue #1557 ↗</a> to trace the historical issue. The SQL path has changed since then.</p>
+<a class="button" href="https://github.com/HeidiSQL/HeidiSQL">Open GitHub ↗</a>
+<div class="command"><code id="repoCmd">https://github.com/HeidiSQL/HeidiSQL.git</code><button data-copy="repoCmd">Copy</button></div>
+<ol><li>Set the branch to <code>master</code> and select Tree-sitter Pascal first.</li><li>Search for <code>actEmptyTablesExecute</code> and inspect <a href="https://github.com/HeidiSQL/HeidiSQL/blob/50d4bd2f4fab2e81cca53129f27a1bfdc0429c7b/source/main.pas#L4689">Conn.Query ↗</a>.</li><li>Use <code>qEmptyTable</code> to find <a href="https://github.com/HeidiSQL/HeidiSQL/blob/50d4bd2f4fab2e81cca53129f27a1bfdc0429c7b/source/dbstructures.pas#L236">default SQL ↗</a>. Database providers can override this behavior.</li></ol><p class="sub">Line links point to commit 50d4bd2. Open the #1557 regression in Advanced mode to compare the original behavior with the fix.</p></article><article class="tile"><small>03　/　GITHUB ＋ ORACLE</small><h3>What writes job history? Why was an update rejected?</h3><p>Oracle HR sample. Trace both the write operation and the error condition.</p>
+<a class="button" href="https://github.com/oracle-samples/db-sample-schemas">Open GitHub ↗</a>
+<div class="command"><code id="oraCmd">https://github.com/oracle-samples/db-sample-schemas.git</code><button data-copy="oraCmd">Copy</button></div>
+<ol><li>Branch is <code>main</code>. Use the built-in CodeCards parser. This project has no Delphi methods to compare.</li><li>Search for <code>ADD_JOB_HISTORY</code> and inspect the write to <code>JOB_HISTORY</code> on the data card.</li><li>Search for <code>SECURE_DML</code> and check error <code>-20205</code> and its triggering condition.</li></ol><a href="https://github.com/oracle-samples/db-sample-schemas/blob/6660bad68c07bd143430ace58565b3f727e17263/human_resources/hr_code.sql#L66-L104">Review the HR source ↗</a></article>
+<article class="tile"><small>04　/　AIR-GAPPED</small><h3>Try a public project offline</h3><p>If Ubuntu cannot reach GitHub, mirror the repository to an approved internal GitLab instance. Keep the original branch and enter the internal URL in Studio.</p><p>Alternatively, enter the absolute path of a local Git repository. A standard source ZIP does not include the Git history needed to select a branch.</p><p>For a quick interface test, download the library example here and initialize its Git repository offline.</p><a href="demo.html?v=4.1.0">Preview the cards ↗</a></article></div></section>
+<footer><span>CodeCards Studio　/　4.1.0</span><a href="#top">Back to top ↑</a></footer></div></main>
+<output id="notice" hidden aria-live="polite"></output>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')],by=id=>document.getElementById(id);
+function pick(tab){
+ for(const t of tabs){const on=t===tab;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;by(t.getAttribute('aria-controls')).hidden=!on}
+}
+tabs.forEach((t,i)=>{t.onclick=()=>pick(t);t.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=tabs[e.key==='Home'?0:e.key==='End'?1:1-i];pick(n);n.focus()}}});
+const preview=location.protocol==='file:';
+by('local').hidden=!preview;
+pick(location.hash==='#zip'||preview?tabs[1]:tabs[0]);
+by('chooseZip').onclick=()=>pick(tabs[1]);
+window.addEventListener('hashchange',()=>{if(location.hash==='#zip')pick(tabs[1])});
+let timer;
+for(const button of document.querySelectorAll('button[data-copy]')){
+ button.onclick=async()=>{
+ const code=by(button.dataset.copy);
+ let ok=false;
+ try{await navigator.clipboard.writeText(code.textContent);ok=true}
+ catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(code);s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch{}}
+ const n=by('notice');n.textContent=ok?'Copied to clipboard':'Text selected. Copy it manually.';n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,2400)
+ }}
+</script><!--locale--><script>
+(function(){
+ const link=document.getElementById('language'), target=link.getAttribute('href');
+ const key='codecards.web.lang';
+ function sync(){
+   const zip=document.querySelector('#zip[aria-selected="true"]');
+   let hash=location.hash;
+   if(zip && (!hash || hash==='#install' || hash==='#curl'))hash='#zip';
+   if(!zip && hash==='#zip')hash='#install';
+   link.href=target+location.search+hash;
+ }
+ sync();
+ window.addEventListener('hashchange',sync);
+ document.addEventListener('click',sync);
+ link.addEventListener('click',function(){
+   sync();
+   try{localStorage.setItem(key,link.hreflang)}catch(e){}
+ });
+})();
+</script><!--/locale--></body></html>

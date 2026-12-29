@@ -10,16 +10,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import team_preview
 import handbook
+import site_languages
 
 def read(name):
-    return (ROOT / name).read_text(encoding='utf8')
+    text = (ROOT / name).read_text(encoding='utf8')
+    return site_languages.plain(text) if name.startswith('docs/') and name.endswith('.html') else text
 
 def require(ok,msg):
     if not ok:
         raise ValueError(msg)
 
 def check():
+    site_languages.generate(check=True)
     ver=team_preview.version()
+    require(ver in read('GUIDE.en.md'), 'Refresh English guide')
     for name in ('GUIDE.md','RELEASE.md','Layer1/INSTALL.md','Layer1/FLOWMAP.md','Layer1/UBUNTU.md',
                  'docs/index.html','docs/studio.html','docs/flow.html','docs/team.html'):
         require(ver in read(name), 'Update version in '+name)

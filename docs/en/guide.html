@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091727">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CodeCards Studio 4.1.0 guide</title>
+<link rel="icon" href="../mark.svg">
+<style>
+:root{color-scheme:light;--mint:#67ead2;--ink:#102944;--rule:#d6e3ea;--sea:#006e67;--mono:ui-monospace,Consolas,monospace;font:16px/1.85 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f8fafc;scroll-padding-top:92px}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{overflow-wrap:anywhere}a{color:var(--sea);text-underline-offset:4px}header{position:sticky;z-index:4;top:0;background:#071423;color:white;border-bottom:1px solid #174456}
+.bar,.layout{width:min(1150px,91%);margin:auto}.bar,.brand,.related{display:flex;gap:18px;align-items:center}.bar{height:70px}.brand{margin-right:auto;gap:9px;letter-spacing:-.5px;font-size:21px;color:white;font-weight:740}.bar a{text-decoration:none}.related a{font-size:14px;color:#dbe8f5}.related a:hover,.brand:hover{color:var(--mint)}header i{position:absolute;bottom:-1px;height:2px;left:0;background:var(--mint);width:0;box-shadow:0 0 9px #66edd9}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(25px,6vw,76px);padding:36px 0 64px}aside{position:sticky;top:98px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin;padding:3px 10px 3px 3px}
+label,.eyebrow{font-size:12px;font-weight:680;letter-spacing:.14em;color:var(--sea)}input{display:block;margin:10px 0;width:100%;font:inherit;font-size:14px;border:1px solid #bccfdb;border-radius:10px;padding:9px 12px;background:white;color:var(--ink)}input:focus,button:focus-visible,a:focus-visible{outline:3px solid #17bfa9;outline-offset:2px}nav{margin-top:12px}nav a{display:block;font-size:14px;font-weight:650;color:#30485f;text-decoration:none;border-radius:9px;padding:7px 10px;line-height:1.5}nav .h3{padding-left:24px;color:#44617a;font-weight:450}nav a:hover{background:#edf2f5}nav [aria-current]{background:#ddf6f0;color:var(--sea);font-weight:680}#count{color:#53697d;font-size:13px}
+main{min-width:0;padding-top:6px}h1,h2,h3{letter-spacing:-.032em;line-height:1.45}h1{font-size:clamp(28px,3vw,40px);margin-top:8px}h2{font-size:27px}h3{font-size:21px}p,ul,ol{color:#364e65;margin:14px 0}li{margin:7px 0}ol,ul{padding-left:24px}li::marker{color:var(--sea);font-weight:680}section{border-top:1px solid var(--rule);padding-top:28px;margin-top:32px}section:target h2,section:target h3{color:var(--sea)}
+.scroll{overflow:auto;border-radius:14px;border:1px solid var(--rule);background:white;margin:16px 0}table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.65}th,td{padding:13px 17px;vertical-align:top}th{background:#e5f3f2;color:#075e5b}td{border-top:1px solid var(--rule)}td:first-child{font-weight:650;width:23%}code{font: .91em/1.65 var(--mono);color:#00615c;background:#e0efef;padding:1px 4px;border-radius:4px}pre code{padding:0;color:#defffa;background:none;font-size:14px}pre{overflow:auto;margin:0;line-height:1.6;padding:20px 86px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere}.snippet{border-radius:14px;margin:20px 0;background:linear-gradient(117deg,#0c2037,#102b41);position:relative}button{font:inherit;font-size:13px;border-radius:8px;cursor:pointer;padding:4px 12px;color:#d5f6ef;background:#163853;border:1px solid #39607a;position:absolute;right:12px;top:13px}button:hover{border-color:#71ecd9}footer{padding-top:36px;color:#61798b;font-size:14px}
+@media(max-width:820px){.layout{display:block;padding-top:18px}.bar{height:60px}.brand{font-size:18px}.brand img{width:30px}.related{gap:14px}.related a{font-size:13px}.optional{display:none}aside{position:static;max-height:none;padding:4px 3px 18px}nav{display:flex;gap:5px;overflow:auto;padding:4px 0}nav a,nav .h3{font-size:13px;flex:none;border:1px solid var(--rule);padding:7px 12px;background:white}nav.filtering{flex-wrap:wrap}main{font-size:15px}h2{font-size:23px}th,td{padding:10px 9px;font-size:13px}td:first-child{width:21%}.snippet{padding-top:38px}pre{padding:12px 16px 18px}pre code{font-size:13px}button{top:9px}}
+@media print{header,aside,button,footer{display:none}.layout{display:block}section{break-inside:avoid}pre code{color:black}a{color:inherit}}
+</style><!--locale--><link rel="alternate" hreflang="zh-Hant" href="https://weizhe0422.github.io/codecards/guide.html"><link rel="alternate" hreflang="en" href="https://weizhe0422.github.io/codecards/en/guide.html"><link rel="alternate" hreflang="x-default" href="https://weizhe0422.github.io/codecards/guide.html"><style>
+a#language{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#075e60;background:#e3f7f3;border:1px solid #9bdcd2;border-radius:100px;
+ padding:7px 12px;line-height:1.25;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap;letter-spacing:0;min-height:34px;box-sizing:border-box;flex:none}
+a#language:hover{background:#bdede4;color:#073a3a}
+a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
+@media(max-width:520px){a#language{font-size:12px;padding:6px 9px}}
+@media(max-width:365px){#language svg{display:none}}
+@media(max-width:660px){header .bar{flex-wrap:wrap;gap:6px;height:auto;padding:8px 0}
+header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:106px}}</style><!--/locale--></head>
+<body id="top"><header><div class="bar"><a href="./" class="brand"><img alt="" src="../mark.svg" width="36">CodeCards</a><!--locale--><a id="language" href="../guide.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><div class="related"><a href="./#install">Install</a><a href="team.html">Team demo</a><a href="flow.html" class="optional">Flow map</a></div></div><i id="progress"></i></header>
+<div class="layout"><aside><label for="search">Search guide</label><input placeholder="Try Token, Roslyn, CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="Contents"><a class="h2" href="#overview">What you can do in 4.1</a>
+<a class="h2" href="#ubuntu">Install or upgrade Ubuntu</a>
+<a class="h2" href="#mac">Install on macOS</a>
+<a class="h2" href="#team">Team workspace</a>
+<a class="h3" href="#sources">Import a snapshot or register a branch</a>
+<a class="h3" href="#links">Trace E042 to a document</a>
+<a class="h3" href="#issues">Issue regression and model answers</a>
+<a class="h3" href="#guard">Safety and handoff</a>
+<a class="h3" href="#quality">Quality and shared rules</a>
+<a class="h3" href="#roles">Local accounts and roles</a>
+<a class="h3" href="#gitlab">GitLab Push Hook</a>
+<a class="h2" href="#roslyn">Roslyn</a>
+<a class="h2" href="#llm">Local LLM authentication</a>
+<a class="h2" href="#headless">Headless Ubuntu</a>
+<a class="h2" href="#single">Single analysis</a>
+<a class="h2" href="#storage">Versions and storage</a>
+<a class="h2" href="#build">Source builds and replay</a></nav></aside>
+<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 4.1.0 guide</h1>
+<p><a href="./">Install</a> · <a href="team.html">Team demo</a> · <a href="flow.html">Flow map</a></p>
+<p>Start with the built-in library example. You can explore Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for C#, shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.</p>
+<section id="overview"><h2>What you can do in 4.1</h2><div class="scroll"><table><thead><tr><th>Goal</th><th>Where to start</th><th>Check</th></tr></thead><tbody>
+<tr><td>Reuse a run</td><td>Systems and queue → Import</td><td>Primary parser card and link totals</td></tr>
+<tr><td>Compare revisions</td><td>Register a branch → Reindex → Quality</td><td>Commit, reused files and changes</td></tr>
+<tr><td>Investigate an error</td><td>Issues and cards → E042</td><td>Method, table, lines and guide</td></tr>
+<tr><td>Find gaps</td><td>Quality → Gaps and diagnostics</td><td>Candidate lines and false positives</td></tr>
+<tr><td>Link a manual</td><td>Documents → Add or paste CSV</td><td>Open the link as a reader</td></tr>
+<tr><td>Connect a model</td><td>Settings → Local model</td><td><a href="#guard">Validate</a> and confirm each request</td></tr>
+<tr><td>Analyze C#</td><td>Register a branch → Quality</td><td>Roslyn readiness and syntax diagnostics</td></tr>
+</tbody></table></div>
+<p><strong>First visit</strong>  Open the <a href="team.html">team demo</a>, select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.</p>
+<p><strong>Upgrades</strong>  Stop Studio and back up the workspace before replacing the application. Version 4.1.0 reuses 4.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.</p></section>
+<section id="ubuntu"><h2>Install or upgrade Ubuntu</h2><p>Use a regular account on Ubuntu 22.04 or 24.04 x86-64 with an executable home directory, shell, coreutils, tar and gzip. The package includes Python 3.12, SQLite, OpenSSL, Git, .NET 10, Roslyn and offline retrieval dependencies. Generative models run on your own service.</p>
+<p>The default workspace is <code>~/.codecards-layer1</code>. For a separate trial, run this before installation and in each subsequent terminal.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>export CODECARDS_HOME=&quot;$HOME/.codecards-trial&quot;</code></pre></div>
+<p>Download and extract the <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main source ZIP</a>. In codecards-main keep the offline script, checksums and all four parts (.001 through .004) together. Run the commands below. The installer checks and joins the parts without sudo, pip or network access. For the complete Ubuntu release ZIP, verify SHA-256, extract to an empty folder and replace the first command with <code>sh install.sh</code> in that folder.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>sh offline/install.sh
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start</code></pre></div>
+<p>For <code>No module named _sqlite3</code>, launch with the installed wrapper above to use the bundled Python. For permission errors check executable mounts. For checksum failures replace the entire offline folder with a matching set. Add <code>--no-setup</code> to configure in the browser. After installation you can remove the downloaded and extracted copies. If an upgrade fails, keep the previous installation. With a previous switch record, stop Studio and run <code>sh offline/install.sh --undo</code>. Version 2.7.x still needs the previous system Python.</p>
+<ol>
+<li>Choose a workspace name, default branch and demo or Git source.</li>
+<li>Select parsers with arrows and Space. Enter confirms and Esc exits. Text mode accepts comma-separated numbers. The first Delphi parser supplies the cards, others supply comparisons. All share PL/SQL analysis.</li>
+<li>Keep port 8867 or choose 0 for automatic assignment. Enable cleanup of temporary clones.</li>
+<li>Review and save. The browser and terminal share settings. Port changes apply on restart. Canceling setup keeps Studio installed.</li>
+</ol>
+<p>Studio runs in the foreground on 127.0.0.1. Use the private login code shown in the terminal. To retrieve it, use the same account and workspace in another terminal. Signing out invalidates current browser sessions. Closing a tab leaves Studio running. Wait for jobs to finish and press Ctrl+C to stop. Each restart issues a new code.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>~/.local/bin/codecards token
+~/.local/bin/codecards status
+~/.local/bin/codecards console
+~/.local/bin/codecards setup</code></pre></div>
+<p>Stop the service before terminal configuration. For unattended setup, <code>~/.local/bin/codecards setup --defaults</code> refuses to overwrite existing settings.</p></section>
+<section id="mac"><h2>Install on macOS</h2><p>Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the <a href="https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip">Mac ZIP</a> and run these commands from Downloads.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>python3 -I CodeCards-4.1.0-Mac.zip
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start</code></pre></div>
+<p>On Apple Silicon the first build of external Delphi parsers needs Apple developer tools and ARM64 Free Pascal. Intel Macs can use the built-in parser. See <a href="#roslyn">Roslyn</a> for C#.</p></section>
+<section id="team"><h2>Team workspace</h2><p>Enter the terminal code in Studio and open the team workspace. Other members use their own accounts at <code>/hub</code>. The default is <code>http://127.0.0.1:8867/hub</code>. Check the port at startup. Private analyses stay private until imported.</p></section>
+<section id="sources"><h3>Import a snapshot or register a branch</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Import a completed run</th><th>Register Git</th></tr></thead><tbody>
+<tr><td>Systems and queue</td><td>Import Studio analysis</td><td>Register system</td></tr>
+<tr><td>Input</td><td>Primary cards and links</td><td>System, site, Git URL or absolute local path and branch</td></tr>
+<tr><td>Updates</td><td>Fixed snapshot</td><td>Reindex, schedule or GitLab Push Hook</td></tr>
+<tr><td>Ranking</td><td>Original UI, SQL routes and state links</td><td>Team index and document titles</td></tr>
+<tr><td>Quality</td><td>Missing candidate metrics show a dash</td><td>Parser comparison, gaps and changes</td></tr>
+</tbody></table></div>
+<p>An import copies the full <code>layer1.json</code> into the shared database. All accounts can read cards and excerpts. Import only shareable projects. See the original run for secondary parsers.</p>
+<p>Branch analysis uses a temporary shallow clone, reads Git objects without checking out or executing the project, and cleans up on normal completion. Sync reuses results by blob, path, parser and rules, then rebuilds links. Failures preserve the last version. Limits are 8 MiB per file and 256 MiB to parse per run. Decoding tries UTF-8 then CP950.</p></section>
+<section id="links"><h3>Trace E042 to a document</h3><ol>
+<li>In Issues and cards select the library system and version, then search for <code>E042</code>. Follow <code>PKG_BOOK.RESERVE</code> and inspect the stock check on <code>BOOK_INVENTORY</code>.</li>
+<li>On the latest snapshot choose Link document. Add a title and URL. For system-wide links use Documents and leave the card ID empty.</li>
+<li>To import in bulk, paste UTF-8 CSV. Download the <a href="../document-links.csv">sample mapping</a>. Use your URLs and the 24-character IDs from local cards. Public demo IDs are specific to that snapshot.</li>
+</ol>
+<div class="snippet"><button type="button">Copy</button><pre><code>title,url,card_id
+Reservation guide,https://docs.example.org/reserve,</code></pre></div>
+<p>Keep column order. A request can contain up to 1,000 entries and 1 MiB. An invalid row cancels the batch. Matching system, card and URL updates the title. Use HTTP(S) without credentials, signed URLs or keys. The document host controls access. CodeCards stores links without fetching content. Relink renamed or removed cards.</p></section>
+<section id="issues"><h3>Issue regression and model answers</h3><p>After a search, reviewers or editors can mark one expected card per query and test Top 5. Reserve separate unseen tickets for acceptance testing.</p></section>
+<section id="guard"><h3>Safety and handoff</h3><p>Team Q&amp;A starts disabled. Search, indexing, graphs and manual handoff work without a model. This control applies only to team Q&amp;A. Gap filling, connection tests and retrieval have separate behavior. The model has no authority to operate other systems.</p>
+<p><strong>Try a handoff</strong>  On the latest snapshot search for <code>請重啟服務</code> (restart the service), optionally enter INC-42, and preview the model question. Local rules intercept this action request even without a model. In Safety and handoff claim the case, check the evidence and record the outcome. You can also hand off manually with a shareable summary.</p>
+<p><strong>Enable read-only answers</strong></p>
+<ol>
+<li>As administrator configure the local model. Import the library run, search E042 and mark the correct error card.</li>
+<li>On the latest snapshot check the endpoint and model, then validate and enable. Local replay requires at least one labeled query and every expected card in the top five. If it fails, review labels and indexing. Manual search remains available.</li>
+<li>The model then receives only a synthetic RetryCount test. It must return a JSON object with <code>answer</code> equal to the string <code>7</code> and <code>citations</code> equal to <code>[&quot;T1&quot;]</code>. This checks format and references. Test accuracy separately on unseen cases.</li>
+<li>In Issues and cards the administrator previews the query, up to five excerpts, document titles, version, endpoint and model. Confirm once within five minutes to send. Verify the resulting draft against cards and line numbers.</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Response</th></tr></thead><tbody>
+<tr><td>Action or sensitive input rule matched, no cards, or a candidate judged incorrect</td><td>Create a handoff before sending</td></tr>
+<tr><td>Timeout, handoff request, invalid citation or restricted output</td><td>Hide the answer and create a handoff</td></tr>
+<tr><td>Administrator pauses Q&amp;A</td><td>Block new requests and discard late answers into handoff. Already sent data cannot be recalled.</td></tr>
+<tr><td>Restart, model change, new snapshot, changed review, label or document mapping</td><td>Require fresh validation</td></tr>
+</tbody></table></div>
+<p>Readers can search. Reviewers, editors and administrators can view, create and claim cases for the system. The claimant or administrator must record an outcome to close. The list includes open cases and the last 15 closed cases. Evidence locations remain visible beyond the 50 recent snapshots. Notify on-call staff and update external tickets yourself.</p>
+<p>Only administrators can enable, pause or inspect Q&amp;A decisions. Search local <code>team.sqlite</code> records by trace ID for time, account, model, rule version and references. Administrators share the Studio identity. New records omit full prompts and answers by default. Ticket IDs, summaries, outcomes and labeled queries are retained. Exclude sensitive data. Keyword and credential detection can miss cases or flag valid questions. Review every request. The local database has no tamper protection.</p></section>
+<section id="quality"><h3>Quality and shared rules</h3><ul>
+<li>Candidate lines form the denominator for method, SQL and error metrics. Link rate counts cards with a link. Manual accuracy covers reviewed cards only. Candidate rules can miss code.</li>
+<li>Inspect 50 recent snapshots, up to 250 changes and 250 gaps per snapshot, and 650 characters and 40 links per card. Reviews follow content fingerprints.</li>
+<li>Administrators can map short call names to DATA or ERROR. Changing rule activation rebuilds registered branches. Check gaps and false positives at the same commit. Names can have different meanings across systems.</li>
+<li>In 17 known imported cases the target method appeared in 16 snapshots. Top 1 reached 6/17 and Top 5 reached 7/17. HeidiSQL #1557 ranked first on import and outside the top five in a direct Git trial. New cases may differ.</li>
+</ul></section>
+<section id="roles"><h3>Local accounts and roles</h3><div class="scroll"><table><thead><tr><th>Role</th><th>Permissions</th></tr></thead><tbody>
+<tr><td>Reader</td><td>Search all systems, cards, links and mappings</td></tr>
+<tr><td>Reviewer</td><td>Also assess cards and label issues</td></tr>
+<tr><td>Editor</td><td>Also manage mappings and sync branches</td></tr>
+<tr><td>Administrator</td><td>Studio login code, accounts, projects, rules, webhooks and Q&amp;A</td></tr>
+</tbody></table></div>
+<p>Create accounts in Permissions. Copy the one-time key and deliver it securely. Members use separate browser profiles at <code>/hub</code>. Sessions last eight hours. Revocation ends access. Keep the administrator code and browser private. Read access spans all systems.</p>
+<p>The workspace database <code>runs/team.sqlite</code> contains excerpts, document URLs, queries and reviews. Snapshots accumulate. Monitor disk use and stop the service before backing up the whole workspace.</p></section>
+<section id="gitlab"><h3>GitLab Push Hook</h3><p>Studio binds to 127.0.0.1. In Systems and queue create a key for the registered branch. A remote GitLab needs a controlled relay for only <code>POST /api/gitlab/{system-id}</code>. Use a local Host and preserve <code>X-Gitlab-Token</code>, <code>X-Gitlab-Event</code> (Push Hook) and <code>X-Gitlab-Event-UUID</code>. Duplicate event IDs are ignored. Jobs read branch state at execution time. Keep Studio private. Configure TLS, network access controls and a reverse proxy for intranet use.</p></section>
+<section id="roslyn"><h2>Roslyn</h2><p>Ubuntu x86-64 includes .NET 10 and Roslyn. Register a C# project and check Quality. Syntax analysis reads methods, properties, route attributes, events and calls without building the project or loading .NET Framework 4.7 dependencies. Verify dynamic SQL, overloads and conditional compilation.</p>
+<p>On Mac use the .NET 10 SDK at the source root. For Intel substitute <code>osx-x64</code>. Export the path in the launch terminal before each start.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o &quot;$HOME/cc-roslyn&quot;
+export CODECARDS_ROSLYN=&quot;$HOME/cc-roslyn/CodeCards.Roslyn&quot;
+~/.local/bin/codecards start</code></pre></div></section>
+<section id="llm"><h2>Local LLM authentication</h2><p>In Settings → Local model enter the full internal OpenAI-compatible Chat Completions URL, model ID and key value alone. Choose one mode. Studio never retries with the other scheme.</p>
+<ul>
+<li>A (default) sends <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+<li>B sends <code>api-key: &lt;token&gt;</code>.</li>
+<li>Leave the key empty for anonymous endpoints. Prefer HTTPS and provide an absolute CA file path if needed. The connection test sends a JSON format check without code. Reload analysis pages after success.</li>
+<li>Gap filling, semantic cards, rules and issue expansion share settings. Keys stay in service memory. Reenter after restart or changes to mode, URL, HTTP options or CA. To clear a key disable reuse and save an empty value.</li>
+<li>SQL component discovery uses <code>CODECARDS_AUTH_MODE</code> set to <code>bearer</code> or <code>api-key</code> and <code>CODECARDS_KEY</code>. See Layer1/DISCOVERY.md.</li>
+</ul></section>
+<section id="headless"><h2>Headless Ubuntu</h2><p>If SSH forwarding is permitted, start Studio on Ubuntu.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>~/.local/bin/codecards start --no-browser --port 8867</code></pre></div>
+<p>Then on the workstation substitute the actual account and host.</p>
+<div class="snippet"><button type="button">Copy</button><pre><code>ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host</code></pre></div>
+<p>Open http://127.0.0.1:8867/ on the workstation and enter the code. Git paths, credentials and CA files belong on Ubuntu.</p></section>
+<section id="single"><h2>Single analysis</h2><p>Select the library example, then CodeCards, DelphiAST and Tree-sitter Pascal in order. Preview and confirm. Expect 6 code cards, 3 data cards, 1 error and 8 links. Select PKG_BOOK.RESERVE to check BOOK_INVENTORY, RESERVATION, E042 and line numbers. Switch between Delphi and PL/SQL in Coverage. A covered range can still contain missed SQL and errors.</p>
+<p>The four-file website download yields 3 code cards, 2 data cards, 1 error and 6 links. The built-in sample adds shared components.</p>
+<p>For Git use an absolute path or approved internal HTTPS or SSH URL and branch. Authenticate as the same account beforehand. Keep credentials out of URLs. Cleanup removes the temporary clone only. Secure the original repository, ZIP, source metadata and any logs containing code.</p>
+<p>Analysis works without a model. For optional assistance review the destination and excerpts before sending. Explore Tools and Advanced mode for more workflows.</p></section>
+<section id="storage"><h2>Versions and storage</h2><p>Releases live under <code>~/.local/share/codecards/releases/4.1.0-&lt;digest&gt;</code> with launcher <code>~/.local/bin/codecards</code>. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.</p>
+<p>From Layer1 run <code>python3 -EsB -X utf8 -m unittest -q</code>. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.</p></section>
+<section id="build"><h2>Source builds and replay</h2><p>From Layer1 run <code>python3 -B validate_team.py</code> on Linux x86-64 with executable Tree-sitter Pascal to replay 17 known issues on pre-fix snapshots. This is a regression set.</p>
+<p>With vendor/runtime.tar.gz prepared, run <code>bash tools/add_roslyn.sh</code> before Ubuntu packaging. Builders need Linux x64, the .NET 10 SDK and network access. The target runs offline. Licenses and notices are under .runtime/roslyn. See <a href="https://github.com/dotnet/runtime">runtime</a> and <a href="https://github.com/dotnet/roslyn">Roslyn</a>.</p></section>
+<footer><a href="#top">Back to contents ↑</a>　·　<a href="https://github.com/weizhe0422/codecards/blob/main/GUIDE.en.md">GitHub Source ↗</a></footer></main></div>
+<script>
+const find=id=>document.getElementById(id),menu=document.querySelector('nav'),search=find('search');
+const items=Array.from(menu.querySelectorAll('a'),a=>({a,s:find(a.hash.slice(1))}));
+function filter(){
+ const q=search.value.toLowerCase().trim(),hits=[];
+ for(const item of items){
+  item.a.hidden=!item.s.textContent.toLowerCase().includes(q);
+  if(!item.a.hidden)hits.push(item)
+ }
+ menu.classList.toggle('filtering',!!q);
+ find('count').textContent=q?(hits.length?'Found  '+hits.length+'  sections. Press Enter for the first match':'No matching sections'):'';
+ return hits
+}
+search.addEventListener('input',filter);
+search.addEventListener('keydown',e=>{if(e.key==='Enter')filter()[0]?.a.click()});
+menu.addEventListener('click',e=>{if(e.target.closest('a')){search.value='';filter()}});
+let ticking=false;
+function position(){
+ ticking=false;
+ const root=document.documentElement;
+ const ratio=scrollY/Math.max(1,root.scrollHeight-innerHeight);
+ find('progress').style.width=Math.min(100,100*ratio)+'%';
+ let active=items[0];
+ for(const item of items)if(item.s.getBoundingClientRect().top<122)active=item;
+ for(const {a} of items)if(a===active.a)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(position)}},{passive:true});
+position();
+for(const btn of document.querySelectorAll('.snippet button'))btn.onclick=async()=>{
+ const code=btn.nextElementSibling;
+ try{await navigator.clipboard.writeText(code.textContent);btn.textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents(code);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);btn.textContent='Selected'}
+ setTimeout(()=>btn.textContent='Copy',2000)
+};
+</script><!--locale--><script>
+(function(){
+ const link=document.getElementById('language'), target=link.getAttribute('href');
+ const key='codecards.web.lang';
+ function sync(){
+   const zip=document.querySelector('#zip[aria-selected="true"]');
+   let hash=location.hash;
+   if(zip && (!hash || hash==='#install' || hash==='#curl'))hash='#zip';
+   if(!zip && hash==='#zip')hash='#install';
+   link.href=target+location.search+hash;
+ }
+ sync();
+ window.addEventListener('hashchange',sync);
+ document.addEventListener('click',sync);
+ link.addEventListener('click',function(){
+   sync();
+   try{localStorage.setItem(key,link.hreflang)}catch(e){}
+ });
+})();
+</script><!--/locale--></body></html>

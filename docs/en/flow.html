@@ -1,0 +1,408 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071e34"><title>CodeCards · Interactive graph</title><style>:root{color-scheme:light;--bg:#f5f8fa;--panel:#ffffff;--line:#d4e1e7;--muted:#455f72;--accent:#006d68;--link:#006862;--mint:#006456;--warn:#924508;--mono:ui-monospace,Consolas,monospace;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans CJK TC",sans-serif;color:#102944;background:var(--bg)}
+*{box-sizing:border-box}[hidden]{display:none!important}body,h1,h2,h3,p{margin:0}body{background:radial-gradient(ellipse at 74% 0,#a6ecde54,transparent 48%);min-height:100vh;overflow-wrap:anywhere}
+header,.line,.row,.brand,.heading,.toolbar,.group{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.heading,.line{justify-content:space-between}header{padding:16px 3.2%;background:#ffffffeb;border-bottom:1px solid var(--line)}.brand{font-size:23px;letter-spacing:-.055em;font-weight:720}.brand small,.eyebrow{font:12px/1.6 var(--mono);color:var(--link);letter-spacing:.06em}.brand small{padding-left:10px;border-left:1px solid #c4d6df;color:var(--muted)}
+main{width:min(1540px,94%);margin:25px auto}h1{font-size:27px;letter-spacing:.01em}h2{font-size:17px}h3{font-size:16px;line-height:1.45}p,small,footer{font-size:13px;color:var(--muted)}p{margin:4px 0}.heading{margin-bottom:17px}button,select,input,a{font:inherit;font-size:13px;border:1px solid #c4d6df;background:#ffffff;color:#193653;border-radius:8px;padding:8px 12px;max-width:100%;min-width:0}button,a,summary,select{cursor:pointer;text-decoration:none}select,input{background:#ffffff}input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0}button:hover,a:hover,button[aria-pressed=true]{background:#e5f7f2;border-color:#70bdb1;color:#00665f}button.primary{color:#ffffff;font-weight:700;background:linear-gradient(115deg,#00796e,#006563);border:1px solid transparent}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel,dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;min-width:0;box-shadow:0 6px 24px #13385409}.toolbar{padding:12px;gap:13px}.group{flex-wrap:nowrap;gap:0}.group button{border-radius:0;margin-left:-1px;white-space:nowrap}.group button:first-child{border-radius:8px 0 0 8px;margin-left:0}.group button:last-child{border-radius:0 8px 8px 0}.search{position:relative;flex:1;min-width:230px}#q,.testrow select,.testrow input{width:100%}#suggest{position:absolute;inset:45px 0 auto 0;min-width:min(420px,82vw);z-index:5;background:#ffffff;padding:8px;border-radius:12px;box-shadow:0 12px 48px #10294421;border:1px solid #b4cdd7;max-height:380px;overflow:auto}#suggest button,.edge{display:block;text-align:left;width:100%;padding:8px 9px;margin:4px 0}#suggest small,.edge small{display:block;font-size:12px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(308px,29%);gap:15px;margin:15px 0}.map{display:flex;flex-direction:column;overflow:hidden}.pad,.legend{padding:13px 17px}.pad>div:first-child{flex:1;min-width:150px}.pad b{font:600 14px var(--mono)}.pad p{font-size:12px;margin:4px 0 0}
+#canvas{background-color:#f6fafb;background-image:radial-gradient(#8ab1be65 1px,transparent 1px);background-size:17px 17px;border-block:1px solid var(--line);overflow:auto;display:flex;height:clamp(380px,50vh,600px);flex:auto}#canvas svg{display:block;flex:none;margin:auto}#canvas g[role=button]{cursor:pointer}#canvas g[role=button]:focus-visible{outline:none}#canvas g[role=button]:is(:hover,:focus-visible) rect{stroke:#00786f;stroke-width:2.5}#canvas g[role=button]:is(:hover,:focus-visible) path.visible{stroke-width:3.5}
+.legend{font-size:12px;color:var(--muted);gap:15px}.legend span:last-child{margin-left:auto}.code{color:#204566}.data,.pass{color:var(--mint)}.error,.fail{color:#ab391c}.warn{color:var(--warn)}.hint{padding:10px 16px;background:#fff4e7;color:var(--warn);font-size:13px}
+.inspect{max-height:clamp(538px,calc(50vh + 145px),765px);overflow:auto;padding:16px}.inspect h3{margin:10px 0}#verify,.pill{font-size:12px;border-radius:6px;padding:4px 8px;background:#edf4f6}#stats span{padding:7px 12px;border:1px solid var(--line);background:#ffffff;border-radius:8px;font-size:13px}#stats b{margin-left:5px;font:600 16px var(--mono)}.detailTag{font:12px var(--mono);margin-top:13px}.loc,code,.mono{font-family:var(--mono);font-size:12px}.loc{color:#1f5371;margin-top:12px}pre{tab-size:2;overflow:auto;max-height:225px;padding:11px 0;background:#102a43;font:12px/1.7 var(--mono);border-radius:8px;border:1px solid var(--line);color:#effaff}pre span{display:block;padding-right:12px}pre span:hover{background:#1c415d}pre i{user-select:none;display:inline-block;width:50px;text-align:right;padding-right:12px;color:#a4c2d2;font-style:normal}.edge{font-size:12px;background:#f6fafc}.compact{margin:12px 0;gap:6px}.compact button,.compact a{font-size:12px;padding:6px 9px}.reason{background:#fff4e7;border-radius:9px;padding:9px 12px;color:#80400d}
+.checks,.notes{padding:17px 19px;margin:15px 0}.testrow{display:grid;grid-template-columns:1fr minmax(170px,.52fr) 1fr auto;gap:10px;align-items:end;margin:13px 0}.testrow label{font-size:12px;color:var(--muted)}.testrow input,.testrow select{margin-top:5px;min-height:39px}.result{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.result>div{min-width:180px;flex:1}.result b{font-size:13px}.result button{font-size:12px;padding:6px 10px}summary{color:var(--link)}footer{padding:0 0 24px}dialog{width:min(450px,93%);padding:20px}dialog p{margin:9px 0 16px}dialog::backdrop{background:#10294477}output{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#102a43;color:white;padding:12px 20px;border:1px solid #345874;border-radius:12px;z-index:20;width:max-content;max-width:90vw}#samples{margin-bottom:14px}#samples button{margin-right:8px}#focus{color:#102944}
+button.primary:hover{filter:brightness(.92)}
+button[aria-pressed=true]{position:relative;font-weight:650;border-color:var(--accent)}
+input::placeholder{color:#5a7185}
+#verify.pass,.pill.pass{background:#dff7ee}
+#verify.warn,.pill.warn{background:#fff1d9}
+#verify.fail,.pill.fail{background:#ffebe4}
+#verify,.pill,.detailTag,.loc{font-weight:600}
+#stats span{color:var(--muted)}#stats b{color:#102944}
+#canvas g[data-node]:is(:hover,:focus-visible) rect{stroke:#009e89;stroke-width:3}
+#canvas .selection{pointer-events:none}
+@media(max-width:1000px){.board{grid-template-columns:1fr}.inspect{max-height:none}.toolbar .search{flex-basis:100%}.testrow{grid-template-columns:1fr 1fr}.testrow label:nth-child(2){grid-row:2}.testrow button{grid-column:2;grid-row:2}#canvas{height:408px}}
+@media(max-width:600px){main{margin-top:17px;width:93%}.toolbar,.inspect,.notes,.checks,.pad{padding:12px}.toolbar{gap:8px}.toolbar .row{font-size:12px}.group button,button,a,select{padding:7px 9px;font-size:12px}#stats{gap:5px}#stats span{padding:5px 7px;font-size:12px}#stats b{font-size:13px}.legend{padding:12px;font-size:11px;gap:8px}.heading{gap:9px}h1{font-size:24px}.testrow{grid-template-columns:1fr}.testrow label:nth-child(2),.testrow button{grid-row:auto;grid-column:auto}#canvas{height:348px}.pad>div:first-child{flex-basis:100%}.row{gap:6px}header{gap:10px}.result>div{min-width:100%}}
+
+/* Shared tool header for the live application and exported card and flow views. */
+body{background:radial-gradient(ellipse 72% 360px at 76% 0,#d4f6f0a1,transparent),#f3f7fa}
+body>header{
+ background:repeating-linear-gradient(-28deg,transparent 0 35px,#89ffe710 36px,transparent 37px),
+ radial-gradient(ellipse 50% 180% at 73% 10%,#116465,transparent),linear-gradient(118deg,#061d33,#0d324b);
+ border-bottom:1px solid #185361;color:#fff;box-shadow:0 5px 18px #0d31491c
+}
+body>header :is(b,strong,.logo,.brand){color:white}
+body>header :is(.crumb,small,.divider,span,#storage,#status,#env,#health){color:#c0e2e6}
+body>header :is(a,#gapLink,#patternLink),body>header div.row a:is(:first-of-type,:last-of-type){color:#93ffe7;text-decoration:none;background:transparent}
+body>header a:hover{text-decoration:underline;text-underline-offset:4px}
+body>header svg[viewBox="0 0 48 48"]{background:white;padding:3px;border-radius:10px;box-sizing:border-box}
+body>header button:not(:disabled){background:#eefbf9;border-color:#b7e8e1;color:#0c424b;border-radius:9px}
+body>header button:not(:disabled):hover{background:#a4f5e6;color:#0a4549}
+body>header button:focus-visible,body>header a:focus-visible{outline:2px solid #78fbe3;outline-offset:3px}
+body main .panel,body main .viewer{border-radius:16px;box-shadow:0 7px 23px #10355509}
+body main button.primary{background:linear-gradient(115deg,#007b6f,#00605d);color:white;border-radius:9px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style><!--locale--><link rel="alternate" hreflang="zh-Hant" href="https://weizhe0422.github.io/codecards/flow.html"><link rel="alternate" hreflang="en" href="https://weizhe0422.github.io/codecards/en/flow.html"><link rel="alternate" hreflang="x-default" href="https://weizhe0422.github.io/codecards/flow.html"><style>
+a#language{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#075e60;background:#e3f7f3;border:1px solid #9bdcd2;border-radius:100px;
+ padding:7px 12px;line-height:1.25;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap;letter-spacing:0;min-height:34px;box-sizing:border-box;flex:none}
+a#language:hover{background:#bdede4;color:#073a3a}
+a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
+@media(max-width:520px){a#language{font-size:12px;padding:6px 9px}}
+@media(max-width:365px){#language svg{display:none}}
+header{flex-wrap:wrap;height:auto}</style><!--/locale--></head>
+<body>
+<header><div class="brand"><svg width="39" height="39" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards <small>STUDIO 4.1.0</small></div>
+<div class="row"><a href="team.html">Team workspace demo ↗</a><!--locale--><a id="language" href="../flow.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><a hidden id="back" href="/">Back to Studio</a><a id="retrieve" hidden href="/retrieval">Find code from issues ↗</a><button id="load">Open cards JSON</button><input hidden type="file" id="input" accept=".json"><button id="download" class="primary">Export graph ↓</button></div></header>
+<main>
+<div class="heading"><div><div class="eyebrow" id="scope"></div><h1>Interactive graph</h1></div><div class="row" id="stats"></div></div>
+<div id="samples" hidden></div>
+<div class="toolbar panel">
+<div class="search"><input id="q" aria-label="Search cards" type="search" placeholder="Search methods, tables, errors or screen text…" autocomplete="off"><section id="suggest" hidden></section></div>
+<div class="group" id="dirs"><button data-dir="up">Upstream</button><button data-dir="both">Both</button><button data-dir="down">Downstream</button></div>
+<select id="depth" aria-label="Depth"><option value="1">1 hop</option><option value="2" selected>2  hops</option><option value="3">3  hops</option><option value="4">4  hops</option></select>
+<label class="row"><input type="checkbox" id="candidate" checked>Include candidates</label>
+<button id="reset">Reset</button></div>
+<div class="board">
+<section class="panel map">
+<div class="line pad"><div><b id="focus"></b><p id="context"></p></div><div class="group"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></div></div>
+<div id="canvas" tabindex="0" aria-label="Interactive graph. Scroll and select cards"></div>
+<div class="legend row"><span class="code">● Code</span><span class="data">● Data</span><span class="error">● Error</span><span>━━ Static analysis</span><span class="warn">┄┄ Candidate</span><span id="shown"></span></div>
+<div class="hint" id="hint" hidden></div>
+</section>
+<aside class="panel inspect"><div class="line"><h2>Source evidence</h2><span id="verify"></span></div><div id="detail"></div></aside>
+</div>
+<section class="panel checks"><div class="line"><div><h2>Required paths</h2><p>Checks use the entire snapshot. Verify candidate links separately.</p></div><div class="row"><button id="readRules">Import rules</button><input id="rulesFile" type="file" accept=".json" hidden><button id="saveRules">Export rules</button></div></div>
+<div class="testrow"><label>Start<input id="a" list="options" autocomplete="off"></label><label>Relationship<select id="rel"><option value="PATH">Reachable via any path</option><option value="DIRECT">Direct link</option></select></label><label>End<input id="b" list="options" autocomplete="off"></label><button id="check" class="primary">Check and add</button></div>
+<datalist id="options"></datalist><div id="results"></div></section>
+<details class="panel notes"><summary id="notesTitle">Gaps</summary><div id="gaps"></div></details>
+<footer>Arrows show calls, data operations and errors found by static analysis. They cannot establish execution order, exclusive branches or deployment status.</footer>
+</main>
+<dialog id="exports"><div class="line"><h2>Export graph</h2><button id="close">Close ×</button></div><p>Exports may contain code, system names and internal paths. Follow project access policies.</p>
+<button id="html" class="primary">Offline interactive HTML</button><p>Includes the full graph, source excerpts and current rules.</p>
+<button id="workflow">Archify Workflow JSON</button><p>Visible nodes, links and line references only. Candidates keep dashed lines and labels. Excludes code excerpts and external links.</p>
+<button id="evidence">Relationships and evidence JSON</button><p>Visible cards, links, excerpts and verification status.</p>
+<button id="svg">Current view SVG</button><p>Scalable diagram for documentation.</p></dialog>
+<output id="message" role="status" hidden></output>
+<script type="application/json" id="payload">{"doc":{"scope":{"snapshot":"756a0e5181baa9b994b44016a57c59986219200d361db58477156601858446c7","system":"圖書預約","fab":"DEMO","environment":"TEST","revision":"e0c490e071b25d8ce5fba8b3cf6f0050bad53ff0","db_service":null,"deployment_ref":null},"edge":[{"id":"L01","src":"C01","kind":"CALLS","dst":"C02","resolution":"STATIC","evidence_id":"V08","literal":"TReserveForm.Submit"},{"id":"L02","src":"C02","kind":"DB_CALL","dst":"C03","resolution":"CANDIDATE","evidence_id":"V09","literal":"PKG_BOOK.RESERVE"},{"id":"L03","src":"C03","kind":"READS","dst":"D01","resolution":"STATIC","evidence_id":"V10","literal":"BOOK_INVENTORY"},{"id":"L04","src":"C03","kind":"UPDATES","dst":"D01","resolution":"STATIC","evidence_id":"V11","literal":"BOOK_INVENTORY"},{"id":"L05","src":"C03","kind":"INSERTS","dst":"D02","resolution":"STATIC","evidence_id":"V12","literal":"RESERVATION"},{"id":"L06","src":"C03","kind":"RAISES","dst":"E01","resolution":"STATIC","evidence_id":"V13","literal":null}],"binding":[{"event":"TReserveForm.btnReserve.OnClick","target":"C01","evidence_id":"V07"}],"evidence":[{"id":"V01","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":17,"end_line":20,"snippet":"procedure TReserveForm.btnReserveClick(Sender: TObject);\nbegin\n  Submit(5);\nend;"},{"id":"V02","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":22,"end_line":25,"snippet":"procedure TReserveForm.Submit(Qty: Integer);\nbegin\n  Db.Call('PKG_BOOK.RESERVE', Qty);\nend;"},{"id":"V03","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":2,"end_line":17,"snippet":"  PROCEDURE RESERVE(p_qty IN NUMBER) IS\n    v_available NUMBER;\n  BEGIN\n    SELECT available_qty INTO v_available\n      FROM book_inventory WHERE book_id = 1 FOR UPDATE;\n\n    IF p_qty > v_available THEN\n      raise_application_error(-20042, 'E042');\n    END IF;\n\n    UPDATE book_inventory\n       SET available_qty = available_qty - p_qty\n     WHERE book_id = 1;\n\n    INSERT INTO reservation (book_id, qty) VALUES (1, p_qty);\n  END RESERVE;"},{"id":"V07","path":"Reserve.dfm","sha256":"11c345fdfadba23e64c2dca7a38e3980e582b4d13d88806baf6bb27a6d2a6b00","start_line":5,"end_line":5,"snippet":"    OnClick = btnReserveClick"},{"id":"V08","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":19,"end_line":19,"snippet":"  Submit(5);"},{"id":"V09","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":24,"end_line":24,"snippet":"  Db.Call('PKG_BOOK.RESERVE', Qty);"},{"id":"V10","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":6,"end_line":6,"snippet":"      FROM book_inventory WHERE book_id = 1 FOR UPDATE;"},{"id":"V11","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":12,"end_line":12,"snippet":"    UPDATE book_inventory"},{"id":"V12","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":16,"end_line":16,"snippet":"    INSERT INTO reservation (book_id, qty) VALUES (1, p_qty);"},{"id":"V13","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":8,"end_line":9,"snippet":"    IF p_qty > v_available THEN\n      raise_application_error(-20042, 'E042');"}],"gap":[],"sql_calls":[],"ui_label":[{"target":"C01","caption":"確認預約","evidence_id":"V07"}],"sql_route":[],"schema_version":"1.1.0","engine":"cards-2.1","cards":[{"id":"C01","type":"CODE","name":"TReserveForm.btnReserveClick","evidence_id":"V01","fields":{"language":"Delphi","kind":"method","qualified_name":"TReserveForm.btnReserveClick","signature_raw":"procedure TReserveForm.btnReserveClick(Sender: TObject);"},"match_key":"1261a9e0ef474f1264db648ead2117d0185bde28017a0dc0f428ecb0e5e3bb59","uid":"d1738b7474bb6348f9bb41169d3e71bc276beb33b0ed92ea54340d125e9a85ad"},{"id":"C02","type":"CODE","name":"TReserveForm.Submit","evidence_id":"V02","fields":{"language":"Delphi","kind":"method","qualified_name":"TReserveForm.Submit","signature_raw":"procedure TReserveForm.Submit(Qty: Integer);"},"match_key":"284cc6695d6ff2ca0be4113de16a1737d2e0ed2d9313b2864ddbd826cdcc6cc5","uid":"ced87b21522eda14773d529dcac4bd951bcd56c1286c3b1447764d93896c89ef"},{"id":"C03","type":"CODE","name":"PKG_BOOK.RESERVE","evidence_id":"V03","fields":{"language":"PL/SQL","kind":"procedure","qualified_name":"PKG_BOOK.RESERVE","signature_raw":"PROCEDURE RESERVE(p_qty IN NUMBER) IS"},"match_key":"433a71d826c1873e0dc949e006c195362ed2b4f6854e379942f1b17ea10efefb","uid":"226e2174cc70afd3f7f6693b3b813ab601e8605f5fdb466b6241073f76ceab6e"},{"id":"D01","type":"DATA","name":"BOOK_INVENTORY","evidence_id":"V10","fields":{"raw_name":"BOOK_INVENTORY","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"PKG_BOOK.pkb"},"match_key":"3ffc972faac32ba24eeb4b1bc7b5b0f488efdcd0e9197819d196feb289e53817","uid":"bec8e09d94ecff57fcd9c9e25b7891c813faf73da951e1e69d2f825dacca1014"},{"id":"D02","type":"DATA","name":"RESERVATION","evidence_id":"V12","fields":{"raw_name":"RESERVATION","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"PKG_BOOK.pkb"},"match_key":"dca5eeb0470930aa6f784045b7942c77f2ac1f68a204d77e7aff2d5b7656b300","uid":"3e803f226455ac5a4497501fa8c55a8fdd907808f09bb85e5d7af63731a9ff46"},{"id":"E01","type":"ERROR","name":"E042","evidence_id":"V13","fields":{"mechanism":"RAISE_APPLICATION_ERROR","error_number":-20042,"message_literal":"E042","guard_raw":"p_qty > v_available","site_no":1},"match_key":"298169c5376614445a75a8c36f6745bd130cf7cca61ac52b97dd0b2b9eee39de","uid":"f5802ea70831e1497986ffd1cd57296acb4f54b99b9d97d9ff50b9730ad6af1e"}]},"proof":{"snapshot":"756a0e5181baa9b994b44016a57c59986219200d361db58477156601858446c7","revision":"e0c490e071b25d8ce5fba8b3cf6f0050bad53ff0","count":10,"failed":[]},"engine":"tree","job":"","primary":true,"offline":true}</script>
+<script>'use strict';
+const types=new Map([['CODE','Code'],['DATA','Data'],['ERROR','Error']]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loc=e=>e.path+' · L'+e.start_line+(e.start_line===e.end_line?'':'–'+e.end_line);
+const pending=e=>e.resolution!=='STATIC';
+function indexDoc(d,proof){
+ function index(rows,ok){
+  const m=new Map();
+  for(const r of rows){
+   if(typeof r.id!=='string'||!/^[A-Za-z][\w-]*$/.test(r.id)||m.has(r.id)||!ok(r))throw Error('Invalid card, evidence or link');
+   m.set(r.id,r)
+  }return m
+ }
+ if(!d.scope||!Array.isArray(d.cards)||!Array.isArray(d.edge)||!Array.isArray(d.evidence))throw Error('Select the file from the results bundle named  layer1.json');
+ const ev=index(d.evidence,r=>typeof r.snippet==='string'&&typeof r.path==='string'&&Number.isInteger(r.start_line)&&Number.isInteger(r.end_line)&&r.start_line>0&&r.end_line>=r.start_line);
+ const cards=index(d.cards,c=>types.has(c.type)&&typeof c.name==='string'&&ev.has(c.evidence_id));
+ const edges=index(d.edge,e=>cards.has(e.src)&&cards.has(e.dst)&&typeof e.kind==='string'&&ev.has(e.evidence_id));
+ const src=o=>ev.get(o.evidence_id),out=new Map(),inc=new Map(),labels=new Map();
+ for(const id of cards.keys()){out.set(id,[]);inc.set(id,[]);labels.set(id,[])}
+ for(const e of edges.values()){out.get(e.src).push(e);inc.get(e.dst).push(e)}
+ for(const l of [...d.ui_label||[],...d.binding||[]])labels.get(l.target)?.push(l.caption||l.event);
+ const bad=new Set(proof?.failed||[]);
+ const key=c=>[c.type,c.name,src(c).path];
+ const lookup=a=>d.cards.filter(c=>key(c).every((s,i)=>s===a[i]));
+ const ranks=d.cards.slice().sort((a,b)=>out.get(b.id).length+inc.get(b.id).length-out.get(a.id).length-inc.get(a.id).length);
+ const root=d.cards.find(c=>c.name==='PKG_BOOK.RESERVE')?.id||ranks[0]?.id;
+ return {d,cards,edges,ev,src,out,inc,labels,bad,key,lookup,root,ranks}
+}
+function around(g,id,dir,depth,candidates){
+ const pos=new Map(id?[[id,0]]:[]);
+ for(const sign of (dir==='up'?[-1]:dir==='down'?[1]:[1,-1])){
+  const todo=id?[id]:[],seen=new Map(id?[[id,0]]:[]);
+  for(let i=0;i<todo.length;i++){
+   const u=todo[i],h=seen.get(u)+1;if(h>depth)continue;
+   for(const e of (sign===1?g.out:g.inc).get(u)){
+    if(!candidates&&pending(e))continue;
+    const v=sign===1?e.dst:e.src;if(seen.has(v))continue;
+    todo.push(v);seen.set(v,h);if(!pos.has(v)||Math.abs(pos.get(v))>h)pos.set(v,h*sign)
+   }
+  }
+ }
+ const cols=new Map([...pos].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(0,24));
+ const all=g.d.edge.filter(e=>cols.has(e.src)&&cols.has(e.dst)&&(candidates||!pending(e)));
+ return {cols,links:all.slice(0,80),cut:pos.size>24||all.length>80,total:pos.size}
+}
+function validatePath(g,r){
+ const x=g.lookup(r.a),y=g.lookup(r.b);
+ if(x.length!==1||y.length!==1)return {state:'fail',msg:x.length&&y.length?'Ambiguous endpoint':'Missing endpoint'};
+ const a=x[0].id,b=y[0].id;
+ for(let mode=0;mode<3;mode++){
+  const q=[a],prev=new Map([[a,null]]);
+  for(let i=0;i<q.length;i++){
+   const u=q[i];
+   for(const e of g.out.get(u)){
+    if(mode<2&&[e,g.cards.get(u),g.cards.get(e.dst)].some(o=>g.bad.has(o.evidence_id)))continue;
+    if(!mode&&pending(e))continue;
+    if(r.rel!=='PATH'&&r.rel!=='DIRECT'&&r.rel!==e.kind)continue;
+    if(e.dst===b){
+     const links=[e];let cur=u;
+     while(cur!==a){const p=prev.get(cur);links.unshift(p);cur=p.src}
+     return {links,state:['pass','warn','fail'][mode],msg:['Statically reachable','Candidate path requires review','Evidence mismatch'][mode]}
+    }
+    if(r.rel==='PATH'&&!prev.has(e.dst)){q.push(e.dst);prev.set(e.dst,e)}
+   }
+  }
+ }return {state:'fail',msg:'No path found'}
+}
+function workflow(g,v){
+ const nodes=[...v.cols].sort((a,b)=>a[1]-b[1]).map(([id],col)=>{
+  const c=g.cards.get(id);
+  return {id,lane:c.type,label:c.name,type:c.type==='DATA'?'database':c.type==='ERROR'||c.fields?.language==='PL/SQL'?'backend':'frontend',detail:loc(g.src(c))}
+ });
+ const lanes=[...new Set(nodes.map(n=>n.lane))].map(id=>({id,label:types.get(id)}));
+ const edges=v.links.map(e=>({id:e.id,from:e.src,to:e.dst,label:(pending(e)?'Review needed ':'')+e.kind,variant:pending(e)?'dashed':'default',detail:e.resolution+' · '+loc(g.src(e))}));
+ return {schema_version:2,diagram_type:'workflow',layout:{mode:'auto'},meta:{title:'CodeCards · '+(g.d.scope.system||'Flow'),output:'flow.html'},lanes,nodes,edges}
+}
+if(typeof document==='undefined')module.exports={indexDoc,around,validatePath,workflow};
+else {
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s,put=(id,s)=>$(id).innerHTML=s;
+const original=document.documentElement.cloneNode(true);
+const data=JSON.parse($('payload').textContent),examples=[data,...data.examples||[]];
+let g,current,focusId,selected,edgeId,dir,view,rules,zoom,width,height,route,timer;
+function message(s){set('message',s);$('message').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('message').hidden=true,4500)}
+const name=id=>g.cards.get(id).name,caption=id=>id+' · '+name(id);
+// Keep actual SVG colors inline so downloaded diagrams also render without CSS.
+const palette={
+ CODE:{fill:'#153653',border:'#102944',label:'#8cf4d5',ink:'#ffffff'},
+ DATA:{fill:'#dcf9ef',border:'#49aa97',label:'#006456',ink:'#003d38'},
+ ERROR:{fill:'#fff0e9',border:'#e7957d',label:'#ab391c',ink:'#702916'}
+};
+const connectors={arrow:'#49647a',maybe:'#994807',active:'#006d68'};
+const txt=(x,y,s,c,size=13)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'">'+esc(s)+'</text>';
+function draw(){
+ const cols=new Map(),points=new Map(),pairs=new Map();
+ for(const [id,x] of view.cols){if(!cols.has(x))cols.set(x,[]);cols.get(x).push(id)}
+ width=Math.max(1,cols.size)*340-100;height=Math.max(3,...[...cols.values()].map(a=>a.length))*122+24;
+ let nodes='',paths='',tags='',j=0;
+ for(const [,ids] of [...cols].sort((a,b)=>a[0]-b[0])){
+  const x=24+j++*340;
+  ids.forEach((id,i)=>{
+   const y=height/2+(i-(ids.length-1)/2)*122;
+   points.set(id,{x,y});
+   const c=g.cards.get(id),co=palette[c.type],on=selected===id&&!edgeId;
+   const chunks=Array.from(c.name).reduce((a,ch)=>{
+    if(a.at(-1).replace(/[^\x00-\x7F]/g,'aa').length+(ch.charCodeAt(0)>127?2:1)>20)a.push('');
+    a[a.length-1]+=ch;return a
+   },['']);
+   nodes+='<g data-node="'+id+'" role="button" tabindex="0"><title>'+esc(c.name)+'</title>'+
+   (on?'<rect class="selection" x="'+(x-4)+'" y="'+(y-46)+'" width="200" height="92" rx="16" fill="none" stroke="#008278" stroke-width="2.5"/>':'')+
+   '<rect x="'+x+'" y="'+(y-42)+'" width="192" height="84" rx="12" fill="'+co.fill+'" stroke="'+co.border+'" stroke-width="'+(id===focusId?2:1.2)+'"/>'+
+   txt(x+12,y-19,types.get(c.type)+'   '+id,co.label,12)+txt(x+12,y+6,chunks[0],co.ink)+txt(x+12,y+24,chunks.length>2?chunks[1].slice(0,16)+'…':chunks[1]||'',co.ink)+'</g>'
+  })
+ }
+ for(const e of view.links){const key=e.src+'>'+e.dst;if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(e)}
+ for(const list of pairs.values()){
+  list.forEach((e,i)=>{
+   const a=points.get(e.src),b=points.get(e.dst),s=b.x>=a.x?1:-1;
+   const d=(i-(list.length-1)/2)*26;
+   let x=a.x+(s>0?192:0),y=a.y+d/3,u=b.x+(s>0?0:192),v=b.y+d/3,tx=(x+u)/2,ty=(y+v)/2+d;
+   let path='M'+x+' '+y+' C'+tx+' '+(y+d*1.33)+' '+tx+' '+(v+d*1.33)+' '+u+' '+v;
+   if(a.x===b.x){x=a.x+156;u=a.x+40;y=a.y-42;v=b.y-42;ty=Math.min(y,v)-24+d;tx=a.x+96;
+    path='M'+x+' '+y+' Q'+(a.x+224)+' '+(ty-9)+' '+tx+' '+ty+' T'+u+' '+v}
+   const on=e.id===edgeId,marker=on?'active':pending(e)?'maybe':'arrow',c=connectors[marker];
+   const attr=' data-link="'+e.id+'" role="button" tabindex="0"';
+   paths+='<g'+attr+'><path d="'+path+'" class="visible" fill="none" stroke="'+c+'" stroke-width="'+(on?3:1.7)+'" '+(pending(e)?'stroke-dasharray="6 5"':'')+' marker-end="url(#'+marker+')"/><path d="'+path+'" fill="none" stroke="transparent" stroke-width="12"/></g>';
+   const label=e.kind.length>14?e.kind.slice(0,13)+'…':e.kind,w=label.length*7.2+16;
+   tags+='<g'+attr+'><title>'+esc(e.kind+' · '+loc(g.src(e)))+'</title><rect x="'+(tx-w/2)+'" y="'+(ty-11)+'" width="'+w+'" height="22" rx="6" fill="'+(on?c:'#ffffff')+'" stroke="'+c+'"/>'+txt(tx-w/2+8,ty+4,label,on?'#ffffff':c,12)+'</g>'
+  })
+ }
+ put('canvas',nodes?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" font-family="ui-monospace,monospace"><defs>'+Object.keys(connectors).map(id=>'<marker id="'+id+'" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="'+connectors[id]+'"/></marker>').join('')+'</defs><rect width="100%" height="100%" fill="#f6fafb" fill-opacity=".28"/>'+paths+tags+nodes+'</svg>':'<p>No cards in this snapshot. Check the gaps.</p>');
+ size();
+}
+function size(){
+ const canvas=$('canvas'),svg=canvas.firstElementChild;
+ const z=zoom||Math.max(.72,Math.min(1.2,canvas.clientWidth/width,canvas.clientHeight/height));
+ svg.setAttribute('width',width*z);svg.setAttribute('height',height*z)
+}
+function inspect(){
+ if(!selected){set('detail','No cards');set('verify','');return}
+ const c=g.cards.get(selected),e=g.edges.get(edgeId),o=e||c,src=g.src(o),bad=g.bad.has(src.id);
+ set('verify',bad?'Content mismatch':current.proof?'Verified during analysis Git':'Snapshot excerpt · Unverified');
+ $('verify').className=bad?'fail':current.proof?'pass':'warn';
+ const action=(id,t)=>'<button data-center="'+id+'">'+esc(t)+'</button>';
+ const nearby=[...new Set([...g.inc.get(selected),...g.out.get(selected)])].filter(l=>$('candidate').checked||!pending(l));
+ put('detail',(e?'<div class="detailTag '+(pending(e)?'warn':'pass')+'">'+esc(e.kind)+(pending(e)?' · Candidate':' · Static')+'</div><h3>'+esc(name(e.src))+' → '+esc(name(e.dst))+'</h3>'+(pending(e)?'<p class="reason">Verify the actual target, connection and deployed version.</p>':'')+'<div class="row compact">'+action(e.src,'View source')+action(e.dst,'View target')+'</div>':
+ '<div class="detailTag '+c.type.toLowerCase()+'">'+types.get(c.type)+' · '+c.id+'</div><h3>'+esc(c.name)+'</h3><p>'+esc(g.labels.get(selected).join(' · '))+'</p><div class="row compact">'+action(selected,'Center here')+'<button data-set="a">Set start</button><button data-set="b">Set end</button></div>')+
+ '<div class="loc">'+esc(loc(src))+'</div><pre>'+src.snippet.split('\n').map((s,i)=>'<span><i>'+(src.start_line+i)+'</i>'+esc(s)+'</span>').join('')+'</pre><details><summary>Version and file fingerprint</summary><p class="mono">Git '+esc(g.d.scope.revision)+'</p><p class="mono">SHA-256 '+esc(src.sha256)+'</p></details><p>Direct links · '+nearby.length+'</p>'+
+ nearby.map(l=>'<button class="edge" data-link="'+l.id+'" aria-pressed="'+(l===e)+'"><b class="'+(pending(l)?'warn':'code')+'">'+(l.src===selected?'→ ':'← ')+esc(l.kind)+(pending(l)?' · Candidate':'')+'</b> '+esc(name(l.src===selected?l.dst:l.src))+'<small>'+esc(loc(g.src(l)))+'</small></button>').join(''));
+ $('detail').parentElement.scrollTop=0
+}
+function refresh(){
+ if(route){
+  const ids=[...new Set([route[0].src,...route.map(e=>e.dst)])];
+  view={cols:new Map(ids.map((id,i)=>[id,i])),links:route};
+ }else view=around(g,focusId,dir,+$('depth').value,$('candidate').checked);
+ document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',!route&&b.dataset.dir===dir));
+ set('focus',focusId?name(focusId):'No matches');
+ set('context',route?'Required path · '+route.length+'  links. Reset to return':'Select a card or link for evidence. Change focus on the right');
+ set('shown',view.cols.size+'  cards · '+view.links.length+'  links');
+ $('hint').hidden=!view.cut;set('hint','Found  '+view.total+'  cards. The view and its export are limited to 24 cards and 80 links. Narrow the search or change focus.');
+ zoom=null;draw();inspect();
+ const box=$('canvas');box.scrollTop=0;box.scrollLeft=0;
+ const node=box.querySelector('[data-node="'+focusId+'"]');
+ if(node){const p=node.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollLeft+=p.left-b.left+(p.width-b.width)/2;box.scrollTop+=p.top-b.top+(p.height-b.height)/2}
+}
+function center(id){route=edgeId=null;focusId=selected=id;$('q').value='';$('suggest').hidden=true;refresh()}
+function select(e){
+ const el=e.target.closest('[data-node],[data-link],[data-center],[data-set]');if(!el)return;
+ const z=el.dataset;
+ if(z.center)return center(z.center);
+ if(z.set){$(z.set).value=caption(selected);return message('Configured '+(z.set==='a'?'Start':'End'))}
+ edgeId=z.link;selected=z.node||g.edges.get(z.link).src;draw();inspect()
+}
+$('canvas').onclick=$('detail').onclick=select;
+$('canvas').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(e)}};
+$('dirs').onclick=e=>{if(e.target.dataset.dir){dir=e.target.dataset.dir;center(focusId)}};
+$('candidate').onchange=$('depth').onchange=()=>center(focusId);
+$('fit').onclick=()=>{zoom=Math.min($('canvas').clientWidth/width,$('canvas').clientHeight/height);size()};
+for(const [btn,k] of [['minus',.82],['plus',1.22]])$(btn).onclick=()=>{zoom=Math.max(.1,Math.min(3,+$('canvas').firstElementChild.getAttribute('width')/width*k));size()};
+window.addEventListener('resize',size);
+function reset(id){dir='both';$('depth').value='2';$('candidate').checked=true;center(g.cards.has(id)?id:g.root)}
+$('reset').onclick=()=>reset();
+function search(){
+ const term=$('q').value.trim().toLowerCase(),hits=[];
+ for(const stage of [0,1,2]){
+  for(const c of g.ranks){
+   if(hits.length===25)break;
+   if(hits.includes(c))continue;
+   const e=g.src(c);
+   if(!term||(stage===0?[c.id,c.name].some(v=>v.toLowerCase()===term):stage===1?[c.name,c.type,e.path,...g.labels.get(c.id),c.fields?.error_number].join(' ').toLowerCase().includes(term):e.snippet.toLowerCase().includes(term)))hits.push(c)
+  }
+ }
+ put('suggest',hits.map(c=>'<button data-center="'+c.id+'">'+esc(caption(c.id))+'<small>'+types.get(c.type)+' · '+esc(loc(g.src(c)))+'</small></button>').join('')||'<p>No cards found. Check the gaps.</p>');$('suggest').hidden=false
+}
+$('q').oninput=$('q').onfocus=search;$('suggest').onclick=select;
+$('q').onkeydown=e=>{if(e.key==='Enter')$('suggest').querySelector('button')?.click();if(e.key==='Escape')$('suggest').hidden=true};
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('suggest').hidden=true});
+function checks(){
+ put('results',rules.map((r,i)=>{
+  const v=validatePath(g,r);
+  return '<div class="result"><span class="pill '+v.state+'">'+v.msg+'</span><div><b>'+esc(r.a[1])+' → '+esc(r.b[1])+'</b><p>'+esc(r.rel)+(v.links?' · '+esc(v.links.map(e=>e.kind).join(' → ')):'')+'</p></div>'+(v.links?'<button data-show="'+i+'">View path</button>':'')+'<button data-remove="'+i+'">Remove</button></div>'
+ }).join('')||'<p>No required paths yet. Choose endpoints in Source evidence.</p>')
+}
+$('results').onclick=e=>{
+ const {show,remove}=e.target.dataset;
+ if(remove!==undefined){rules.splice(+remove,1);checks()}
+ if(show!==undefined){
+  route=validatePath(g,rules[show]).links;focusId=route[0].src;
+  const t=route.find(pending)||route[0];selected=t.src;edgeId=t.id;$('candidate').checked=true;
+  refresh();$('canvas').parentElement.scrollIntoView({block:'center'})
+ }
+};
+$('check').onclick=()=>{
+ const resolve=id=>{
+  const value=$(id).value.trim(),c=g.cards.get(value.split(' · ')[0]);
+  if(c&&(value===c.id||value===caption(c.id)))return c;
+  const found=g.d.cards.filter(c=>c.name===value);
+  if(found.length===1)return found[0]
+ };
+ const a=resolve('a'),b=resolve('b');
+ if(!a||!b)return message('Select a unique start and end');
+ if(rules.length>=200)return message('Up to 200 rules');
+ rules.push({a:g.key(a),b:g.key(b),rel:$('rel').value});checks()
+};
+function init(p,id){
+ const graph=indexDoc(p.doc,p.proof);
+ g=graph;current=p;
+ const d=g.d,s=d.scope;
+ set('scope',[s.system,s.fab,s.environment,(s.revision||'').slice(0,10),p.engine].filter(Boolean).join('   /   '));
+ put('stats',[[' cards',g.cards.size],[' links',g.edges.size],['Candidate',d.edge.filter(pending).length],['Evidence mismatch',p.proof?g.bad.size:'Unverified']].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join(''));
+ $('back').hidden=data.offline;$('retrieve').hidden=data.offline||!p.job;
+ if(!$('retrieve').hidden)$('retrieve').href='/retrieval#'+p.job+'/'+p.engine;
+ put('options',d.cards.map(c=>'<option value="'+esc(caption(c.id))+'">'+esc(g.src(c).path)+'</option>').join(''));
+ $('rel').length=2;
+ for(const k of new Set(d.edge.map(e=>e.kind)))$('rel').add(new Option(k,k));
+ const gaps=d.gap||[];set('notesTitle','Gaps · '+gaps.length+'  items');
+ let shown=0;function more(){
+  $('more')?.remove();
+  $('gaps').insertAdjacentHTML('beforeend',gaps.slice(shown,shown+60).map(r=>'<p><code>'+esc(r.path)+' · L'+esc(r.start_line)+'</code>　'+esc(r.reason)+'</p>').join(''));
+  shown+=60;if(shown<gaps.length){$('gaps').insertAdjacentHTML('beforeend','<button id="more">Load more</button>');$('more').onclick=more}
+ }
+ put('gaps',gaps.length?'':'<p>No gaps recorded. Some code may still be unrecognized.</p>');more();
+ const byName=n=>d.cards.find(c=>c.name===n);
+ const a=byName('TReserveForm.btnReserveClick'),m=byName('PKG_BOOK.RESERVE'),b=byName('E042');
+ rules=(p.rules||((a&&m&&b)?[{a:g.key(m),b:g.key(b),rel:'RAISES'},{a:g.key(a),b:g.key(b),rel:'PATH'}]:[])).slice();
+ $('a').value=a?caption(a.id):'';$('b').value=b?caption(b.id):'';
+ checks();reset(id||p.focus)
+}
+function save(name,obj,type='application/json'){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([typeof obj==='string'?obj:JSON.stringify(obj,null,2)],{type}));
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('exports').close()
+}
+$('load').onclick=()=>$('input').click();$('readRules').onclick=()=>$('rulesFile').click();
+$('input').onchange=$('rulesFile').onchange=async e=>{
+ const input=e.target,file=input.files[0];if(!file)return;
+ try{
+  const obj=JSON.parse(await file.text());
+  if(input.id==='input')init({doc:obj});
+  else{
+   if(obj.version!==1||!Array.isArray(obj.rules)||obj.rules.length>200||!obj.rules.every(r=>typeof r.rel==='string'&&[r.a,r.b].every(k=>Array.isArray(k)&&k.length===3&&k.every(s=>typeof s==='string'))))throw Error('Invalid rule format');
+   rules=obj.rules;checks()
+  }
+ }catch(err){message('Import failed · '+err.message)}finally{input.value=''}
+};
+$('saveRules').onclick=()=>save('FlowRules.json',{version:1,rules});
+$('download').onclick=()=>{if(!g.cards.size)return message('No cards to export');$('exports').showModal()};
+$('close').onclick=()=>$('exports').close();
+$('workflow').onclick=()=>save('workflow.json',workflow(g,view));
+$('evidence').onclick=()=>{
+ const cards=[...view.cols.keys()].map(id=>g.cards.get(id)),edge=view.links;
+ const evidence=[...new Set([...cards,...edge].map(o=>g.src(o)))].map(e=>({...e,verification:!current.proof?'UNCHECKED':g.bad.has(e.id)?'MISMATCH':'MATCH'}));
+ save('FlowEvidence.json',{scope:g.d.scope,engine:current.engine,cards,edge,evidence,truncated:!!view.cut})
+};
+$('svg').onclick=()=>{
+ const svg=$('canvas').firstElementChild.cloneNode(true);
+ svg.setAttribute('width',width);svg.setAttribute('height',height);svg.querySelector('rect').setAttribute('fill-opacity',1);
+ save('Flow.svg',new XMLSerializer().serializeToString(svg),'image/svg+xml')
+};
+$('html').onclick=async()=>{
+ try{
+  const copy=original.cloneNode(true);
+  const p={doc:g.d,proof:current.proof,engine:current.engine,offline:true,focus:focusId,rules};
+  copy.querySelector('#payload').textContent=JSON.stringify(p).replace(/</g,'\\u003c');
+  if(!data.offline){
+   async function inline(selector,tag,url){
+    const res=await fetch(url);if(!res.ok)throw Error();
+    const node=document.createElement(tag);node.textContent=await res.text();copy.querySelector(selector).replaceWith(node)
+   }
+   await inline('link[rel="stylesheet"]','style','/atlas.css');
+   await inline('script[src]','script','/atlas.js');
+   const meta=document.createElement('meta');meta.httpEquiv='Content-Security-Policy';
+   meta.content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+   copy.querySelector('meta[charset]').after(meta)
+  }
+  save('FlowMap.html','<!doctype html>'+copy.outerHTML,'text/html')
+ }catch(_){$('exports').close();message('Offline resources unavailable. Check that Studio is running.')}
+};
+if(examples.length>1){$('samples').hidden=false;for(const p of examples){
+ const b=document.createElement('button');b.textContent=p.title||p.doc.scope.system;b.onclick=()=>init(p);$('samples').append(b)
+}}
+init(data,location.hash.slice(1));
+}
+</script><!--locale--><script>
+(function(){
+ const link=document.getElementById('language'), target=link.getAttribute('href');
+ const key='codecards.web.lang';
+ function sync(){
+   const zip=document.querySelector('#zip[aria-selected="true"]');
+   let hash=location.hash;
+   if(zip && (!hash || hash==='#install' || hash==='#curl'))hash='#zip';
+   if(!zip && hash==='#zip')hash='#install';
+   link.href=target+location.search+hash;
+ }
+ sync();
+ window.addEventListener('hashchange',sync);
+ document.addEventListener('click',sync);
+ link.addEventListener('click',function(){
+   sync();
+   try{localStorage.setItem(key,link.hreflang)}catch(e){}
+ });
+})();
+</script><!--/locale--></body></html>

@@ -47,11 +47,20 @@ body>header button:focus-visible,body>header a:focus-visible{outline:2px solid #
 body main .panel,body main .viewer{border-radius:16px;box-shadow:0 7px 23px #10355509}
 body main button.primary{background:linear-gradient(115deg,#007b6f,#00605d);color:white;border-radius:9px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style></head>
+</style><!--locale--><link rel="alternate" hreflang="zh-Hant" href="https://weizhe0422.github.io/codecards/demo.html"><link rel="alternate" hreflang="en" href="https://weizhe0422.github.io/codecards/en/demo.html"><link rel="alternate" hreflang="x-default" href="https://weizhe0422.github.io/codecards/demo.html"><style>
+a#language{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#075e60;background:#e3f7f3;border:1px solid #9bdcd2;border-radius:100px;
+ padding:7px 12px;line-height:1.25;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap;letter-spacing:0;min-height:34px;box-sizing:border-box;flex:none}
+a#language:hover{background:#bdede4;color:#073a3a}
+a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
+@media(max-width:520px){a#language{font-size:12px;padding:6px 9px}}
+@media(max-width:365px){#language svg{display:none}}
+.top,.tools{flex-wrap:wrap}.top{padding-block:8px}@media(max-width:620px){.top{gap:6px}.top .brand{font-size:15px}.top .tools{margin-left:auto}}</style><!--/locale--></head>
 <body>
 <header><div class="wrap top">
  <div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards</div><i></i><span class="crumb">卡片工作台</span>
- <div class="right tools"><span id="storage"></span><button id="load" title="載入同一快照的核對紀錄">載入核對檔</button><input hidden id="file" type="file" accept=".json"><button id="save">匯出卡片</button><button id="export" class="solid">匯出核對檔</button></div>
+ <!--locale--><a id="language" href="en/demo.html" hreflang="en" lang="en"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>English</a><!--/locale--><div class="right tools"><span id="storage"></span><button id="load" title="載入同一快照的核對紀錄">載入核對檔</button><input hidden id="file" type="file" accept=".json"><button id="save">匯出卡片</button><button id="export" class="solid">匯出核對檔</button></div>
 </div></header>
 <main class="wrap">
  <div id="bench" hidden></div>
@@ -395,4 +404,23 @@ if(bench){
 if(!bench && catalog.has(location.hash.slice(1)))id=location.hash.slice(1);
 header();render();window.addEventListener('resize',draw);if(window.ResizeObserver)new ResizeObserver(draw).observe($('network'));
 
-</script></body></html>
+</script><!--locale--><script>
+(function(){
+ const link=document.getElementById('language'), target=link.getAttribute('href');
+ const key='codecards.web.lang';
+ function sync(){
+   const zip=document.querySelector('#zip[aria-selected="true"]');
+   let hash=location.hash;
+   if(zip && (!hash || hash==='#install' || hash==='#curl'))hash='#zip';
+   if(!zip && hash==='#zip')hash='#install';
+   link.href=target+location.search+hash;
+ }
+ sync();
+ window.addEventListener('hashchange',sync);
+ document.addEventListener('click',sync);
+ link.addEventListener('click',function(){
+   sync();
+   try{localStorage.setItem(key,link.hreflang)}catch(e){}
+ });
+})();
+</script><!--/locale--></body></html>

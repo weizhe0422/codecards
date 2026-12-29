@@ -20,8 +20,9 @@ class HTML(HTMLParser):
 html=HTML();index=Path('docs/index.html').read_text()
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from flow_page import render
+from site_languages import plain
 flow, flow_url = render()
-check(Path('docs/flow.html').read_bytes()==flow.encode('utf8'), 'Flow viewer differs from the current template')
+check(plain(Path('docs/flow.html').read_text()).encode()==flow.encode('utf8'), 'Flow viewer differs from the current template')
 check(index.count('href="'+flow_url+'"')>=2, 'Refresh the flow diagram links')
 html.feed(index)
 check(html.controls<=html.ids,html.controls-html.ids)
@@ -60,7 +61,7 @@ for asset in ('studio.css', 'surface.css', 'studio.js'):
     check((Path('Layer1')/asset).read_text(encoding='utf8') in preview, 'Stale preview: '+asset)
 for style in Path('Layer1').glob('*.css'):
     check('color-scheme:dark' not in style.read_text(), str(style))
-check(Path('docs/demo.html').read_bytes()==Path('Layer1/sample/Cards.html').read_bytes(),'Card sample')
+check(plain(Path('docs/demo.html').read_text()).encode()==Path('Layer1/sample/Cards.html').read_bytes(),'Card sample')
 install=Path('docs/install.sh').read_text()
 for entry in Path('docs/SHA256SUMS.txt').read_text().splitlines():
     digest,name=entry.split()

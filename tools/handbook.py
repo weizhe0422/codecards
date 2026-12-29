@@ -72,14 +72,18 @@ def blocks(body):
         else:out.append('<p>'+inline(s)+'</p>')
     return '\n'.join(out)
 
-def render():
-    md=(ROOT/'GUIDE.md').read_text(encoding='utf8')
+def render(english=False):
+    md=(ROOT/('GUIDE.en.md' if english else 'GUIDE.md')).read_text(encoding='utf8')
+    if english:
+        md=md.replace(SITE+'en/', SITE)
+        anchors='overview ubuntu mac team sources links issues guard quality roles gitlab roslyn llm headless single storage build'.split()
+        if set(anchors)!=set(SLUGS.values()):raise ValueError('Review English guide anchors')
     title=md.splitlines()[0].removeprefix('# ')
     source=re.split(r'^(#{2,3}) (.+)$',md,flags=re.M)
     toc=[]
     chapters=[]
     for level,title_text,body in zip(source[1::3],source[2::3],source[3::3]):
-        slug=SLUGS[title_text]
+        slug=anchors[len(toc)] if english else SLUGS[title_text]
         depth=len(level)
         toc.append(f'<a class="h{depth}" href="#{slug}">{escape(title_text)}</a>')
         chapters.append(f'<section id="{slug}"><h{depth}>{escape(title_text)}</h{depth}>'+blocks(body)+'</section>')

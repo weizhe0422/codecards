@@ -94,5 +94,67 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         assert not errors,errors
         print('Public tour, navigation and ZIP tabs PASS',width)
         page.close()
+    for width in (1360,390,900,320):
+        page=browser.new_page(viewport={'width':width,'height':900})
+        errors=[]
+        page.on('pageerror',lambda exc:errors.append(str(exc)))
+        page.set_default_timeout(6000)
+        page.goto(url+'#install')
+        commands=page.locator('.command code').all_text_contents()
+        page.locator('#zip').click()
+        page.locator('#language').click()
+        page.wait_for_url(url+'en/index.html#zip')
+        assert page.locator('#offline').is_visible()
+        assert commands==page.locator('.command code').all_text_contents()
+        page.goto(url)
+        page.wait_for_url(url+'en/')
+        page.locator('[data-case=write]').click()
+        assert 'restart' in page.locator('#safetyText').inner_text()
+        page.locator('[data-layer=error]').click()
+        assert 'stock' in page.locator('#fact').inner_text()
+        page.locator('#zip').click()
+        page.locator('#safetyLink').click()
+        page.wait_for_url(url+'en/guide.html#guard')
+        page.locator('#language').click()
+        page.wait_for_url(url+'guide.html#guard')
+        page.locator('#language').click()
+        page.wait_for_url(url+'en/guide.html#guard')
+        page.locator('#search').fill('api-key')
+        page.locator('#search').press('Enter')
+        page.wait_for_url('**/en/guide.html#llm')
+        assert page.locator('#overview tbody tr').count()==7
+        page.goto(url+'en/team.html')
+        page.locator('#map').click()
+        assert 'stock' in page.locator('#policy p').inner_text()
+        page.locator('#links button').first.click()
+        assert page.locator('#name').inner_text()=='PKG_BOOK.RESERVE'
+        for name in ['index','guide','team','studio','demo','flow']:
+            page.goto(url+'en/'+name+'.html?v=1')
+            page.locator('#language').wait_for()
+            if name=='studio':
+                page.locator('#nav button').first.wait_for()
+                if width==1360:
+                    page.locator('#nav [data-act=cards]').click()
+                    for action, selector in [('sample','#list'),('parser','#cvStats'),('semantic','#cards')]:
+                        page.locator('[data-act='+action+']').first.click()
+                        frame=page.frame_locator('#pop iframe')
+                        frame.locator('html[lang=en]').wait_for(state='attached')
+                        frame.locator(selector+' > *').first.wait_for(state='attached')
+                        page.locator('[data-act=close]').click()
+            if name=='flow':
+                page.locator('#focus').wait_for()
+            assert page.locator('html').get_attribute('lang')=='en'
+            assert page.locator('#language').bounding_box()['x']>=0
+            size=page.evaluate('document.documentElement.scrollWidth')
+            print('Page size',name,width,size,flush=True)
+            if size>width+1:
+                print(page.evaluate("""Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])"""))
+            assert size<=width+1,(name,width,size)
+            page.locator('#language').click()
+            page.wait_for_url(url+name+'.html?v=1')
+            assert page.locator('html').get_attribute('lang')=='zh-Hant'
+        assert not errors,errors
+        page.close()
+        print('Bilingual tour PASS',width)
     browser.close()
     server.shutdown()

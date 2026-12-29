@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#071e34"><title>CodeCards · Cards</title>
+<style>:root{color-scheme:light}:root{--ink:#102944;--muted:#455f72;--hair:#d4e1e7;--paper:#f5f8fa;--sea:#006d68;--mint:#e0f7ef;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--shadow:0 2px 3px #16395612,0 7px 20px #16395612}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--hair);background:#ffffff;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;font-size:13px;font-weight:550;transition:background .14s,border-color .14s;max-width:100%}button:hover:not(:disabled){background:#edf4f6;border-color:#8fcfc2}button:disabled{cursor:default;color:#587084;background:#edf4f6}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #006d68;outline-offset:2px}button.solid:not(:disabled){background:#006862;color:#ffffff;border-color:var(--sea)}button.solid:hover:not(:disabled){background:#005b56}button.flat{background:none;border:0;padding:5px;color:var(--sea)}[hidden]{display:none!important}svg{flex:none;vertical-align:middle}p,h1,h2,h3{margin:0}.wrap{width:min(1520px,95%);margin:auto}header{background:#ffffff;border-bottom:1px solid var(--hair)}.top,.pair,.brand,.tools,.intro,.bar,.catHead,.switch,#stats,.nhead,.meta,.step,.taskhead,footer,.logrow,.pager,.hint,#views,#scope{display:flex;align-items:center;gap:9px}.top{min-height:68px;gap:19px}.brand{font-size:21px;font-weight:730;letter-spacing:-.8px}.top>i{height:20px;width:1px;background:var(--hair)}.crumb{font-weight:580;letter-spacing:.4px}.right{margin-left:auto}.tools{gap:9px}#storage{font-size:12px;color:var(--muted);margin-right:6px}.intro{justify-content:space-between;padding:22px 0;flex-wrap:wrap}.intro h1{font-size:25px;line-height:1.36;letter-spacing:-.4px;margin-top:5px}.intro>div{min-width:0}#scope{color:#455f72;font-size:12px;font-weight:530;flex-wrap:wrap}#scope code{font:12px var(--mono)}.env{color:#006d68;background:#d4e1e7;border-radius:4px;padding:1px 7px;letter-spacing:.7px;font:600 11px/1.7 var(--mono)}#stats{gap:0}#stats button{background:transparent;border:none;border-radius:0;padding:2px 19px;gap:8px;color:var(--muted);font-size:13px}#stats button+button{border-left:1px solid #d4e1e7}#stats button:last-child{padding-right:0}#stats b{color:var(--ink);font:650 19px var(--mono)}#stats svg{color:var(--t,var(--sea))}.panel{background:#ffffff;border:1px solid var(--hair);border-radius:15px;box-shadow:var(--shadow);min-width:0}.board{display:grid;grid-template-columns:clamp(222px,19vw,276px) minmax(0,1fr) clamp(246px,20vw,298px);gap:17px;align-items:start}.board>*{min-width:0}.catHead,.bar,.taskhead{justify-content:space-between;padding:14px 18px;min-height:57px}.catHead,.taskhead{font-size:16px}.catHead{padding-bottom:12px}.bar{border-bottom:1px solid #edf4f6;padding:11px 16px;font-size:15px}#back,#copy,#fold{padding:5px;color:var(--muted);border:none;background:transparent}#fold{font-size:12px}aside{padding-bottom:10px}.search{background:#edf4f6;border:1px solid #d4e1e7;border-radius:8px;padding:9px;display:flex;gap:6px;align-items:center;margin:0 13px 8px;color:#455f72}.search input{border:none;background:none;width:100%;min-width:0;font-size:12px;padding:0;outline:none}.search:focus-within{border-color:#006d68}#list{overflow:auto;max-height:calc(100vh - 308px);min-height:180px;padding:0 10px;scrollbar-width:thin}#catalog:has(#catalogBody[hidden]){padding:0}.CODE{--t:#153653;--soft:#e6f0fa;--border:#a8bfd3}.DATA{--t:#006456;--soft:#e0f7ef;--border:#8fcfc2}.ERROR{--t:#ab391c;--soft:#ffebe4;--border:#e7957d}.GAP{--t:#924508;--soft:#fff3e0;--border:#924508}.group{padding:9px 0}.group+.group{border-top:1px solid #edf4f6}.gtitle,.entry{display:flex;text-align:left;justify-content:flex-start;background:none;border:1px solid transparent;width:100%;border-radius:9px;padding:7px 9px;gap:8px}.gtitle{font-weight:620;font-size:13px}.gtitle svg{color:var(--t)}.gtitle span{color:var(--muted);font:12px var(--mono)}.entry{padding:9px 10px;align-items:flex-start}.entry>div{min-width:0}.entry b{display:block;font:600 13px/1.5 var(--mono);overflow-wrap:anywhere}.entry small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}.entry[aria-current=true]{color:var(--t);border-color:var(--border);background:var(--soft)}.entry svg{color:var(--sea);margin-top:3px}#middle{display:grid;gap:15px}.switch{background:#edf4f6;padding:3px;gap:2px;border-radius:9px}.switch button,#views button{background:none;border:0;border-radius:6px;color:var(--muted);font-size:12px;padding:5px 10px}.switch [aria-pressed=true]{background:#ffffff;box-shadow:0 1px 4px #16395612;color:var(--ink)}#network{background:radial-gradient(#d4e1e7 .8px,transparent .85px) 0 0/15px 15px,#edf4f6;border-radius:0 0 15px 15px;overflow:hidden}.graph{display:grid;position:relative;align-items:center;grid-template-columns:minmax(0,1.01fr) minmax(0,1fr);column-gap:clamp(90px,8vw,138px);padding:21px 23px;min-height:276px}.hub,.others{min-width:0;position:relative}.others{display:grid;gap:13px}.node{display:block;text-align:left;position:relative;padding:12px 14px;background:#ffffff;border-radius:12px;width:100%;min-width:0;box-shadow:0 4px 10px #16395612;border-color:var(--border)}.node:hover:not(:disabled){background:#ffffff;border-color:var(--t);box-shadow:0 4px 10px #16395612}.nhead{color:var(--t);font-weight:650;font-size:12px;gap:6px}.nhead strong{margin-left:auto;font:12px var(--mono);color:var(--muted)}.icon{border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--t);width:26px;height:26px}.nname{display:block;margin:7px 0 2px;font:650 15px/1.4 var(--mono);letter-spacing:-.4px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);font-weight:450;gap:5px}.hub>.node{border:1.7px solid var(--t);box-shadow:0 0 0 4px var(--soft),0 8px 18px #16395612;padding:17px 15px}.hub .nname{font-size:17px;margin:14px 0 5px}.hub .icon{width:32px;height:32px;background:var(--t);color:#ffffff}.hub .meta{padding:10px 0 0;margin-top:13px;border-top:1px solid #d4e1e7}.mini{color:var(--muted);font-size:12px;font-weight:450;display:block}.leaf{position:relative;min-width:0}.wire{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.relbtn{position:absolute;padding:4px 7px;font-size:11px;background:#ffffff;border-color:var(--border);color:var(--t);border-radius:20px;top:50%;left:calc(-1 * clamp(90px,8vw,138px) / 2);transform:translate(-50%,-50%);white-space:nowrap;z-index:1}.relbtn:hover:not(:disabled){color:#ffffff;background:var(--t);border-color:var(--t)}.incoming,.pager{background:#ffffffed;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid #edf4f6;font-size:12px;color:var(--muted)}.incoming button{border:0;padding:0;background:none;color:#204566;font:600 12px var(--mono);text-align:left;display:inline;overflow-wrap:anywhere}.incoming .evLink{color:#924508;background:#fff3e0;padding:3px 8px;border-radius:5px;font:500 11.5px/1.5 inherit}.incoming .evLink.static{background:#edf4f6;color:var(--sea)}.pager{justify-content:center;gap:12px;border-top:1px solid #d4e1e7;border-bottom:none}.pager button{padding:2px 6px}.solo{display:grid;justify-items:center;gap:14px;padding:36px}.solo .node{max-width:310px}
+.viewer{overflow:hidden}#views{gap:5px}#views button{font-size:13px;padding:7px 10px}#views [aria-pressed=true]{background:var(--mint);color:var(--sea)}.viewer .bar{padding:8px 12px;min-height:51px}#copy{font-size:12px}.codebar{background:#102a43;color:#effaff;display:flex;gap:8px;align-items:center;padding:11px 17px;font:12px var(--mono)}.codebar .right{color:#effaff}pre{margin:0;overflow:auto;max-height:360px;min-height:65px;background:#102a43;color:#effaff;font:13px/1.82 var(--mono);padding:12px 0 15px;tab-size:3}pre span{display:block;min-width:100%;width:max-content;padding-right:14px}pre i{display:inline-block;min-width:48px;text-align:right;padding-right:12px;margin-right:14px;border-right:1px solid #455f72;color:#455f72;user-select:none;font-style:normal}pre span.mark{background:#1c5365;box-shadow:inset 3px 0 #006d68}pre span.mark i{color:#006d68}pre b{color:#8fcfc2;font-weight:550}pre em{color:#effaff;font-style:normal}pre u{color:#effaff;text-decoration:none}pre s{color:#455f72;text-decoration:none}.info{padding:14px 16px;font-size:13px}.info p{margin:4px 0 10px}.info small,.quiet{color:var(--muted);font-size:12px}.info dl{margin:0}.info dl>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;border-bottom:1px solid #edf4f6;padding:9px 0}.info dt{color:var(--muted)}.info dd{margin:0;font:13px/1.6 var(--mono);white-space:pre-wrap}.info details{margin:10px 0}.info summary{cursor:pointer;color:var(--sea)}.logrow{border:0;border-bottom:1px solid #edf4f6;width:100%;border-radius:0;justify-content:flex-start;text-align:left;padding:13px 16px}.logrow .linkname{font:600 13px/1.55 var(--mono);min-width:0;flex:1}.logrow .linkname small{display:block;color:var(--muted);font:12px/1.65 system-ui,sans-serif}.logrow[aria-pressed=true]{background:#edf4f6}.tag{display:inline-block;padding:3px 7px;font-size:11px;background:var(--soft,#edf4f6);color:var(--t,#455f72);border-radius:5px;white-space:nowrap}.caution{color:#924508;background:#fff3e0}.verified{color:var(--sea);background:var(--mint)}.taskhead{padding-bottom:12px}.taskhead .tag{font:600 11px var(--mono);letter-spacing:1px;color:var(--sea);background:var(--mint)}.sop{padding-bottom:14px}.sop>p{margin:0 18px 14px;color:var(--muted);font-size:12px}.track{margin:0 18px 21px;display:flex;gap:4px}.track i{background:#edf4f6;height:5px;border-radius:4px;flex:1}.track .done{background:#006d68}.step{border:0;justify-content:flex-start;width:100%;border-radius:0;padding:0 16px 0 18px;font-size:14px;font-weight:630;text-align:left;background:transparent}.step .num{width:26px;height:26px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#455f72;background:#edf4f6;border:1px solid #d4e1e7;border-radius:50%;font:600 12px var(--mono)}.step.on .num{background:#102a43;color:#ffffff;border-color:#006d68}.step.ok .num{background:#d4e1e7;color:#006456;border-color:#d4e1e7}.step .right{font-size:11px;font-weight:500;color:var(--muted)}.step.on .right,.step.ok .right{color:var(--sea)}.sbody{margin:4px 15px 5px 31px;padding:0 0 18px 21px;border-left:1px dashed #d4e1e7;font-size:12px;color:var(--muted)}.sbody.last{border:0;margin-bottom:0;padding-bottom:10px}.sbody button{margin-top:10px;width:100%;font-size:12px;padding:7px 9px}.sbody .small{margin:2px 0 0;padding:4px}.sbody textarea,.sbody select,.sbody input{display:block;border:1px solid #d4e1e7;border-radius:6px;background:#ffffff;color:var(--ink);width:100%;padding:7px;margin-top:7px;font-size:13px;min-width:0}.sbody textarea{resize:vertical;min-height:78px}.hint{align-items:flex-start;padding:13px;margin:6px 14px 1px;background:#edf4f6;color:#455f72;border-radius:10px;font-size:12px}.hint svg{margin-top:2px}.hint b{display:block;margin-bottom:4px;color:#455f72}.tip{padding:12px 16px;font-size:12px;line-height:1.8;background:#edf4f6;border-top:1px solid var(--hair);color:var(--muted)}.tip strong{color:var(--ink)}.review{display:flex;gap:7px;align-items:center;padding:10px 15px;flex-wrap:wrap}.review button{padding:5px 9px;font-size:12px}.review [aria-pressed=true]{color:var(--sea);background:var(--mint);border-color:#8fcfc2}.review [data-vote=issue][aria-pressed=true]{background:#fff3e0;color:#924508;border-color:#e7957d}.review small{color:var(--muted)}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#102a43;color:#ffffff;z-index:12;border-radius:10px;box-shadow:0 4px 18px #16395612;min-width:min(275px,85vw);text-align:center}footer{justify-content:space-between;font-size:12px;color:var(--muted);margin:24px 0}.mobile{display:none}
+@media(min-width:1600px){.graph{column-gap:138px}.relbtn{left:-69px}}
+@media(max-width:1200px){.board{grid-template-columns:220px minmax(0,1fr);gap:14px}.sop{grid-column:1;grid-row:2}#middle{grid-column:2;grid-row:1/3}#list{max-height:390px}#stats button{padding:2px 11px}#storage{display:none}.sbody{margin-right:10px;padding-left:16px}}
+@media(max-width:920px){.board{grid-template-columns:1fr}.sop,#middle{grid-column:1;grid-row:auto}.top{min-height:57px;gap:10px}.brand{font-size:18px}.brand svg{width:28px}.crumb,.top>i{display:none}.intro h1{font-size:22px}.intro{padding:14px 0;gap:10px}#list{max-height:242px;min-height:0}#stats{flex-wrap:wrap}#stats button{font-size:12px;padding:3px 10px}#stats button:first-child{padding-left:0}#stats b{font-size:15px}.sbody{min-height:36px}.sbody button,.sbody input,.sbody select,.sbody textarea{max-width:360px}.sbody button{display:block}.mobile{display:inline-flex}.tools button{padding:6px 8px;font-size:12px}.tools{gap:5px}}
+@media(max-width:620px){.wrap{width:94%}.top{min-height:56px}.brand{font-size:16px;gap:4px}.brand svg{width:26px}.tools button svg,.tools #load,.tools #save{display:none}.tools button{padding:7px 10px}#scope{font-size:11px}.intro h1{font-size:20px}#stats{width:100%;justify-content:space-between}#stats button{padding:1px 6px;gap:4px}#stats svg{width:14px}.board{gap:11px}.catHead{min-height:45px;padding:9px 13px;font-size:14px}.bar{padding:9px;min-height:46px;font-size:14px}.graph{padding:14px;display:block;min-height:0}.hub .node{padding:12px 14px}.hub .nname{font-size:16px;margin:7px 0 2px}.hub .meta{padding:6px 0 0;margin-top:8px}.hub .icon{width:25px;height:25px}.others{margin-top:14px;gap:9px}.leaf{padding-left:80px}.relbtn{left:39px;font-size:11px;padding:3px 5px}.leaf .node{padding:9px 12px}.leaf .icon{width:21px;height:21px}.nname{font-size:13px;margin:4px 0 2px}.meta{font-size:11px}.incoming{gap:5px;padding:9px 12px}.incoming button{font-size:11px}.switch button{padding:4px 8px}.pair{gap:4px}.logrow{padding:10px 9px;gap:6px}.logrow .linkname{font-size:12px}.logrow .tag{font-size:10px}.viewer .bar{padding:6px}#views{gap:1px}#views button{font-size:12px;padding:6px 7px}#copy{font-size:0;gap:0}pre{font-size:12px}.info dl>div{grid-template-columns:79px 1fr}.review{padding:10px}.review small{width:100%}footer{flex-wrap:wrap}.sop{scroll-margin-top:10px}}
+.edgeTable{position:relative;max-height:242px;overflow:auto}.edgeTable .logrow{align-items:center}.meta{flex-wrap:wrap}.incoming .evLink{font-size:11px;font-family:inherit}.step.on .right,.step.ok .right{white-space:nowrap}#catalog{position:sticky;top:14px}.mobile{gap:6px}
+@media(max-width:1200px){#catalog{position:static}}@media(max-width:620px){.mobile{display:flex;flex-wrap:wrap}.edgeTable{max-height:185px}}
+#routePanel{padding:16px 18px;margin-bottom:12px;min-width:0}#routePanel[hidden]{display:none}#routePanel .pair{display:flex;gap:7px;flex-wrap:wrap}#chooseRoute{max-width:100%;font-size:13px;padding:6px;border:1px solid #d4e1e7;border-radius:7px;background:#ffffff;color:#455f72}.rTitle{padding:10px 0;overflow-wrap:anywhere;color:#006d68}.routeRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:7px}.routeRows button{border:1px solid #d4e1e7;border-left:3px solid var(--color,#455f72);border-radius:8px;text-align:left;padding:8px;display:block;min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}.routeRows button.ERROR{border-left-color:#924508}.routeRows button.DATA{border-left-color:#006d68}.routeRows button[aria-pressed=true]{background:#edf4f6}.routeRows small{display:block;font-size:11px;color:#455f72}.routeRows strong{display:block;font-size:13px;line-height:1.35;margin:5px 0}#routePanel .quiet{margin:9px 0}#proof summary{color:#006d68;cursor:pointer}.routeLine{display:grid;gap:3px;margin-top:7px}.routeLine span{color:#455f72;font-size:12px}.routeLine code{background:#102a43;color:#effaff;padding:7px 10px;border-radius:5px;overflow-wrap:anywhere;white-space:pre-wrap}#middle{min-width:0}
+#bench{margin-top:18px;border-radius:14px;background:#102a43;color:#effaff;overflow:hidden;padding:18px 21px 0}#bench h2{font-size:23px;margin:3px 0 8px;font-weight:670;letter-spacing:.3px}#bench small{color:#effaff;font-size:12px}.benchTop,.benchFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.benchTop button{background:#102a43;color:#effaff;border-radius:8px;padding:9px 12px;font-size:13px}.benchTop [aria-pressed=true]{background:#8cf4d5;color:#102944}.benchTiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:10px 0 13px}.benchTiles>div{border-left:1px solid #455f72;padding-left:16px}.benchTiles>div:first-child{border:none;padding:0}.benchTiles b{font-weight:500;color:#effaff;font-size:17px}.benchTiles strong{font-size:23px;color:#effaff}.benchFoot{color:#effaff;font-size:13px}.benchFoot summary,.benchFoot a{color:#effaff;cursor:pointer}.benchFoot details[open]{width:100%}.benchScroll{overflow:auto}.benchScroll table{width:100%;margin-top:15px;white-space:nowrap}.benchScroll th,.benchScroll td{text-align:left;padding:5px 10px;color:#ffffff;border-bottom:1px solid #455f72}.sqlResult{margin:14px -21px 0;background:#102a43;color:#effaff;padding:11px 21px;line-height:1.8}.sqlResult code{color:#effaff;font-size:14px}.benchTop .pair{flex-wrap:wrap}
+@media(max-width:760px){.benchTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.benchTiles>div:nth-child(odd){border:none;padding:0}.benchTiles strong{font-size:18px}#bench{padding:13px 14px 0}#bench h2{font-size:19px}.benchTop button{font-size:11px;padding:8px}.benchFoot details{min-width:0}.benchFoot{font-size:12px}.sqlResult{font-size:13px}.routeRows{grid-template-columns:repeat(2,minmax(0,1fr))}.routeRows strong{font-size:12px}}
+
+input,textarea,select{background:#ffffff;color:#102944}a{color:#006862}button:focus-visible{outline:2px solid #006d68}
+
+#network .node.CODE{background:#153653;color:white;border-color:#102944}
+#network .node.CODE .nhead,#network .node.CODE .nhead strong{color:#8cf4d5}
+#network .node.CODE :is(.meta,.mini,small){color:#d3e9f4}
+#network .node.CODE .icon{color:#153653;background:#dcf9ef}
+#network .node.DATA{background:#dcf9ef;color:#003d38}
+#network .node.ERROR{background:#fff0e9;color:#702916}
+#network .node:hover:not(:disabled),#network .node:focus-visible{outline:2px solid #008278;outline-offset:2px}
+pre i,pre s{color:#a4c2d2}pre span.mark i,pre b{color:#8cf4d5}pre em{color:#ffd9b4}
+#bench .benchTop button[aria-pressed=true]{color:#102944}
+
+:focus-visible{outline:2px solid #006d68;outline-offset:3px}
+
+/* Shared tool header for the live application and exported card and flow views. */
+body{background:radial-gradient(ellipse 72% 360px at 76% 0,#d4f6f0a1,transparent),#f3f7fa}
+body>header{
+ background:repeating-linear-gradient(-28deg,transparent 0 35px,#89ffe710 36px,transparent 37px),
+ radial-gradient(ellipse 50% 180% at 73% 10%,#116465,transparent),linear-gradient(118deg,#061d33,#0d324b);
+ border-bottom:1px solid #185361;color:#fff;box-shadow:0 5px 18px #0d31491c
+}
+body>header :is(b,strong,.logo,.brand){color:white}
+body>header :is(.crumb,small,.divider,span,#storage,#status,#env,#health){color:#c0e2e6}
+body>header :is(a,#gapLink,#patternLink),body>header div.row a:is(:first-of-type,:last-of-type){color:#93ffe7;text-decoration:none;background:transparent}
+body>header a:hover{text-decoration:underline;text-underline-offset:4px}
+body>header svg[viewBox="0 0 48 48"]{background:white;padding:3px;border-radius:10px;box-sizing:border-box}
+body>header button:not(:disabled){background:#eefbf9;border-color:#b7e8e1;color:#0c424b;border-radius:9px}
+body>header button:not(:disabled):hover{background:#a4f5e6;color:#0a4549}
+body>header button:focus-visible,body>header a:focus-visible{outline:2px solid #78fbe3;outline-offset:3px}
+body main .panel,body main .viewer{border-radius:16px;box-shadow:0 7px 23px #10355509}
+body main button.primary{background:linear-gradient(115deg,#007b6f,#00605d);color:white;border-radius:9px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style><!--locale--><link rel="alternate" hreflang="zh-Hant" href="https://weizhe0422.github.io/codecards/demo.html"><link rel="alternate" hreflang="en" href="https://weizhe0422.github.io/codecards/en/demo.html"><link rel="alternate" hreflang="x-default" href="https://weizhe0422.github.io/codecards/demo.html"><style>
+a#language{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#075e60;background:#e3f7f3;border:1px solid #9bdcd2;border-radius:100px;
+ padding:7px 12px;line-height:1.25;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap;letter-spacing:0;min-height:34px;box-sizing:border-box;flex:none}
+a#language:hover{background:#bdede4;color:#073a3a}
+a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
+@media(max-width:520px){a#language{font-size:12px;padding:6px 9px}}
+@media(max-width:365px){#language svg{display:none}}
+.top,.tools{flex-wrap:wrap}.top{padding-block:8px}@media(max-width:620px){.top{gap:6px}.top .brand{font-size:15px}.top .tools{margin-left:auto}}</style><!--/locale--></head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards</div><i></i><span class="crumb">Cards</span>
+ <!--locale--><a id="language" href="../demo.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><div class="right tools"><span id="storage"></span><button id="load" title="Load reviews for this snapshot">Load reviews</button><input hidden id="file" type="file" accept=".json"><button id="save">Export cards</button><button id="export" class="solid">Export reviews</button></div>
+</div></header>
+<main class="wrap">
+ <div id="bench" hidden></div>
+ <div class="intro"><div><div id="scope"></div><h1 id="title"></h1></div><div id="stats"></div></div>
+ <div id="toast" role="status" hidden></div>
+ <div class="board">
+ <aside class="panel" id="catalog"><div class="catHead"><strong>Card index</strong><button id="fold" aria-expanded="true">Collapse</button></div>
+ <div id="catalogBody"><label class="search"><span id="glass"></span><input id="find" type="search" aria-label="Search cards" placeholder="Find a button, SQL, error or file"></label><div id="list"></div></div></aside>
+ <div id="middle">
+ <section class="panel" id="routePanel" hidden></section><section class="panel canvas"><div class="bar"><div class="pair"><button id="back" aria-label="Previous card" title="Previous card"></button><strong>Links</strong></div>
+ <div class="switch"><button id="graphBtn">Graph</button><button id="tableBtn">Links</button></div></div>
+ <div id="network"></div></section>
+ <button class="mobile" id="mobileReview">Review card　↓</button>
+ <section class="panel viewer" id="viewer"><div class="bar"><div id="views"></div><button id="copy" title="Copy code"></button></div><div id="inspector"></div></section>
+ </div>
+ <section class="panel sop" id="sop"></section>
+ </div>
+ <footer><span>CodeCards　/　2.2</span>Static evidence comes from source code. Keep cards and reviews within project permissions.</footer>
+</main>
+<script id="data" type="application/json">{"scope":{"snapshot":"756a0e5181baa9b994b44016a57c59986219200d361db58477156601858446c7","system":"圖書預約","fab":"DEMO","environment":"TEST","revision":"e0c490e071b25d8ce5fba8b3cf6f0050bad53ff0","db_service":null,"deployment_ref":null},"edge":[{"id":"L01","src":"C01","kind":"CALLS","dst":"C02","resolution":"STATIC","evidence_id":"V08","literal":"TReserveForm.Submit"},{"id":"L02","src":"C02","kind":"DB_CALL","dst":"C03","resolution":"CANDIDATE","evidence_id":"V09","literal":"PKG_BOOK.RESERVE"},{"id":"L03","src":"C03","kind":"READS","dst":"D01","resolution":"STATIC","evidence_id":"V10","literal":"BOOK_INVENTORY"},{"id":"L04","src":"C03","kind":"UPDATES","dst":"D01","resolution":"STATIC","evidence_id":"V11","literal":"BOOK_INVENTORY"},{"id":"L05","src":"C03","kind":"INSERTS","dst":"D02","resolution":"STATIC","evidence_id":"V12","literal":"RESERVATION"},{"id":"L06","src":"C03","kind":"RAISES","dst":"E01","resolution":"STATIC","evidence_id":"V13","literal":null}],"binding":[{"event":"TReserveForm.btnReserve.OnClick","target":"C01","evidence_id":"V07"}],"evidence":[{"id":"V01","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":17,"end_line":20,"snippet":"procedure TReserveForm.btnReserveClick(Sender: TObject);\nbegin\n  Submit(5);\nend;"},{"id":"V02","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":22,"end_line":25,"snippet":"procedure TReserveForm.Submit(Qty: Integer);\nbegin\n  Db.Call('PKG_BOOK.RESERVE', Qty);\nend;"},{"id":"V03","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":2,"end_line":17,"snippet":"  PROCEDURE RESERVE(p_qty IN NUMBER) IS\n    v_available NUMBER;\n  BEGIN\n    SELECT available_qty INTO v_available\n      FROM book_inventory WHERE book_id = 1 FOR UPDATE;\n\n    IF p_qty > v_available THEN\n      raise_application_error(-20042, 'E042');\n    END IF;\n\n    UPDATE book_inventory\n       SET available_qty = available_qty - p_qty\n     WHERE book_id = 1;\n\n    INSERT INTO reservation (book_id, qty) VALUES (1, p_qty);\n  END RESERVE;"},{"id":"V07","path":"Reserve.dfm","sha256":"11c345fdfadba23e64c2dca7a38e3980e582b4d13d88806baf6bb27a6d2a6b00","start_line":5,"end_line":5,"snippet":"    OnClick = btnReserveClick"},{"id":"V08","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":19,"end_line":19,"snippet":"  Submit(5);"},{"id":"V09","path":"Reserve.pas","sha256":"b17e59695cb10ead0adc528d2b15214b9bdf0ff5fd642b89886ea98f221608d0","start_line":24,"end_line":24,"snippet":"  Db.Call('PKG_BOOK.RESERVE', Qty);"},{"id":"V10","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":6,"end_line":6,"snippet":"      FROM book_inventory WHERE book_id = 1 FOR UPDATE;"},{"id":"V11","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":12,"end_line":12,"snippet":"    UPDATE book_inventory"},{"id":"V12","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":16,"end_line":16,"snippet":"    INSERT INTO reservation (book_id, qty) VALUES (1, p_qty);"},{"id":"V13","path":"PKG_BOOK.pkb","sha256":"5c17dbd296e0263b94ebc6014dcdb075da6a420f3c5a4ad233e925a52101e375","start_line":8,"end_line":9,"snippet":"    IF p_qty > v_available THEN\n      raise_application_error(-20042, 'E042');"}],"gap":[],"sql_calls":[],"ui_label":[{"target":"C01","caption":"確認預約","evidence_id":"V07"}],"sql_route":[],"schema_version":"1.1.0","engine":"cards-2.1","cards":[{"id":"C01","type":"CODE","name":"TReserveForm.btnReserveClick","evidence_id":"V01","fields":{"language":"Delphi","kind":"method","qualified_name":"TReserveForm.btnReserveClick","signature_raw":"procedure TReserveForm.btnReserveClick(Sender: TObject);"},"match_key":"1261a9e0ef474f1264db648ead2117d0185bde28017a0dc0f428ecb0e5e3bb59","uid":"d1738b7474bb6348f9bb41169d3e71bc276beb33b0ed92ea54340d125e9a85ad"},{"id":"C02","type":"CODE","name":"TReserveForm.Submit","evidence_id":"V02","fields":{"language":"Delphi","kind":"method","qualified_name":"TReserveForm.Submit","signature_raw":"procedure TReserveForm.Submit(Qty: Integer);"},"match_key":"284cc6695d6ff2ca0be4113de16a1737d2e0ed2d9313b2864ddbd826cdcc6cc5","uid":"ced87b21522eda14773d529dcac4bd951bcd56c1286c3b1447764d93896c89ef"},{"id":"C03","type":"CODE","name":"PKG_BOOK.RESERVE","evidence_id":"V03","fields":{"language":"PL/SQL","kind":"procedure","qualified_name":"PKG_BOOK.RESERVE","signature_raw":"PROCEDURE RESERVE(p_qty IN NUMBER) IS"},"match_key":"433a71d826c1873e0dc949e006c195362ed2b4f6854e379942f1b17ea10efefb","uid":"226e2174cc70afd3f7f6693b3b813ab601e8605f5fdb466b6241073f76ceab6e"},{"id":"D01","type":"DATA","name":"BOOK_INVENTORY","evidence_id":"V10","fields":{"raw_name":"BOOK_INVENTORY","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"PKG_BOOK.pkb"},"match_key":"3ffc972faac32ba24eeb4b1bc7b5b0f488efdcd0e9197819d196feb289e53817","uid":"bec8e09d94ecff57fcd9c9e25b7891c813faf73da951e1e69d2f825dacca1014"},{"id":"D02","type":"DATA","name":"RESERVATION","evidence_id":"V12","fields":{"raw_name":"RESERVATION","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"PKG_BOOK.pkb"},"match_key":"dca5eeb0470930aa6f784045b7942c77f2ac1f68a204d77e7aff2d5b7656b300","uid":"3e803f226455ac5a4497501fa8c55a8fdd907808f09bb85e5d7af63731a9ff46"},{"id":"E01","type":"ERROR","name":"E042","evidence_id":"V13","fields":{"mechanism":"RAISE_APPLICATION_ERROR","error_number":-20042,"message_literal":"E042","guard_raw":"p_qty > v_available","site_no":1},"match_key":"298169c5376614445a75a8c36f6745bd130cf7cca61ac52b97dd0b2b9eee39de","uid":"f5802ea70831e1497986ffd1cd57296acb4f54b99b9d97d9ff50b9730ad6af1e"}]}</script>
+<script>'use strict';
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+ CODE:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+ DATA:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+ ERROR:'M10.2 4a2 2 0 0 1 3.6 0l8 14a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3zM12 9v4m0 4h.01',
+ GAP:'M3 3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7m0-4V3m9 5v5m0 3h.01',
+ graph:'M3 8h6v6H3zM15 2h6v6h-6zM15 16h6v6h-6zM9 11h3V5h3m-3 6v8h3',
+ arrow:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',check:'M4 13l5 5L20 6',down:'M6 9l6 6 6-6',right:'M9 5l7 7-7 7',
+ search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',file:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6',
+ copy:'M9 9h12v12H9zM15 5V3H3v12h2',pin:'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 12h6m8 0h6',
+ save:'M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6',list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',help:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0m8-1v5m0-9h.01'
+};
+const icon=(name,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+const bench=$('measured')?JSON.parse($('measured').textContent):null;
+const fixed=Boolean(bench && location.hash==='#fixed');
+const d=JSON.parse($(fixed?'fixedData':'data').textContent),s=d.scope;
+const types={CODE:'Code',DATA:'Data',ERROR:'Error',GAP:'Gaps'};
+const verbs={LOOKUP:'Read config',TRUNCATES:'Clear',READS:'Reads',UPDATES:'Updates',DELETES:'Delete',INSERTS:'Inserts',CALLS:'Calls',DB_CALL:'Call routine',RAISES:'Raise',BIND:'UI event'};
+const kinds={method:'Method',function:'Function',procedure:'Stored procedure'};
+const evidence=new Map(d.evidence.map(v=>[v.id,v])),sql=new Map(d.sql_calls.map(v=>[v.edge_id,v]));
+const gaps=d.gap.map((g,i)=>({...g,id:'G'+(i+1),name:g.reason,type:'GAP',fields:{}}));
+const all=[...d.cards,...gaps],catalog=new Map(all.map(c=>[c.id,c])),links=new Map(all.map(c=>[c.id,[]]));
+for(const e of d.edge){links.get(e.src).push(e);if(e.dst!==e.src)links.get(e.dst).push(e)}
+d.binding.forEach((b,i)=>links.get(b.target).push({...b,src:null,dst:b.target,id:'B'+(i+1),kind:'BIND',resolution:'STATIC'}));
+const loc=v=>v?esc(v.path)+' · L'+v.start_line+(v.end_line>v.start_line?'–'+v.end_line:''):'No line';
+const allOf=k=>all.filter(c=>c.type===k);
+const narrow=()=>matchMedia('(max-width:920px)').matches;
+const captions=new Map(),routes=d.sql_route||[];
+for(const x of d.ui_label||[]){if(!captions.has(x.target))captions.set(x.target,[]);captions.get(x.target).push(x.caption)}
+const best=catalog.get(routes[0]?.entry)||d.cards.find(c=>links.get(c.id).some(e=>e.kind==='RAISES')&&links.get(c.id).some(e=>['READS','INSERTS','UPDATES','DELETES'].includes(e.kind)))||d.cards.find(c=>c.fields.language==='PL/SQL')||all[0];
+let id=best?.id,stack=[],mode='graph',view='source',page=0,focus=null,part=null,collapsed=new Set(),limit=80,visibleCode='',notice;
+let records={},persist=true;
+const key='CodeCards.review.v2.'+s.snapshot;
+const get=()=>catalog.get(id),rows=()=>links.get(id)||[],ev=c=>evidence.get(c.evidence_id),here=()=>ev(get());
+const other=e=>catalog.get(e.src===id?e.dst:e.src);
+const blank=()=>({source:false,votes:{},author:'',decision:'',note:'',saved:''});
+function record(){return records[id]??(records[id]=blank())}
+function validate(rec){
+ if(!rec||typeof rec!=='object'||Array.isArray(rec))throw Error();
+ for(const [i,r] of Object.entries(rec)){
+  if(!catalog.has(i)||catalog.get(i).type==='GAP'||!r||!r.votes||typeof r.votes!=='object'||Array.isArray(r.votes)||typeof r.source!=='boolean'||!['','ok','issue'].includes(r.decision)||typeof r.author!=='string'||r.author.length>80||typeof r.note!=='string'||r.note.length>1200||typeof r.saved!=='string')throw Error();
+  if(Object.entries(r.votes).some(([k,v])=>!links.get(i).some(e=>e.id===k)||!['ok','issue'].includes(v)))throw Error();
+  if(r.saved&&(!r.source||!r.author.trim()||!r.decision||links.get(i).some(e=>!r.votes[e.id])||(r.decision==='ok'&&Object.values(r.votes).includes('issue'))||(r.decision==='issue'&&!r.note.trim())))throw Error()
+ }
+ return rec
+}
+function storageLabel(){$('storage').textContent=(persist?'Local':'Tab only')+' · Reviewed '+Object.values(records).filter(r=>r.saved).length+' / '+d.cards.length}
+try{records=validate(JSON.parse(localStorage.getItem(key)||'{}'));localStorage.setItem(key,JSON.stringify(records))}catch{persist=false}
+function store(){if(persist)try{localStorage.setItem(key,JSON.stringify(records))}catch{persist=false}storageLabel()}
+function say(text){clearTimeout(notice);$('toast').textContent=text;$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,4100)}
+function header(){
+ $('title').textContent=s.system;
+ $('scope').innerHTML=`<span class="env">${esc(s.environment)}</span>${esc(s.fab)}　${icon('pin',15)}<code title="${esc(s.revision)}">${esc(s.revision.slice(0,12))}</code>`;
+ $('stats').innerHTML=['CODE','DATA','ERROR','graph'].map(k=>`<button data-stat="${k}" class="${k==='graph'?'connections':k}">${icon(k,17)}${types[k]||' links'} <b>${k==='graph'?d.edge.length:allOf(k).length}</b></button>`).join('');
+ for(const [k,n] of Object.entries({back:'back',glass:'search',copy:'copy',export:'save',graphBtn:'graph',tableBtn:'list'}))$(k).innerHTML=icon(n,k==='back'?18:15)+$(k).innerHTML;
+ $('copy').innerHTML+='Copy';storageLabel();fold(narrow())
+}
+function fold(hide){$('catalogBody').hidden=hide;$('fold').setAttribute('aria-expanded',String(!hide));$('fold').textContent=hide?'Expand index　'+d.cards.length:'Collapse'}
+const cleanText=x=>x.toLowerCase().replace(/[&.()\s…]/g,'');
+const aliases=new Map([...captions].map(([k,v])=>[k,v.map(cleanText).join('|')]));
+const indexText=new Map(all.map(c=>[c.id,[c.name,c.id,c.uid,c.path,ev(c)?.path,...Object.values(c.fields),...(captions.get(c.id)||[]),...links.get(c.id).flatMap(e=>[e.event,e.literal])].join(' ').toLowerCase()]));
+for(const x of routes)for(const k of [x.entry,x.getter,x.config,x.executor,x.ref])indexText.set(k,indexText.get(k)+' '+[x.branch,x.setting,x.prefix].join(' ').toLowerCase());
+const rank=(c,q)=>aliases.get(c.id)?.split('|').includes(cleanText(q))?4:routes.some(x=>x.entry===c.id&&[x.setting,x.prefix.trim()].some(y=>y.toLowerCase()===q))?3:c.id.toLowerCase()===q?2:1;
+function index(){
+ const q=$('find').value.toLowerCase().trim();
+ const found=all.filter(c=>!q||indexText.get(c.id).includes(q)||cleanText(q)&&aliases.get(c.id)?.includes(cleanText(q)));
+ if(q)found.sort((a,b)=>rank(b,q)-rank(a,q));
+ $('list').innerHTML=found.length?Object.keys(types).map(k=>{
+  const items=found.filter(c=>c.type===k),hide=collapsed.has(k);
+  if(!items.length)return '';
+  const pos=items.findIndex(c=>c.id===id),show=items.slice(0,limit);if(pos>=limit)show.unshift(items[pos]);
+  return `<div class="group ${k}"><button class="gtitle" data-toggle="${k}" aria-expanded="${!hide}">${icon(k,17)}${types[k]}<span>${items.length}</span><span class="right">${icon(hide?'right':'down',14)}</span></button>`+(hide?'':show.map(c=>{
+   const v=ev(c)||c;
+   return `<button class="entry" data-card="${c.id}" aria-current="${id===c.id}"><div><b>${esc(c.name)}</b>${captions.has(c.id)?'<small>'+esc(captions.get(c.id)[0])+'</small>':''}<small>${c.id}　${esc(v.path.split('/').pop())} · ${v.start_line}</small></div>${records[c.id]?.saved?icon('check',14):''}</button>`
+  }).join('')+(items.length>limit?'<button class="flat" data-more>Show more</button>':''))+'</div>'
+ }).join(''):'<div class="info">No matching cards.</div>'
+}
+function node(c,main){
+ const v=ev(c)||c,f=c.fields;
+ let line=c.type==='CODE'?f.language+' · '+(c.name.includes('.$')?'Lifecycle':kinds[f.kind]):c.type==='DATA'?(f.object_type==='DYNAMIC'?'Dynamic object · Unknown table':'SQL Object · Type to verify'):c.type==='ERROR'?errorLabel(f):'Pending';
+ const summary=c.type==='ERROR'?f.guard_raw||'No known condition':loc(v);
+ const meta=c.type==='ERROR'?(main?esc(line):esc(errorLabel(f))+' · '+esc(f.guard_raw||'No known condition')):summary;
+ return `<button class="node ${c.type}" ${main?'data-view="fields"':'data-card="'+c.id+'"'} title="${esc(c.name)}"><span class="nhead"><span class="icon">${icon(c.type,main?20:16)}</span>${types[c.type]}<strong>${c.id}</strong></span><span class="nname">${esc(c.name)}</span>${main?'<span class="mini">'+esc(line)+'</span>':''}<span class="meta">${main?icon('file',14):''}${main?loc(v):meta}</span></button>`
+}
+function status(e){return e.resolution==='STATIC'?'Static evidence':'Candidate link'}
+function edgeRow(e){
+ const c=other(e),r=record(),vote=r.votes[e.id];
+ return `<button class="logrow ${c?.type||'CODE'}" data-edge="${e.id}" aria-pressed="${e.id===focus}"><span class="tag">${e.src===id?'→ ':'← '}${verbs[e.kind]}</span><span class="linkname">${esc(c?.name||e.event)}<small>${loc(ev(e))}</small></span><span class="tag ${vote==='issue'||!vote&&e.resolution!=='STATIC'?'caution':'verified'}">${vote?(vote==='issue'?'Disputed':'Reviewed'):status(e)}</span>${icon('right',13)}</button>`
+}
+function network(){
+ $('back').disabled=!stack.length;
+ $('graphBtn').setAttribute('aria-pressed',String(mode==='graph'));$('tableBtn').setAttribute('aria-pressed',String(mode==='table'));
+ const c=get(),es=rows(),network=$('network');
+ if(!c){network.innerHTML='<p class="info">No cards available.</p>';return}
+ if(mode==='table'&&es.length){
+  network.innerHTML=`<div class="info"><strong>${esc(c.name)}</strong> · ${es.length}  evidence records</div><div class="edgeTable">${es.map(edgeRow).join('')}</div>`;return
+ }
+ const groups=new Map(),hasOut=es.some(e=>e.src===id),up=[];
+ for(const e of es){
+  if(!e.src||hasOut&&e.src!==id){up.push(e);continue}
+  const k=other(e).id;
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(e)
+ }
+ let html=up.length?`<div class="incoming">${icon('graph',14)}Upstream　${up.slice(0,2).map(e=>`${e.src?'<button data-card="'+e.src+'">'+esc(other(e).name)+'</button>':esc(e.event)}<button class="evLink ${e.resolution==='STATIC'?'static':''}" data-edge="${e.id}">${verbs[e.kind]} · ${status(e)}</button>`).join(' ')}${up.length>2?'<button data-mode="table">All '+up.length+'  items</button>':''}</div>`:'';
+ const total=groups.size;
+ if(!total){network.innerHTML=html+'<div class="solo">'+node(c,true)+'<p class="quiet">'+(up.length?'Select an event for evidence':'No direct links found')+'</p></div>';return}
+ const visible=[...groups.values()].slice(page*3,page*3+3);
+ html+=`<div class="graph"><svg aria-hidden="true" class="wire" id="wires"></svg><div class="hub">${node(c,true)}</div><div class="others">${visible.map(arr=>{
+  const e=arr[0],c=other(e),ops=[...new Set(arr.map(t=>verbs[t.kind]))];
+  return `<div class="leaf ${c.type}" data-in="${e.src!==id}" data-dash="${e.resolution!=='STATIC'}"><button class="relbtn" data-edge="${e.id}" title="View evidence">${ops.slice(0,2).join(' · ')}${ops.length>2?' +':''}</button>${node(c,false)}</div>`
+ }).join('')}</div></div>`;
+ if(total>3)html+=`<div class="pager"><button data-page="-1" ${page?'':'disabled'}>Previous</button>${page+1} / ${Math.ceil(total/3)}<button data-page="1" ${(page+1)*3>=total?'disabled':''}>Next</button></div>`;
+ network.innerHTML=html;
+ draw()
+}
+function draw(){
+ const svg=$('wires');if(!svg)return;
+ const root=svg.getBoundingClientRect(),a=document.querySelector('.hub .node').getBoundingClientRect(),mobile=matchMedia('(max-width:620px)').matches;
+ const x=mobile?18:a.right-root.left,y=mobile?a.bottom-root.top:(a.top+a.bottom)/2-root.top;
+ svg.innerHTML=Array.from(document.querySelectorAll('.leaf')).map((el,i)=>{
+  const b=el.querySelector('.node').getBoundingClientRect(),end=b.left-root.left-3,ey=(b.top+b.bottom)/2-root.top;
+  const color=getComputedStyle(el).getPropertyValue('--t').trim(),incoming=el.dataset.in==='true';
+  const path=mobile?`M${x} ${y} V${ey-14} Q${x} ${ey} ${x+14} ${ey} H${end}`:`M${x} ${y} C${x+30} ${y},${x+8} ${ey},${x+(end-x)*.43} ${ey} H${end}`;
+  const arrow=incoming?(mobile?`M${x} ${y}l-4 7h8z`:`M${x} ${y}l7 -4v8z`):`M${end} ${ey}l-7 -4v8z`;
+  return `<path d="${path}" stroke="${color}" stroke-opacity=".67" stroke-width="1.7" fill="none" ${el.dataset.dash==='true'?'stroke-dasharray="4 4"':''}/><path d="${arrow}" fill="${color}"/>`
+ }).join('')
+}
+
+function high(text){
+ return text.split(/('(?:''|[^'])*'|--.*|\/\/.*|\b(?:CREATE|OR|REPLACE|PROCEDURE|FUNCTION|BEGIN|END|IS|NUMBER|INTEGER|SELECT|INTO|FROM|IN|WHERE|UPDATE|SET|INSERT|DELETE|FOR|IF|THEN|ELSE|VALUES|raise_application_error|exception|return)\b|-?\b\d+\b)/ig).map((v,i)=>{
+  if(i%2===0)return esc(v);
+  const e=/^(--|\/\/)/.test(v)?'s':v.startsWith("'")?'u':/^-?\d/.test(v)?'em':'b';
+  return '<'+e+'>'+esc(v)+'</'+e+'>'
+ }).join('')
+}
+function code(v,marks=[]){
+ if(!v)return '';
+ visibleCode=v.snippet;
+ return `<div class="codebar">${icon('file',14)}${esc(v.path)}<span class="right">L${v.start_line}${v.end_line>v.start_line?'–'+v.end_line:''}</span></div><pre>${v.snippet.split('\n').map((l,i)=>'<span class="'+(marks.some(m=>m.path===v.path&&m.start_line<=v.start_line+i&&m.end_line>=v.start_line+i)?'mark':'')+'"><i>'+(v.start_line+i)+'</i>'+high(l)+'</span>').join('')}</pre>`
+}
+function errorLabel(f){return f.mechanism==='DELPHI_RAISE'?'Delphi · Runtime message':'Oracle '+f.error_number}
+function fields(c,v){
+ const f=c.fields;
+ let arr=c.type==='CODE'?[['Qualified name',c.name],['Language',f.language],['Implementation',c.name.includes('.$')?'Lifecycle section':kinds[f.kind]],['Declaration',f.signature_raw]]:
+ c.type==='DATA'?[['Object name',f.raw_name],['Reference scope',f.reference_scope],['Owner',f.owner],['Database object type',f.object_type],['Parse status',f.resolution]]:
+ f.mechanism==='DELPHI_RAISE'?[['Exception and message origin',c.name],['Actual message','Runtime logs needed'],['Possible condition',f.guard_raw]]:[['Message',f.message_literal],['Oracle Error code',f.error_number],['Trigger',f.guard_raw],['Mechanism',f.mechanism],['Occurrence',f.site_no]];
+ const dl=a=>'<dl>'+a.map(([k,t])=>'<div><dt>'+k+'</dt><dd>'+esc(t??'Unconfirmed')+'</dd></div>').join('')+'</dl>';
+ return '<div class="info">'+dl(arr)+'<details><summary>ID and source fingerprint</summary>'+dl([[' cards UID',c.uid],['Match key',c.match_key],['File SHA-256',v.sha256],['Version',s.revision],['Snapshot',s.snapshot],['Schema',d.schema_version]])+'</details></div>'
+}
+function relation(e){
+ const peer=other(e),r=record(),v=ev(e),a=sql.get(e.id);
+ const line=`<strong>${esc(catalog.get(e.src)?.name||e.event)}</strong>　${verbs[e.kind]} → <strong>${esc(catalog.get(e.dst).name)}</strong>`;
+ return `<div class="info"><div class="pair"><span class="tag ${e.resolution==='STATIC'?'verified':'caution'}">${status(e)}</span><span>${line}</span></div>${e.literal?'<code>'+esc(e.literal)+'</code>':''}${e.resolution!=='STATIC'?'<p class="quiet">Check the service, schema and route. Matching names alone cannot establish the production target.</p>':''}${a?'<p>'+esc(a.method)+' · Parameters '+a.sql_arg+' · '+esc(a.service)+' · '+esc(a.rule_id)+'</p><code>'+esc(a.sql_text)+'</code>':''}</div>${code(v)}
+ <div class="review"><small>${r.source?'Does this evidence support the link?':'Review the source on the right first.'}</small>
+ <button data-vote="ok" aria-pressed="${r.votes[e.id]==='ok'}" ${r.source?'':'disabled'}>Found </button>
+ <button data-vote="issue" aria-pressed="${r.votes[e.id]==='issue'}" ${r.source?'':'disabled'}>Disputed</button>
+ ${peer?'<button class="flat right" data-card="'+peer.id+'">Open '+peer.id+' '+icon('arrow',14)+'</button>':''}</div>`
+}
+function inspect(){
+ const c=get(),el=$('inspector');
+ visibleCode='';
+ $('views').innerHTML=Object.entries({source:'source',links:'Link evidence '+rows().length,fields:'Card fields'}).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===view}">${t}</button>`).join('');
+ if(!c||c.type==='GAP'){el.innerHTML='<div class="info">'+(c?loc(c)+'<p>'+esc(c.name)+'</p>':'No cards.')+'</div>';$('copy').hidden=true;$('views').innerHTML='Gaps and sources';return}
+ const v=here(),es=rows();
+ if(view==='fields')el.innerHTML=fields(c,v);
+ if(view==='source'){
+  const f=c.fields;
+  const tip=c.type==='DATA'?(f.object_type==='DYNAMIC'?'Dynamic expression. Verify the branch and table at runtime.':'SQL reference. Verify the owner and object type. Check individual reads and writes under link evidence.'):c.type==='ERROR'?esc(errorLabel(f))+'　·　Trigger　'+esc(f.guard_raw||'Unknown'):'Highlights mark direct evidence for this card.';
+  el.innerHTML=code(v,es.map(ev))+'<div class="tip">'+tip+'</div>'
+ }
+ if(view==='links'){
+  const current=es.find(x=>x.id===focus)||es[0];focus=current?.id;
+  el.innerHTML=current?'<div class="edgeTable">'+es.map(edgeRow).join('')+'</div>'+relation(current):'<div class="info">No direct links. Record a decision after checking the source.</div>';
+  const cur=el.querySelector('[aria-pressed=true]');if(cur)cur.parentNode.scrollTop=cur.offsetTop-cur.parentNode.offsetTop
+ }
+ $('copy').hidden=!visibleCode
+}
+function sop(){
+ const c=get(),box=$('sop');
+ const title='<div class="taskhead"><strong>Card review</strong><span class="tag">SOP</span></div>';
+ if(!c||c.type==='GAP'){box.innerHTML=title+'<p>Check gaps in the source or parser report. Gaps are excluded from completed cards.</p>';return}
+ const r=record(),es=rows(),n=es.filter(v=>r.votes[v.id]).length,issue=Object.values(r.votes).includes('issue');
+ const step=!r.source?0:n<es.length?1:!r.saved?2:3;
+ const unit=(i,label,desc,html)=>`<button class="step ${step>i?'ok':step===i?'on':''}" data-step="${i}"><span class="num">${step>i?icon('check',15):'0'+(i+1)}</span>${label}<span class="right">${i===1?n+' / '+es.length:step>i?'Complete':step===i?'In progress':'Pending'}</span></button><div class="sbody ${i===2?'last':''}">${desc}${html}</div>`;
+ const summary=c.type==='CODE'?'Check declaration, implementation and lines.':c.type==='DATA'?'Compare SQL names with the actual object and owner.':'Check error code, message and trigger.';
+ const wait=es.filter(e=>e.resolution!=='STATIC').length;
+ const notes=`<input id="author" maxlength="80" placeholder="Name or account" aria-label="Reviewer" value="${esc(r.author)}"><select id="decision" aria-label="Decision"><option value="">Choose outcome</option><option value="ok" ${issue?'disabled':''} ${r.decision==='ok'?'selected':''}>Matches source</option><option value="issue" ${r.decision==='issue'?'selected':''}>Investigate</option></select><textarea maxlength="1200" id="note" aria-label="Notes" placeholder="Explain what needs investigation">${esc(r.note)}</textarea><button class="solid" id="finish">Finish review</button>`;
+ box.innerHTML=title+'<p>'+c.id+'　·　'+esc(c.name)+'</p><div class="track">'+[0,1,2].map(i=>'<i class="'+(step>i?'done':'')+'"></i>').join('')+'</div>'+
+ unit(0,'Compare source',summary,!r.source?(view==='source'?'<button class="solid" id="verify">Source checked '+icon('check',15)+'</button>':'<button data-view="source">View code</button>'):'')+
+ unit(1,'Verify links',es.length?'Check direction and operation for each link.'+(wait?'Includes  '+wait+'  candidate links.':''):'No direct links.',step===1?'<button id="verifyNext" class="solid">Next review '+icon('arrow',14)+'</button>':'')+
+ unit(2,'Record decision',step===3?esc(r.author)+' · '+(r.decision==='ok'?'Matches source':'Investigate')+'<br>'+esc(r.note):issue?'Describe the disputed evidence.':'Save findings and follow-up notes.',step===2?notes:step===3?'<button id="edit">Edit review</button><button id="nextCard" class="solid">Next unreviewed</button>':'')+
+ '<div class="hint">'+icon('help',16)+'<div><b>'+({CODE:'Trace calls',DATA:'Identify access',ERROR:'Trace trigger'}[c.type])+'</b>'+({CODE:'Select a link action for evidence or a card to change focus.',DATA:'Names may span schemas. Verify reads and updates separately.',ERROR:'Follow the error back to the routine to see data access.'}[c.type])+'</div></div>'+
+ '<div class="info"><small>'+(persist?'Saved in this browser.':'Saved in this tab only.')+'Export reviews before switching devices or restarting.</small><div class="mobile"><button class="flat" data-tool="load">Load reviews</button><button class="flat" data-tool="save">Export cards</button></div></div>';
+ for(const k of ['note','author','decision'])if($(k))$(k).oninput=()=>{r[k]=$(k).value;store()}
+}
+let routeChoice=bench?routes.find(x=>x.branch==='ngSQLite'&&x.setting==='spEmptyTable'):null;
+function showRoutes(){
+ const panel=$('routePanel');
+ const list=routes.filter(x=>[x.entry,x.getter,x.config,x.executor,x.ref].includes(id)||links.get(x.executor).some(e=>e.kind==='RAISES'&&e.dst===id));
+ panel.hidden=!list.length;
+ if(!list.length)return;
+ if(!list.includes(routeChoice))routeChoice=list.find(x=>x.branch===routeChoice?.branch)||list[0];
+ const r=routeChoice,at=k=>evidence.get(r[k]),cs=k=>catalog.get(r[k]);
+ const tile=(label,c,pos)=>'<button data-trace="'+c.id+'" class="'+c.type+'" aria-pressed="'+(id===c.id)+'"><small>'+label+' · '+c.id+'</small><strong>'+esc(c.name)+'</strong><small>'+loc(pos)+'</small></button>';
+ const errors=links.get(r.executor).filter(e=>e.src===r.executor&&e.kind==='RAISES');
+ const proof=(label,v)=>'<div class="routeLine"><span>'+esc(label)+' · '+v.start_line+'</span><code>'+esc(v.snippet.trim())+'</code></div>';
+ panel.innerHTML='<div class="pair"><strong>SQL Source trace</strong><span class="tag caution">Candidate path</span><select class="right" id="chooseRoute" aria-label="Switch branches">'+list.map((x,i)=>'<option value="'+i+'" '+(x===r?'selected':'')+'>'+esc(x.branch+' · '+x.setting)+' L'+evidence.get(x.call_ev).start_line+'</option>').join('')+'</select></div>'+
+ '<div class="rTitle">'+esc(captions.get(r.entry)?.[0]||cs('entry').name)+'　→　<code>'+esc(r.prefix+cs('ref').name.split(' · ')[0])+'</code></div>'+
+ '<div class="routeRows">'+tile('UI action',cs('entry'),at('call_ev'))+tile('Read setting',cs('getter'),ev(cs('getter')))+tile('Branch assignment',cs('config'),at('assignment_ev'))+tile('Run SQL',cs('executor'),ev(cs('executor')))+tile('Dynamic object',cs('ref'),at('call_ev'))+errors.map(e=>tile('Raise exception',otherOf(e),ev(e))).join('')+'</div>'+
+ '<p class="quiet">You choose the branch. Check logs for the connection and table. The graph retains all branches.</p>'+
+ '<details id="proof"><summary>Check source and exception conditions</summary>'+proof('Compose SQL',at('call_ev'))+proof('Setting',at('assignment_ev'))+proof('Connect',at('factory_ev'))+errors.map(e=>proof(otherOf(e).fields.guard_raw||'Unverified condition',ev(e))).join('')+'</details>';
+ $('chooseRoute').onchange=e=>{routeChoice=list[+e.target.value];showRoutes()}
+}
+function otherOf(e){return catalog.get(e.dst)}
+
+function render(){
+ const route=location.pathname.match(/^\/api\/([a-f0-9]{32})\/study(?:\/(tree|ast|builtin))?$/);
+ if(route&&location.protocol!=='file:'){
+  let a=$('semLink');
+  if(!a){a=document.createElement('a');a.id='semLink';a.textContent='Semantic evidence ↗';a.target='_blank';a.rel='noopener';$('scope').append(a)}
+  let flow=$('visualLink');
+  if(!flow){flow=document.createElement('a');flow.id='visualLink';flow.textContent='Interactive graph ↗';flow.target='_blank';flow.rel='noopener';$('scope').append(flow)}
+  flow.hidden=!get()||get().type==='GAP';flow.href='/api/'+route[1]+'/map/'+(route[2]||'primary')+'#'+encodeURIComponent(id);
+  a.hidden=!get()||get().type==='GAP';a.href='/semantic#'+route[1]+'/'+(route[2]||'primary')+'/'+encodeURIComponent(id);
+ }
+ showRoutes();
+ $('mobileReview').hidden=!get()||get().type==='GAP';index();network();inspect();sop();storageLabel()
+}
+function choose(key,remember=true){
+ if(!catalog.has(key))return;
+ if(remember&&id&&id!==key)stack.push(id);
+ id=key;page=0;view='source';focus=null;collapsed.delete(get().type);$('find').value='';if(narrow())fold(true);
+ render();
+ const active=$('list').querySelector('[aria-current=true]');
+ if(active)active.scrollIntoView({block:'nearest'});
+ if(narrow()||$('middle').getBoundingClientRect().top<0)$('middle').scrollIntoView({block:'start'})
+}
+function openView(v,k,jump=true){
+ view=v;focus=k??null;inspect();sop();
+ if(jump)$('viewer').scrollIntoView({block:'nearest'})
+}
+function next(){
+ const r=record(),todo=rows().find(e=>!r.votes[e.id]);
+ if(todo)openView('links',todo.id);
+ else{inspect();sop();$('sop').scrollIntoView({block:'nearest'});say('All links reviewed. Record a decision.')}
+}
+function download(name,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const a=b.dataset;
+ if(a.trace){choose(a.trace);$('routePanel').scrollIntoView({block:'nearest'});return}
+ if(a.version){if((a.version==='fixed')!==fixed){location.hash=a.version;location.reload()}return}
+ if(a.tool)return $(a.tool).click();
+ if(a.card)return choose(a.card);
+ if(a.view)return openView(a.view);
+ if(a.edge)return openView('links',a.edge);
+ if(a.page){page+=Number(a.page);network();return}
+ if(a.stat==='graph'||a.mode||['tableBtn','graphBtn'].includes(b.id)){mode=b.id==='graphBtn'?'graph':'table';network();return}
+ if(a.stat){
+  if(!allOf(a.stat).length)return say('No cards of this type.');
+  collapsed=new Set(Object.keys(types).filter(k=>k!==a.stat));choose(allOf(a.stat)[0].id);return
+ }
+ if(a.toggle){if(collapsed.has(a.toggle))collapsed.delete(a.toggle);else collapsed.add(a.toggle);index();return}
+ if(a.more!==undefined){limit+=80;index();return}
+ if(a.vote&&record().source&&focus){
+  const r=record();r.votes[focus]=a.vote;r.saved='';
+  if(a.vote==='issue')r.decision='issue';
+  store();index();network();next();return
+ }
+ if(a.step==='0')return openView('source');
+ if(a.step==='1')return openView('links');
+ if(b.id==='mobileReview'){$('sop').scrollIntoView({block:'start'});return}
+ if(a.step==='2'){if($('author'))$('author').focus();else if(!record().saved)say('Check the source and links first.');return}
+ switch(b.id){
+  case 'verify':record().source=true;store();next();break;
+  case 'verifyNext':next();break;
+  case 'finish':{
+   const r=record();
+   if(!r.author.trim()||!r.decision||r.decision==='issue'&&!r.note.trim())return say('Enter a reviewer, outcome and any reason for investigation.');
+   if(!r.source||rows().some(x=>!r.votes[x.id])||r.decision==='ok'&&Object.values(r.votes).includes('issue'))return say('Check source and link reviews.');
+   r.saved=new Date().toISOString();store();render();say('Review saved.');break
+  }
+  case 'edit':record().saved='';store();render();break;
+  case 'nextCard':{const item=d.cards.find(c=>!records[c.id]?.saved);if(item)choose(item.id);else say('All cards reviewed.');break}
+  case 'back':if(stack.length)choose(stack.pop(),false);break;
+  case 'fold':fold(!$('catalogBody').hidden);break;
+  case 'save':download('layer1.json',d);break;
+  case 'load':$('file').click();break;
+  case 'export':download('Review-'+s.snapshot.slice(0,10)+'.json',{format:'CodeCards.Review.1',scope:s,records});break;
+  case 'copy':
+   try{await navigator.clipboard.writeText(visibleCode);say('Code copied.')}
+   catch{const rng=document.createRange();rng.selectNodeContents($('inspector').querySelector('pre'));getSelection().removeAllRanges();getSelection().addRange(rng);say('Text selected. Use the system copy command.')}
+ }
+});
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const x=JSON.parse(await f.text());if(x.format!=='CodeCards.Review.1'||x.scope.snapshot!==s.snapshot)throw Error();
+  const v=validate(x.records);
+  if(confirm('Loading reviews for this snapshot replaces existing reviews.')){records=v;store();render();say('Reviews loaded.')}
+ }catch{say('Check file format and snapshot identity.')}
+ e.target.value=''
+};
+$('find').oninput=()=>{collapsed.clear();limit=80;index();$('list').scrollTop=0};
+if(bench){
+ const r=$('bench'), fmt=n=>n.toLocaleString('en-US'),idx=Number(fixed);
+ const rows=bench.sides[idx],m=rows[0],a=m.old,b=m.new;
+ const tile=(t,x,y)=>'<div><small>'+t+'</small><div><b>'+fmt(x)+'</b> → <strong>'+fmt(y)+'</strong></div></div>';
+ r.hidden=false;
+ r.innerHTML='<div class="benchTop"><div><small>HEIDISQL　 /　#1557　 ·　Offline regression</small><h2>SQLite Empty table failed</h2></div><div class="pair"><button data-version="original" aria-pressed="'+!fixed+'">Before 2101c73b</button><button data-version="fixed" aria-pressed="'+fixed+'">After 8bab9bfa</button></div></div>'+
+ '<div class="benchTiles">'+tile('Measurable Pascal files / 212',212-a.unknown,212-b.unknown)+tile('Code',a.code,b.code)+tile('Dynamic references',a.data,b.data)+tile('Delphi Error',a.error,b.error)+tile('SQL branches',a.branches,b.branches)+'</div>'+
+ '<div class="benchFoot"><span>CodeCards 2.0 → 2.1　·　Both versions use preprocessing with Tree-sitter Pascal as primary.</span><details><summary>Three parsers and SQL</summary><div class="benchScroll"><table><thead><tr><th>Parsers</th><th>Code</th><th> links</th><th>Relevant method</th><th>SQL Branch</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.label)+'</td>'+['code','edges','methods','branches'].map(k=>'<td>'+fmt(x.old[k])+' → '+fmt(x.new[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>Previously const.inc skipped two core units. Coverage remains unknown for  '+b.unknown+'  Pascal files. Data cards represent dynamic references. All parsers share link analysis.</p><p><b>SQLite '+esc(m.sql.sqlite)+' In-memory test</b>　Three rows per test table. Also checked schema and control table. Windows client excluded.</p>'+m.sql.tests.map(x=>'<p><code>'+esc(x.sql)+'</code>　'+x.rows.join(' → ')+'  items　'+esc(x.error||'Passed')+'</p>').join('')+'<p>Saved test results. To rerun in Layer1 use  <code>sh Start-Ubuntu.sh --issue-1557</code>.</p><a href="https://github.com/HeidiSQL/HeidiSQL/issues/1557" target="_blank" rel="noopener">Issue ↗</a>　<a href="https://github.com/HeidiSQL/HeidiSQL/commit/8bab9bfa76ad4d6e1ac9ee6b38a375df598d4e52" target="_blank" rel="noopener">Fix commit ↗</a></details></div>'+
+ '<div class="sqlResult"><b>SQLite Test</b>　<code>'+esc(m.sql.tests[0].sql)+'</code>　<b>'+m.sql.tests[0].rows.join(' → ')+'  items</b>　'+esc(m.sql.tests[0].error||'Emptied with schema preserved')+'</div>';
+ id=m.sql.route.entry;
+}
+
+if(!bench && catalog.has(location.hash.slice(1)))id=location.hash.slice(1);
+header();render();window.addEventListener('resize',draw);if(window.ResizeObserver)new ResizeObserver(draw).observe($('network'));
+
+</script><!--locale--><script>
+(function(){
+ const link=document.getElementById('language'), target=link.getAttribute('href');
+ const key='codecards.web.lang';
+ function sync(){
+   const zip=document.querySelector('#zip[aria-selected="true"]');
+   let hash=location.hash;
+   if(zip && (!hash || hash==='#install' || hash==='#curl'))hash='#zip';
+   if(!zip && hash==='#zip')hash='#install';
+   link.href=target+location.search+hash;
+ }
+ sync();
+ window.addEventListener('hashchange',sync);
+ document.addEventListener('click',sync);
+ link.addEventListener('click',function(){
+   sync();
+   try{localStorage.setItem(key,link.hreflang)}catch(e){}
+ });
+})();
+</script><!--/locale--></body></html>

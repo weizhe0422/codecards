@@ -1,0 +1,5 @@
+{
+  "預約程序": "Reservation routine",
+  "讀取並鎖定庫存": "Read and lock inventory",
+  "申請量超過庫存": "Request exceeds stock"
+}

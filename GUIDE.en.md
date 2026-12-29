@@ -1,0 +1,212 @@
+# CodeCards Studio 4.1.0 guide
+
+[Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
+
+Start with the built-in library example. You can explore Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for C#, shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
+
+## What you can do in 4.1
+
+| Goal | Where to start | Check |
+|---|---|---|
+| Reuse a run | Systems and queue → Import | Primary parser card and link totals |
+| Compare revisions | Register a branch → Reindex → Quality | Commit, reused files and changes |
+| Investigate an error | Issues and cards → E042 | Method, table, lines and guide |
+| Find gaps | Quality → Gaps and diagnostics | Candidate lines and false positives |
+| Link a manual | Documents → Add or paste CSV | Open the link as a reader |
+| Connect a model | Settings → Local model | [Validate](#guard) and confirm each request |
+| Analyze C# | Register a branch → Quality | Roslyn readiness and syntax diagnostics |
+
+**First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
+
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 4.1.0 reuses 4.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+
+## Install or upgrade Ubuntu
+
+Use a regular account on Ubuntu 22.04 or 24.04 x86-64 with an executable home directory, shell, coreutils, tar and gzip. The package includes Python 3.12, SQLite, OpenSSL, Git, .NET 10, Roslyn and offline retrieval dependencies. Generative models run on your own service.
+
+The default workspace is `~/.codecards-layer1`. For a separate trial, run this before installation and in each subsequent terminal.
+
+~~~sh
+export CODECARDS_HOME="$HOME/.codecards-trial"
+~~~
+
+Download and extract the [main source ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip). In codecards-main keep the offline script, checksums and all four parts (.001 through .004) together. Run the commands below. The installer checks and joins the parts without sudo, pip or network access. For the complete Ubuntu release ZIP, verify SHA-256, extract to an empty folder and replace the first command with `sh install.sh` in that folder.
+
+~~~sh
+sh offline/install.sh
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start
+~~~
+
+For `No module named _sqlite3`, launch with the installed wrapper above to use the bundled Python. For permission errors check executable mounts. For checksum failures replace the entire offline folder with a matching set. Add `--no-setup` to configure in the browser. After installation you can remove the downloaded and extracted copies. If an upgrade fails, keep the previous installation. With a previous switch record, stop Studio and run `sh offline/install.sh --undo`. Version 2.7.x still needs the previous system Python.
+
+1. Choose a workspace name, default branch and demo or Git source.
+2. Select parsers with arrows and Space. Enter confirms and Esc exits. Text mode accepts comma-separated numbers. The first Delphi parser supplies the cards, others supply comparisons. All share PL/SQL analysis.
+3. Keep port 8867 or choose 0 for automatic assignment. Enable cleanup of temporary clones.
+4. Review and save. The browser and terminal share settings. Port changes apply on restart. Canceling setup keeps Studio installed.
+
+Studio runs in the foreground on 127.0.0.1. Use the private login code shown in the terminal. To retrieve it, use the same account and workspace in another terminal. Signing out invalidates current browser sessions. Closing a tab leaves Studio running. Wait for jobs to finish and press Ctrl+C to stop. Each restart issues a new code.
+
+~~~sh
+~/.local/bin/codecards token
+~/.local/bin/codecards status
+~/.local/bin/codecards console
+~/.local/bin/codecards setup
+~~~
+
+Stop the service before terminal configuration. For unattended setup, `~/.local/bin/codecards setup --defaults` refuses to overwrite existing settings.
+
+## Install on macOS
+
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip) and run these commands from Downloads.
+
+~~~sh
+python3 -I CodeCards-4.1.0-Mac.zip
+~/.local/bin/codecards doctor
+~/.local/bin/codecards start
+~~~
+
+On Apple Silicon the first build of external Delphi parsers needs Apple developer tools and ARM64 Free Pascal. Intel Macs can use the built-in parser. See [Roslyn](#roslyn) for C#.
+
+## Team workspace
+
+Enter the terminal code in Studio and open the team workspace. Other members use their own accounts at `/hub`. The default is `http://127.0.0.1:8867/hub`. Check the port at startup. Private analyses stay private until imported.
+
+### Import a snapshot or register a branch
+
+| Feature | Import a completed run | Register Git |
+|---|---|---|
+| Systems and queue | Import Studio analysis | Register system |
+| Input | Primary cards and links | System, site, Git URL or absolute local path and branch |
+| Updates | Fixed snapshot | Reindex, schedule or GitLab Push Hook |
+| Ranking | Original UI, SQL routes and state links | Team index and document titles |
+| Quality | Missing candidate metrics show a dash | Parser comparison, gaps and changes |
+
+An import copies the full `layer1.json` into the shared database. All accounts can read cards and excerpts. Import only shareable projects. See the original run for secondary parsers.
+
+Branch analysis uses a temporary shallow clone, reads Git objects without checking out or executing the project, and cleans up on normal completion. Sync reuses results by blob, path, parser and rules, then rebuilds links. Failures preserve the last version. Limits are 8 MiB per file and 256 MiB to parse per run. Decoding tries UTF-8 then CP950.
+
+### Trace E042 to a document
+
+1. In Issues and cards select the library system and version, then search for `E042`. Follow `PKG_BOOK.RESERVE` and inspect the stock check on `BOOK_INVENTORY`.
+2. On the latest snapshot choose Link document. Add a title and URL. For system-wide links use Documents and leave the card ID empty.
+3. To import in bulk, paste UTF-8 CSV. Download the [sample mapping](https://weizhe0422.github.io/codecards/document-links.csv). Use your URLs and the 24-character IDs from local cards. Public demo IDs are specific to that snapshot.
+
+~~~csv
+title,url,card_id
+Reservation guide,https://docs.example.org/reserve,
+~~~
+
+Keep column order. A request can contain up to 1,000 entries and 1 MiB. An invalid row cancels the batch. Matching system, card and URL updates the title. Use HTTP(S) without credentials, signed URLs or keys. The document host controls access. CodeCards stores links without fetching content. Relink renamed or removed cards.
+
+### Issue regression and model answers
+
+After a search, reviewers or editors can mark one expected card per query and test Top 5. Reserve separate unseen tickets for acceptance testing.
+
+### Safety and handoff
+
+Team Q&A starts disabled. Search, indexing, graphs and manual handoff work without a model. This control applies only to team Q&A. Gap filling, connection tests and retrieval have separate behavior. The model has no authority to operate other systems.
+
+**Try a handoff**  On the latest snapshot search for `請重啟服務` (restart the service), optionally enter INC-42, and preview the model question. Local rules intercept this action request even without a model. In Safety and handoff claim the case, check the evidence and record the outcome. You can also hand off manually with a shareable summary.
+
+**Enable read-only answers**
+
+1. As administrator configure the local model. Import the library run, search E042 and mark the correct error card.
+2. On the latest snapshot check the endpoint and model, then validate and enable. Local replay requires at least one labeled query and every expected card in the top five. If it fails, review labels and indexing. Manual search remains available.
+3. The model then receives only a synthetic RetryCount test. It must return a JSON object with `answer` equal to the string `7` and `citations` equal to `["T1"]`. This checks format and references. Test accuracy separately on unseen cases.
+4. In Issues and cards the administrator previews the query, up to five excerpts, document titles, version, endpoint and model. Confirm once within five minutes to send. Verify the resulting draft against cards and line numbers.
+
+| Situation | Response |
+|---|---|
+| Action or sensitive input rule matched, no cards, or a candidate judged incorrect | Create a handoff before sending |
+| Timeout, handoff request, invalid citation or restricted output | Hide the answer and create a handoff |
+| Administrator pauses Q&A | Block new requests and discard late answers into handoff. Already sent data cannot be recalled. |
+| Restart, model change, new snapshot, changed review, label or document mapping | Require fresh validation |
+
+Readers can search. Reviewers, editors and administrators can view, create and claim cases for the system. The claimant or administrator must record an outcome to close. The list includes open cases and the last 15 closed cases. Evidence locations remain visible beyond the 50 recent snapshots. Notify on-call staff and update external tickets yourself.
+
+Only administrators can enable, pause or inspect Q&A decisions. Search local `team.sqlite` records by trace ID for time, account, model, rule version and references. Administrators share the Studio identity. New records omit full prompts and answers by default. Ticket IDs, summaries, outcomes and labeled queries are retained. Exclude sensitive data. Keyword and credential detection can miss cases or flag valid questions. Review every request. The local database has no tamper protection.
+
+### Quality and shared rules
+
+- Candidate lines form the denominator for method, SQL and error metrics. Link rate counts cards with a link. Manual accuracy covers reviewed cards only. Candidate rules can miss code.
+- Inspect 50 recent snapshots, up to 250 changes and 250 gaps per snapshot, and 650 characters and 40 links per card. Reviews follow content fingerprints.
+- Administrators can map short call names to DATA or ERROR. Changing rule activation rebuilds registered branches. Check gaps and false positives at the same commit. Names can have different meanings across systems.
+- In 17 known imported cases the target method appeared in 16 snapshots. Top 1 reached 6/17 and Top 5 reached 7/17. HeidiSQL #1557 ranked first on import and outside the top five in a direct Git trial. New cases may differ.
+
+### Local accounts and roles
+
+| Role | Permissions |
+|---|---|
+| Reader | Search all systems, cards, links and mappings |
+| Reviewer | Also assess cards and label issues |
+| Editor | Also manage mappings and sync branches |
+| Administrator | Studio login code, accounts, projects, rules, webhooks and Q&A |
+
+Create accounts in Permissions. Copy the one-time key and deliver it securely. Members use separate browser profiles at `/hub`. Sessions last eight hours. Revocation ends access. Keep the administrator code and browser private. Read access spans all systems.
+
+The workspace database `runs/team.sqlite` contains excerpts, document URLs, queries and reviews. Snapshots accumulate. Monitor disk use and stop the service before backing up the whole workspace.
+
+### GitLab Push Hook
+
+Studio binds to 127.0.0.1. In Systems and queue create a key for the registered branch. A remote GitLab needs a controlled relay for only `POST /api/gitlab/{system-id}`. Use a local Host and preserve `X-Gitlab-Token`, `X-Gitlab-Event` (Push Hook) and `X-Gitlab-Event-UUID`. Duplicate event IDs are ignored. Jobs read branch state at execution time. Keep Studio private. Configure TLS, network access controls and a reverse proxy for intranet use.
+
+## Roslyn
+
+Ubuntu x86-64 includes .NET 10 and Roslyn. Register a C# project and check Quality. Syntax analysis reads methods, properties, route attributes, events and calls without building the project or loading .NET Framework 4.7 dependencies. Verify dynamic SQL, overloads and conditional compilation.
+
+On Mac use the .NET 10 SDK at the source root. For Intel substitute `osx-x64`. Export the path in the launch terminal before each start.
+
+~~~sh
+dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o "$HOME/cc-roslyn"
+export CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"
+~/.local/bin/codecards start
+~~~
+
+## Local LLM authentication
+
+In Settings → Local model enter the full internal OpenAI-compatible Chat Completions URL, model ID and key value alone. Choose one mode. Studio never retries with the other scheme.
+
+- A (default) sends `Authorization: Bearer <token>`.
+- B sends `api-key: <token>`.
+- Leave the key empty for anonymous endpoints. Prefer HTTPS and provide an absolute CA file path if needed. The connection test sends a JSON format check without code. Reload analysis pages after success.
+- Gap filling, semantic cards, rules and issue expansion share settings. Keys stay in service memory. Reenter after restart or changes to mode, URL, HTTP options or CA. To clear a key disable reuse and save an empty value.
+- SQL component discovery uses `CODECARDS_AUTH_MODE` set to `bearer` or `api-key` and `CODECARDS_KEY`. See Layer1/DISCOVERY.md.
+
+## Headless Ubuntu
+
+If SSH forwarding is permitted, start Studio on Ubuntu.
+
+~~~sh
+~/.local/bin/codecards start --no-browser --port 8867
+~~~
+
+Then on the workstation substitute the actual account and host.
+
+~~~sh
+ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
+~~~
+
+Open http://127.0.0.1:8867/ on the workstation and enter the code. Git paths, credentials and CA files belong on Ubuntu.
+
+## Single analysis
+
+Select the library example, then CodeCards, DelphiAST and Tree-sitter Pascal in order. Preview and confirm. Expect 6 code cards, 3 data cards, 1 error and 8 links. Select PKG_BOOK.RESERVE to check BOOK_INVENTORY, RESERVATION, E042 and line numbers. Switch between Delphi and PL/SQL in Coverage. A covered range can still contain missed SQL and errors.
+
+The four-file website download yields 3 code cards, 2 data cards, 1 error and 6 links. The built-in sample adds shared components.
+
+For Git use an absolute path or approved internal HTTPS or SSH URL and branch. Authenticate as the same account beforehand. Keep credentials out of URLs. Cleanup removes the temporary clone only. Secure the original repository, ZIP, source metadata and any logs containing code.
+
+Analysis works without a model. For optional assistance review the destination and excerpts before sending. Explore Tools and Advanced mode for more workflows.
+
+## Versions and storage
+
+Releases live under `~/.local/share/codecards/releases/4.1.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+
+From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
+
+## Source builds and replay
+
+From Layer1 run `python3 -B validate_team.py` on Linux x86-64 with executable Tree-sitter Pascal to replay 17 known issues on pre-fix snapshots. This is a regression set.
+
+With vendor/runtime.tar.gz prepared, run `bash tools/add_roslyn.sh` before Ubuntu packaging. Builders need Linux x64, the .NET 10 SDK and network access. The target runs offline. Licenses and notices are under .runtime/roslyn. See [runtime](https://github.com/dotnet/runtime) and [Roslyn](https://github.com/dotnet/roslyn).

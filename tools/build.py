@@ -67,3 +67,6 @@ for filename in ('index.html','install.sh'):
     for k,v in tokens.items():text=text.replace(k,v)
     (Path('docs')/filename).write_text(text)
 for d in (Path('docs'),dist):(d/'SHA256SUMS.txt').write_text(checks)
+
+from site_languages import generate
+generate()

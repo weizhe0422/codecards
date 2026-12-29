@@ -19,9 +19,18 @@ main{padding-bottom:36px}.layout{display:grid;grid-template-columns:minmax(268px
 pre{color:#f0f8ff;margin:0;font:14px/1.75 ui-monospace,SFMono-Regular,monospace;overflow:auto;padding:14px 0;max-height:331px}pre span{display:inline-block;text-align:right;min-width:3.3em;padding-right:1em;margin-right:.6em;color:#8db3c9;user-select:none}#links{gap:8px}#links button{font-size:13px;text-align:left}#links b{color:var(--sea);margin-right:8px}
 .docs{border-top:1px solid var(--rule);margin-top:22px;padding-top:20px}.docs h3{margin:0}.primary{background:var(--sea);color:white;border-color:var(--sea)}.primary:hover{background:#005e58}.hint{font-size:14px;margin-top:10px}.policy{margin-top:14px;padding:14px 16px;background:#eff8f7;border-radius:10px}.policy summary{font-weight:650;cursor:pointer}.policy p{margin:9px 0}.policy a{font-size:14px}footer{margin:24px 0 0;font-size:13px}#clear{padding:4px 10px;font-size:13px}.mobile{display:none}
 @media(max-width:760px){nav{gap:10px;font-size:13px;min-height:60px}.brand{font-size:18px}.brand img{width:30px}.layout{display:block}aside,article{padding:16px;border-radius:14px}aside{margin-bottom:14px}.intro{padding:24px 0 17px}.intro .btn{display:none}#list{display:flex;gap:7px;overflow:auto;padding:3px}#list .item{flex:none;min-width:112px;padding:8px;border-color:#d7e3eb}.item small{font-size:11px}.item[aria-pressed=true]{box-shadow:inset 0 0 0 1px #65bcae}#name{font-size:20px}.row{gap:9px}.desktop{display:none}.mobile{display:inline}pre{font-size:12px}.evidence{margin:14px 0}footer{gap:10px}}
-</style></head>
+</style><!--locale--><link rel="alternate" hreflang="zh-Hant" href="https://weizhe0422.github.io/codecards/team.html"><link rel="alternate" hreflang="en" href="https://weizhe0422.github.io/codecards/en/team.html"><link rel="alternate" hreflang="x-default" href="https://weizhe0422.github.io/codecards/team.html"><style>
+a#language{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#075e60;background:#e3f7f3;border:1px solid #9bdcd2;border-radius:100px;
+ padding:7px 12px;line-height:1.25;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap;letter-spacing:0;min-height:34px;box-sizing:border-box;flex:none}
+a#language:hover{background:#bdede4;color:#073a3a}
+a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
+@media(max-width:520px){a#language{font-size:12px;padding:6px 9px}}
+@media(max-width:365px){#language svg{display:none}}
+@media(max-width:540px){header nav .brand{order:-2}header nav #language{order:-1}header nav a:nth-child(2){margin-left:auto}header nav:after{content:"";order:-1;width:100%;height:0}header nav{row-gap:4px}}</style><!--/locale--></head>
 <body>
-<header><nav><a class="brand" href="./"><img src="mark.svg" width="36" alt="">CodeCards</a><a href="studio.html">工作台</a><a href="flow.html?v=8cee7f4a0c">流程圖</a><a href="./#install">安裝</a></nav></header>
+<header><nav><a class="brand" href="./"><img src="mark.svg" width="36" alt="">CodeCards</a><a href="studio.html">工作台</a><a href="flow.html?v=8cee7f4a0c">流程圖</a><a href="./#install">安裝</a><!--locale--><a id="language" href="en/team.html" hreflang="en" lang="en"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>English</a><!--/locale--></nav></header>
 <main>
 <section class="row intro"><div><div class="kicker">STUDIO 4.1.0　/　團隊工作區示範</div>
 <h1>為什麼預約時出現 E042？</h1><p>從錯誤卡找到觸發條件，再沿著關聯查看誰讀取了庫存。</p></div>
@@ -89,4 +98,23 @@ $('search').oninput=()=>{renderList();const rows=$('list').querySelectorAll('but
 $('map').onclick=()=>{if(mapped.has(selected))mapped.delete(selected);else mapped.add(selected);documentPanel()};
 $('clear').onclick=()=>{$('search').value='';mapped.clear();select(first)};
 select(first);
-</script></body></html>
+</script><!--locale--><script>
+(function(){
+ const link=document.getElementById('language'), target=link.getAttribute('href');
+ const key='codecards.web.lang';
+ function sync(){
+   const zip=document.querySelector('#zip[aria-selected="true"]');
+   let hash=location.hash;
+   if(zip && (!hash || hash==='#install' || hash==='#curl'))hash='#zip';
+   if(!zip && hash==='#zip')hash='#install';
+   link.href=target+location.search+hash;
+ }
+ sync();
+ window.addEventListener('hashchange',sync);
+ document.addEventListener('click',sync);
+ link.addEventListener('click',function(){
+   sync();
+   try{localStorage.setItem(key,link.hreflang)}catch(e){}
+ });
+})();
+</script><!--/locale--></body></html>
