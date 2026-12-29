@@ -16,9 +16,34 @@ static class SqlSyntax
         _ => "?"
     };
 
-    static object Expr(ExpressionSyntax? e, int depth=0) {
+    public record Guard(int id, int arm, int count, string label);
+    public static Guard[] Guards(SyntaxNode n,SyntaxNode owner) {
+        var result=new List<Guard>();
+        foreach(var p in n.Ancestors().TakeWhile(a=>a!=owner)){
+            if(p is IfStatementSyntax f && !f.Condition.Span.Contains(n.Span)){
+                var then=f.Statement.Span.Contains(n.Span);
+                result.Add(new Guard(f.SpanStart,then?0:1,2,then?f.Condition.ToString():"!("+f.Condition+")"));
+            } else if (p is SwitchSectionSyntax sec && sec.Parent is SwitchStatementSyntax sw) {
+                result.Add(new Guard(sw.SpanStart,sw.Sections.IndexOf(sec),
+                    sw.Sections.Count+(sw.Sections.Any(s=>s.Labels.Any(l=>l is DefaultSwitchLabelSyntax))?0:1),
+                    sw.Expression+" / "+String.Join(" ",sec.Labels)));
+            }
+        }
+        result.Reverse();
+        return result.ToArray();
+    }
+    public static object? Resolve(InvocationExpressionSyntax inv,SemanticModel model){
+        var info=model.GetSymbolInfo(inv);
+        if(info.Symbol is not IMethodSymbol symbol) return null;
+        var decl=(symbol.ReducedFrom??symbol).OriginalDefinition.DeclaringSyntaxReferences;
+        if(decl.Length!=1)return null;
+        var n=decl[0].GetSyntax();
+        return new {path=n.SyntaxTree.FilePath,offset=n.SpanStart,line=Line(n),
+            signature=symbol.ToDisplayString(),dispatch=symbol.IsAbstract||symbol.IsVirtual||symbol.ContainingType.TypeKind==TypeKind.Interface};
+    }
+    static object Expr(ExpressionSyntax? e, SemanticModel? model=null, int depth=0) {
         if (depth>20 || e is null) return new object[]{"?"};
-        object Next(ExpressionSyntax? x) => Expr(x,depth+1);
+        object Next(ExpressionSyntax? x) => Expr(x,model,depth+1);
         object[] Args(BaseArgumentListSyntax? a) => a == null ? Array.Empty<object>() :
             a.Arguments.Select(x => Next(x.Expression)).ToArray();
         switch(e) {
@@ -50,14 +75,14 @@ static class SqlSyntax
                     InterpolationSyntax i => Next(i.Expression),
                     _ => new object[]{"?"}
                 }).ToArray()};
-            case ConditionalExpressionSyntax x: return new object[]{"choice",Next(x.WhenTrue),Next(x.WhenFalse)};
+            case ConditionalExpressionSyntax x: return new object[]{"choice",Next(x.WhenTrue),Next(x.WhenFalse),x.SpanStart,x.Condition.ToString()};
             case ObjectCreationExpressionSyntax x: return new object[]{"new",x.Type.GetLastToken().ValueText,Args(x.ArgumentList)};
             case InvocationExpressionSyntax x: {
                 var recv=(x.Expression as MemberAccessExpressionSyntax)?.Expression;
                 var target=Name(x.Expression);
                 return new object[]{"call",target,Args(x.ArgumentList),
                     recv is InvocationExpressionSyntax or ObjectCreationExpressionSyntax ? Next(recv) : new object[]{"?"},
-                    x.ArgumentList.Arguments.Select(a=>a.NameColon?.Name.Identifier.ValueText ?? "").ToArray()};
+                    x.ArgumentList.Arguments.Select(a=>a.NameColon?.Name.Identifier.ValueText ?? "").ToArray(),model==null ? null! : Resolve(x,model)!};
             }
             default: return new object[]{"?"};
         }
@@ -68,12 +93,12 @@ static class SqlSyntax
             or ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax
             or AnonymousFunctionExpressionSyntax or CatchClauseSyntax or ConditionalExpressionSyntax);
 
-    public static object Flow(SyntaxNode node) {
+    public static object Flow(SyntaxNode node,SemanticModel model) {
         var ops=new List<object>();
         var args=node.ChildNodes().OfType<ParameterListSyntax>().FirstOrDefault()?.Parameters
             .Select(x=>x.Identifier.ValueText).ToArray() ?? Array.Empty<string>();
         void Op(SyntaxNode n,string mode,string key,ExpressionSyntax? value){
-            ops.Add(new {mode,key,expr=Expr(value),line=Line(n),conditional=Conditional(n,node)});
+            ops.Add(new {mode,key,expr=Expr(value,model),line=Line(n),at=n.SpanStart,guards=Guards(n,node),conditional=Conditional(n,node)});
         }
         foreach (var n in node.DescendantNodes(n=>n==node || n is not LocalFunctionStatementSyntax)) {
             switch(n) {

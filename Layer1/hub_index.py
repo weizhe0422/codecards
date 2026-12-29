@@ -22,6 +22,7 @@ def parse(path, src, rules, scratch, unit=None, reports=None):
     methods, cards, gaps, metrics, events = [], [], [], {}, []
     database = None
     effects = defaultdict(list)
+    cs_owners={}
     def gap(n, reason):
         gaps.append(dict(file=path,line=n,reason=reason,text=lines[n-1][:200] if 0<n<=len(lines) else ''))
     # DFM event bindings have their own source positions, independent of .pas.
@@ -110,10 +111,11 @@ def parse(path, src, rules, scratch, unit=None, reports=None):
                 if m['name']!=r['method'] or not m['start']<=n<=m['end']:continue
                 if r.get('proc'):dbrefs.append((m['id'],r['proc'],n))
                 for reason in r['reasons']:gap(n,reason)
+                if r.get('audit_only'):continue
                 for ref in r['refs']:
                     status='' if r['status']=='parsed' else ' · CANDIDATE'
                     pair=(ref['kind']+status,ref['name'])
-                    if pair not in effects[n]:effects[n].append(pair)
+                    if (pair,m['id']) not in cs_owners.setdefault(n,[]):cs_owners[n].append((pair,m['id']))
     if ext=='.pas':
         pascal=delphi.extract({path:src},['Db.Call','Db.ExecProc'])
         for issue in pascal['gaps']:
@@ -188,8 +190,8 @@ def parse(path, src, rules, scratch, unit=None, reports=None):
                 op={'FROM':'READS','JOIN':'READS','INSERT':'INSERTS','UPDATE':'UPDATES',
                     'DELETE':'DELETES','MERGE':'MERGES'}.get(verb)
                 if op:accesses.append((op+' · CANDIDATE',obj))
-        for op,obj in accesses:
-            add('DATA',obj,n,owner=owner,note=op)
+        for (op,obj),src_id in (cs_owners.get(n,[]) if ext=='.cs' else [(pair,owner) for pair in accesses]):
+            add('DATA',obj,n,owner=src_id,note=op)
             cards[-1]['effect']=op
             candidates.add(('DATA',n))
             covered.add(('DATA',n))
@@ -245,7 +247,7 @@ def link(cards,missing=None):
                 missing.append(dict(file=c['file'],line=c['line'],text=name,reason='事件處理方法不唯一或不存在'))
     return sorted(edges)
 
-def scan(system,rules,cache):
+def scan(system,rules,cache,canonical=None):
     repo,local=jobs.source_info(system['repo'])
     with tempfile.TemporaryDirectory(prefix='cc-index-') as tmp:
         work=Path(tmp)
@@ -265,7 +267,7 @@ def scan(system,rules,cache):
             mode,typ,oid,length=meta.split()
             if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
             if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['5.1.0/1',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            key=digest(['6.0.0/1',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
             if key in cache:
                 parsed=cache[key]
                 reused+=1
@@ -278,18 +280,29 @@ def scan(system,rules,cache):
                 try:src=raw.decode('utf-8-sig')
                 except UnicodeError:src=raw.decode('cp950','replace')
                 if path.lower().endswith('.cs'):
-                    try:units[path]=polyglot.analyze(src)
-                    except (OSError,ValueError,subprocess.SubprocessError):pass
                     pending[path]=(key,src)
                     continue
                 parsed=parse(path,src,rules,work)
                 fresh[key]=parsed
             data[path]=(key,parsed)
         wrappers=[k for k,v in rules.items() if v=='DATA']
+        units=polyglot.analyze_project({p:v[1] for p,v in pending.items()})
         project=csharp_sql.Project(units,wrappers)
         for path,(key,src) in pending.items():
             parsed=parse(path,src,rules,work,units.get(path,{}),project.results[path])
             fresh[key]=parsed
             data[path]=(key,parsed)
         if not data:raise ValueError('找不到支援的原始碼')
+        if canonical is not None:
+            import build_cards
+            # Keep the legacy detector for independent coverage, but persist only
+            # the same cards and query evidence that Studio would export.
+            setup=dict(system=system['name'],fab=system['site'] or '未核對',
+                environment='未核對',languages=list(polyglot.LANG),**parser_port.options({'parsers':['builtin']}))
+            config=jobs.compiler_config(setup,rev,['Db.Call','Db.ExecProc']+wrappers,[],'builtin')
+            cfg=work/'settings.json';cfg.write_text(json.dumps(config),encoding='utf8')
+            out=work/'cards'
+            build_cards.compile_cards(root,cfg,out,rev,cards_only=True)
+            canonical.update(doc=json.loads((out/'layer1.json').read_bytes()),
+                             source=json.loads((out/'SourceIndex.json').read_bytes()))
         return rev,data,fresh,reused

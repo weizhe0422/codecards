@@ -58,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((HOME/'hub'/name).read_bytes().replace(b'@HUB@',self.server.hub.csrf.encode()),kind+'; charset=utf-8')
         if self.path in ('/favicon.ico','/mark.svg'):
             return self.send((HOME/'mark.svg').read_bytes(),'image/svg+xml')
-        if self.path in ('/studio.css','/surface.css','/login.js'):
+        if self.path in ('/studio.css','/surface.css','/login.js','/knowledge.css','/knowledge.js'):
             return self.send((HOME/self.path[1:]).read_bytes(),('text/javascript' if self.path.endswith('.js') else 'text/css')+'; charset=utf-8')
         if not self.signed_in():
             if self.path=='/':return self.send((HOME/'login.html').read_bytes(),'text/html; charset=utf-8')

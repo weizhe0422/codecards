@@ -156,7 +156,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         if kind in ('CALLS','BINDS','DB_CALL'):
             targets=[cid for cid in by_name[name.casefold()] if key_by_id[cid][0]!='C#']
             if x.get('dest_path'):
-                targets=[v for obj,v in symbols[x['dest_path'],name.casefold()] if obj['start']==x['dest_start']]
+                targets=[v for obj,v in symbols[x['dest_path'],name.casefold()] if obj['start']==x['dest_start'] and ('dest_offset' not in x or x['dest_offset']==obj.get('offset'))]
             if len(targets)!=1 or x['resolution'] not in ('static','candidate'):
                 gap(x,kind+' 找不到唯一目標 '+name)
                 continue
@@ -196,11 +196,11 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         src=caller(x)
         if not src:continue
         ev=evidence(x)
-        message=snippet(x).strip()[:200] or 'throw'
+        message=x.get('message') or snippet(x).strip()[:200] or 'throw'
         error_sites[src]+=1
         number=error_sites[src]
         target=new('ERROR',['CS_THROW',key_by_id[src],number],message,ev)
-        db.execute('INSERT INTO error_card VALUES(?,?,?,?,?,?)',(target,'CSHARP_THROW',None,None,None,number))
+        db.execute('INSERT INTO error_card VALUES(?,?,?,?,?,?)',(target,'CSHARP_THROW',None,x.get('message'),x.get('guard'),number))
         link(src,'RAISES',target,ev)
     import delphi_routes
     delphi_routes.enrich(lines,symbols,db,evidence,new,link,gap)
@@ -218,11 +218,30 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     # contract stays compatible and the Expert Agent never reads the index.
     search=dict(revision=scope['revision'],snapshot=scope['snapshot'],files={p:'\n'.join(originals.get(p,v)) for p,v in lines.items()},
                 sql=csharp_sql.report(facts.get('sql_sites',[])))
-    (out/'SourceIndex.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf8')
     (out/'SQLCoverage.json').write_text(json.dumps(search['sql'],ensure_ascii=False,indent=2),encoding='utf8')
     result={'language_files':facts['language_files'],'extension_hits':extension_hits,'impact_methods':sorted(i for i in covered_methods if i),'call_sites':sites,'flows':flows,'observations':observations,'pattern_candidates':patterns,'ui_label':rows('ui_label'),'sql_route':rows('sql_route'),'sql_calls':rows('sql_call'),'scope':rows('scope')[0],'cards':cards,**{t:rows(t) for t in ('binding','edge','gap','evidence')}}
     try:
-        card_contract.export(result,db,out)
+        import knowledge6
+        card_contract.export(result,db,out,render=False)
+        doc=json.loads((out/'layer1.json').read_bytes())
+        knowledge=knowledge6.build(doc,facts.get('aux',{}),search['files'],
+                                   facts.get('sql_sites',[])+facts.get('queries',[]),flows)
+        result['knowledge_summary']=knowledge['summary']
+        search['knowledge']=knowledge
+        (out/'Knowledge.json').write_text(serialize(knowledge),encoding='utf8')
+        (out/'SourceIndex.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf8')
+        (out/'Cards.html').write_text(card_contract.viewer(doc,search=search),encoding='utf8')
+        db.execute('CREATE TABLE knowledge_node(id TEXT PRIMARY KEY,kind TEXT,name TEXT,body TEXT)')
+        db.execute('CREATE TABLE knowledge_edge(src TEXT REFERENCES knowledge_node,kind TEXT,dst TEXT REFERENCES knowledge_node,body TEXT)')
+        db.execute('CREATE TABLE knowledge_issue(file TEXT,line INTEGER,body TEXT)')
+        db.executemany('INSERT INTO knowledge_node VALUES(?,?,?,?)',
+            ((r['id'],r['kind'],r['name'],serialize(r)) for r in knowledge['nodes']))
+        db.executemany('INSERT INTO knowledge_edge VALUES(?,?,?,?)',
+            ((r['src'],r['kind'],r['dst'],serialize(r)) for r in knowledge['edges']))
+        db.executemany('INSERT INTO knowledge_issue VALUES(?,?,?)',
+            ((r['file'],r['line'],serialize(r)) for r in knowledge['issues']))
+        db.execute('CREATE INDEX knowledge_by_source ON knowledge_edge(src,kind)')
+        db.execute('CREATE INDEX knowledge_by_target ON knowledge_edge(dst,kind)')
         db.commit()
     finally:
         db.close()

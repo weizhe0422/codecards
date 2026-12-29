@@ -99,64 +99,21 @@ def _effects(tokens, src, path, out, calls):
     def gap(a, b, reason):
         out['gaps'].append(dict(**at(a, b), reason=reason))
 
-    def target(a, i, action):
-        name, end = _name(k, i)
-        if not name or k[end:end+1] in (['@'], ['.']) or (
-                action == 'READS' and k[end:end+1] == ['(']):
-            gap(a, max(a, end - 1), '無法確認資料來源，請核對子查詢、表函式或遠端連線。')
-        else:
-            out['edges'].append(dict(**at(a, end - 1), kind=action, dst=name))
-
-    first = 0
-    queries = set()
-    table_lists = set()
-    handled_errors = set()
-    depth = 0
-    guards = 0
-    with_clause = False
-    for i, key in enumerate(k):
-        prev = k[i-1] if i else ''
-        nxt = k[i+1] if i+1 < len(k) else ''
-        if key == ';':
-            first, depth, with_clause = i+1, 0, False
-            queries.clear()
-            table_lists.clear()
+    import query6
+    query6.statements(tokens,src,path,out)
+    first=guards=0
+    handled_errors=set()
+    for i,key in enumerate(k):
+        prev=k[i-1] if i else ''
+        if key==';':
+            first=i+1
             continue
-        if key == '(':
-            depth += 1
-        elif key == ')':
-            queries.discard(depth)
-            table_lists.discard(depth)
-            depth -= 1
-        if key == 'WITH' and not queries and nxt not in ('TIME', 'LOCAL'):
-            with_clause = True
-            gap(i, i, 'WITH 查詢的別名與來源需人工核對。')
-        if key == 'SELECT':
-            queries.add(depth)
-        if key in {'WHERE', 'GROUP', 'ORDER', 'HAVING', 'CONNECT', 'UNION', 'MINUS', 'INTERSECT'}:
-            table_lists.discard(depth)
         if key == 'IF' and prev == 'END':
             guards -= 1
         if key == 'RAISE_APPLICATION_ERROR' and i not in handled_errors:
-            gap(i, i, '此例外不符合簡單 IF 規則，請人工核對完整條件。')
-        if (key == 'EXECUTE' and nxt == 'IMMEDIATE') or k[i:i+3] == ['DBMS_SQL', '.', 'PARSE']:
-            gap(i, i + 1, '動態 SQL 的實際語句未知，請核對同版本 TEST 執行紀錄。')
-        elif key == 'OPEN' and k[i+2:i+3] == ['FOR'] and k[i+3:i+4] not in (['SELECT'], ['WITH']):
-            gap(i, i+2, '游標動態 SQL 目標未知。')
-        elif key == 'MERGE':
-            gap(i, i, 'MERGE 的來源與各分支寫入需額外核對。')
-        elif key == 'INSERT' and nxt == 'INTO':
-            target(i, i+2, 'INSERTS')
-        elif key == 'DELETE' and nxt == 'FROM':
-            target(i, i+2, 'DELETES')
-        elif key == 'UPDATE' and prev != 'FOR' and nxt not in ('OF', 'SET', ';'):
-            target(i, i+1, 'UPDATES')
-        elif key in ('FROM', 'JOIN') and depth in queries and not with_clause and prev != 'DELETE':
-            # Match FROM at SELECT's own parenthesis depth, not TRIM(x FROM y).
-            table_lists.add(depth)
-            target(i, i+1, 'READS')
-        elif key == ',' and depth in table_lists:
-            target(i, i+1, 'READS')
+            if k[i+1:i+3]==['(','-'] and i+3<len(k) and k[i+3].isdigit() and k[i+4:i+5]==[','] and i+5<len(k) and query6.quoted(tokens[i+5].raw)!=None:
+                out['rules'].append(dict(**at(i,i+5),condition=None,code='-'+k[i+3],message=query6.quoted(tokens[i+5].raw)))
+            else:gap(i,i,'例外參數待確認')
         if key == 'IF' and prev != 'END':
             guards += 1
             then = i+1

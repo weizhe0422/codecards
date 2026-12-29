@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#071e34"><title>CodeCards · 卡片工作台</title>
+<style>:root{color-scheme:light}:root{--ink:#102944;--muted:#455f72;--hair:#d4e1e7;--paper:#f5f8fa;--sea:#006d68;--mint:#e0f7ef;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--shadow:0 2px 3px #16395612,0 7px 20px #16395612}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--hair);background:#ffffff;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;font-size:13px;font-weight:550;transition:background .14s,border-color .14s;max-width:100%}button:hover:not(:disabled){background:#edf4f6;border-color:#8fcfc2}button:disabled{cursor:default;color:#587084;background:#edf4f6}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #006d68;outline-offset:2px}button.solid:not(:disabled){background:#006862;color:#ffffff;border-color:var(--sea)}button.solid:hover:not(:disabled){background:#005b56}button.flat{background:none;border:0;padding:5px;color:var(--sea)}[hidden]{display:none!important}svg{flex:none;vertical-align:middle}p,h1,h2,h3{margin:0}.wrap{width:min(1520px,95%);margin:auto}header{background:#ffffff;border-bottom:1px solid var(--hair)}.top,.pair,.brand,.tools,.intro,.bar,.catHead,.switch,#stats,.nhead,.meta,.step,.taskhead,footer,.logrow,.pager,.hint,#views,#scope{display:flex;align-items:center;gap:9px}.top{min-height:68px;gap:19px}.brand{font-size:21px;font-weight:730;letter-spacing:-.8px}.top>i{height:20px;width:1px;background:var(--hair)}.crumb{font-weight:580;letter-spacing:.4px}.right{margin-left:auto}.tools{gap:9px}#storage{font-size:12px;color:var(--muted);margin-right:6px}.intro{justify-content:space-between;padding:22px 0;flex-wrap:wrap}.intro h1{font-size:25px;line-height:1.36;letter-spacing:-.4px;margin-top:5px}.intro>div{min-width:0}#scope{color:#455f72;font-size:12px;font-weight:530;flex-wrap:wrap}#scope code{font:12px var(--mono)}.env{color:#006d68;background:#d4e1e7;border-radius:4px;padding:1px 7px;letter-spacing:.7px;font:600 11px/1.7 var(--mono)}#stats{gap:0}#stats button{background:transparent;border:none;border-radius:0;padding:2px 19px;gap:8px;color:var(--muted);font-size:13px}#stats button+button{border-left:1px solid #d4e1e7}#stats button:last-child{padding-right:0}#stats b{color:var(--ink);font:650 19px var(--mono)}#stats svg{color:var(--t,var(--sea))}.panel{background:#ffffff;border:1px solid var(--hair);border-radius:15px;box-shadow:var(--shadow);min-width:0}.board{display:grid;grid-template-columns:clamp(222px,19vw,276px) minmax(0,1fr) clamp(246px,20vw,298px);gap:17px;align-items:start}.board>*{min-width:0}.catHead,.bar,.taskhead{justify-content:space-between;padding:14px 18px;min-height:57px}.catHead,.taskhead{font-size:16px}.catHead{padding-bottom:12px}.bar{border-bottom:1px solid #edf4f6;padding:11px 16px;font-size:15px}#back,#copy,#fold{padding:5px;color:var(--muted);border:none;background:transparent}#fold{font-size:12px}aside{padding-bottom:10px}.search{background:#edf4f6;border:1px solid #d4e1e7;border-radius:8px;padding:9px;display:flex;gap:6px;align-items:center;margin:0 13px 8px;color:#455f72}.search input{border:none;background:none;width:100%;min-width:0;font-size:12px;padding:0;outline:none}.search:focus-within{border-color:#006d68}#list{overflow:auto;max-height:calc(100vh - 308px);min-height:180px;padding:0 10px;scrollbar-width:thin}#catalog:has(#catalogBody[hidden]){padding:0}.CODE{--t:#153653;--soft:#e6f0fa;--border:#a8bfd3}.DATA{--t:#006456;--soft:#e0f7ef;--border:#8fcfc2}.ERROR{--t:#ab391c;--soft:#ffebe4;--border:#e7957d}.GAP{--t:#924508;--soft:#fff3e0;--border:#924508}.group{padding:9px 0}.group+.group{border-top:1px solid #edf4f6}.gtitle,.entry{display:flex;text-align:left;justify-content:flex-start;background:none;border:1px solid transparent;width:100%;border-radius:9px;padding:7px 9px;gap:8px}.gtitle{font-weight:620;font-size:13px}.gtitle svg{color:var(--t)}.gtitle span{color:var(--muted);font:12px var(--mono)}.entry{padding:9px 10px;align-items:flex-start}.entry>div{min-width:0}.entry b{display:block;font:600 13px/1.5 var(--mono);overflow-wrap:anywhere}.entry small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}.entry[aria-current=true]{color:var(--t);border-color:var(--border);background:var(--soft)}.entry svg{color:var(--sea);margin-top:3px}#middle{display:grid;gap:15px}.switch{background:#edf4f6;padding:3px;gap:2px;border-radius:9px}.switch button,#views button{background:none;border:0;border-radius:6px;color:var(--muted);font-size:12px;padding:5px 10px}.switch [aria-pressed=true]{background:#ffffff;box-shadow:0 1px 4px #16395612;color:var(--ink)}#network{background:radial-gradient(#d4e1e7 .8px,transparent .85px) 0 0/15px 15px,#edf4f6;border-radius:0 0 15px 15px;overflow:hidden}.graph{display:grid;position:relative;align-items:center;grid-template-columns:minmax(0,1.01fr) minmax(0,1fr);column-gap:clamp(90px,8vw,138px);padding:21px 23px;min-height:276px}.hub,.others{min-width:0;position:relative}.others{display:grid;gap:13px}.node{display:block;text-align:left;position:relative;padding:12px 14px;background:#ffffff;border-radius:12px;width:100%;min-width:0;box-shadow:0 4px 10px #16395612;border-color:var(--border)}.node:hover:not(:disabled){background:#ffffff;border-color:var(--t);box-shadow:0 4px 10px #16395612}.nhead{color:var(--t);font-weight:650;font-size:12px;gap:6px}.nhead strong{margin-left:auto;font:12px var(--mono);color:var(--muted)}.icon{border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--t);width:26px;height:26px}.nname{display:block;margin:7px 0 2px;font:650 15px/1.4 var(--mono);letter-spacing:-.4px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);font-weight:450;gap:5px}.hub>.node{border:1.7px solid var(--t);box-shadow:0 0 0 4px var(--soft),0 8px 18px #16395612;padding:17px 15px}.hub .nname{font-size:17px;margin:14px 0 5px}.hub .icon{width:32px;height:32px;background:var(--t);color:#ffffff}.hub .meta{padding:10px 0 0;margin-top:13px;border-top:1px solid #d4e1e7}.mini{color:var(--muted);font-size:12px;font-weight:450;display:block}.leaf{position:relative;min-width:0}.wire{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.relbtn{position:absolute;padding:4px 7px;font-size:11px;background:#ffffff;border-color:var(--border);color:var(--t);border-radius:20px;top:50%;left:calc(-1 * clamp(90px,8vw,138px) / 2);transform:translate(-50%,-50%);white-space:nowrap;z-index:1}.relbtn:hover:not(:disabled){color:#ffffff;background:var(--t);border-color:var(--t)}.incoming,.pager{background:#ffffffed;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid #edf4f6;font-size:12px;color:var(--muted)}.incoming button{border:0;padding:0;background:none;color:#204566;font:600 12px var(--mono);text-align:left;display:inline;overflow-wrap:anywhere}.incoming .evLink{color:#924508;background:#fff3e0;padding:3px 8px;border-radius:5px;font:500 11.5px/1.5 inherit}.incoming .evLink.static{background:#edf4f6;color:var(--sea)}.pager{justify-content:center;gap:12px;border-top:1px solid #d4e1e7;border-bottom:none}.pager button{padding:2px 6px}.solo{display:grid;justify-items:center;gap:14px;padding:36px}.solo .node{max-width:310px}
+.viewer{overflow:hidden}#views{gap:5px}#views button{font-size:13px;padding:7px 10px}#views [aria-pressed=true]{background:var(--mint);color:var(--sea)}.viewer .bar{padding:8px 12px;min-height:51px}#copy{font-size:12px}.codebar{background:#102a43;color:#effaff;display:flex;gap:8px;align-items:center;padding:11px 17px;font:12px var(--mono)}.codebar .right{color:#effaff}pre{margin:0;overflow:auto;max-height:360px;min-height:65px;background:#102a43;color:#effaff;font:13px/1.82 var(--mono);padding:12px 0 15px;tab-size:3}pre span{display:block;min-width:100%;width:max-content;padding-right:14px}pre i{display:inline-block;min-width:48px;text-align:right;padding-right:12px;margin-right:14px;border-right:1px solid #455f72;color:#455f72;user-select:none;font-style:normal}pre span.mark{background:#1c5365;box-shadow:inset 3px 0 #006d68}pre span.mark i{color:#006d68}pre b{color:#8fcfc2;font-weight:550}pre em{color:#effaff;font-style:normal}pre u{color:#effaff;text-decoration:none}pre s{color:#455f72;text-decoration:none}.info{padding:14px 16px;font-size:13px}.info p{margin:4px 0 10px}.info small,.quiet{color:var(--muted);font-size:12px}.info dl{margin:0}.info dl>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;border-bottom:1px solid #edf4f6;padding:9px 0}.info dt{color:var(--muted)}.info dd{margin:0;font:13px/1.6 var(--mono);white-space:pre-wrap}.info details{margin:10px 0}.info summary{cursor:pointer;color:var(--sea)}.logrow{border:0;border-bottom:1px solid #edf4f6;width:100%;border-radius:0;justify-content:flex-start;text-align:left;padding:13px 16px}.logrow .linkname{font:600 13px/1.55 var(--mono);min-width:0;flex:1}.logrow .linkname small{display:block;color:var(--muted);font:12px/1.65 system-ui,sans-serif}.logrow[aria-pressed=true]{background:#edf4f6}.tag{display:inline-block;padding:3px 7px;font-size:11px;background:var(--soft,#edf4f6);color:var(--t,#455f72);border-radius:5px;white-space:nowrap}.caution{color:#924508;background:#fff3e0}.verified{color:var(--sea);background:var(--mint)}.taskhead{padding-bottom:12px}.taskhead .tag{font:600 11px var(--mono);letter-spacing:1px;color:var(--sea);background:var(--mint)}.sop{padding-bottom:14px}.sop>p{margin:0 18px 14px;color:var(--muted);font-size:12px}.track{margin:0 18px 21px;display:flex;gap:4px}.track i{background:#edf4f6;height:5px;border-radius:4px;flex:1}.track .done{background:#006d68}.step{border:0;justify-content:flex-start;width:100%;border-radius:0;padding:0 16px 0 18px;font-size:14px;font-weight:630;text-align:left;background:transparent}.step .num{width:26px;height:26px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#455f72;background:#edf4f6;border:1px solid #d4e1e7;border-radius:50%;font:600 12px var(--mono)}.step.on .num{background:#102a43;color:#ffffff;border-color:#006d68}.step.ok .num{background:#d4e1e7;color:#006456;border-color:#d4e1e7}.step .right{font-size:11px;font-weight:500;color:var(--muted)}.step.on .right,.step.ok .right{color:var(--sea)}.sbody{margin:4px 15px 5px 31px;padding:0 0 18px 21px;border-left:1px dashed #d4e1e7;font-size:12px;color:var(--muted)}.sbody.last{border:0;margin-bottom:0;padding-bottom:10px}.sbody button{margin-top:10px;width:100%;font-size:12px;padding:7px 9px}.sbody .small{margin:2px 0 0;padding:4px}.sbody textarea,.sbody select,.sbody input{display:block;border:1px solid #d4e1e7;border-radius:6px;background:#ffffff;color:var(--ink);width:100%;padding:7px;margin-top:7px;font-size:13px;min-width:0}.sbody textarea{resize:vertical;min-height:78px}.hint{align-items:flex-start;padding:13px;margin:6px 14px 1px;background:#edf4f6;color:#455f72;border-radius:10px;font-size:12px}.hint svg{margin-top:2px}.hint b{display:block;margin-bottom:4px;color:#455f72}.tip{padding:12px 16px;font-size:12px;line-height:1.8;background:#edf4f6;border-top:1px solid var(--hair);color:var(--muted)}.tip strong{color:var(--ink)}.review{display:flex;gap:7px;align-items:center;padding:10px 15px;flex-wrap:wrap}.review button{padding:5px 9px;font-size:12px}.review [aria-pressed=true]{color:var(--sea);background:var(--mint);border-color:#8fcfc2}.review [data-vote=issue][aria-pressed=true]{background:#fff3e0;color:#924508;border-color:#e7957d}.review small{color:var(--muted)}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#102a43;color:#ffffff;z-index:12;border-radius:10px;box-shadow:0 4px 18px #16395612;min-width:min(275px,85vw);text-align:center}footer{justify-content:space-between;font-size:12px;color:var(--muted);margin:24px 0}.mobile{display:none}
+@media(min-width:1600px){.graph{column-gap:138px}.relbtn{left:-69px}}
+@media(max-width:1200px){.board{grid-template-columns:220px minmax(0,1fr);gap:14px}.sop{grid-column:1;grid-row:2}#middle{grid-column:2;grid-row:1/3}#list{max-height:390px}#stats button{padding:2px 11px}#storage{display:none}.sbody{margin-right:10px;padding-left:16px}}
+@media(max-width:920px){.board{grid-template-columns:1fr}.sop,#middle{grid-column:1;grid-row:auto}.top{min-height:57px;gap:10px}.brand{font-size:18px}.brand svg{width:28px}.crumb,.top>i{display:none}.intro h1{font-size:22px}.intro{padding:14px 0;gap:10px}#list{max-height:242px;min-height:0}#stats{flex-wrap:wrap}#stats button{font-size:12px;padding:3px 10px}#stats button:first-child{padding-left:0}#stats b{font-size:15px}.sbody{min-height:36px}.sbody button,.sbody input,.sbody select,.sbody textarea{max-width:360px}.sbody button{display:block}.mobile{display:inline-flex}.tools button{padding:6px 8px;font-size:12px}.tools{gap:5px}}
+@media(max-width:620px){.wrap{width:94%}.top{min-height:56px}.brand{font-size:16px;gap:4px}.brand svg{width:26px}.tools button svg,.tools #load,.tools #save{display:none}.tools button{padding:7px 10px}#scope{font-size:11px}.intro h1{font-size:20px}#stats{width:100%;justify-content:space-between}#stats button{padding:1px 6px;gap:4px}#stats svg{width:14px}.board{gap:11px}.catHead{min-height:45px;padding:9px 13px;font-size:14px}.bar{padding:9px;min-height:46px;font-size:14px}.graph{padding:14px;display:block;min-height:0}.hub .node{padding:12px 14px}.hub .nname{font-size:16px;margin:7px 0 2px}.hub .meta{padding:6px 0 0;margin-top:8px}.hub .icon{width:25px;height:25px}.others{margin-top:14px;gap:9px}.leaf{padding-left:80px}.relbtn{left:39px;font-size:11px;padding:3px 5px}.leaf .node{padding:9px 12px}.leaf .icon{width:21px;height:21px}.nname{font-size:13px;margin:4px 0 2px}.meta{font-size:11px}.incoming{gap:5px;padding:9px 12px}.incoming button{font-size:11px}.switch button{padding:4px 8px}.pair{gap:4px}.logrow{padding:10px 9px;gap:6px}.logrow .linkname{font-size:12px}.logrow .tag{font-size:10px}.viewer .bar{padding:6px}#views{gap:1px}#views button{font-size:12px;padding:6px 7px}#copy{font-size:0;gap:0}pre{font-size:12px}.info dl>div{grid-template-columns:79px 1fr}.review{padding:10px}.review small{width:100%}footer{flex-wrap:wrap}.sop{scroll-margin-top:10px}}
+.edgeTable{position:relative;max-height:242px;overflow:auto}.edgeTable .logrow{align-items:center}.meta{flex-wrap:wrap}.incoming .evLink{font-size:11px;font-family:inherit}.step.on .right,.step.ok .right{white-space:nowrap}#catalog{position:sticky;top:14px}.mobile{gap:6px}
+@media(max-width:1200px){#catalog{position:static}}@media(max-width:620px){.mobile{display:flex;flex-wrap:wrap}.edgeTable{max-height:185px}}
+#routePanel{padding:16px 18px;margin-bottom:12px;min-width:0}#routePanel[hidden]{display:none}#routePanel .pair{display:flex;gap:7px;flex-wrap:wrap}#chooseRoute{max-width:100%;font-size:13px;padding:6px;border:1px solid #d4e1e7;border-radius:7px;background:#ffffff;color:#455f72}.rTitle{padding:10px 0;overflow-wrap:anywhere;color:#006d68}.routeRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:7px}.routeRows button{border:1px solid #d4e1e7;border-left:3px solid var(--color,#455f72);border-radius:8px;text-align:left;padding:8px;display:block;min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}.routeRows button.ERROR{border-left-color:#924508}.routeRows button.DATA{border-left-color:#006d68}.routeRows button[aria-pressed=true]{background:#edf4f6}.routeRows small{display:block;font-size:11px;color:#455f72}.routeRows strong{display:block;font-size:13px;line-height:1.35;margin:5px 0}#routePanel .quiet{margin:9px 0}#proof summary{color:#006d68;cursor:pointer}.routeLine{display:grid;gap:3px;margin-top:7px}.routeLine span{color:#455f72;font-size:12px}.routeLine code{background:#102a43;color:#effaff;padding:7px 10px;border-radius:5px;overflow-wrap:anywhere;white-space:pre-wrap}#middle{min-width:0}
+#bench{margin-top:18px;border-radius:14px;background:#102a43;color:#effaff;overflow:hidden;padding:18px 21px 0}#bench h2{font-size:23px;margin:3px 0 8px;font-weight:670;letter-spacing:.3px}#bench small{color:#effaff;font-size:12px}.benchTop,.benchFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.benchTop button{background:#102a43;color:#effaff;border-radius:8px;padding:9px 12px;font-size:13px}.benchTop [aria-pressed=true]{background:#8cf4d5;color:#102944}.benchTiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:10px 0 13px}.benchTiles>div{border-left:1px solid #455f72;padding-left:16px}.benchTiles>div:first-child{border:none;padding:0}.benchTiles b{font-weight:500;color:#effaff;font-size:17px}.benchTiles strong{font-size:23px;color:#effaff}.benchFoot{color:#effaff;font-size:13px}.benchFoot summary,.benchFoot a{color:#effaff;cursor:pointer}.benchFoot details[open]{width:100%}.benchScroll{overflow:auto}.benchScroll table{width:100%;margin-top:15px;white-space:nowrap}.benchScroll th,.benchScroll td{text-align:left;padding:5px 10px;color:#ffffff;border-bottom:1px solid #455f72}.sqlResult{margin:14px -21px 0;background:#102a43;color:#effaff;padding:11px 21px;line-height:1.8}.sqlResult code{color:#effaff;font-size:14px}.benchTop .pair{flex-wrap:wrap}
+@media(max-width:760px){.benchTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.benchTiles>div:nth-child(odd){border:none;padding:0}.benchTiles strong{font-size:18px}#bench{padding:13px 14px 0}#bench h2{font-size:19px}.benchTop button{font-size:11px;padding:8px}.benchFoot details{min-width:0}.benchFoot{font-size:12px}.sqlResult{font-size:13px}.routeRows{grid-template-columns:repeat(2,minmax(0,1fr))}.routeRows strong{font-size:12px}}
+
+input,textarea,select{background:#ffffff;color:#102944}a{color:#006862}button:focus-visible{outline:2px solid #006d68}
+
+#network .node.CODE{background:#153653;color:white;border-color:#102944}
+#network .node.CODE .nhead,#network .node.CODE .nhead strong{color:#8cf4d5}
+#network .node.CODE :is(.meta,.mini,small){color:#d3e9f4}
+#network .node.CODE .icon{color:#153653;background:#dcf9ef}
+#network .node.DATA{background:#dcf9ef;color:#003d38}
+#network .node.ERROR{background:#fff0e9;color:#702916}
+#network .node:hover:not(:disabled),#network .node:focus-visible{outline:2px solid #008278;outline-offset:2px}
+pre i,pre s{color:#a4c2d2}pre span.mark i,pre b{color:#8cf4d5}pre em{color:#ffd9b4}
+#bench .benchTop button[aria-pressed=true]{color:#102944}
+
+:focus-visible{outline:2px solid #006d68;outline-offset:3px}
+
+/* Shared tool header for the live application and exported card and flow views. */
+body{background:radial-gradient(ellipse 72% 360px at 76% 0,#d4f6f0a1,transparent),#f3f7fa}
+body>header{
+ background:repeating-linear-gradient(-28deg,transparent 0 35px,#89ffe710 36px,transparent 37px),
+ radial-gradient(ellipse 50% 180% at 73% 10%,#116465,transparent),linear-gradient(118deg,#061d33,#0d324b);
+ border-bottom:1px solid #185361;color:#fff;box-shadow:0 5px 18px #0d31491c
+}
+body>header :is(b,strong,.logo,.brand){color:white}
+body>header :is(.crumb,small,.divider,span,#storage,#status,#env,#health){color:#c0e2e6}
+body>header :is(a,#gapLink,#patternLink),body>header div.row a:is(:first-of-type,:last-of-type){color:#93ffe7;text-decoration:none;background:transparent}
+body>header a:hover{text-decoration:underline;text-underline-offset:4px}
+body>header svg[viewBox="0 0 48 48"]{background:white;padding:3px;border-radius:10px;box-sizing:border-box}
+body>header button:not(:disabled){background:#eefbf9;border-color:#b7e8e1;color:#0c424b;border-radius:9px}
+body>header button:not(:disabled):hover{background:#a4f5e6;color:#0a4549}
+body>header button:focus-visible,body>header a:focus-visible{outline:2px solid #78fbe3;outline-offset:3px}
+body main .panel,body main .viewer{border-radius:16px;box-shadow:0 7px 23px #10355509}
+body main button.primary{background:linear-gradient(115deg,#007b6f,#00605d);color:white;border-radius:9px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style><style>.cc-source{margin:12px 0 16px;padding:12px 16px;background:#fff;border:1px solid #cedfe5;border-radius:14px;color:#102944;max-width:100%;overflow-wrap:anywhere;font-size:14px}
+.cc-source summary{cursor:pointer;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:4px 0;font-weight:600}
+.cc-source summary:before{content:'›';color:#006d68;font-size:18px;line-height:1}
+.cc-source details[open]>summary:before{transform:rotate(90deg)}
+.cc-source .cc-meta{font-size:12px;font-weight:500;color:#456174}
+.cc-source .cc-ok,.cc-source .cc-note,.cc-source .cc-warn{padding:3px 8px;border-radius:7px;font-size:12px;font-weight:650;background:#e1f6ee;color:#006259}
+.cc-source .cc-note{background:#fff2d8;color:#874000}
+.cc-source .cc-warn{background:#feeae7;color:#9a311c}
+.cc-source mark{background:#feeb96;color:#503601}
+.cc-source pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:255px;overflow:auto;background:#f1f6f8;color:#102944;font:13px/1.65 var(--mono,monospace);margin:5px 0;padding:9px 12px;border-radius:8px}
+.cc-source .cc-list{max-height:390px;overflow:auto;margin-top:8px;overscroll-behavior:contain}
+.cc-source .cc-entry{padding:7px 0;border-top:1px solid #dfebef}
+.cc-source .cc-tools{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.cc-source .cc-tools button[aria-pressed=true]{color:white;background:#006d68;border-color:#006d68}
+.cc-source .cc-tools button{min-height:32px;padding:5px 9px;font-size:13px}
+.cc-source small{font-size:12px;color:#455f72}
+.cc-source .cc-line{max-width:100%;white-space:pre-wrap;font:12px/1.5 var(--mono,monospace)}
+.cc-source .cc-primary{color:#006d68}
+.cc-source:not(:has(summary)){display:none}
+@media(max-width:580px){.cc-source{padding:10px}.cc-source summary{gap:5px}.cc-source .cc-list{max-height:270px}}
+.k6{background:#fff;color:#193655;border:1px solid #bfcede;border-radius:14px;margin:16px 0;padding:0;max-width:100%;font-size:14px;line-height:1.55;overflow:hidden;text-align:left}.k6 *{box-sizing:border-box;overflow-wrap:anywhere}.k6 summary{color:#124c79;font-weight:700;cursor:pointer;background:#f1f7fd;padding:14px 18px}.k6 .k6bar,.k6 .k6nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:12px}.k6 .k6nav{justify-content:space-between;position:sticky;top:0;background:white;z-index:1}.k6 .k6hint{display:block;padding:0 16px 14px;color:#52657c}.k6 input,.k6 select,.k6 button{font:inherit;color:#184769;background:#fff;padding:7px 11px;border:1px solid #cedceb;border-radius:8px;white-space:normal;max-width:100%;min-width:0;cursor:pointer}.k6 input{flex:1 1 215px;cursor:text}.k6 button:hover,.k6 button.chosen{background:#e8f5ff;color:#114679}.k6 button.chosen{box-shadow:inset 4px 0 #0676b7}.k6 .k6grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);border-top:1px solid #d5e3f1}.k6list,.k6detail{padding:10px;min-width:0;max-height:495px;overflow:auto}.k6 .k6list{background:#f5f9fe}.k6 .k6detail{padding:18px}.k6 button.k6row,.k6 button.k6edge{display:block;text-align:left;width:100%;margin:6px 0}.k6 button small,.k6loc{display:block;font-size:12px;color:#51677b;margin:2px 0 6px}.k6 h3{font-size:18px;margin:4px 0}.k6 .k6detail pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3fa;padding:12px;border-radius:8px;color:#173755;max-height:220px;overflow:auto;font-size:13px}.k6 strong{display:block;margin-top:16px}@media(max-width:700px){.k6 .k6grid{grid-template-columns:minmax(0,1fr)}.k6 .k6list{max-height:215px}.k6 .k6detail{max-height:410px}.k6 select{flex:1}.k6 input{flex-basis:100%}}
+</style></head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00a995" d="M4 35.5 1 17.6a4.8 4.8 0 0 1 4-5.5L37 6.7a4.6 4.6 0 0 1 5.3 3.8l.6 3.5H10a6 6 0 0 0-6 6z"/>  <rect x="5" y="15" width="42" height="26.5" rx="5" fill="#102944"/>  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">    <path stroke="#fff" d="m19.1 23.6-6 4.8 6 4.8m13.8-9.6 6 4.8-6 4.8"/>    <path stroke="#58e3c5" d="m28.8 20.7-5.6 15.1"/>  </g></svg>CodeCards</div><i></i><span class="crumb">卡片工作台</span>
+ <div class="right tools"><span id="storage"></span><button id="load" title="載入同一快照的核對紀錄">載入核對檔</button><input hidden id="file" type="file" accept=".json"><button id="save">匯出卡片</button><button id="export" class="solid">匯出核對檔</button></div>
+</div></header>
+<main class="wrap">
+ <div id="bench" hidden></div>
+ <div class="intro"><div><div id="scope"></div><h1 id="title"></h1></div><div id="stats"></div></div>
+ <div id="toast" role="status" hidden></div>
+ <div class="board">
+ <aside class="panel" id="catalog"><div class="catHead"><strong>卡片索引</strong><button id="fold" aria-expanded="true">收合</button></div>
+ <div id="catalogBody"><label class="search"><span id="glass"></span><input id="find" type="search" aria-label="搜尋卡片" placeholder="搜尋按鈕、SQL、錯誤碼或檔案"></label><div id="list"></div></div></aside>
+ <div id="middle">
+ <section class="panel" id="routePanel" hidden></section><section class="panel canvas"><div class="bar"><div class="pair"><button id="back" aria-label="上一張卡片" title="上一張卡片"></button><strong>卡片關聯</strong></div>
+ <div class="switch"><button id="graphBtn">關聯圖</button><button id="tableBtn">關聯清單</button></div></div>
+ <div id="network"></div></section>
+ <button class="mobile" id="mobileReview">前往卡片核對　↓</button>
+ <section class="panel viewer" id="viewer"><div class="bar"><div id="views"></div><button id="copy" title="複製原始碼"></button></div><div id="inspector"></div></section>
+ </div>
+ <section class="panel sop" id="sop"></section>
+ </div>
+ <footer><span>CodeCards　/　2.2</span>靜態分析結果僅代表原始碼證據。請依專案權限保管卡片與核對檔。</footer>
+</main>
+<script id="data" type="application/json">{"scope":{"snapshot":"848b4cded555fc589b5278be9c0efd2b8871c4d42b0a056220250fff15f34504","system":"批號查詢範例","fab":"F1","environment":"TEST","revision":"synthetic-6.0.0","db_service":"LAB","deployment_ref":null},"edge":[{"id":"L01","src":"C05","kind":"INSERTS","dst":"D01","resolution":"STATIC","evidence_id":"V14","literal":"ARCHIVE"},{"id":"L02","src":"C05","kind":"READS","dst":"D02","resolution":"STATIC","evidence_id":"V15","literal":"V_LOT"},{"id":"L03","src":"C03","kind":"READS","dst":"D03","resolution":"CANDIDATE","evidence_id":"V16","literal":"PROD.ZX_LOT_EVT_HIST"},{"id":"L04","src":"C03","kind":"READS","dst":"D04","resolution":"CANDIDATE","evidence_id":"V17","literal":"PROD.MACHINE"},{"id":"L05","src":"C03","kind":"READS","dst":"D05","resolution":"CANDIDATE","evidence_id":"V18","literal":"PROD.STEP"},{"id":"L06","src":"C03","kind":"READS","dst":"D06","resolution":"CANDIDATE","evidence_id":"V19","literal":"PROD.LOT"},{"id":"L07","src":"C03","kind":"READS","dst":"D07","resolution":"CANDIDATE","evidence_id":"V20","literal":"PROD.ZX_LOT_EVT"},{"id":"L08","src":"C03","kind":"READS","dst":"D04","resolution":"CANDIDATE","evidence_id":"V21","literal":"PROD.MACHINE"},{"id":"L09","src":"C03","kind":"READS","dst":"D05","resolution":"CANDIDATE","evidence_id":"V22","literal":"PROD.STEP"},{"id":"L10","src":"C03","kind":"READS","dst":"D06","resolution":"CANDIDATE","evidence_id":"V23","literal":"PROD.LOT"},{"id":"L11","src":"C03","kind":"DB_CALL","dst":"C05","resolution":"CANDIDATE","evidence_id":"V24","literal":"ARCHIVE_LOT"},{"id":"L12","src":"C03","kind":"CALLS","dst":"C02","resolution":"STATIC","evidence_id":"V25","literal":"LotService.EventTable(bool)"},{"id":"L13","src":"C01","kind":"READS","dst":"D08","resolution":"CANDIDATE","evidence_id":"V26","literal":"PROD.ZX_LOT_EVT"},{"id":"L14","src":"C01","kind":"READS","dst":"D09","resolution":"CANDIDATE","evidence_id":"V27","literal":"PROD.LOT"},{"id":"L15","src":"C05","kind":"RAISES","dst":"E01","resolution":"STATIC","evidence_id":"V28","literal":null},{"id":"L16","src":"C03","kind":"RAISES","dst":"E02","resolution":"STATIC","evidence_id":"V29","literal":null}],"binding":[{"event":"TLookupForm.btnFind.OnClick","target":"C01","evidence_id":"V13"}],"evidence":[{"id":"V01","path":"Lookup.pas","sha256":"1c0abafa9c869eaf6adc700c0dd4c8d7bb8f69093b59ac44115f5f7f4f411310","start_line":12,"end_line":18,"snippet":"procedure TLookupForm.btnFindClick(Sender: TObject);\nbegin\n  Q.SQL.Clear;\n  Q.SQL.Add('SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e');\n  Q.SQL.Add('JOIN PROD.LOT l ON l.ID = e.LOT_ID');\n  Q.Open;\nend;"},{"id":"V02","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":3,"end_line":6,"snippet":"    private string EventTable(bool history) {\n        if (history) return \"PROD.ZX_LOT_EVT_HIST\";\n        return \"PROD.ZX_LOT_EVT\";\n    }"},{"id":"V03","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":8,"end_line":20,"snippet":"    [HttpGet(\"lots\")]\n    public void Load(bool history) {\n        var mode = ConfigurationManager.AppSettings[\"LotMode\"];\n        if (mode == null) throw new Exception(\"E_MODE\");\n        var sql = @\"WITH evt AS (\n            SELECT e.LOT_ID FROM \" + EventTable(history) + @\" e\n            JOIN PROD.MACHINE m ON m.ID = e.EQP_ID\n            WHERE EXISTS (SELECT 1 FROM PROD.STEP s WHERE s.ID=e.STEP_ID)\n        ) SELECT l.ID, l.QTY FROM PROD.LOT l JOIN evt x ON x.LOT_ID = l.ID\";\n        cmd.CommandText = sql;\n        cmd.ExecuteReader();\n        Db.Call(\"ARCHIVE_LOT\");\n    }"},{"id":"V04","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":22,"end_line":24,"snippet":"    public void Review() {\n        unknown.LoadRecords(\"SELECT ID FROM PROD.OPTIONAL_QUEUE\");\n    }"},{"id":"V05","path":"Archive.sql","sha256":"a81ad9094492ec3e44b74eee364f47bf3d983038b1152ea90ada96d3ca99d3d3","start_line":1,"end_line":12,"snippet":"CREATE OR REPLACE PROCEDURE ARCHIVE_LOT AS\nBEGIN\n  SAVEPOINT start_copy;\n  INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x;\n  IF SQL%ROWCOUNT = 0 THEN\n    RAISE_APPLICATION_ERROR(-20042, 'E_NO_LOT');\n  END IF;\n  COMMIT;\nEXCEPTION WHEN OTHERS THEN\n  ROLLBACK TO start_copy;\n  RAISE;\nEND;"},{"id":"V13","path":"Lookup.dfm","sha256":"8c437bf0f569ab0562debd6429aefa016cc23576e28137c9c70f7046e7a8aef9","start_line":5,"end_line":5,"snippet":"    OnClick = btnFindClick"},{"id":"V14","path":"Archive.sql","sha256":"a81ad9094492ec3e44b74eee364f47bf3d983038b1152ea90ada96d3ca99d3d3","start_line":4,"end_line":4,"snippet":"  INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x;"},{"id":"V15","path":"Archive.sql","sha256":"a81ad9094492ec3e44b74eee364f47bf3d983038b1152ea90ada96d3ca99d3d3","start_line":4,"end_line":4,"snippet":"  INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x;"},{"id":"V16","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V17","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V18","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V19","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V20","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V21","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V22","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V23","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":17,"end_line":17,"snippet":"        cmd.CommandText = sql;"},{"id":"V24","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":19,"end_line":19,"snippet":"        Db.Call(\"ARCHIVE_LOT\");"},{"id":"V25","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":13,"end_line":13,"snippet":"            SELECT e.LOT_ID FROM \" + EventTable(history) + @\" e"},{"id":"V26","path":"Lookup.pas","sha256":"1c0abafa9c869eaf6adc700c0dd4c8d7bb8f69093b59ac44115f5f7f4f411310","start_line":14,"end_line":17,"snippet":"  Q.SQL.Clear;\n  Q.SQL.Add('SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e');\n  Q.SQL.Add('JOIN PROD.LOT l ON l.ID = e.LOT_ID');\n  Q.Open;"},{"id":"V27","path":"Lookup.pas","sha256":"1c0abafa9c869eaf6adc700c0dd4c8d7bb8f69093b59ac44115f5f7f4f411310","start_line":14,"end_line":17,"snippet":"  Q.SQL.Clear;\n  Q.SQL.Add('SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e');\n  Q.SQL.Add('JOIN PROD.LOT l ON l.ID = e.LOT_ID');\n  Q.Open;"},{"id":"V28","path":"Archive.sql","sha256":"a81ad9094492ec3e44b74eee364f47bf3d983038b1152ea90ada96d3ca99d3d3","start_line":5,"end_line":6,"snippet":"  IF SQL%ROWCOUNT = 0 THEN\n    RAISE_APPLICATION_ERROR(-20042, 'E_NO_LOT');"},{"id":"V29","path":"LotService.cs","sha256":"2c58e6c77454ab06ff96c40fcead25bcc64626e5b2b8a789dd129340b8205320","start_line":11,"end_line":11,"snippet":"        if (mode == null) throw new Exception(\"E_MODE\");"}],"gap":[{"path":"LotService.cs","start_line":17,"reason":"分支、迴圈或可變欄位，需核對實際路徑"},{"path":"LotService.cs","start_line":17,"reason":"分支、迴圈或可變欄位，需核對實際路徑"},{"path":"LotService.cs","start_line":19,"reason":"分支、迴圈或可變欄位，需核對實際路徑"},{"path":"LotService.cs","start_line":23,"reason":"未登錄的 SQL 參數，請確認元件用途與位置"}],"sql_calls":[{"edge_id":"L13","rule_id":"delphi.dataset.v1","service":"Delphi SQL.Text","method":"Q.Open","sql_arg":1,"call_line":17,"operation":"SELECT","sql_text":"SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e\nJOIN PROD.LOT l ON l.ID = e.LOT_ID\n"},{"edge_id":"L14","rule_id":"delphi.dataset.v1","service":"Delphi SQL.Text","method":"Q.Open","sql_arg":1,"call_line":17,"operation":"SELECT","sql_text":"SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e\nJOIN PROD.LOT l ON l.ID = e.LOT_ID\n"}],"ui_label":[{"target":"C01","caption":"查詢歷程","evidence_id":"V13"}],"sql_route":[],"schema_version":"1.1.0","engine":"cards-2.1","cards":[{"id":"C01","type":"CODE","name":"TLookupForm.btnFindClick","evidence_id":"V01","fields":{"language":"Delphi","kind":"method","qualified_name":"TLookupForm.btnFindClick","signature_raw":"procedure TLookupForm.btnFindClick(Sender: TObject);"},"match_key":"81f8701326cb17c58dfbed88629f730c04cb420882fe5e86e50fcf2a3bb70aeb","uid":"cedf1da31450f0e7bf10485f2c90eb163a3f598b6cc6854eebc37ce79fc46e9d"},{"id":"C02","type":"CODE","name":"LotService.EventTable","evidence_id":"V02","fields":{"language":"C#","kind":"method","qualified_name":"LotService.EventTable","signature_raw":null},"match_key":"56a5291fd4466ba287a459fcc217770bce32a0b2948b08e08c88121331a18924","uid":"59ce95e7af3a4d778195ff69b3e6241e70fe84404993305987588a9b08aafda9"},{"id":"C03","type":"CODE","name":"LotService.Load","evidence_id":"V03","fields":{"language":"C#","kind":"method","qualified_name":"LotService.Load","signature_raw":null},"match_key":"1089636183e4825c323c069ccca0a399d1465a2f7f71532f962a8a74a1202949","uid":"59c968635cd7c1d63767617108117d9a4e221add7af7950e97ca5adce2328e8b"},{"id":"C04","type":"CODE","name":"LotService.Review","evidence_id":"V04","fields":{"language":"C#","kind":"method","qualified_name":"LotService.Review","signature_raw":null},"match_key":"b468214d75b84707654e4ea04a278d9f2beafbc5839ed55cb83a7c40132f07ff","uid":"c449487c8e0b2ea3e1d0a3a57f4193d10473dd02020974d87839a633bfcbdc6a"},{"id":"C05","type":"CODE","name":"ARCHIVE_LOT","evidence_id":"V05","fields":{"language":"PL/SQL","kind":"procedure","qualified_name":"ARCHIVE_LOT","signature_raw":"CREATE OR REPLACE PROCEDURE ARCHIVE_LOT AS"},"match_key":"fe427e08ebcbebb5586abf2ce662b1f28af8d232bf93c0f945bfa309768178fe","uid":"c2bcac1b2c6f2b37bbb1617389ed7636a554797b511e4619008d6d68a411428e"},{"id":"D01","type":"DATA","name":"ARCHIVE","evidence_id":"V14","fields":{"raw_name":"ARCHIVE","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Archive.sql"},"match_key":"b378fed9783918cda752a66a3e527ef5383d0cb269f19aaf0905b9f44d3061e6","uid":"7873bc6fee16d5fb0951e3848e70f183b998cdc778b752fecfc8a9b35bc88bf6"},{"id":"D02","type":"DATA","name":"V_LOT","evidence_id":"V15","fields":{"raw_name":"V_LOT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Archive.sql"},"match_key":"9c3a6b7c7495d95ea3fc7889795949aaa10a986e47b2f69625a7f98a288aa83a","uid":"cb7fa96cb54b0bed1736e4c4d7b94646090567eb0690128d7ecd3e578812c079"},{"id":"D03","type":"DATA","name":"PROD.ZX_LOT_EVT_HIST","evidence_id":"V16","fields":{"raw_name":"PROD.ZX_LOT_EVT_HIST","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"match_key":"6bccbba262da9fd5f5d77ea114db943367b509a2a5c18510ebb319a3d2aacf54","uid":"3dbe37c2687498e5ebb37819aeb0456d41b9f835aa19b547578f06f43f44a971"},{"id":"D04","type":"DATA","name":"PROD.MACHINE","evidence_id":"V17","fields":{"raw_name":"PROD.MACHINE","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"match_key":"0f00526c90ed828a6d64629080a76acc8c8645cd91e06e829e43d3dae6fb0cf8","uid":"6c460d3d2acd784c566266b40b18c9624b8ff15aed786508963acbd4caa5c7b8"},{"id":"D05","type":"DATA","name":"PROD.STEP","evidence_id":"V18","fields":{"raw_name":"PROD.STEP","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"match_key":"1675fc63ffb8387b25d3eb09bf269173b81ec59b12a40a8c3ac7b0901c489456","uid":"92dbb7929b6856d639fd4778014a6288bd15381cd437db1090d309db12080732"},{"id":"D06","type":"DATA","name":"PROD.LOT","evidence_id":"V19","fields":{"raw_name":"PROD.LOT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"match_key":"9a8f33a6d0847f6e655725bdf3db21c08edbe771ec3a6520d041da8a47af3e40","uid":"24545d107845f2e779816d9c75e9ffb5cbeb3aabd913943498524665a7a5a519"},{"id":"D07","type":"DATA","name":"PROD.ZX_LOT_EVT","evidence_id":"V20","fields":{"raw_name":"PROD.ZX_LOT_EVT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"match_key":"54dd7eee4545224a3ec2f7a73d14452aeed03d79d06e1ed9edbb9d87a967a239","uid":"62701feb4d61e755de552e022a3412c323e43a47747df963e3148d8b85e950fd"},{"id":"D08","type":"DATA","name":"PROD.ZX_LOT_EVT","evidence_id":"V26","fields":{"raw_name":"PROD.ZX_LOT_EVT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Delphi SQL.Text / Lookup.pas"},"match_key":"afd09a1dc43318b8b040feb4155e93ae9c6075687015f58857935b705752aff8","uid":"a068d361681841f22475c423a9a0074056b0905136513c01e55aed7a8313088a"},{"id":"D09","type":"DATA","name":"PROD.LOT","evidence_id":"V27","fields":{"raw_name":"PROD.LOT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Delphi SQL.Text / Lookup.pas"},"match_key":"ffbb1834449b7cc1fe9657919cb73efd0874befbb63872e9a47299ac69a341fd","uid":"1a4fa6502d122762ace072f85e11c5c9248184fac1b77261b5cda349549b5dd4"},{"id":"E01","type":"ERROR","name":"E_NO_LOT","evidence_id":"V28","fields":{"mechanism":"RAISE_APPLICATION_ERROR","error_number":-20042,"message_literal":"E_NO_LOT","guard_raw":"SQL % ROWCOUNT = 0","site_no":1},"match_key":"32411856815ae0c8859b1b9402dc86f186e3c058489b10772dc65c320520eca0","uid":"e8a609e811cd1bdc728ed7156d5e68601b7a31a918b6e207c60010c3c2615fd2"},{"id":"E02","type":"ERROR","name":"E_MODE","evidence_id":"V29","fields":{"mechanism":"CSHARP_THROW","error_number":null,"message_literal":"E_MODE","guard_raw":"mode == null","site_no":1},"match_key":"4a5fd10c7330934514424ae94a1493749744c9e54e11693568856c032536db93","uid":"9a6eca711c95edf00f3ceedf01c9c94fc53b7b7ad72b47e11c79afac110bd971"}]}</script>
+<script>'use strict';
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+ CODE:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+ DATA:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+ ERROR:'M10.2 4a2 2 0 0 1 3.6 0l8 14a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3zM12 9v4m0 4h.01',
+ GAP:'M3 3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7m0-4V3m9 5v5m0 3h.01',
+ graph:'M3 8h6v6H3zM15 2h6v6h-6zM15 16h6v6h-6zM9 11h3V5h3m-3 6v8h3',
+ arrow:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',check:'M4 13l5 5L20 6',down:'M6 9l6 6 6-6',right:'M9 5l7 7-7 7',
+ search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',file:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6',
+ copy:'M9 9h12v12H9zM15 5V3H3v12h2',pin:'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 12h6m8 0h6',
+ save:'M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6',list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',help:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0m8-1v5m0-9h.01'
+};
+const icon=(name,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+const bench=$('measured')?JSON.parse($('measured').textContent):null;
+const fixed=Boolean(bench && location.hash==='#fixed');
+const d=JSON.parse($(fixed?'fixedData':'data').textContent),s=d.scope;
+const types={CODE:'程式卡',DATA:'資料卡',ERROR:'錯誤卡',GAP:'解析缺口'};
+const verbs={LOOKUP:'查設定',TRUNCATES:'清空',READS:'讀取',UPDATES:'更新',DELETES:'刪除',INSERTS:'新增',CALLS:'呼叫',DB_CALL:'呼叫程序',RAISES:'拋錯',BIND:'畫面事件'};
+const kinds={method:'方法',function:'函式',procedure:'預存程序'};
+const evidence=new Map(d.evidence.map(v=>[v.id,v])),sql=new Map(d.sql_calls.map(v=>[v.edge_id,v]));
+const gaps=d.gap.map((g,i)=>({...g,id:'G'+(i+1),name:g.reason,type:'GAP',fields:{}}));
+const all=[...d.cards,...gaps],catalog=new Map(all.map(c=>[c.id,c])),links=new Map(all.map(c=>[c.id,[]]));
+for(const e of d.edge){links.get(e.src).push(e);if(e.dst!==e.src)links.get(e.dst).push(e)}
+d.binding.forEach((b,i)=>links.get(b.target).push({...b,src:null,dst:b.target,id:'B'+(i+1),kind:'BIND',resolution:'STATIC'}));
+const loc=v=>v?esc(v.path)+' · L'+v.start_line+(v.end_line>v.start_line?'–'+v.end_line:''):'無行號';
+const allOf=k=>all.filter(c=>c.type===k);
+const narrow=()=>matchMedia('(max-width:920px)').matches;
+const captions=new Map(),routes=d.sql_route||[];
+for(const x of d.ui_label||[]){if(!captions.has(x.target))captions.set(x.target,[]);captions.get(x.target).push(x.caption)}
+const best=catalog.get(routes[0]?.entry)||d.cards.find(c=>links.get(c.id).some(e=>e.kind==='RAISES')&&links.get(c.id).some(e=>['READS','INSERTS','UPDATES','DELETES'].includes(e.kind)))||d.cards.find(c=>c.fields.language==='PL/SQL')||all[0];
+let id=best?.id,stack=[],mode='graph',view='source',page=0,focus=null,part=null,collapsed=new Set(),limit=80,visibleCode='',notice;
+let records={},persist=true;
+const key='CodeCards.review.v2.'+s.snapshot;
+const get=()=>catalog.get(id),rows=()=>links.get(id)||[],ev=c=>evidence.get(c.evidence_id),here=()=>ev(get());
+const other=e=>catalog.get(e.src===id?e.dst:e.src);
+const blank=()=>({source:false,votes:{},author:'',decision:'',note:'',saved:''});
+function record(){return records[id]??(records[id]=blank())}
+function validate(rec){
+ if(!rec||typeof rec!=='object'||Array.isArray(rec))throw Error();
+ for(const [i,r] of Object.entries(rec)){
+  if(!catalog.has(i)||catalog.get(i).type==='GAP'||!r||!r.votes||typeof r.votes!=='object'||Array.isArray(r.votes)||typeof r.source!=='boolean'||!['','ok','issue'].includes(r.decision)||typeof r.author!=='string'||r.author.length>80||typeof r.note!=='string'||r.note.length>1200||typeof r.saved!=='string')throw Error();
+  if(Object.entries(r.votes).some(([k,v])=>!links.get(i).some(e=>e.id===k)||!['ok','issue'].includes(v)))throw Error();
+  if(r.saved&&(!r.source||!r.author.trim()||!r.decision||links.get(i).some(e=>!r.votes[e.id])||(r.decision==='ok'&&Object.values(r.votes).includes('issue'))||(r.decision==='issue'&&!r.note.trim())))throw Error()
+ }
+ return rec
+}
+function storageLabel(){$('storage').textContent=(persist?'本機紀錄':'分頁暫存')+' · 已核對 '+Object.values(records).filter(r=>r.saved).length+' / '+d.cards.length}
+try{records=validate(JSON.parse(localStorage.getItem(key)||'{}'));localStorage.setItem(key,JSON.stringify(records))}catch{persist=false}
+function store(){if(persist)try{localStorage.setItem(key,JSON.stringify(records))}catch{persist=false}storageLabel()}
+function say(text){clearTimeout(notice);$('toast').textContent=text;$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,4100)}
+function header(){
+ $('title').textContent=s.system;
+ $('scope').innerHTML=`<span class="env">${esc(s.environment)}</span>${esc(s.fab)}　${icon('pin',15)}<code title="${esc(s.revision)}">${esc(s.revision.slice(0,12))}</code>`;
+ $('stats').innerHTML=['CODE','DATA','ERROR','graph'].map(k=>`<button data-stat="${k}" class="${k==='graph'?'connections':k}">${icon(k,17)}${types[k]||'關聯'} <b>${k==='graph'?d.edge.length:allOf(k).length}</b></button>`).join('');
+ for(const [k,n] of Object.entries({back:'back',glass:'search',copy:'copy',export:'save',graphBtn:'graph',tableBtn:'list'}))$(k).innerHTML=icon(n,k==='back'?18:15)+$(k).innerHTML;
+ $('copy').innerHTML+='複製';storageLabel();fold(narrow())
+}
+function fold(hide){$('catalogBody').hidden=hide;$('fold').setAttribute('aria-expanded',String(!hide));$('fold').textContent=hide?'展開索引　'+d.cards.length:'收合'}
+const cleanText=x=>x.toLowerCase().replace(/[&.()\s…]/g,'');
+const aliases=new Map([...captions].map(([k,v])=>[k,v.map(cleanText).join('|')]));
+const indexText=new Map(all.map(c=>[c.id,[c.name,c.id,c.uid,c.path,ev(c)?.path,ev(c)?.snippet,...Object.values(c.fields),...(captions.get(c.id)||[]),...links.get(c.id).flatMap(e=>[e.event,e.literal])].join(' ').toLowerCase()]));
+for(const x of routes)for(const k of [x.entry,x.getter,x.config,x.executor,x.ref])indexText.set(k,indexText.get(k)+' '+[x.branch,x.setting,x.prefix].join(' ').toLowerCase());
+const rank=(c,q)=>aliases.get(c.id)?.split('|').includes(cleanText(q))?4:routes.some(x=>x.entry===c.id&&[x.setting,x.prefix.trim()].some(y=>y.toLowerCase()===q))?3:c.id.toLowerCase()===q?2:1;
+function index(){
+ const q=$('find').value.toLowerCase().trim();
+ const found=all.filter(c=>!q||indexText.get(c.id).includes(q)||cleanText(q)&&aliases.get(c.id)?.includes(cleanText(q)));
+ if(q)found.sort((a,b)=>rank(b,q)-rank(a,q));
+ $('list').innerHTML=found.length?Object.keys(types).map(k=>{
+  const items=found.filter(c=>c.type===k),hide=collapsed.has(k);
+  if(!items.length)return '';
+  const pos=items.findIndex(c=>c.id===id),show=items.slice(0,limit);if(pos>=limit)show.unshift(items[pos]);
+  return `<div class="group ${k}"><button class="gtitle" data-toggle="${k}" aria-expanded="${!hide}">${icon(k,17)}${types[k]}<span>${items.length}</span><span class="right">${icon(hide?'right':'down',14)}</span></button>`+(hide?'':show.map(c=>{
+   const v=ev(c)||c;
+   return `<button class="entry" data-card="${c.id}" aria-current="${id===c.id}"><div><b>${esc(c.name)}</b>${captions.has(c.id)?'<small>'+esc(captions.get(c.id)[0])+'</small>':''}<small>${c.id}　${esc(v.path.split('/').pop())} · ${v.start_line}</small></div>${records[c.id]?.saved?icon('check',14):''}</button>`
+  }).join('')+(items.length>limit?'<button class="flat" data-more>顯示更多</button>':''))+'</div>'
+ }).join(''):'<div class="info">沒有符合條件的卡片。</div>'
+}
+function node(c,main){
+ const v=ev(c)||c,f=c.fields;
+ let line=c.type==='CODE'?f.language+' · '+(c.name.includes('.$')?'生命週期':kinds[f.kind]):c.type==='DATA'?(f.object_type==='DYNAMIC'?'動態物件 · 表名未知':'SQL 物件 · 類型待核對'):c.type==='ERROR'?errorLabel(f):'待判讀';
+ const summary=c.type==='ERROR'?f.guard_raw||'無已知條件':loc(v);
+ const meta=c.type==='ERROR'?(main?esc(line):esc(errorLabel(f))+' · '+esc(f.guard_raw||'無已知條件')):summary;
+ return `<button class="node ${c.type}" ${main?'data-view="fields"':'data-card="'+c.id+'"'} title="${esc(c.name)}"><span class="nhead"><span class="icon">${icon(c.type,main?20:16)}</span>${types[c.type]}<strong>${c.id}</strong></span><span class="nname">${esc(c.name)}</span>${main?'<span class="mini">'+esc(line)+'</span>':''}<span class="meta">${main?icon('file',14):''}${main?loc(v):meta}</span></button>`
+}
+function status(e){return e.resolution==='STATIC'?'靜態證據':'候選關聯'}
+function edgeRow(e){
+ const c=other(e),r=record(),vote=r.votes[e.id];
+ return `<button class="logrow ${c?.type||'CODE'}" data-edge="${e.id}" aria-pressed="${e.id===focus}"><span class="tag">${e.src===id?'→ ':'← '}${verbs[e.kind]}</span><span class="linkname">${esc(c?.name||e.event)}<small>${loc(ev(e))}</small></span><span class="tag ${vote==='issue'||!vote&&e.resolution!=='STATIC'?'caution':'verified'}">${vote?(vote==='issue'?'有疑義':'已核對'):status(e)}</span>${icon('right',13)}</button>`
+}
+function network(){
+ $('back').disabled=!stack.length;
+ $('graphBtn').setAttribute('aria-pressed',String(mode==='graph'));$('tableBtn').setAttribute('aria-pressed',String(mode==='table'));
+ const c=get(),es=rows(),network=$('network');
+ if(!c){network.innerHTML='<p class="info">目前沒有可查看的卡片。</p>';return}
+ if(mode==='table'&&es.length){
+  network.innerHTML=`<div class="info"><strong>${esc(c.name)}</strong> · ${es.length} 筆證據</div><div class="edgeTable">${es.map(edgeRow).join('')}</div>`;return
+ }
+ const groups=new Map(),hasOut=es.some(e=>e.src===id),up=[];
+ for(const e of es){
+  if(!e.src||hasOut&&e.src!==id){up.push(e);continue}
+  const k=other(e).id;
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(e)
+ }
+ let html=up.length?`<div class="incoming">${icon('graph',14)}上游　${up.slice(0,2).map(e=>`${e.src?'<button data-card="'+e.src+'">'+esc(other(e).name)+'</button>':esc(e.event)}<button class="evLink ${e.resolution==='STATIC'?'static':''}" data-edge="${e.id}">${verbs[e.kind]} · ${status(e)}</button>`).join(' ')}${up.length>2?'<button data-mode="table">全部 '+up.length+' 筆</button>':''}</div>`:'';
+ const total=groups.size;
+ if(!total){network.innerHTML=html+'<div class="solo">'+node(c,true)+'<p class="quiet">'+(up.length?'點選上方事件查看證據':'目前沒有擷取到直接關聯')+'</p></div>';return}
+ const visible=[...groups.values()].slice(page*3,page*3+3);
+ html+=`<div class="graph"><svg aria-hidden="true" class="wire" id="wires"></svg><div class="hub">${node(c,true)}</div><div class="others">${visible.map(arr=>{
+  const e=arr[0],c=other(e),ops=[...new Set(arr.map(t=>verbs[t.kind]))];
+  return `<div class="leaf ${c.type}" data-in="${e.src!==id}" data-dash="${e.resolution!=='STATIC'}"><button class="relbtn" data-edge="${e.id}" title="檢視關聯證據">${ops.slice(0,2).join(' · ')}${ops.length>2?' +':''}</button>${node(c,false)}</div>`
+ }).join('')}</div></div>`;
+ if(total>3)html+=`<div class="pager"><button data-page="-1" ${page?'':'disabled'}>上一組</button>${page+1} / ${Math.ceil(total/3)}<button data-page="1" ${(page+1)*3>=total?'disabled':''}>下一組</button></div>`;
+ network.innerHTML=html;
+ draw()
+}
+function draw(){
+ const svg=$('wires');if(!svg)return;
+ const root=svg.getBoundingClientRect(),a=document.querySelector('.hub .node').getBoundingClientRect(),mobile=matchMedia('(max-width:620px)').matches;
+ const x=mobile?18:a.right-root.left,y=mobile?a.bottom-root.top:(a.top+a.bottom)/2-root.top;
+ svg.innerHTML=Array.from(document.querySelectorAll('.leaf')).map((el,i)=>{
+  const b=el.querySelector('.node').getBoundingClientRect(),end=b.left-root.left-3,ey=(b.top+b.bottom)/2-root.top;
+  const color=getComputedStyle(el).getPropertyValue('--t').trim(),incoming=el.dataset.in==='true';
+  const path=mobile?`M${x} ${y} V${ey-14} Q${x} ${ey} ${x+14} ${ey} H${end}`:`M${x} ${y} C${x+30} ${y},${x+8} ${ey},${x+(end-x)*.43} ${ey} H${end}`;
+  const arrow=incoming?(mobile?`M${x} ${y}l-4 7h8z`:`M${x} ${y}l7 -4v8z`):`M${end} ${ey}l-7 -4v8z`;
+  return `<path d="${path}" stroke="${color}" stroke-opacity=".67" stroke-width="1.7" fill="none" ${el.dataset.dash==='true'?'stroke-dasharray="4 4"':''}/><path d="${arrow}" fill="${color}"/>`
+ }).join('')
+}
+
+function high(text){
+ return text.split(/('(?:''|[^'])*'|--.*|\/\/.*|\b(?:CREATE|OR|REPLACE|PROCEDURE|FUNCTION|BEGIN|END|IS|NUMBER|INTEGER|SELECT|INTO|FROM|IN|WHERE|UPDATE|SET|INSERT|DELETE|FOR|IF|THEN|ELSE|VALUES|raise_application_error|exception|return)\b|-?\b\d+\b)/ig).map((v,i)=>{
+  if(i%2===0)return esc(v);
+  const e=/^(--|\/\/)/.test(v)?'s':v.startsWith("'")?'u':/^-?\d/.test(v)?'em':'b';
+  return '<'+e+'>'+esc(v)+'</'+e+'>'
+ }).join('')
+}
+function code(v,marks=[]){
+ if(!v)return '';
+ visibleCode=v.snippet;
+ return `<div class="codebar">${icon('file',14)}${esc(v.path)}<span class="right">L${v.start_line}${v.end_line>v.start_line?'–'+v.end_line:''}</span></div><pre>${v.snippet.split('\n').map((l,i)=>'<span class="'+(marks.some(m=>m.path===v.path&&m.start_line<=v.start_line+i&&m.end_line>=v.start_line+i)?'mark':'')+'"><i>'+(v.start_line+i)+'</i>'+high(l)+'</span>').join('')}</pre>`
+}
+function errorLabel(f){return f.mechanism==='DELPHI_RAISE'?'Delphi · 訊息由執行期提供':'Oracle '+f.error_number}
+function fields(c,v){
+ const f=c.fields;
+ let arr=c.type==='CODE'?[['限定名稱',c.name],['語言',f.language],['實作類型',c.name.includes('.$')?'生命週期區段':kinds[f.kind]],['宣告',f.signature_raw]]:
+ c.type==='DATA'?[['物件名稱',f.raw_name],['引用範圍',f.reference_scope],['Owner',f.owner],['資料庫物件類型',f.object_type],['解析狀態',f.resolution]]:
+ f.mechanism==='DELPHI_RAISE'?[['例外及訊息來源',c.name],['實際訊息','需執行期日誌'],['可能觸發條件',f.guard_raw]]:[['訊息',f.message_literal],['Oracle 錯誤碼',f.error_number],['觸發條件',f.guard_raw],['拋錯方式',f.mechanism],['出現序號',f.site_no]];
+ const dl=a=>'<dl>'+a.map(([k,t])=>'<div><dt>'+k+'</dt><dd>'+esc(t??'未確認')+'</dd></div>').join('')+'</dl>';
+ return '<div class="info">'+dl(arr)+'<details><summary>識別碼與來源指紋</summary>'+dl([['卡片 UID',c.uid],['比對鍵',c.match_key],['檔案 SHA-256',v.sha256],['版本',s.revision],['快照',s.snapshot],['Schema',d.schema_version]])+'</details></div>'
+}
+function relation(e){
+ const peer=other(e),r=record(),v=ev(e),a=sql.get(e.id);
+ const line=`<strong>${esc(catalog.get(e.src)?.name||e.event)}</strong>　${verbs[e.kind]} → <strong>${esc(catalog.get(e.dst).name)}</strong>`;
+ return `<div class="info"><div class="pair"><span class="tag ${e.resolution==='STATIC'?'verified':'caution'}">${status(e)}</span><span>${line}</span></div>${e.literal?'<code>'+esc(e.literal)+'</code>':''}${e.resolution!=='STATIC'?'<p class="quiet">請核對服務、Schema 及實際路由，名稱符合仍不足以證明正式環境的呼叫對象。</p>':''}${a?'<p>'+esc(a.method)+' · 參數 '+a.sql_arg+' · '+esc(a.service)+' · '+esc(a.rule_id)+'</p><code>'+esc(a.sql_text)+'</code>':''}</div>${code(v)}
+ <div class="review"><small>${r.source?'這段證據符合關聯嗎？':'先完成右側的來源核對，再記錄判斷。'}</small>
+ <button data-vote="ok" aria-pressed="${r.votes[e.id]==='ok'}" ${r.source?'':'disabled'}>符合</button>
+ <button data-vote="issue" aria-pressed="${r.votes[e.id]==='issue'}" ${r.source?'':'disabled'}>有疑義</button>
+ ${peer?'<button class="flat right" data-card="'+peer.id+'">開啟 '+peer.id+' '+icon('arrow',14)+'</button>':''}</div>`
+}
+function inspect(){
+ const c=get(),el=$('inspector');
+ visibleCode='';
+ $('views').innerHTML=Object.entries({source:'原始碼',links:'關聯證據 '+rows().length,fields:'卡片欄位'}).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===view}">${t}</button>`).join('');
+ if(!c||c.type==='GAP'){el.innerHTML='<div class="info">'+(c?loc(c)+'<p>'+esc(c.name)+'</p>':'沒有卡片。')+'</div>';$('copy').hidden=true;$('views').innerHTML='缺口與來源';return}
+ const v=here(),es=rows();
+ if(view==='fields')el.innerHTML=fields(c,v);
+ if(view==='source'){
+  const f=c.fields;
+  const tip=c.type==='DATA'?(f.object_type==='DYNAMIC'?'資料卡代表動態運算式，表名與實際使用分支待執行期核對。':'這是 SQL 引用的名稱，Owner 和物件類型仍待確認。可在關聯證據查看各次讀寫。'):c.type==='ERROR'?esc(errorLabel(f))+'　·　觸發條件　'+esc(f.guard_raw||'未辨識'):'底色標示此卡片的直接關聯證據。';
+  el.innerHTML=code(v,es.map(ev))+'<div class="tip">'+tip+'</div>'
+ }
+ if(view==='links'){
+  const current=es.find(x=>x.id===focus)||es[0];focus=current?.id;
+  el.innerHTML=current?'<div class="edgeTable">'+es.map(edgeRow).join('')+'</div>'+relation(current):'<div class="info">沒有直接關聯可核對。確認來源後可以留下結論。</div>';
+  const cur=el.querySelector('[aria-pressed=true]');if(cur)cur.parentNode.scrollTop=cur.offsetTop-cur.parentNode.offsetTop
+ }
+ $('copy').hidden=!visibleCode
+}
+function sop(){
+ const c=get(),box=$('sop');
+ const title='<div class="taskhead"><strong>卡片核對</strong><span class="tag">SOP</span></div>';
+ if(!c||c.type==='GAP'){box.innerHTML=title+'<p>解析缺口需回到原始檔或 Parser 報告檢查，這裡不列為已完成卡片。</p>';return}
+ const r=record(),es=rows(),n=es.filter(v=>r.votes[v.id]).length,issue=Object.values(r.votes).includes('issue');
+ const step=!r.source?0:n<es.length?1:!r.saved?2:3;
+ const unit=(i,label,desc,html)=>`<button class="step ${step>i?'ok':step===i?'on':''}" data-step="${i}"><span class="num">${step>i?icon('check',15):'0'+(i+1)}</span>${label}<span class="right">${i===1?n+' / '+es.length:step>i?'已完成':step===i?'進行中':'待處理'}</span></button><div class="sbody ${i===2?'last':''}">${desc}${html}</div>`;
+ const summary=c.type==='CODE'?'比對宣告、實作範圍和來源行號。':c.type==='DATA'?'比對 SQL 中的名稱，另查實際物件與 Owner。':'確認錯誤碼、訊息及拋錯條件。';
+ const wait=es.filter(e=>e.resolution!=='STATIC').length;
+ const notes=`<input id="author" maxlength="80" placeholder="核對人姓名或帳號" aria-label="核對人" value="${esc(r.author)}"><select id="decision" aria-label="結論"><option value="">選擇核對結果</option><option value="ok" ${issue?'disabled':''} ${r.decision==='ok'?'selected':''}>符合原始碼</option><option value="issue" ${r.decision==='issue'?'selected':''}>需要追查</option></select><textarea maxlength="1200" id="note" aria-label="核對說明" placeholder="需要追查時請補充原因">${esc(r.note)}</textarea><button class="solid" id="finish">完成核對</button>`;
+ box.innerHTML=title+'<p>'+c.id+'　·　'+esc(c.name)+'</p><div class="track">'+[0,1,2].map(i=>'<i class="'+(step>i?'done':'')+'"></i>').join('')+'</div>'+
+ unit(0,'比對原始碼',summary,!r.source?(view==='source'?'<button class="solid" id="verify">已查看來源 '+icon('check',15)+'</button>':'<button data-view="source">查看原始碼</button>'):'')+
+ unit(1,'確認關聯',es.length?'逐筆確認方向與操作。'+(wait?'含 '+wait+' 筆候選關聯。':''):'此卡沒有直接關聯。',step===1?'<button id="verifyNext" class="solid">核對下一筆 '+icon('arrow',14)+'</button>':'')+
+ unit(2,'記錄結論',step===3?esc(r.author)+' · '+(r.decision==='ok'?'符合原始碼':'需要追查')+'<br>'+esc(r.note):issue?'已有疑義，請記錄需追查的原因。':'保留核對結果和待追查事項。',step===2?notes:step===3?'<button id="edit">編輯紀錄</button><button id="nextCard" class="solid">下一張未核對卡</button>':'')+
+ '<div class="hint">'+icon('help',16)+'<div><b>'+({CODE:'追查呼叫路徑',DATA:'辨識存取行為',ERROR:'回查觸發點'}[c.type])+'</b>'+({CODE:'點連線上的動作查看證據，點卡片切換到該物件。',DATA:'同一名稱可能屬於不同 Schema。讀取與更新須分別核對。',ERROR:'沿著拋錯連線回到程式卡，可查看同一段程序中的資料操作。'}[c.type])+'</div></div>'+
+ '<div class="info"><small>'+(persist?'紀錄留在目前瀏覽器。':'目前僅暫存於分頁。')+'換機或重啟前請匯出核對檔。</small><div class="mobile"><button class="flat" data-tool="load">載入核對檔</button><button class="flat" data-tool="save">匯出卡片</button></div></div>';
+ for(const k of ['note','author','decision'])if($(k))$(k).oninput=()=>{r[k]=$(k).value;store()}
+}
+let routeChoice=bench?routes.find(x=>x.branch==='ngSQLite'&&x.setting==='spEmptyTable'):null;
+function showRoutes(){
+ const panel=$('routePanel');
+ const list=routes.filter(x=>[x.entry,x.getter,x.config,x.executor,x.ref].includes(id)||links.get(x.executor).some(e=>e.kind==='RAISES'&&e.dst===id));
+ panel.hidden=!list.length;
+ if(!list.length)return;
+ if(!list.includes(routeChoice))routeChoice=list.find(x=>x.branch===routeChoice?.branch)||list[0];
+ const r=routeChoice,at=k=>evidence.get(r[k]),cs=k=>catalog.get(r[k]);
+ const tile=(label,c,pos)=>'<button data-trace="'+c.id+'" class="'+c.type+'" aria-pressed="'+(id===c.id)+'"><small>'+label+' · '+c.id+'</small><strong>'+esc(c.name)+'</strong><small>'+loc(pos)+'</small></button>';
+ const errors=links.get(r.executor).filter(e=>e.src===r.executor&&e.kind==='RAISES');
+ const proof=(label,v)=>'<div class="routeLine"><span>'+esc(label)+' · '+v.start_line+'</span><code>'+esc(v.snippet.trim())+'</code></div>';
+ panel.innerHTML='<div class="pair"><strong>SQL 來源追蹤</strong><span class="tag caution">候選路徑</span><select class="right" id="chooseRoute" aria-label="切換候選分支">'+list.map((x,i)=>'<option value="'+i+'" '+(x===r?'selected':'')+'>'+esc(x.branch+' · '+x.setting)+' L'+evidence.get(x.call_ev).start_line+'</option>').join('')+'</select></div>'+
+ '<div class="rTitle">'+esc(captions.get(r.entry)?.[0]||cs('entry').name)+'　→　<code>'+esc(r.prefix+cs('ref').name.split(' · ')[0])+'</code></div>'+
+ '<div class="routeRows">'+tile('畫面操作',cs('entry'),at('call_ev'))+tile('取設定值',cs('getter'),ev(cs('getter')))+tile('分支賦值',cs('config'),at('assignment_ev'))+tile('執行 SQL',cs('executor'),ev(cs('executor')))+tile('動態物件',cs('ref'),at('call_ev'))+errors.map(e=>tile('拋出例外',otherOf(e),ev(e))).join('')+'</div>'+
+ '<p class="quiet">分支由你選擇，實際連線與表名需查日誌。下方關聯圖保留全部分支。</p>'+
+ '<details id="proof"><summary>核對原始碼與例外條件</summary>'+proof('組合 SQL',at('call_ev'))+proof('設定值',at('assignment_ev'))+proof('建立連線',at('factory_ev'))+errors.map(e=>proof(otherOf(e).fields.guard_raw||'條件待確認',ev(e))).join('')+'</details>';
+ $('chooseRoute').onchange=e=>{routeChoice=list[+e.target.value];showRoutes()}
+}
+function otherOf(e){return catalog.get(e.dst)}
+
+function render(){
+ const route=location.pathname.match(/^\/api\/([a-f0-9]{32})\/study(?:\/(tree|ast|builtin))?$/);
+ if(route&&location.protocol!=='file:'){
+  let a=$('semLink');
+  if(!a){a=document.createElement('a');a.id='semLink';a.textContent='語意卡與證據 ↗';a.target='_blank';a.rel='noopener';$('scope').append(a)}
+  let flow=$('visualLink');
+  if(!flow){flow=document.createElement('a');flow.id='visualLink';flow.textContent='互動流程圖 ↗';flow.target='_blank';flow.rel='noopener';$('scope').append(flow)}
+  flow.hidden=!get()||get().type==='GAP';flow.href='/api/'+route[1]+'/map/'+(route[2]||'primary')+'#'+encodeURIComponent(id);
+  a.hidden=!get()||get().type==='GAP';a.href='/semantic#'+route[1]+'/'+(route[2]||'primary')+'/'+encodeURIComponent(id);
+ }
+ showRoutes();
+ $('mobileReview').hidden=!get()||get().type==='GAP';index();network();inspect();sop();storageLabel()
+}
+function choose(key,remember=true){
+ if(!catalog.has(key))return;
+ if(remember&&id&&id!==key)stack.push(id);
+ id=key;page=0;view='source';focus=null;collapsed.delete(get().type);$('find').value='';if(narrow())fold(true);
+ render();
+ const active=$('list').querySelector('[aria-current=true]');
+ if(active)active.scrollIntoView({block:'nearest'});
+ if(narrow()||$('middle').getBoundingClientRect().top<0)$('middle').scrollIntoView({block:'start'})
+}
+function openView(v,k,jump=true){
+ view=v;focus=k??null;inspect();sop();
+ if(jump)$('viewer').scrollIntoView({block:'nearest'})
+}
+function next(){
+ const r=record(),todo=rows().find(e=>!r.votes[e.id]);
+ if(todo)openView('links',todo.id);
+ else{inspect();sop();$('sop').scrollIntoView({block:'nearest'});say('已核對全部關聯，請記錄結論。')}
+}
+function download(name,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const a=b.dataset;
+ if(a.trace){choose(a.trace);$('routePanel').scrollIntoView({block:'nearest'});return}
+ if(a.version){if((a.version==='fixed')!==fixed){location.hash=a.version;location.reload()}return}
+ if(a.tool)return $(a.tool).click();
+ if(a.card)return choose(a.card);
+ if(a.view)return openView(a.view);
+ if(a.edge)return openView('links',a.edge);
+ if(a.page){page+=Number(a.page);network();return}
+ if(a.stat==='graph'||a.mode||['tableBtn','graphBtn'].includes(b.id)){mode=b.id==='graphBtn'?'graph':'table';network();return}
+ if(a.stat){
+  if(!allOf(a.stat).length)return say('這次掃描沒有此類卡片。');
+  collapsed=new Set(Object.keys(types).filter(k=>k!==a.stat));choose(allOf(a.stat)[0].id);return
+ }
+ if(a.toggle){if(collapsed.has(a.toggle))collapsed.delete(a.toggle);else collapsed.add(a.toggle);index();return}
+ if(a.more!==undefined){limit+=80;index();return}
+ if(a.vote&&record().source&&focus){
+  const r=record();r.votes[focus]=a.vote;r.saved='';
+  if(a.vote==='issue')r.decision='issue';
+  store();index();network();next();return
+ }
+ if(a.step==='0')return openView('source');
+ if(a.step==='1')return openView('links');
+ if(b.id==='mobileReview'){$('sop').scrollIntoView({block:'start'});return}
+ if(a.step==='2'){if($('author'))$('author').focus();else if(!record().saved)say('請先完成來源和關聯核對。');return}
+ switch(b.id){
+  case 'verify':record().source=true;store();next();break;
+  case 'verifyNext':next();break;
+  case 'finish':{
+   const r=record();
+   if(!r.author.trim()||!r.decision||r.decision==='issue'&&!r.note.trim())return say('請填寫核對人、結論與需要追查的原因。');
+   if(!r.source||rows().some(x=>!r.votes[x.id])||r.decision==='ok'&&Object.values(r.votes).includes('issue'))return say('請檢查來源和關聯紀錄。');
+   r.saved=new Date().toISOString();store();render();say('已記錄本卡核對結果。');break
+  }
+  case 'edit':record().saved='';store();render();break;
+  case 'nextCard':{const item=d.cards.find(c=>!records[c.id]?.saved);if(item)choose(item.id);else say('所有卡片都已完成核對。');break}
+  case 'back':if(stack.length)choose(stack.pop(),false);break;
+  case 'fold':fold(!$('catalogBody').hidden);break;
+  case 'save':download('layer1.json',d);break;
+  case 'load':$('file').click();break;
+  case 'export':download('Review-'+s.snapshot.slice(0,10)+'.json',{format:'CodeCards.Review.1',scope:s,records});break;
+  case 'copy':
+   try{await navigator.clipboard.writeText(visibleCode);say('已複製原始碼。')}
+   catch{const rng=document.createRange();rng.selectNodeContents($('inspector').querySelector('pre'));getSelection().removeAllRanges();getSelection().addRange(rng);say('已選取內容，請使用系統複製。')}
+ }
+});
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const x=JSON.parse(await f.text());if(x.format!=='CodeCards.Review.1'||x.scope.snapshot!==s.snapshot)throw Error();
+  const v=validate(x.records);
+  if(confirm('載入同一快照的核對檔，會取代目前的核對結果。')){records=v;store();render();say('核對檔已載入。')}
+ }catch{say('無法載入，請確認核對檔格式與來源快照一致。')}
+ e.target.value=''
+};
+$('find').oninput=()=>{collapsed.clear();limit=80;index();$('list').scrollTop=0};
+if(bench){
+ const r=$('bench'), fmt=n=>n.toLocaleString('en-US'),idx=Number(fixed);
+ const rows=bench.sides[idx],m=rows[0],a=m.old,b=m.new;
+ const tile=(t,x,y)=>'<div><small>'+t+'</small><div><b>'+fmt(x)+'</b> → <strong>'+fmt(y)+'</strong></div></div>';
+ r.hidden=false;
+ r.innerHTML='<div class="benchTop"><div><small>HEIDISQL　 /　#1557　 ·　離線回歸實測</small><h2>SQLite 清空資料表失敗</h2></div><div class="pair"><button data-version="original" aria-pressed="'+!fixed+'">修復前 2101c73b</button><button data-version="fixed" aria-pressed="'+fixed+'">修復後 8bab9bfa</button></div></div>'+
+ '<div class="benchTiles">'+tile('可判讀 Pascal 檔 / 212',212-a.unknown,212-b.unknown)+tile('程式卡',a.code,b.code)+tile('動態資料引用',a.data,b.data)+tile('Delphi 錯誤卡',a.error,b.error)+tile('本案 SQL 分支',a.branches,b.branches)+'</div>'+
+ '<div class="benchFoot"><span>CodeCards 2.0 → 2.1　·　兩版均開啟前處理，主結果為 Tree-sitter Pascal。</span><details><summary>三套 Parser 與 SQL 實測</summary><div class="benchScroll"><table><thead><tr><th>解析器</th><th>程式卡</th><th>關聯</th><th>本案方法</th><th>SQL 分支</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.label)+'</td>'+['code','edges','methods','branches'].map(k=>'<td>'+fmt(x.old[k])+' → '+fmt(x.new[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>舊版因 const.inc 略過兩個核心 Unit。新版共 '+b.unknown+' 個 Pascal 檔仍無法判定覆蓋率。資料卡是各分支的動態引用，並非已確認的實體表。三套 Parser 共用關聯分析。</p><p><b>SQLite '+esc(m.sql.sqlite)+' 記憶體實測</b>　測試表各 3 筆，另外比對表結構及對照表。未啟動 Windows 客戶端。</p>'+m.sql.tests.map(x=>'<p><code>'+esc(x.sql)+'</code>　'+x.rows.join(' → ')+' 筆　'+esc(x.error||'成功')+'</p>').join('')+'<p>這是已儲存的測試紀錄。重跑請在 Layer1 執行 <code>sh Start-Ubuntu.sh --issue-1557</code>。</p><a href="https://github.com/HeidiSQL/HeidiSQL/issues/1557" target="_blank" rel="noopener">工單 ↗</a>　<a href="https://github.com/HeidiSQL/HeidiSQL/commit/8bab9bfa76ad4d6e1ac9ee6b38a375df598d4e52" target="_blank" rel="noopener">修復提交 ↗</a></details></div>'+
+ '<div class="sqlResult"><b>SQLite 實測</b>　<code>'+esc(m.sql.tests[0].sql)+'</code>　<b>'+m.sql.tests[0].rows.join(' → ')+' 筆</b>　'+esc(m.sql.tests[0].error||'成功清空，表結構保留')+'</div>';
+ id=m.sql.route.entry;
+}
+
+if(!bench && catalog.has(location.hash.slice(1)))id=location.hash.slice(1);
+header();render();window.addEventListener('resize',draw);if(window.ResizeObserver)new ResizeObserver(draw).observe($('network'));
+
+</script><script id="sourceIndex" type="application/json">{"revision":"synthetic-6.0.0","snapshot":"848b4cded555fc589b5278be9c0efd2b8871c4d42b0a056220250fff15f34504","files":{"Archive.sql":"CREATE OR REPLACE PROCEDURE ARCHIVE_LOT AS\nBEGIN\n  SAVEPOINT start_copy;\n  INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x;\n  IF SQL%ROWCOUNT = 0 THEN\n    RAISE_APPLICATION_ERROR(-20042, 'E_NO_LOT');\n  END IF;\n  COMMIT;\nEXCEPTION WHEN OTHERS THEN\n  ROLLBACK TO start_copy;\n  RAISE;\nEND;\n/","Lookup.dfm":"object LookupForm: TLookupForm\n  Caption = '批號查詢'\n  object btnFind: TButton\n    Caption = '查詢歷程'\n    OnClick = btnFindClick\n  end\nend","Lookup.pas":"unit Lookup;\ninterface\nuses Forms, StdCtrls, Classes, DBTables;\ntype\n  TLookupForm = class(TForm)\n    btnFind: TButton;\n    Q: TQuery;\n    procedure btnFindClick(Sender: TObject);\n  end;\nimplementation\n{$R *.dfm}\nprocedure TLookupForm.btnFindClick(Sender: TObject);\nbegin\n  Q.SQL.Clear;\n  Q.SQL.Add('SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e');\n  Q.SQL.Add('JOIN PROD.LOT l ON l.ID = e.LOT_ID');\n  Q.Open;\nend;\nend.","LotService.cs":"// Synthetic, source-only fixture. Database objects and framework calls are illustrative.\npublic class LotService {\n    private string EventTable(bool history) {\n        if (history) return \"PROD.ZX_LOT_EVT_HIST\";\n        return \"PROD.ZX_LOT_EVT\";\n    }\n\n    [HttpGet(\"lots\")]\n    public void Load(bool history) {\n        var mode = ConfigurationManager.AppSettings[\"LotMode\"];\n        if (mode == null) throw new Exception(\"E_MODE\");\n        var sql = @\"WITH evt AS (\n            SELECT e.LOT_ID FROM \" + EventTable(history) + @\" e\n            JOIN PROD.MACHINE m ON m.ID = e.EQP_ID\n            WHERE EXISTS (SELECT 1 FROM PROD.STEP s WHERE s.ID=e.STEP_ID)\n        ) SELECT l.ID, l.QTY FROM PROD.LOT l JOIN evt x ON x.LOT_ID = l.ID\";\n        cmd.CommandText = sql;\n        cmd.ExecuteReader();\n        Db.Call(\"ARCHIVE_LOT\");\n    }\n\n    public void Review() {\n        unknown.LoadRecords(\"SELECT ID FROM PROD.OPTIONAL_QUEUE\");\n    }\n}"},"sql":{"summary":{"total":3,"parsed":0,"candidate":3,"unresolved":0,"percent":0.0},"sites":[{"file":"LotService.cs","line":17,"method":"LotService.Load","target":"cmd.CommandText","sql":"WITH evt AS (\n            SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT_HIST e\n            JOIN PROD.MACHINE m ON m.ID = e.EQP_ID\n            WHERE EXISTS (SELECT 1 FROM PROD.STEP s WHERE s.ID=e.STEP_ID)\n        ) SELECT l.ID, l.QTY FROM PROD.LOT l JOIN evt x ON x.LOT_ID = l.ID","refs":[{"kind":"READS","name":"PROD.ZX_LOT_EVT_HIST","alias":"E","line":2},{"kind":"READS","name":"PROD.MACHINE","alias":"M","line":3},{"kind":"READS","name":"PROD.STEP","alias":"S","line":4},{"kind":"READS","name":"PROD.LOT","alias":"L","line":5}],"status":"candidate","reasons":["分支、迴圈或可變欄位，需核對實際路徑"],"trace":[{"file":"LotService.cs","method":"LotService.Load","line":8}],"ast":{"kind":"SCRIPT","name":"","alias":"","line":1,"children":[{"kind":"SELECT","name":"","alias":"","line":1,"children":[{"kind":"CTE","name":"EVT","alias":"","line":2,"children":[{"kind":"SELECT","name":"","alias":"","line":2,"children":[{"kind":"READS","name":"PROD.ZX_LOT_EVT_HIST","alias":"E","line":2,"children":[]},{"kind":"READS","name":"PROD.MACHINE","alias":"M","line":3,"children":[]},{"kind":"SELECT","name":"","alias":"","line":4,"children":[{"kind":"READS","name":"PROD.STEP","alias":"S","line":4,"children":[]}]}]}]},{"kind":"READS","name":"PROD.LOT","alias":"L","line":5,"children":[]},{"kind":"CTE_REF","name":"EVT","alias":"X","line":5,"children":[]}]}]},"conditions":["LotService.EventTable · history"]},{"file":"LotService.cs","line":17,"method":"LotService.Load","target":"cmd.CommandText","sql":"WITH evt AS (\n            SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e\n            JOIN PROD.MACHINE m ON m.ID = e.EQP_ID\n            WHERE EXISTS (SELECT 1 FROM PROD.STEP s WHERE s.ID=e.STEP_ID)\n        ) SELECT l.ID, l.QTY FROM PROD.LOT l JOIN evt x ON x.LOT_ID = l.ID","refs":[{"kind":"READS","name":"PROD.ZX_LOT_EVT","alias":"E","line":2},{"kind":"READS","name":"PROD.MACHINE","alias":"M","line":3},{"kind":"READS","name":"PROD.STEP","alias":"S","line":4},{"kind":"READS","name":"PROD.LOT","alias":"L","line":5}],"status":"candidate","reasons":["分支、迴圈或可變欄位，需核對實際路徑"],"trace":[{"file":"LotService.cs","method":"LotService.Load","line":8}],"ast":{"kind":"SCRIPT","name":"","alias":"","line":1,"children":[{"kind":"SELECT","name":"","alias":"","line":1,"children":[{"kind":"CTE","name":"EVT","alias":"","line":2,"children":[{"kind":"SELECT","name":"","alias":"","line":2,"children":[{"kind":"READS","name":"PROD.ZX_LOT_EVT","alias":"E","line":2,"children":[]},{"kind":"READS","name":"PROD.MACHINE","alias":"M","line":3,"children":[]},{"kind":"SELECT","name":"","alias":"","line":4,"children":[{"kind":"READS","name":"PROD.STEP","alias":"S","line":4,"children":[]}]}]}]},{"kind":"READS","name":"PROD.LOT","alias":"L","line":5,"children":[]},{"kind":"CTE_REF","name":"EVT","alias":"X","line":5,"children":[]}]}]},"conditions":["LotService.EventTable · !(history)"]},{"file":"LotService.cs","line":23,"method":"LotService.Review","target":"unknown.LoadRecords","sql":"SELECT ID FROM PROD.OPTIONAL_QUEUE","refs":[{"kind":"READS","name":"PROD.OPTIONAL_QUEUE","alias":"","line":1}],"status":"candidate","reasons":["未登錄的 SQL 參數，請確認元件用途與位置"],"trace":[{"file":"LotService.cs","method":"LotService.Review","line":22}],"ast":{"kind":"SCRIPT","name":"","alias":"","line":1,"children":[{"kind":"SELECT","name":"","alias":"","line":1,"children":[{"kind":"READS","name":"PROD.OPTIONAL_QUEUE","alias":"","line":1,"children":[]}]}]},"audit_only":true,"argument":1,"conditions":[]}]},"knowledge":{"version":"6.0","scope":{"snapshot":"848b4cded555fc589b5278be9c0efd2b8871c4d42b0a056220250fff15f34504","system":"批號查詢範例","fab":"F1","environment":"TEST","revision":"synthetic-6.0.0","db_service":"LAB","deployment_ref":null},"nodes":[{"id":"C01","kind":"CODE","name":"TLookupForm.btnFindClick","file":"Lookup.pas","line":12,"end":18,"status":"source","uid":"cedf1da31450f0e7bf10485f2c90eb163a3f598b6cc6854eebc37ce79fc46e9d","fields":{"language":"Delphi","kind":"method","qualified_name":"TLookupForm.btnFindClick","signature_raw":"procedure TLookupForm.btnFindClick(Sender: TObject);"}},{"id":"C02","kind":"CODE","name":"LotService.EventTable","file":"LotService.cs","line":3,"end":6,"status":"source","uid":"59ce95e7af3a4d778195ff69b3e6241e70fe84404993305987588a9b08aafda9","fields":{"language":"C#","kind":"method","qualified_name":"LotService.EventTable","signature_raw":null}},{"id":"C03","kind":"CODE","name":"LotService.Load","file":"LotService.cs","line":8,"end":20,"status":"source","uid":"59c968635cd7c1d63767617108117d9a4e221add7af7950e97ca5adce2328e8b","fields":{"language":"C#","kind":"method","qualified_name":"LotService.Load","signature_raw":null}},{"id":"C04","kind":"CODE","name":"LotService.Review","file":"LotService.cs","line":22,"end":24,"status":"source","uid":"c449487c8e0b2ea3e1d0a3a57f4193d10473dd02020974d87839a633bfcbdc6a","fields":{"language":"C#","kind":"method","qualified_name":"LotService.Review","signature_raw":null}},{"id":"C05","kind":"CODE","name":"ARCHIVE_LOT","file":"Archive.sql","line":1,"end":12,"status":"source","uid":"c2bcac1b2c6f2b37bbb1617389ed7636a554797b511e4619008d6d68a411428e","fields":{"language":"PL/SQL","kind":"procedure","qualified_name":"ARCHIVE_LOT","signature_raw":"CREATE OR REPLACE PROCEDURE ARCHIVE_LOT AS"}},{"id":"D01","kind":"DATA","name":"ARCHIVE","file":"Archive.sql","line":4,"end":4,"status":"reference","uid":"7873bc6fee16d5fb0951e3848e70f183b998cdc778b752fecfc8a9b35bc88bf6","fields":{"raw_name":"ARCHIVE","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Archive.sql"},"dictionaryPaths":[["PROD.ARCHIVE"]]},{"id":"e38e53fc64605f2079b267f0cc77","kind":"OBJECT","name":"PROD.ARCHIVE","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"TABLE"},{"id":"D02","kind":"DATA","name":"V_LOT","file":"Archive.sql","line":4,"end":4,"status":"reference","uid":"cb7fa96cb54b0bed1736e4c4d7b94646090567eb0690128d7ecd3e578812c079","fields":{"raw_name":"V_LOT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Archive.sql"},"dictionaryPaths":[["V_LOT","PROD.ACTIVE","PROD.LOT"]]},{"id":"2e2c357aef5a4cd8fa55b113472c","kind":"OBJECT","name":"V_LOT","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"SYNONYM"},{"id":"1bc59136742de3c9f2d1cb43fdb5","kind":"OBJECT","name":"PROD.ACTIVE","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"VIEW"},{"id":"7d9800cc177a4e2c8dd040af66bd","kind":"OBJECT","name":"PROD.LOT","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"TABLE"},{"id":"D03","kind":"DATA","name":"PROD.ZX_LOT_EVT_HIST","file":"LotService.cs","line":17,"end":17,"status":"reference","uid":"3dbe37c2687498e5ebb37819aeb0456d41b9f835aa19b547578f06f43f44a971","fields":{"raw_name":"PROD.ZX_LOT_EVT_HIST","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"dictionaryPaths":[["PROD.ZX_LOT_EVT_HIST"]]},{"id":"2dd0fd4ad7733778762a6e4a986d","kind":"OBJECT","name":"PROD.ZX_LOT_EVT_HIST","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"TABLE"},{"id":"D04","kind":"DATA","name":"PROD.MACHINE","file":"LotService.cs","line":17,"end":17,"status":"reference","uid":"6c460d3d2acd784c566266b40b18c9624b8ff15aed786508963acbd4caa5c7b8","fields":{"raw_name":"PROD.MACHINE","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"dictionaryPaths":[["PROD.MACHINE"]]},{"id":"05fd5f9e974dfdf8c0c6c874fb28","kind":"OBJECT","name":"PROD.MACHINE","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"TABLE"},{"id":"D05","kind":"DATA","name":"PROD.STEP","file":"LotService.cs","line":17,"end":17,"status":"reference","uid":"92dbb7929b6856d639fd4778014a6288bd15381cd437db1090d309db12080732","fields":{"raw_name":"PROD.STEP","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"dictionaryPaths":[["PROD.STEP"]]},{"id":"209394c366b87e605491c6af5cee","kind":"OBJECT","name":"PROD.STEP","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"TABLE"},{"id":"D06","kind":"DATA","name":"PROD.LOT","file":"LotService.cs","line":17,"end":17,"status":"reference","uid":"24545d107845f2e779816d9c75e9ffb5cbeb3aabd913943498524665a7a5a519","fields":{"raw_name":"PROD.LOT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"dictionaryPaths":[["PROD.LOT"]]},{"id":"D07","kind":"DATA","name":"PROD.ZX_LOT_EVT","file":"LotService.cs","line":17,"end":17,"status":"reference","uid":"62701feb4d61e755de552e022a3412c323e43a47747df963e3148d8b85e950fd","fields":{"raw_name":"PROD.ZX_LOT_EVT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"LotService.cs"},"dictionaryPaths":[["PROD.ZX_LOT_EVT"]]},{"id":"1a1200ca5ffef1a75b5662d0202a","kind":"OBJECT","name":"PROD.ZX_LOT_EVT","file":"codecards.catalog.json","line":1,"status":"catalog","objectType":"TABLE"},{"id":"D08","kind":"DATA","name":"PROD.ZX_LOT_EVT","file":"Lookup.pas","line":14,"end":17,"status":"reference","uid":"a068d361681841f22475c423a9a0074056b0905136513c01e55aed7a8313088a","fields":{"raw_name":"PROD.ZX_LOT_EVT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Delphi SQL.Text / Lookup.pas"},"dictionaryPaths":[["PROD.ZX_LOT_EVT"]]},{"id":"D09","kind":"DATA","name":"PROD.LOT","file":"Lookup.pas","line":14,"end":17,"status":"reference","uid":"1a4fa6502d122762ace072f85e11c5c9248184fac1b77261b5cda349549b5dd4","fields":{"raw_name":"PROD.LOT","owner":null,"object_type":null,"resolution":"UNRESOLVED","reference_scope":"Delphi SQL.Text / Lookup.pas"},"dictionaryPaths":[["PROD.LOT"]]},{"id":"E01","kind":"ERROR","name":"E_NO_LOT","file":"Archive.sql","line":5,"end":6,"status":"source","uid":"e8a609e811cd1bdc728ed7156d5e68601b7a31a918b6e207c60010c3c2615fd2","fields":{"mechanism":"RAISE_APPLICATION_ERROR","error_number":-20042,"message_literal":"E_NO_LOT","guard_raw":"SQL % ROWCOUNT = 0","site_no":1}},{"id":"E02","kind":"ERROR","name":"E_MODE","file":"LotService.cs","line":11,"end":11,"status":"source","uid":"9a6eca711c95edf00f3ceedf01c9c94fc53b7b7ad72b47e11c79afac110bd971","fields":{"mechanism":"CSHARP_THROW","error_number":null,"message_literal":"E_MODE","guard_raw":"mode == null","site_no":1}},{"id":"b4d278308352b1f99c4f8ad74f18","kind":"SYSTEM","name":"批號查詢範例","file":"","line":0,"status":"snapshot","revision":"synthetic-6.0.0","fab":"F1"},{"id":"7874b4339e37e71567fdb0250330","kind":"INTERFACE","name":"ARCHIVE_LOT","file":"LotService.cs","line":19,"status":"candidate","protocol":"database"},{"id":"6ed00d4796e098e61b7e35c3893f","kind":"CONFIG","name":"LotMode","file":"App.config","line":3,"status":"source","section":"add"},{"id":"b8da20341c76303d226597c5d667","kind":"RULE","name":"if (history) return \"PROD.ZX_LOT_EVT_HIST\"","file":"LotService.cs","line":4,"status":"candidate","origin":"control flow"},{"id":"85cd7792951f290b7f6e1163c414","kind":"INTERFACE","name":"HttpGet lots","file":"LotService.cs","line":8,"status":"candidate","protocol":"HTTP"},{"id":"702c8490a0c8910017f11bd8d4cd","kind":"RULE","name":"if (mode == null) throw new Exception(\"E_MODE\")","file":"LotService.cs","line":11,"status":"candidate","origin":"control flow"},{"id":"dbd1642a0f48954bfca316d7a4c5","kind":"EXCEPTION","name":"THROW","file":"LotService.cs","line":11,"status":"candidate"},{"id":"37e30d42bffdda3ce3dd89ad3f8e","kind":"TRANSACTION","name":"SAVEPOINT","file":"Archive.sql","line":3,"status":"candidate"},{"id":"82df8ec0dc078b30042be2094f03","kind":"RULE","name":"IF SQL%ROWCOUNT = 0 THEN","file":"Archive.sql","line":5,"status":"candidate","origin":"control flow"},{"id":"3e45afb795a4a7abfa71fae38091","kind":"EXCEPTION","name":"RAISE_APPLICATION_ERROR","file":"Archive.sql","line":6,"status":"candidate"},{"id":"d32d6f508ce8f8714436d4bb2b2c","kind":"TRANSACTION","name":"COMMIT","file":"Archive.sql","line":8,"status":"candidate"},{"id":"a90cf62484600a17a7d917fa930e","kind":"RULE","name":"WHEN OTHERS THEN","file":"Archive.sql","line":9,"status":"candidate","origin":"control flow"},{"id":"62cac871e11ae0b4e55b771a6151","kind":"EXCEPTION","name":"WHEN OTHERS","file":"Archive.sql","line":9,"status":"candidate"},{"id":"ae05534d89c53abfdc6ff7535291","kind":"TRANSACTION","name":"ROLLBACK","file":"Archive.sql","line":10,"status":"candidate"},{"id":"7bfdd35bebd68d87bc1077f72082","kind":"EXCEPTION","name":"RAISE","file":"Archive.sql","line":11,"status":"candidate"},{"id":"9cec76f810b4cf9b2011bc2549f9","kind":"RULE","name":"SQL % ROWCOUNT = 0","file":"Archive.sql","line":5,"status":"candidate","origin":"exception guard"},{"id":"5263e8ff8bd7517ce3e886665ba9","kind":"RULE","name":"mode == null","file":"LotService.cs","line":11,"status":"candidate","origin":"exception guard"},{"id":"34e38d31b38c9220e2346fcf9ae8","kind":"FEATURE","name":"TLookupForm.btnFind.OnClick","file":"Lookup.dfm","line":5,"status":"candidate"},{"id":"51aa38ef5415cdae8f4aa9c4aa8a","kind":"PROCESS","name":"TLookupForm.btnFind.OnClick","file":"Lookup.dfm","line":5,"status":"candidate","methods":1},{"id":"2bb9439d81a63c78170dd2513826","kind":"FEATURE","name":"HttpGet lots","file":"LotService.cs","line":8,"status":"candidate"},{"id":"a2306cae9eb2d9ecd46ac6801268","kind":"PROCESS","name":"HttpGet lots","file":"LotService.cs","line":8,"status":"candidate","methods":3},{"id":"ced685b34674c9ca45f70df4bf71","kind":"FEATURE","name":"LotService.Review","file":"LotService.cs","line":22,"status":"candidate"},{"id":"9c04772b780f1927c61670c3f370","kind":"PROCESS","name":"LotService.Review","file":"LotService.cs","line":22,"status":"candidate","methods":1},{"id":"9d08afb14071ba615349712d7817","kind":"QUERY","name":"cmd.CommandText · LotService.Load","file":"LotService.cs","line":17,"status":"candidate","sql":"WITH evt AS (\n            SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT_HIST e\n            JOIN PROD.MACHINE m ON m.ID = e.EQP_ID\n            WHERE EXISTS (SELECT 1 FROM PROD.STEP s WHERE s.ID=e.STEP_ID)\n        ) SELECT l.ID, l.QTY FROM PROD.LOT l JOIN evt x ON x.LOT_ID = l.ID","conditions":["LotService.EventTable · history"],"reasons":["分支、迴圈或可變欄位，需核對實際路徑"],"references":[{"kind":"READS","name":"PROD.ZX_LOT_EVT_HIST","alias":"E","line":2},{"kind":"READS","name":"PROD.MACHINE","alias":"M","line":3},{"kind":"READS","name":"PROD.STEP","alias":"S","line":4},{"kind":"READS","name":"PROD.LOT","alias":"L","line":5}],"trace":[{"file":"LotService.cs","method":"LotService.Load","line":8}]},{"id":"91a52856e870d95250a87bd39074","kind":"RULE","name":"LotService.EventTable · history","file":"LotService.cs","line":17,"status":"candidate"},{"id":"7ffd8988de46dfb467fbf43b4942","kind":"COLUMN","name":"PROD.ZX_LOT_EVT_HIST.LOT_ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT_HIST","column":"LOT_ID"},{"id":"b30f335066db5b89c4da6d060ea6","kind":"COLUMN","name":"PROD.MACHINE.ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.MACHINE","column":"ID"},{"id":"0d92366be1a9385ef7afb87b5d1a","kind":"COLUMN","name":"PROD.ZX_LOT_EVT_HIST.EQP_ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT_HIST","column":"EQP_ID"},{"id":"95866b169c5a33e17fb11a96cdc1","kind":"COLUMN","name":"PROD.STEP.ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.STEP","column":"ID"},{"id":"4ee12be478fbc0da045b2179ccc6","kind":"COLUMN","name":"PROD.ZX_LOT_EVT_HIST.STEP_ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT_HIST","column":"STEP_ID"},{"id":"ca632ff9558bd3f96d551acba837","kind":"COLUMN","name":"PROD.LOT.ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.LOT","column":"ID"},{"id":"f1f2d37a52c57cac9a3502ca5c2f","kind":"COLUMN","name":"PROD.LOT.QTY","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.LOT","column":"QTY"},{"id":"7be4fbb7f681222a4a8354b4d765","kind":"QUERY","name":"cmd.CommandText · LotService.Load","file":"LotService.cs","line":17,"status":"candidate","sql":"WITH evt AS (\n            SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e\n            JOIN PROD.MACHINE m ON m.ID = e.EQP_ID\n            WHERE EXISTS (SELECT 1 FROM PROD.STEP s WHERE s.ID=e.STEP_ID)\n        ) SELECT l.ID, l.QTY FROM PROD.LOT l JOIN evt x ON x.LOT_ID = l.ID","conditions":["LotService.EventTable · !(history)"],"reasons":["分支、迴圈或可變欄位，需核對實際路徑"],"references":[{"kind":"READS","name":"PROD.ZX_LOT_EVT","alias":"E","line":2},{"kind":"READS","name":"PROD.MACHINE","alias":"M","line":3},{"kind":"READS","name":"PROD.STEP","alias":"S","line":4},{"kind":"READS","name":"PROD.LOT","alias":"L","line":5}],"trace":[{"file":"LotService.cs","method":"LotService.Load","line":8}]},{"id":"121e45afcddb004625f9c5889d35","kind":"RULE","name":"LotService.EventTable · !(history)","file":"LotService.cs","line":17,"status":"candidate"},{"id":"2eca6508a47627d0f9cfd4de67cb","kind":"COLUMN","name":"PROD.ZX_LOT_EVT.LOT_ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT","column":"LOT_ID"},{"id":"640e20d09eb1f4bae18a356006c9","kind":"COLUMN","name":"PROD.ZX_LOT_EVT.EQP_ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT","column":"EQP_ID"},{"id":"c4c0bfff112e9ad9a6b6501b1a65","kind":"COLUMN","name":"PROD.ZX_LOT_EVT.STEP_ID","file":"LotService.cs","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT","column":"STEP_ID"},{"id":"8417a8020e4a8b89e5b8e81f9adf","kind":"QUERY","name":"unknown.LoadRecords · LotService.Review","file":"LotService.cs","line":23,"status":"candidate","sql":"SELECT ID FROM PROD.OPTIONAL_QUEUE","conditions":[],"reasons":["未登錄的 SQL 參數，請確認元件用途與位置"],"references":[{"kind":"READS","name":"PROD.OPTIONAL_QUEUE","alias":"","line":1}],"trace":[{"file":"LotService.cs","method":"LotService.Review","line":22}]},{"id":"6d1519363aab6d98566e8f32d6f0","kind":"QUERY","name":"SQL · ARCHIVE_LOT","file":"Archive.sql","line":4,"status":"parsed","sql":"INSERT INTO ARCHIVE ( N ) SELECT x . QTY FROM V_LOT x","conditions":[],"reasons":[],"references":[{"kind":"INSERTS","name":"ARCHIVE","alias":"","line":1},{"kind":"READS","name":"V_LOT","alias":"X","line":1}],"trace":[]},{"id":"352d23cf8c425891c9f77a926058","kind":"COLUMN","name":"V_LOT.QTY","file":"Archive.sql","line":4,"status":"candidate","table":"V_LOT","column":"QTY"},{"id":"32fd0a01d1b10477a8edfd68de3c","kind":"COLUMN","name":"PROD.LOT.QTY","file":"Archive.sql","line":4,"status":"candidate","table":"PROD.LOT","column":"QTY"},{"id":"e787f1921e4f08a6b85587d0a737","kind":"COLUMN","name":"ARCHIVE.N","file":"Archive.sql","line":4,"status":"candidate","table":"ARCHIVE","column":"N"},{"id":"052f5c83188de32a2353c6448a2b","kind":"QUERY","name":"Q.Open · TLookupForm.btnFindClick","file":"Lookup.pas","line":17,"status":"candidate","sql":"SELECT e.LOT_ID FROM PROD.ZX_LOT_EVT e\nJOIN PROD.LOT l ON l.ID = e.LOT_ID\n","conditions":[],"reasons":[],"references":[{"kind":"READS","name":"PROD.ZX_LOT_EVT","alias":"E","line":1},{"kind":"READS","name":"PROD.LOT","alias":"L","line":2}],"trace":[]},{"id":"06c1d3cd34bca40688795014a172","kind":"COLUMN","name":"PROD.ZX_LOT_EVT.LOT_ID","file":"Lookup.pas","line":17,"status":"candidate","table":"PROD.ZX_LOT_EVT","column":"LOT_ID"},{"id":"aa5f1c23c6027d6f97605259b172","kind":"COLUMN","name":"PROD.LOT.ID","file":"Lookup.pas","line":17,"status":"candidate","table":"PROD.LOT","column":"ID"}],"edges":[{"src":"D01","kind":"RESOLVES_TO","dst":"e38e53fc64605f2079b267f0cc77","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D02","kind":"RESOLVES_TO","dst":"2e2c357aef5a4cd8fa55b113472c","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"2e2c357aef5a4cd8fa55b113472c","kind":"RESOLVES_TO","dst":"1bc59136742de3c9f2d1cb43fdb5","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"1bc59136742de3c9f2d1cb43fdb5","kind":"RESOLVES_TO","dst":"7d9800cc177a4e2c8dd040af66bd","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D03","kind":"RESOLVES_TO","dst":"2dd0fd4ad7733778762a6e4a986d","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D04","kind":"RESOLVES_TO","dst":"05fd5f9e974dfdf8c0c6c874fb28","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D05","kind":"RESOLVES_TO","dst":"209394c366b87e605491c6af5cee","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D06","kind":"RESOLVES_TO","dst":"7d9800cc177a4e2c8dd040af66bd","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D07","kind":"RESOLVES_TO","dst":"1a1200ca5ffef1a75b5662d0202a","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D08","kind":"RESOLVES_TO","dst":"1a1200ca5ffef1a75b5662d0202a","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"D09","kind":"RESOLVES_TO","dst":"7d9800cc177a4e2c8dd040af66bd","file":"codecards.catalog.json","line":1,"status":"catalog","detail":""},{"src":"C05","kind":"INSERTS","dst":"D01","file":"Archive.sql","line":4,"status":"static","detail":"ARCHIVE"},{"src":"C05","kind":"READS","dst":"D02","file":"Archive.sql","line":4,"status":"static","detail":"V_LOT"},{"src":"C03","kind":"READS","dst":"D03","file":"LotService.cs","line":17,"status":"candidate","detail":"PROD.ZX_LOT_EVT_HIST"},{"src":"C03","kind":"READS","dst":"D04","file":"LotService.cs","line":17,"status":"candidate","detail":"PROD.MACHINE"},{"src":"C03","kind":"READS","dst":"D05","file":"LotService.cs","line":17,"status":"candidate","detail":"PROD.STEP"},{"src":"C03","kind":"READS","dst":"D06","file":"LotService.cs","line":17,"status":"candidate","detail":"PROD.LOT"},{"src":"C03","kind":"READS","dst":"D07","file":"LotService.cs","line":17,"status":"candidate","detail":"PROD.ZX_LOT_EVT"},{"src":"C03","kind":"DB_CALL","dst":"C05","file":"LotService.cs","line":19,"status":"candidate","detail":"ARCHIVE_LOT"},{"src":"C03","kind":"INVOKES","dst":"7874b4339e37e71567fdb0250330","file":"LotService.cs","line":19,"status":"candidate","detail":""},{"src":"7874b4339e37e71567fdb0250330","kind":"TARGET","dst":"C05","file":"LotService.cs","line":19,"status":"candidate","detail":""},{"src":"C03","kind":"CALLS","dst":"C02","file":"LotService.cs","line":13,"status":"static","detail":"LotService.EventTable(bool)"},{"src":"C01","kind":"READS","dst":"D08","file":"Lookup.pas","line":14,"status":"candidate","detail":"PROD.ZX_LOT_EVT"},{"src":"C01","kind":"READS","dst":"D09","file":"Lookup.pas","line":14,"status":"candidate","detail":"PROD.LOT"},{"src":"C05","kind":"RAISES","dst":"E01","file":"Archive.sql","line":5,"status":"static","detail":""},{"src":"C03","kind":"RAISES","dst":"E02","file":"LotService.cs","line":11,"status":"static","detail":""},{"src":"C02","kind":"CHECKS","dst":"b8da20341c76303d226597c5d667","file":"LotService.cs","line":4,"status":"candidate","detail":""},{"src":"C03","kind":"EXPOSES","dst":"85cd7792951f290b7f6e1163c414","file":"LotService.cs","line":8,"status":"candidate","detail":""},{"src":"C03","kind":"USES_SETTING","dst":"6ed00d4796e098e61b7e35c3893f","file":"LotService.cs","line":10,"status":"candidate","detail":""},{"src":"C03","kind":"CHECKS","dst":"702c8490a0c8910017f11bd8d4cd","file":"LotService.cs","line":11,"status":"candidate","detail":""},{"src":"C03","kind":"ERROR_STEP","dst":"dbd1642a0f48954bfca316d7a4c5","file":"LotService.cs","line":11,"status":"candidate","detail":""},{"src":"702c8490a0c8910017f11bd8d4cd","kind":"MAY_TRIGGER","dst":"dbd1642a0f48954bfca316d7a4c5","file":"LotService.cs","line":11,"status":"candidate","detail":""},{"src":"C05","kind":"BOUNDARY","dst":"37e30d42bffdda3ce3dd89ad3f8e","file":"Archive.sql","line":3,"status":"source","detail":""},{"src":"C05","kind":"CHECKS","dst":"82df8ec0dc078b30042be2094f03","file":"Archive.sql","line":5,"status":"candidate","detail":""},{"src":"C05","kind":"ERROR_STEP","dst":"3e45afb795a4a7abfa71fae38091","file":"Archive.sql","line":6,"status":"candidate","detail":""},{"src":"82df8ec0dc078b30042be2094f03","kind":"MAY_TRIGGER","dst":"3e45afb795a4a7abfa71fae38091","file":"Archive.sql","line":6,"status":"candidate","detail":""},{"src":"C05","kind":"BOUNDARY","dst":"d32d6f508ce8f8714436d4bb2b2c","file":"Archive.sql","line":8,"status":"source","detail":""},{"src":"37e30d42bffdda3ce3dd89ad3f8e","kind":"NEXT_BOUNDARY","dst":"d32d6f508ce8f8714436d4bb2b2c","file":"Archive.sql","line":8,"status":"candidate","detail":""},{"src":"C05","kind":"CHECKS","dst":"a90cf62484600a17a7d917fa930e","file":"Archive.sql","line":9,"status":"candidate","detail":""},{"src":"C05","kind":"ERROR_STEP","dst":"62cac871e11ae0b4e55b771a6151","file":"Archive.sql","line":9,"status":"candidate","detail":""},{"src":"a90cf62484600a17a7d917fa930e","kind":"MAY_TRIGGER","dst":"62cac871e11ae0b4e55b771a6151","file":"Archive.sql","line":9,"status":"candidate","detail":""},{"src":"C05","kind":"BOUNDARY","dst":"ae05534d89c53abfdc6ff7535291","file":"Archive.sql","line":10,"status":"source","detail":""},{"src":"d32d6f508ce8f8714436d4bb2b2c","kind":"NEXT_BOUNDARY","dst":"ae05534d89c53abfdc6ff7535291","file":"Archive.sql","line":10,"status":"candidate","detail":""},{"src":"C05","kind":"ERROR_STEP","dst":"7bfdd35bebd68d87bc1077f72082","file":"Archive.sql","line":11,"status":"candidate","detail":""},{"src":"a90cf62484600a17a7d917fa930e","kind":"MAY_TRIGGER","dst":"7bfdd35bebd68d87bc1077f72082","file":"Archive.sql","line":11,"status":"candidate","detail":""},{"src":"C05","kind":"CHECKS","dst":"9cec76f810b4cf9b2011bc2549f9","file":"Archive.sql","line":5,"status":"candidate","detail":""},{"src":"9cec76f810b4cf9b2011bc2549f9","kind":"ON_TRUE","dst":"E01","file":"Archive.sql","line":5,"status":"candidate","detail":""},{"src":"E01","kind":"POSSIBLE_HANDLER","dst":"62cac871e11ae0b4e55b771a6151","file":"Archive.sql","line":5,"status":"candidate","detail":""},{"src":"C03","kind":"CHECKS","dst":"5263e8ff8bd7517ce3e886665ba9","file":"LotService.cs","line":11,"status":"candidate","detail":""},{"src":"5263e8ff8bd7517ce3e886665ba9","kind":"ON_TRUE","dst":"E02","file":"LotService.cs","line":11,"status":"candidate","detail":""},{"src":"b4d278308352b1f99c4f8ad74f18","kind":"FEATURE","dst":"34e38d31b38c9220e2346fcf9ae8","file":"Lookup.dfm","line":5,"status":"candidate","detail":""},{"src":"34e38d31b38c9220e2346fcf9ae8","kind":"PROCESS","dst":"51aa38ef5415cdae8f4aa9c4aa8a","file":"Lookup.dfm","line":5,"status":"candidate","detail":""},{"src":"51aa38ef5415cdae8f4aa9c4aa8a","kind":"STARTS_AT","dst":"C01","file":"Lookup.dfm","line":5,"status":"candidate","detail":""},{"src":"b4d278308352b1f99c4f8ad74f18","kind":"FEATURE","dst":"2bb9439d81a63c78170dd2513826","file":"LotService.cs","line":8,"status":"candidate","detail":""},{"src":"2bb9439d81a63c78170dd2513826","kind":"PROCESS","dst":"a2306cae9eb2d9ecd46ac6801268","file":"LotService.cs","line":8,"status":"candidate","detail":""},{"src":"a2306cae9eb2d9ecd46ac6801268","kind":"STARTS_AT","dst":"C03","file":"LotService.cs","line":8,"status":"candidate","detail":""},{"src":"a2306cae9eb2d9ecd46ac6801268","kind":"REACHES","dst":"C05","file":"Archive.sql","line":1,"status":"candidate","detail":"depth 1"},{"src":"a2306cae9eb2d9ecd46ac6801268","kind":"REACHES","dst":"C02","file":"LotService.cs","line":3,"status":"candidate","detail":"depth 1"},{"src":"b4d278308352b1f99c4f8ad74f18","kind":"FEATURE","dst":"ced685b34674c9ca45f70df4bf71","file":"LotService.cs","line":22,"status":"candidate","detail":""},{"src":"ced685b34674c9ca45f70df4bf71","kind":"PROCESS","dst":"9c04772b780f1927c61670c3f370","file":"LotService.cs","line":22,"status":"candidate","detail":""},{"src":"9c04772b780f1927c61670c3f370","kind":"STARTS_AT","dst":"C04","file":"LotService.cs","line":22,"status":"candidate","detail":""},{"src":"C03","kind":"USES_SQL","dst":"9d08afb14071ba615349712d7817","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"C03","kind":"CHECKS","dst":"91a52856e870d95250a87bd39074","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"91a52856e870d95250a87bd39074","kind":"SELECTS_PATH","dst":"9d08afb14071ba615349712d7817","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"D03","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"D04","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"D05","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"D06","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D03","kind":"HAS_COLUMN","dst":"7ffd8988de46dfb467fbf43b4942","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"7ffd8988de46dfb467fbf43b4942","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D04","kind":"HAS_COLUMN","dst":"b30f335066db5b89c4da6d060ea6","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"b30f335066db5b89c4da6d060ea6","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D03","kind":"HAS_COLUMN","dst":"0d92366be1a9385ef7afb87b5d1a","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"0d92366be1a9385ef7afb87b5d1a","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D05","kind":"HAS_COLUMN","dst":"95866b169c5a33e17fb11a96cdc1","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"95866b169c5a33e17fb11a96cdc1","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D03","kind":"HAS_COLUMN","dst":"4ee12be478fbc0da045b2179ccc6","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"4ee12be478fbc0da045b2179ccc6","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D06","kind":"HAS_COLUMN","dst":"ca632ff9558bd3f96d551acba837","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"ca632ff9558bd3f96d551acba837","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D06","kind":"HAS_COLUMN","dst":"f1f2d37a52c57cac9a3502ca5c2f","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"9d08afb14071ba615349712d7817","kind":"READS","dst":"f1f2d37a52c57cac9a3502ca5c2f","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"C03","kind":"USES_SQL","dst":"7be4fbb7f681222a4a8354b4d765","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"C03","kind":"CHECKS","dst":"121e45afcddb004625f9c5889d35","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"121e45afcddb004625f9c5889d35","kind":"SELECTS_PATH","dst":"7be4fbb7f681222a4a8354b4d765","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"D07","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"D04","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"D05","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"D06","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D07","kind":"HAS_COLUMN","dst":"2eca6508a47627d0f9cfd4de67cb","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"2eca6508a47627d0f9cfd4de67cb","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"b30f335066db5b89c4da6d060ea6","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D07","kind":"HAS_COLUMN","dst":"640e20d09eb1f4bae18a356006c9","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"640e20d09eb1f4bae18a356006c9","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"95866b169c5a33e17fb11a96cdc1","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"D07","kind":"HAS_COLUMN","dst":"c4c0bfff112e9ad9a6b6501b1a65","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"c4c0bfff112e9ad9a6b6501b1a65","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"ca632ff9558bd3f96d551acba837","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"7be4fbb7f681222a4a8354b4d765","kind":"READS","dst":"f1f2d37a52c57cac9a3502ca5c2f","file":"LotService.cs","line":17,"status":"candidate","detail":""},{"src":"C04","kind":"CANDIDATE_SQL","dst":"8417a8020e4a8b89e5b8e81f9adf","file":"LotService.cs","line":23,"status":"candidate","detail":""},{"src":"C05","kind":"USES_SQL","dst":"6d1519363aab6d98566e8f32d6f0","file":"Archive.sql","line":4,"status":"candidate","detail":""},{"src":"6d1519363aab6d98566e8f32d6f0","kind":"INSERTS","dst":"D01","file":"Archive.sql","line":4,"status":"parsed","detail":""},{"src":"6d1519363aab6d98566e8f32d6f0","kind":"READS","dst":"D02","file":"Archive.sql","line":4,"status":"parsed","detail":""},{"src":"37e30d42bffdda3ce3dd89ad3f8e","kind":"PRECEDES_SQL","dst":"6d1519363aab6d98566e8f32d6f0","file":"Archive.sql","line":4,"status":"candidate","detail":""},{"src":"6d1519363aab6d98566e8f32d6f0","kind":"FOLLOWED_BY","dst":"d32d6f508ce8f8714436d4bb2b2c","file":"Archive.sql","line":4,"status":"candidate","detail":""},{"src":"D02","kind":"HAS_COLUMN","dst":"352d23cf8c425891c9f77a926058","file":"Archive.sql","line":4,"status":"candidate","detail":""},{"src":"6d1519363aab6d98566e8f32d6f0","kind":"READS","dst":"352d23cf8c425891c9f77a926058","file":"Archive.sql","line":4,"status":"candidate","detail":""},{"src":"352d23cf8c425891c9f77a926058","kind":"CATALOG_SOURCE","dst":"32fd0a01d1b10477a8edfd68de3c","file":"Archive.sql","line":4,"status":"catalog","detail":""},{"src":"D01","kind":"HAS_COLUMN","dst":"e787f1921e4f08a6b85587d0a737","file":"Archive.sql","line":4,"status":"candidate","detail":""},{"src":"6d1519363aab6d98566e8f32d6f0","kind":"WRITES","dst":"e787f1921e4f08a6b85587d0a737","file":"Archive.sql","line":4,"status":"candidate","detail":"X . QTY"},{"src":"352d23cf8c425891c9f77a926058","kind":"VALUE_TO","dst":"e787f1921e4f08a6b85587d0a737","file":"Archive.sql","line":4,"status":"candidate","detail":"X . QTY"},{"src":"C01","kind":"USES_SQL","dst":"052f5c83188de32a2353c6448a2b","file":"Lookup.pas","line":17,"status":"candidate","detail":""},{"src":"052f5c83188de32a2353c6448a2b","kind":"READS","dst":"D08","file":"Lookup.pas","line":17,"status":"candidate","detail":""},{"src":"052f5c83188de32a2353c6448a2b","kind":"READS","dst":"D09","file":"Lookup.pas","line":17,"status":"candidate","detail":""},{"src":"D08","kind":"HAS_COLUMN","dst":"06c1d3cd34bca40688795014a172","file":"Lookup.pas","line":17,"status":"candidate","detail":""},{"src":"052f5c83188de32a2353c6448a2b","kind":"READS","dst":"06c1d3cd34bca40688795014a172","file":"Lookup.pas","line":17,"status":"candidate","detail":""},{"src":"D09","kind":"HAS_COLUMN","dst":"aa5f1c23c6027d6f97605259b172","file":"Lookup.pas","line":17,"status":"candidate","detail":""},{"src":"052f5c83188de32a2353c6448a2b","kind":"READS","dst":"aa5f1c23c6027d6f97605259b172","file":"Lookup.pas","line":17,"status":"candidate","detail":""}],"issues":[{"file":"LotService.cs","line":17,"reason":"ambiguous column · LOT_ID","group":"column"},{"file":"LotService.cs","line":23,"reason":"未登錄的 SQL 參數，請確認元件用途與位置","group":"parser"},{"file":"LotService.cs","line":13,"reason":"SQL text without a verified source match","group":"inventory"},{"file":"LotService.cs","line":16,"reason":"SQL text without a verified source match","group":"inventory"},{"file":"LotService.cs","line":17,"reason":"分支、迴圈或可變欄位，需核對實際路徑","group":"parser"},{"file":"LotService.cs","line":19,"reason":"分支、迴圈或可變欄位，需核對實際路徑","group":"parser"}],"summary":{"types":{"CODE":5,"DATA":9,"OBJECT":8,"ERROR":2,"SYSTEM":1,"INTERFACE":2,"CONFIG":1,"RULE":8,"EXCEPTION":4,"TRANSACTION":3,"FEATURE":3,"PROCESS":3,"QUERY":5,"COLUMN":15},"links":118,"signals":6,"matched":3,"unmatched":3,"problems":6,"statements":5,"unregistered":1}}}</script><script id="sourceScript">// A snapshot-only explorer. All labels originating from repositories are text nodes.
+window.ccKnowledge=function(root,graph,input,open){
+ 'use strict';
+ const byID=new Map(graph.nodes.map(x=>[x.id,x])),links=new Map(),s=graph.summary;
+ const make=(tag,parent,text,cls)=>{
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!=null)e.textContent=text;
+  parent.appendChild(e);
+  return e;
+ };
+ for(const r of graph.edges){
+  for(const id of [r.src,r.dst]){
+   if(!links.has(id))links.set(id,[]);
+   links.get(id).push(r);
+  }
+ }
+ const shell=make('details',root,null,'k6');
+ shell.open=open;
+ const headline=make('summary',shell),bar=make('div',shell,null,'k6bar');
+ const search=make('input',bar),filter=make('select',bar),audit=make('button',bar),locale=make('button',bar);
+ const hint=make('small',shell,null,'k6hint'),main=make('div',shell,null,'k6grid');
+ const list=make('div',main,null,'k6list'),detail=make('div',main,null,'k6detail');
+ let en=document.documentElement.lang.startsWith('en'),page=0,mode=false,chosen=null;
+ const t=(zh,english)=>en?english:zh;
+ const loc=r=>(r.file||graph.scope.system)+(r.line?' · L'+r.line:'');
+ const button=(parent,text,action,cls)=>{
+  const e=make('button',parent,text,cls);
+  e.type='button';e.onclick=action;return e;
+ };
+ const show=(row,offset=0)=>{
+  chosen=row;detail.replaceChildren();
+  for(const el of list.querySelectorAll('[data-key]'))el.classList.toggle('chosen',!!row&&row.id===el.dataset.key);
+  if(!row)return;
+  make('small',detail,[row.kind||row.group,row.status].filter(Boolean).join('  /  '));
+  make('h3',detail,row.name||row.reason);
+  make('div',detail,loc(row),'k6loc');
+  if(row.limited)make('p',detail,t('\u5df2\u9054\u8ffd\u8e64\u4e0a\u9650\uff0c\u4ecd\u6709\u8def\u5f91\u5f85\u78ba\u8a8d','Trace limit reached. Some paths remain unverified.'));
+  const parts=[...(row.conditions||[]),row.sql,...(row.reasons||[]),...(row.dictionaryPaths||[]).map(x=>x.join(' → ')),...(row.resolutionNotes||[])];
+  if(row.fields)for(const [k,v] of Object.entries(row.fields))if(v!=null&&v!=='')parts.push(k+'   '+v);
+  if(row.trace)for(const a of row.trace)parts.push(a.method+'   '+loc(a));
+  if(parts.some(Boolean))make('pre',detail,parts.filter(Boolean).join('\n'));
+  if(!row.id)return;
+  const nearby=links.get(row.id)||[];
+  make('strong',detail,t('\u53ef\u8ffd\u6eaf\u95dc\u806f','Evidence links')+'  ·  '+nearby.length);
+  for(const e of nearby.slice(offset,offset+30)){
+   const out=e.src===row.id,other=byID.get(out?e.dst:e.src);
+   if(!other)continue;
+   const b=button(detail,(out?'→ ':'← ')+e.kind+'   '+other.name,()=>show(other),'k6edge');
+   make('small',b,[loc(e),e.status,e.detail].filter(Boolean).join('  ·  '));
+  }
+  if(offset)button(detail,'← 30',()=>show(row,offset-30));
+  if(nearby.length>offset+30)button(detail,'30 →',()=>show(row,offset+30));
+  detail.scrollTop=0;
+ };
+ function draw(){
+  const q=search.value.trim().toLowerCase(),kind=filter.value;
+  const rows=(mode?graph.issues:graph.nodes).filter(n=>(mode||!kind||n.kind===kind)&&
+   (!q||[n.name,n.file,n.sql,n.reason,n.conditions,n.dictionaryPaths,n.kind].join(' ').toLowerCase().includes(q)));
+  list.replaceChildren();
+  const nav=make('div',list,null,'k6nav');
+  if(page)button(nav,'←',()=>{page--;draw()});
+  make('small',nav,(rows.length?page*20+1:0)+'–'+Math.min(rows.length,(page+1)*20)+' / '+rows.length);
+  if(rows.length>(page+1)*20)button(nav,'→',()=>{page++;draw()});
+  for(const r of rows.slice(page*20,page*20+20)){
+   const b=button(list,r.name||r.reason,()=>show(r),'k6row');
+   if(r.id)b.dataset.key=r.id;
+   make('small',b,(r.kind||r.group)+' · '+loc(r));
+  }
+  list.scrollTop=0;
+  if(!rows.length)make('p',list,t('\u6c92\u6709\u7b26\u5408\u7684\u9805\u76ee','No results'));
+  show(rows[page*20]);
+ }
+ function labels(){
+  headline.textContent=t('\u77e5\u8b58\u5361\u8207\u5efa\u5361\u7a3d\u6838','Knowledge and audit')+'   /   '+graph.nodes.length+t(' \u5f35\u5361',' cards')+'   ·   '+s.statements+' SQL   ·   '+s.problems+t(' \u9805\u5f85\u6838\u5c0d',' to review');
+  search.placeholder=t('\u641c\u5c0b\u8868\u540d、\u6b04\u4f4d、\u689d\u4ef6\u6216\u6a94\u6848','Table, column, condition or file');
+  search.setAttribute('aria-label',search.placeholder);
+  filter.setAttribute('aria-label',t('\u5361\u7247\u985e\u578b','Card type'));
+  filter.disabled=mode;
+  audit.textContent=mode?t('\u56de\u5361\u7247','Cards'):t('\u770b\u7f3a\u53e3','Audit');
+  locale.textContent=en?'\u7e41\u4e2d':'English';
+  const previous=filter.value;
+  filter.replaceChildren();
+  make('option',filter,t('\u6240\u6709\u5361\u7247','All cards')).value='';
+  for(const [name,count] of Object.entries(s.types).sort())make('option',filter,name+' · '+count).value=name;
+  filter.value=previous;
+  hint.textContent=t('\u7368\u7acb\u6383\u63cf\u7684 SQL \u8a0a\u865f\u884c','Independent SQL line scan')+'   '+s.matched+' / '+s.signals+t(' \u884c\u6709\u5c0d\u61c9\u8b49\u64da\u3002\u672a\u767b\u9304\u6216\u5f85\u78ba\u8a8d\u7684\u547c\u53eb\u6709 ',' matched. Unregistered or unconfirmed calls ')+s.unregistered+t(' \u7b46\u3002\u5019\u9078\u95dc\u806f\u9700\u4eba\u5de5\u78ba\u8a8d\u3002',' · Candidate links need review.');
+  draw();
+ }
+ for(const b of [audit,locale])b.type='button';
+ search.type='search';search.oninput=filter.onchange=()=>{page=0;draw()};
+ audit.onclick=()=>{mode=!mode;page=0;labels()};
+ locale.onclick=()=>{en=!en;labels()};
+ if(input)input.addEventListener('input',()=>{if(!shell.open)search.value=input.value});
+ shell.ontoggle=()=>{if(shell.open){page=0;draw()}};
+ labels();
+};
+// Full text stays local. It is never converted into a card, vote or agent answer.
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id);
+const data=JSON.parse(el('sourceIndex').textContent);
+const input=el('find')||el('q');
+if(!input)return;
+const box=document.createElement('section');
+box.className='cc-source';
+box.id='sourcePanel';
+box.innerHTML='<div id="sourceMatches"></div><div id="sqlReport"></div>';
+(document.querySelector('main .toolbar')||document.querySelector('main .intro')).after(box);
+if(data.knowledge&&window.ccKnowledge)window.ccKnowledge(box,data.knowledge,input);
+const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
+const chips={parsed:'已解析',candidate:'候選',unresolved:'未解析'};
+const mark=(line,needle)=>{
+ const at=line.toLowerCase().indexOf(needle);
+ if(at<0)return esc(line);
+ return esc(line.slice(0,at))+'<mark>'+esc(line.slice(at,at+needle.length))+'</mark>'+esc(line.slice(at+needle.length))
+};
+const pageSize=20;
+function pager(i,n,act){
+ return '<div class="cc-tools">'+(i?'<button data-'+act+'="'+(i-pageSize)+'">上一頁</button>':'')+
+ '<small>'+(n?i+1:0)+'–'+Math.min(n,i+pageSize)+' / '+n+'</small>'+
+ (i+pageSize<n?'<button data-'+act+'="'+(i+pageSize)+'">下一頁</button>':'')+'</div>'
+}
+let lines=null, query='', found=[], group='';
+function lookup(i=0){
+ const target=el('sourceMatches');
+ const q=input.value.trim().toLowerCase();
+ if(!q){query='';target.replaceChildren();return}
+ if(q!==query){
+  lines ||=Object.entries(data.files).map(([p,t])=>[p,t.split(/\r\n?|\n/)]);
+  query=q;found=[];
+  for(const [file,body] of lines)for(let j=0;j<body.length;j++){
+   if(body[j].toLowerCase().includes(q))found.push([file,body,j])
+  }
+ }
+ const matches=found.slice(i,i+pageSize).map(([file,body,j])=>{
+  const at=body[j].toLowerCase().indexOf(q);
+  const part=body[j].slice(Math.max(0,at-60),at+q.length+100);
+  const first=Math.max(0,j-3);
+  return '<details class="cc-entry"><summary><b>'+esc(file)+' · L'+(j+1)+'</b><span class="cc-line">'+mark(part,q)+'</span></summary><pre>'+
+    body.slice(first,j+4).map((v,k)=>'L'+(first+k+1)+'   '+mark(v,q)).join('\n')+'</pre></details>'
+ }).join('');
+ target.innerHTML='<details '+(found.length?'open':'')+'><summary><span class="cc-primary">原文命中 · '+found.length+' 行</span><span class="cc-meta">僅表示文字出現，含註解與未建卡區段</span></summary>'+
+ (found.length?pager(i,found.length,'lines')+'<div class="cc-list">'+matches+'</div>':'<small>找不到連續文字。請另查已還原的資料表卡片。</small>')+'</details>'
+}
+function coverage(open=false,i=0){
+ const d=data.sql, t=d.summary;
+ const flags={parsed:'cc-ok',candidate:'cc-note',unresolved:'cc-warn'};
+ const entries=d.sites.filter(r=>!group||r.status===group);
+ const f=(k,name)=>'<button data-filter="'+k+'" aria-pressed="'+(k===group)+'">'+name+'</button>';
+ const rows=entries.slice(i,i+pageSize).map(r=>{
+  const refs=r.refs.map(a=>esc(a.kind)+' '+esc(a.name)+(a.alias?' ('+esc(a.alias)+')':'')).join(' · ');
+  const code=data.files[r.file]?.split('\n')[r.line-1]||'';
+  return '<details class="cc-entry"><summary><span class="'+flags[r.status]+'">'+chips[r.status]+'</span>'+
+    esc(r.file)+' · L'+r.line+'　'+esc(r.method)+' <small>'+refs+'</small></summary>'+
+    '<p>'+esc(r.reasons.join(' · ')||'已建立靜態資料表關聯')+'</p><small>'+
+    r.trace.map(t=>esc(t.method)+' ('+esc(t.file)+' L'+t.line+')').join(' → ')+'</small>'+
+    '<pre>'+esc(code)+'</pre><b>還原的 SQL</b><pre>'+esc(r.sql)+'</pre></details>'
+ }).join('');
+ el('sqlReport').innerHTML='<details id="sqlDetails" '+(open?'open':'')+'><summary>C# SQL 解析覆蓋率　'+
+ (t.percent===null?'—':t.percent+'%')+'<span class="cc-ok">已解析 '+t.parsed+'</span><span class="cc-note">候選 '+t.candidate+'</span><span class="cc-warn">未解析 '+t.unresolved+'</span></summary>'+
+ '<p>完整解析 '+t.parsed+' / '+t.total+' 組 SQL 呼叫與路徑。只計入已偵測的 SQL，不含程序名稱。點選資料列可查看原因與來源。</p>'+
+ '<div class="cc-tools">'+f('','全部')+Object.keys(chips).map(k=>f(k,chips[k])).join('')+'</div>'+pager(i,entries.length,'sqlpage')+'<div class="cc-list">'+rows+'</div></details>'
+}
+box.addEventListener('click',e=>{
+ const k=e.target.dataset;
+ if(k.lines!==undefined)lookup(+k.lines);
+ if(k.filter!==undefined){group=k.filter;coverage(true)}
+ if(k.sqlpage!==undefined)coverage(true,+k.sqlpage)
+});
+let timer;
+input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>lookup(),100)});
+document.addEventListener('click',()=>{if(query&&!input.value)lookup()});
+window.addEventListener('cc-snapshot',e=>{box.hidden=e.detail!==data.snapshot});
+coverage()
+})();
+</script></body></html>

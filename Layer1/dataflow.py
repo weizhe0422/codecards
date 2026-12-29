@@ -258,7 +258,7 @@ class Analysis:
         self.seen.add(key)
         self.gaps.append(dict(path=m.path,src=m.symbol,start=t.line,end=t.last,reason=why))
 
-    def emit(self,m,t,last,name,args,context,why=''):
+    def emit(self,m,t,last,name,args,context,why='',component=False):
         if not self.paths.fresh():return
         vals=[]
         for v in args:
@@ -278,6 +278,7 @@ class Analysis:
                         shape='dynamic' if cause else shape,start=min([t.line]+[s['line'] for s in steps if s['path']==m.path and s['symbol']==m.symbol]),
                         trace=steps+[step(m,t,'sink',name)],error=cause,template=bool(sql and HOLE in v.text)))
         at=dict(src=m.symbol,path=m.path,start=t.line,end=last.last,route=list(context))
+        if component:at['component']=True
         if any(x['hint'] for x in vals) or name.casefold() in self.rules or (name.casefold(),len(args)) in self.scoped or any(x['error'] for x in vals):
             self.events.append((at,name,name.casefold(),vals,m.conditional))
 
@@ -396,6 +397,24 @@ class Analysis:
         for part in self.paths.walk(m,env,unbound):
             if part[0].key=='exit':break
             k=keys(part);t=part[0]
+            # A Delphi query component has a mutable SQL property. Only an
+            # explicit execution on that same instance can attach references.
+            key=t.key+'.sql.text'
+            if k[1:6]==['.','sql','.','text',':=']:
+                env[key]=self.expr(m,part[6:],env,stack,context).push(step(m,t,'assign',t.text+'.SQL.Text :='),'list')
+                continue
+            if k[1:5]==['.','sql','.','clear'] and k[5:] in ([],['(',')']):
+                env[key]=Value('',(step(m,t,'clear',t.text+'.SQL.Clear'),))
+                continue
+            if k[1:6]==['.','sql','.','add','('] and k[-1]==')' and key in env:
+                value=self.expr(m,part[6:-1],env,stack,context)
+                env[key]=join([env[key],value,Value('\n')]).push(step(m,t,'append',t.text+'.SQL.Add'),'list')
+                continue
+            if key in env and k[1:2]==['.'] and len(k)>2 and k[2] in ('open','execsql') and k[3:] in ([],['(',')']):
+                self.emit(m,t,part[-1],flat(part[:3]),[env[key]],context,component=True)
+                continue
+            if k[1:3]==['.','sql'] or k[1:2]==[':='] or k[1:3]==['.','free']:
+                env.pop(key,None)
             if len(k)>=3 and k[1]==':=':
                 key='result' if t.key==m.name.casefold() else t.key
                 v=self.expr(m,part[2:],env,stack,context)

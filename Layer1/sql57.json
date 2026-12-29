@@ -1,0 +1,231 @@
+[
+  {
+    "id": 1,
+    "title": "literal nested",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "REF_D",
+      "SYS_A",
+      "SYS_B"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = @\"SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id\";\n}\n}\n"
+  },
+  {
+    "id": 2,
+    "title": "variable",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "REF_D",
+      "SYS_A",
+      "SYS_B"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  s := 'SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id';\n  EXECUTE IMMEDIATE s;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nvar sql = @\"SELECT a.id FROM SYS_A a JOIN (SELECT b.id FROM SYS_B b JOIN PROD.ZX_LOT_EVT c ON b.id=c.id WHERE EXISTS (SELECT 1 FROM REF_D d WHERE d.id=c.id)) x ON a.id=x.id\";\ncmd.CommandText = sql;\n}\n}\n"
+  },
+  {
+    "id": 3,
+    "title": "concat",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a JOIN PROD.ZX_L' + 'OT_EVT c ON c.id=a.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE 'SELECT a.id FROM SYS_A a JOIN PROD.ZX_L' || 'OT_EVT c ON c.id=a.id';\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT a.id FROM SYS_A a \" +\n \"JOIN PROD.ZX_LOT_EVT c ON c.id=a.id\";\n}\n}\n"
+  },
+  {
+    "id": 4,
+    "title": "interpolate",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON a.id=c.id WHERE c.id=:id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON a.id=c.id WHERE c.id=:id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = $\"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON a.id=c.id WHERE c.id={id}\";\n}\n}\n"
+  },
+  {
+    "id": 5,
+    "title": "stringbuilder",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT a.id FROM SYS_A a JOIN PROD.';\n  S := S + 'ZX_LOT_EVT c ON a.id=c.id';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  s := 'SELECT a.id FROM SYS_A a JOIN PROD.';\n  s := s || 'ZX_LOT_EVT c ON a.id=c.id';\n  DBMS_SQL.PARSE(c, s, DBMS_SQL.NATIVE);\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nvar b = new StringBuilder();\nb.Append(\"SELECT a.id FROM SYS_A a \");\nb.Append(\"JOIN \");\nb.Append(\"PROD.ZX_LOT_EVT c ON a.id=c.id\");\ncmd.CommandText = b.ToString();\n}\n}\n"
+  },
+  {
+    "id": 6,
+    "title": "WITH CTE",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'WITH x AS (SELECT id FROM PROD.ZX_LOT_EVT) SELECT a.id FROM SYS_A a JOIN x ON x.id=a.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR WITH x AS (SELECT id FROM PROD.ZX_LOT_EVT) SELECT a.id FROM SYS_A a JOIN x ON x.id=a.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = @\"WITH x AS (SELECT id FROM PROD.ZX_LOT_EVT) SELECT a.id FROM SYS_A a JOIN x ON x.id=a.id\";\n}\n}\n"
+  },
+  {
+    "id": 7,
+    "title": "custom",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT * FROM PROD.ZX_LOT_EVT';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  DBMS_SQL.PARSE(c, 'SELECT * FROM PROD.ZX_LOT_EVT', DBMS_SQL.NATIVE);\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nmyDal.GetData(\"SELECT * FROM PROD.ZX_LOT_EVT\");\n}\n}\n"
+  },
+  {
+    "id": 8,
+    "title": "Oracle comma",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id\";\n}\n}\n"
+  },
+  {
+    "id": 9,
+    "title": "dblink",
+    "reads": [
+      "PROD.ZX_LOT_EVT@REMOTE",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT@REMOTE c ON c.id=a.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT@REMOTE c ON c.id=a.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = @\"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT@REMOTE c ON c.id=a.id\";\n}\n}\n"
+  },
+  {
+    "id": 10,
+    "title": "quoted",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a JOIN \"PROD\".\"ZX_LOT_EVT\" c ON c.id=a.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a JOIN \"PROD\".\"ZX_LOT_EVT\" c ON c.id=a.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT a.id FROM SYS_A a JOIN \\\"PROD\\\".\\\"ZX_LOT_EVT\\\" c ON c.id=a.id\";\n}\n}\n"
+  },
+  {
+    "id": 11,
+    "title": "split name",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT * FROM PROD.ZX_L' + 'OT_EVT');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE 'SELECT * FROM PROD.ZX_L' || 'OT_EVT';\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = \"SELECT * FROM PROD.ZX_LOT_\" +\n \"EVT\";\n}\n}\n"
+  },
+  {
+    "id": 12,
+    "title": "stored field",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT * FROM PROD.ZX_LOT_EVT';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  s := 'SELECT * FROM PROD.ZX_LOT_EVT';\n  EXECUTE IMMEDIATE s;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = SqlText;\n}\nconst string SqlText=\"SELECT * FROM PROD.ZX_LOT_EVT\";\nprivate void Other(){\n}\n}\n"
+  },
+  {
+    "id": 13,
+    "title": "Dapper generic",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT * FROM PROD.ZX_LOT_EVT');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  DBMS_SQL.PARSE(c, 'SELECT * FROM PROD.ZX_LOT_EVT', DBMS_SQL.NATIVE);\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nvar rows = conn.Query<SomeRow>(\"SELECT * FROM PROD.ZX_LOT_EVT\");\n}\n}\n"
+  },
+  {
+    "id": 14,
+    "title": "variable comma",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  s := 'SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id';\n  EXECUTE IMMEDIATE s;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nstring query = \"SELECT a.id FROM SYS_A a, PROD.ZX_LOT_EVT c WHERE c.id=a.id\";\ncmd.CommandText=query;\n}\n}\n"
+  },
+  {
+    "id": 15,
+    "title": "variable JOIN newline",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT a.id FROM SYS_A a JOIN ' +\n    '  PROD.ZX_LOT_EVT c ON c.id=a.id';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a JOIN\n  PROD.ZX_LOT_EVT c ON c.id=a.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nstring query = @\"SELECT a.id FROM SYS_A a JOIN\n  PROD.ZX_LOT_EVT c ON c.id=a.id\";\ncmd.CommandText=query;\n}\n}\n"
+  },
+  {
+    "id": 16,
+    "title": "variable JOIN same line",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT a.id FROM SYS_A a JOIN PROD.';\n  S := S + 'ZX_LOT_EVT c ON c.id=a.id';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  s := 'SELECT a.id FROM SYS_A a JOIN PROD.';\n  s := s || 'ZX_LOT_EVT c ON c.id=a.id';\n  DBMS_SQL.PARSE(c, s, DBMS_SQL.NATIVE);\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nstring query = @\"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON c.id=a.id\";\ncmd.CommandText=query;\n}\n}\n"
+  },
+  {
+    "id": 17,
+    "title": "multi-line direct",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.Query('TEST', 'SELECT a.id FROM SYS_A a JOIN ' +\n    '  PROD.ZX_LOT_EVT c ON c.id=a.id');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  OPEN rc FOR SELECT a.id FROM SYS_A a JOIN\n  PROD.ZX_LOT_EVT c ON c.id=a.id;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText = @\"SELECT a.id FROM SYS_A a JOIN\n  PROD.ZX_LOT_EVT c ON c.id=a.id\";\n}\n}\n"
+  },
+  {
+    "id": 18,
+    "title": "field",
+    "reads": [
+      "PROD.ZX_LOT_EVT",
+      "SYS_A"
+    ],
+    "writes": [],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  S := 'SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON c.id=a.id';\n  Bridge.Query('TEST', S);\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  s := 'SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON c.id=a.id';\n  EXECUTE IMMEDIATE s;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\nvar x = 1;\n}\nprivate const string mySql = \"SELECT a.id FROM SYS_A a JOIN PROD.ZX_LOT_EVT c ON c.id=a.id\";\nprivate void Call(){\ncmd.CommandText = mySql;\n}\n}\n"
+  },
+  {
+    "id": 19,
+    "title": "merge",
+    "reads": [
+      "PROD.ZX_LOT_EVT"
+    ],
+    "writes": [
+      "SYS_A"
+    ],
+    "delphi": "unit Demo;\ninterface\nimplementation\nprocedure TDemo.Find;\nvar S: string;\nbegin\n  Bridge.ExecSQL('MERGE INTO SYS_A a USING PROD.ZX_LOT_EVT c ON (c.id=a.id) WHEN MATCHED THEN UPDATE SET a.val=c.val');\nend;\nend.",
+    "plsql": "CREATE OR REPLACE PROCEDURE FIND_ROWS AS\n  rc SYS_REFCURSOR;\n  s VARCHAR2(4000);\n  c INTEGER;\n  id NUMBER;\nBEGIN\n  MERGE INTO SYS_A a USING PROD.ZX_LOT_EVT c ON (c.id=a.id) WHEN MATCHED THEN UPDATE SET a.val=c.val;\nEND;\n/",
+    "csharp": "class Demo {\n public void Find(){\ncmd.CommandText=\"MERGE INTO SYS_A a USING PROD.ZX_LOT_EVT c ON (c.id=a.id) WHEN MATCHED THEN UPDATE SET a.val=c.val\";\n}\n}\n"
+  }
+]

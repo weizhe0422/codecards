@@ -1,5 +1,6 @@
 """Bounded static interpretation of the expression trees emitted by Roslyn."""
 import re
+import itertools
 from collections import defaultdict, Counter
 import oracle_sql
 from plsql import _tokens, _name
@@ -41,7 +42,7 @@ def format_text(args):
 
 
 def sql_site(value,loc,trace,conditional,prefer_proc=False):
-    record=dict(**loc,sql=value[:1200].replace(HOLE,'⟨?⟩'),refs=[],status='unresolved',
+    record=dict(**loc,sql=value[:MAX_SQL].replace(HOLE,'⟨?⟩'),refs=[],status='unresolved',
                 reasons=[],trace=trace,ast=None)
     notes=record['reasons']
     if conditional:notes.append('分支、迴圈或可變欄位，需核對實際路徑')
@@ -68,6 +69,52 @@ def sql_site(value,loc,trace,conditional,prefer_proc=False):
     return record
 
 
+def paths(row):
+    """Generate feasible lexical alternatives without mixing assignments from sibling arms."""
+    groups={}
+    labels={}
+    for op in row['flow']['ops']:
+        for g in op.get('guards',[]):
+            groups[g['id']]=g['count']
+            labels[g['id'],g['arm']]=g['label']
+    for values in itertools.islice(itertools.product(*(range(n) for n in groups.values())),33):
+        choice=dict(zip(groups,values))
+        active=[o for o in row['flow']['ops'] if all(choice[g['id']]==g['arm'] for g in o.get('guards',[]))]
+        yield active,[labels.get((k,v)) or ('!('+labels[k,0]+')' if groups[k]==2 and (k,0) in labels else 'else / default') for k,v in choice.items()]
+
+def alternatives(expr):
+    """Expand conditional expressions even inside interpolations and calls."""
+    if not isinstance(expr,list) or not expr:
+        yield expr,[]
+    elif expr[0]=='choice':
+        cond=expr[4] if len(expr)>4 else '?'
+        for sub,label in [(expr[1],cond),(expr[2],'!('+cond+')')]:
+            for part,trail in alternatives(sub):yield part,[label]+trail
+    else:
+        variant=[([],[])]
+        for part in expr:
+            values=list(itertools.islice(alternatives(part),33)) if isinstance(part,list) else [(part,[])]
+            variant=list(itertools.islice(((a+[v],b+trail) for a,b in variant for v,trail in values),33))
+        yield from variant
+
+def variants(ops):
+    # All alternatives share an evaluation budget per method.
+    if not any('choice' in str(op['expr']) for op in ops):return [(ops,[])]
+    queue=[([],[])]
+    for op in ops:
+        values=list(itertools.islice(alternatives(op['expr']),33))
+        queue=list(itertools.islice(((steps+[dict(op,expr=expr)],conditions+trail)
+            for steps,conditions in queue for expr,trail in values),33))
+    return queue
+
+
+class BranchResult(Exception):
+    # Re-evaluate the caller with one concrete return value per feasible path.
+    def __init__(self,signature,options):
+        self.signature=signature
+        self.options=options
+
+
 class Project:
     def __init__(self,outputs,wrappers=()):
         self.fields=defaultdict(list)
@@ -78,6 +125,7 @@ class Project:
                 self.fields[f['key']].append((path,f))
             for row in unit['rows']:
                 if 'flow' in row:self.methods[row['name']].append((path,row))
+        self.bound={(p,r.get('offset')):(p,r) for group in self.methods.values() for p,r in group if 'offset' in r}
         self.results=defaultdict(list)
         self.by_site=defaultdict(dict)
         for group in self.methods.values():
@@ -99,7 +147,33 @@ class Project:
         return local
 
     def execute(self,path,row,env,stack,seen):
-        token=(path,row['name'],row['start'])
+        results=[]
+        attempts=0
+        for ops,labels in paths(row):
+            for selected,extra in variants(ops):
+                pending=[{}]
+                while pending:
+                    chosen=pending.pop()
+                    attempts+=1
+                    if attempts>32 or self.budget<=0:
+                        loc=dict(file=path,line=row['start'],method=row['name'],target='analysis')
+                        gap=sql_site(HOLE,loc,[],True)
+                        gap['reasons'].insert(0,'路徑或運算上限，仍有分支待核對')
+                        self.by_site[path,row['start'],'analysis',row['name']][('cap',)]=gap
+                        return (results+[(HOLE,True,[])])[:32]
+                    conditions=list(dict.fromkeys(labels+extra))
+                    try:
+                        value,risky=self._execute(path,row,dict(env),stack,seen,selected,conditions,chosen)
+                    except BranchResult as split:
+                        for option in reversed(split.options):
+                            if len(pending)>=33:break
+                            pending.append({**chosen,split.signature:option})
+                        continue
+                    results.append((value,risky,conditions))
+        return results or [(HOLE,True,[])]
+
+    def _execute(self,path,row,env,stack,seen,ops,conditions,chosen):
+        token=(path,row['name'],row.get('offset',row['start']))
         if token in seen or len(stack)>=MAX_DEPTH or self.budget<=0:return HOLE,True
         seen=seen|{token}
         trace=stack+[dict(file=path,method=row['name'],line=row['start'])]
@@ -112,6 +186,18 @@ class Project:
         resolving=set()
         used_fields=[]
         seen_calls={}
+        def invoke(sig,p,m,params):
+            if sig not in chosen:
+                options=self.execute(p,m,params,trace,seen)
+                if len({v for v,_,_ in options})>1:raise BranchResult(sig,options)
+                result=options[0][0],any(r for _,r,_ in options),[]
+            else:result=chosen[sig]
+            answer,risky,labels=result
+            for label in labels:
+                qualified=m['name']+' · '+label
+                if qualified not in conditions:conditions.append(qualified)
+            used_fields.append(dict(file=p,method=m['name'],line=m['start']))
+            return answer,risky or bool(labels)
         def val(x):
             nonlocal uncertain
             self.budget-=1
@@ -134,7 +220,7 @@ class Project:
                 if len(entries)!=1 or name in resolving or len(resolving)>=8:
                     prop=self.methods.get(self.resolve_name(key,owner,self.methods),[])
                     if len(prop)==1 and not prop[0][1]['flow']['args']:
-                        result,risky=self.execute(*prop[0],{},trace,seen)
+                        result,risky=invoke(('prop',key),*prop[0],{})
                         uncertain |= risky
                         return result
                     return HOLE
@@ -172,13 +258,18 @@ class Project:
                 return format_text([val(a) for a in x[2]])
             full=self.resolve_name(key,owner,self.methods)
             options=[(p,r) for p,r in self.methods.get(full,[]) if len(r['flow']['args'])==len(x[2])]
+            link=x[5] if len(x)>5 else None
+            if link:
+                bound=self.bound.get((link['path'] or path,link['offset']))
+                if bound:options=[bound]
+                uncertain |= link['dispatch']
             if len(options)!=1:return HOLE
             p,m=options[0]
             values=[val(a) for a in x[2]]
-            sig=full,tuple(values)
+            sig=full,p,m.get('offset',m['start']),tuple(values)
             if sig not in seen_calls:
                 params={named or k:v for named,k,v in zip(x[4],m['flow']['args'],values)}
-                seen_calls[sig]=self.execute(p,m,params,trace,seen)
+                seen_calls[sig]=invoke(sig,p,m,params)
             answer,risky=seen_calls[sig]
             uncertain |= risky
             return answer
@@ -186,11 +277,11 @@ class Project:
         assigned={}
         command=False
         chained=set()
-        for op in row['flow']['ops']:
+        for op in ops:
             mode,k,x=op['mode'],op['key'],op['expr']
             base,_,method=k.rpartition('.')
             short=method.casefold().removesuffix('async')
-            uncertain=op['conditional']
+            uncertain=op['conditional'] or bool(conditions)
             used_fields.clear()
             sink=mode=='sql'
             if mode=='call':
@@ -205,7 +296,18 @@ class Project:
                     if base in env:
                         # Commit the outer chain once, ignoring its child calls.
                         if (base,op['line']) in chained:continue
-                elif self.resolve_name(k,owner,self.methods) not in self.methods:
+                elif self.resolve_name(k,owner,self.methods) not in self.methods and not (len(x)>5 and x[5]):
+                    # Unregistered APIs remain visible, but logging/display never proves execution.
+                    if short not in ('concat','format','tostring'):
+                        for index,arg in enumerate(x[2]):
+                            try:fragment=val(arg)
+                            except (ValueError,RecursionError):continue
+                            if not SQL_START.match(fragment):continue
+                            loc=dict(file=path,line=op['line'],method=row['name'],target=k)
+                            rec=sql_site(fragment,loc,trace,True)
+                            rec.update(audit_only=True,argument=index+1,conditions=conditions.copy(),status='candidate' if rec['refs'] else 'unresolved')
+                            rec['reasons']=['未登錄的 SQL 參數，請確認元件用途與位置']+rec['reasons'][1:]
+                            self.by_site[path,op['line'],k,row['name']].setdefault((fragment,index),rec)
                     continue
             problem=''
             try:answer=val(x)
@@ -216,10 +318,15 @@ class Project:
                 command=True
                 loc=dict(file=path,line=op['line'],method=row['name'],target=k)
                 record=sql_site(answer,loc,trace+used_fields[:8],uncertain,short in DB_PROC or k.casefold() in self.wrappers or short in self.wrappers)
+                record['conditions']=conditions.copy()
                 if problem:record['reasons'].append(problem)
                 bucket=self.by_site[path,op['line'],k,row['name']]
                 if len(bucket)<64:
-                    bucket.setdefault((answer,record['status']),record)
+                    key=(answer,record['status'],op.get('at'),tuple((v['file'],v['line']) for v in trace))
+                    if key in bucket:
+                        # Independent branches do not create more executions of this sink.
+                        bucket[key]['conditions']=[label for label in bucket[key]['conditions'] if label in conditions]
+                    else:bucket[key]=record
             elif mode in ('set','append'):
                 before=env.get(k,HOLE)
                 if mode=='append':
@@ -246,5 +353,7 @@ class Project:
                     spelling=re.search(r'(?<![\w$#])'+re.escape(ref['name'])+r'(?![\w$#])',value,re.I)
                     if spelling:ref['name']=spelling[0]
                 self.by_site[path,n,key,row['name']].setdefault((value,()),rec)
-        if returns and len(set(r[0] for r in returns))==1:return returns[0][0],any(r[1] for r in returns)
+        # Once a guarded return on the selected path has run, a trailing
+        # fallback return cannot replace its value.
+        if returns:return returns[0]
         return HOLE,True

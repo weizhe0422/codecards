@@ -1,10 +1,10 @@
-# CodeCards Studio 5.1.0 guide
+# CodeCards Studio 6.0.0 guide
 
 [Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
 
 Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
 
-## What you can do in 5.1
+## What you can do in 6.0
 
 | Goal | Where to start | Check |
 |---|---|---|
@@ -21,7 +21,30 @@ Start with the built-in library example. You can explore C#, Delphi, Pascal and 
 
 **First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
 
-**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 5.1.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 6.0.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+
+## Trace code to columns and rules
+
+Stop Studio and back up the workspace before upgrading from 5.1. Existing snapshots keep their original results. Reindex the branch or rebuild and import a Studio snapshot. A custom CODECARDS_ROSLYN must emit format 60.
+
+1. Run a mixed demo or analyze a committed branch. Open the knowledge and audit panel in Cards.html, or select a snapshot and Code → Card in the team workspace. Choose English in the panel.
+2. Search for a table or a column. Start at SYSTEM, then open FEATURE and PROCESS to reach an entry point. Follow a method to QUERY and then DATA or COLUMN. Check file, line, direction and status. RULE shows branch evidence. INTERFACE shows observed HTTP endpoints and service or database calls.
+3. Use Audit to inspect unmatched signals, unknown components, ambiguous columns and parser gaps. Verify the original branch and call arguments. Register the Delphi component with its SQL argument and mode, or add a C# execution method to the wrapper list. Rebuild to verify the result.
+4. Check throws, catches, exception handlers and transaction boundaries against runtime logs. Candidate links and source order may differ from the actual path taken.
+
+**Delphi 7 components**  The scanner follows `Q.SQL.Clear`, `Q.SQL.Add` or `Q.SQL.Text :=` followed by `Q.Open` or `Q.ExecSQL` on the same component in the same method. Review mutations across methods, with statements and complex loops manually. C# helper methods can return different table names on different branches. Inspect the alternatives on QUERY cards.
+
+**Example**  Copy `Layer1/catalog.example.json` to `codecards.catalog.json` in the analyzed repository root. Adapt the sample F1 site, TEST environment and LAB service to the snapshot. Commit the dictionary with the source. Analysis uses no live database connection.
+
+~~~sql
+INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x
+~~~
+
+Search for `ARCHIVE.N`. Follow VALUE_TO back to `V_LOT.QTY`, then CATALOG_SOURCE to `PROD.LOT.QTY`. The offline dictionary can describe TABLE, VIEW, MATERIALIZED VIEW, SYNONYM and DBLINK objects. Verify scope mismatches, cycles and unresolved references manually. Use a Studio import when the team registration lacks the environment or service required by the catalog.
+
+**Evidence and limits**  The existing CODE, DATA and ERROR contract remains in layer1.json. Knowledge.json and the knowledge_node, knowledge_edge and knowledge_issue tables in cards.sqlite contain derived cards, links and audit findings. Protect SourceIndex.json and offline HTML as source code. The configuration scanner records keys, sections and locations from INI, XML and App.config. Secrets written directly into the code remain in the source index.
+
+Roslyn binds overloads and inherited methods using the supplied source trees. Missing assemblies, virtual dispatch and runtime values can leave candidates. String analysis explores at most 32 paths per method. Process summaries mark truncation at 12 levels or 96 methods. Deeply nested projections and unknown wrappers can still be incomplete. Independent SQL line signals, C# execution sites and the synthetic regression matrix measure different things. Validate field recall separately.
 
 ## C# SQL analysis and source search
 
@@ -54,7 +77,7 @@ Oracle query trees cover CTEs, aliases, subqueries, comma joins, explicit joins,
 
 **Check source permissions before sharing.** The result ZIP and its Cards.html and FlowMap.html contain the indexed source files in full. SourceIndex.json holds local text. SQLCoverage.json includes query trees, references, paths and diagnostics. Cleaning the temporary clone keeps these artifacts. Every account in the same team workspace can search its indexed source. Expert Agent remains restricted to reviewed cards and cannot query the raw index.
 
-[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v5.1.0/SQL-REGRESSION.md)
+[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v6.0.0/SQL-REGRESSION.md)
 
 ## Impact, data flow and review
 
@@ -135,10 +158,10 @@ Stop the service before terminal configuration. For unattended setup, `~/.local/
 
 ## Install on macOS
 
-Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v5.1.0/CodeCards-5.1.0-Mac.zip) and run these commands from Downloads.
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip) and run these commands from Downloads.
 
 ~~~sh
-python3 -I CodeCards-5.1.0-Mac.zip
+python3 -I CodeCards-6.0.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -237,7 +260,7 @@ The Mac ZIP bundles self-contained .NET 10 and Roslyn for Apple Silicon and Inte
 3. Search E042 in Links. Follow PKG_BOOK.RESERVE to TReserveForm.Submit and LibraryClient.Reserve. The mixed demo yields 13 cards and 11 links. Include candidates on the map. Import this snapshot to share it with the team.
 4. In Coverage select C#. The denominator includes all nonblank lines including declarations and comments. It measures ranges only. The ZIP keeps cards, evidence, graphs and coverage after temporary clone cleanup.
 
-Studio reads syntax without building or running the target project. See [SQL analysis and source lookup](#sql). Upgrade custom CODECARDS_ROSLYN overrides to the 5.1 format or remove them to use the bundled helper.
+Studio reads syntax without building or running the target project. See [SQL analysis and source lookup](#sql). Upgrade custom CODECARDS_ROSLYN overrides to the 6.0 format or remove them to use the bundled helper.
 
 ## Local LLM authentication
 
@@ -277,7 +300,7 @@ Analysis works without a model. For optional assistance review the destination a
 
 ## Versions and storage
 
-Releases live under `~/.local/share/codecards/releases/5.1.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+Releases live under `~/.local/share/codecards/releases/6.0.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
 
 From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
 

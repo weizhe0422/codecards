@@ -1,10 +1,10 @@
-# CodeCards Studio 5.1.0 安裝指南
+# CodeCards Studio 6.0.0 安裝指南
 
-**5.1 升級**　先備份並停止舊版。重新分析並匯入固定快照，或對 Git 分支重新索引，才能使用 C# SQL 報告及全文搜尋。自訂 CODECARDS_ROSLYN 請改用 5.1 執行檔。結果 ZIP、離線 HTML、團隊索引保留完整已索引原始碼。請依權限分享。
+**6.0 升級**　先備份並停止舊版。重新分析並匯入固定快照，或對 Git 分支重新索引，才能使用知識卡、稽核、C# SQL 報告及全文搜尋。自訂 CODECARDS_ROSLYN 請改用 6.0 執行檔。結果 ZIP、離線 HTML、團隊索引保留完整已索引原始碼。請依權限分享。
 
 [安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
-**5.1 團隊工作區**　系統總覽支援 CSV 批次登錄。開啟卡片可追蹤改版影響、審核內容及查閱歷史。Expert Agent 只查詢已審核的卡片，請參閱 GUIDE.md。
+**6.0 團隊工作區**　系統總覽支援 CSV 批次登錄。開啟卡片可追蹤改版影響、審核內容及查閱歷史。Expert Agent 只查詢已審核的卡片，請參閱 GUIDE.md。
 
 **團隊問答**　升級後預設關閉。在「安全與接手」回放至少一筆標註工單並驗證合成問題。查卡與人工交接無須模型。完整步驟請見安裝包 GUIDE.md。
 
@@ -20,7 +20,7 @@
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v5.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 main 原始碼 ZIP 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v6.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -53,7 +53,7 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及對應版本的 Mac ZIP。在下載目錄執行下列命令。
 
 ~~~sh
-python3 -I CodeCards-5.1.0-Mac.zip
+python3 -I CodeCards-6.0.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -99,6 +99,6 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/5.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/6.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS source_blob(
  id INTEGER PRIMARY KEY,digest TEXT UNIQUE,body BLOB NOT NULL,fast INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS source_path(
  snap INTEGER,path TEXT,blob INTEGER,PRIMARY KEY(snap,path));
+CREATE TABLE IF NOT EXISTS knowledge_report(snap INTEGER PRIMARY KEY,body BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS sql_report(snap INTEGER PRIMARY KEY,body BLOB NOT NULL);
 """
 
@@ -18,7 +19,13 @@ def pack(obj):
     return zlib.compress(json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode(),3)
 
 
-def index(db,snap,files,rows):
+def knowledge(db,snap):
+    value=db.execute('SELECT body FROM knowledge_report WHERE snap=?',(snap,)).fetchone()
+    return json.loads(zlib.decompress(value[0])) if value else {}
+
+
+def index(db,snap,files,rows,graph=None):
+    if graph:db.execute('INSERT INTO knowledge_report VALUES(?,?)',(snap,pack(graph)))
     # Each distinct file is stored only once in this index. Some host SQLite
     # builds omit the trigram tokenizer. Always support literal search there.
     try:

@@ -86,7 +86,7 @@ def rank(cards,edges,docs,q,original=None,why=None,limit=20):
     for key in weights:why.setdefault(key,['相鄰卡片的關聯'])
     return [uid for uid,_ in weights.most_common(limit)]
 
-def frozen(doc):
+def frozen(doc,augment=False):
     card_contract.validate(doc)
     ev={x['id']:x for x in doc['evidence']}
     ids={c['id']:c['match_key'][:24] for c in doc['cards']}
@@ -96,6 +96,20 @@ def frozen(doc):
         cards.append(dict(id=ids[c['id']],kind=c['type'],name=c['name'],file=v['path'],line=v['start_line'],
             end=v['end_line'],text=v['snippet'][:650],source=v['snippet'][:32000],fp=ix.digest([c['match_key'],v['snippet']])))
     edges=[(ids[e['src']],e['kind']+(' · CANDIDATE' if e['resolution']=='CANDIDATE' else ''),ids[e['dst']]) for e in doc['edge'] if e['src'] in ids and e['dst'] in ids]
+    if augment:
+        for original,c in zip(doc['cards'],cards):
+            fields=original['fields']
+            if c['kind']=='ERROR' and fields.get('error_number') is not None and not fields.get('guard_raw'):
+                c['name']=str(fields['error_number'])
+        seen=set()
+        for b in doc['binding']:
+            v=ev[b['evidence_id']]
+            key=ix.digest(['event',v['path'],b['event']])[:24]
+            if key not in seen:
+                cards.append(dict(id=key,name=b['event'],kind='CODE',file=v['path'],line=v['start_line'],
+                    end=v['end_line'],text=v['snippet'][:650],source=v['snippet'][:32000],fp=ix.digest([key,v['snippet']])))
+                seen.add(key)
+            edges.append((key,'BINDS',ids[b['target']]))
     linked={i for a,k,b in edges for i in (a,b)}
     missing=[dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]
     rev=doc['scope']['revision']
@@ -104,7 +118,7 @@ def frozen(doc):
                coverage=dict(CODE=[0,0],DATA=[0,0],ERROR=[0,0],LINK=[len(linked),len(cards)]))
     return cards,edges,stats
 
-def summarize(files,old,rev,reused):
+def summarize(files,old,rev,reused,canonical=None):
     cards, gaps, cov, parsers, suggestions = [],[],defaultdict(lambda:[0,0]),{},Counter()
     for _,r in files.values():
         cards.extend(r['cards'])
@@ -114,7 +128,11 @@ def summarize(files,old,rev,reused):
         for k,v in r['metrics'].items():
             if v is None:parsers.setdefault(k,None)
             else:parsers[k]=[x+y for x,y in zip(parsers.get(k) or [0,0,0],v)]
-    edges=ix.link(cards,gaps)
+    if canonical is None:edges=ix.link(cards,gaps)
+    else:
+        cards,edges,measured=frozen(canonical['doc'],True)
+        gaps.extend(measured['missing'])
+        gaps=list({(x['file'],x['line'],x['reason']):x for x in gaps}.values())
     linked={i for a,k,b in edges for i in (a,b)}
     cov['LINK']=[len(linked),len(cards)]
     now={c['id']:c for c in cards}
@@ -188,15 +206,18 @@ class Hub:
                 for key in json.loads(last['files']).values():
                     cache[key]=json.loads(db.execute('select body from cache where key=?',(key,)).fetchone()[0])
                 old={k:json.loads(v) for k,v in db.execute('select uid,body from cards where snap=?',(last['id'],))}
-        rev,data,fresh,reused=ix.scan(system,rules,cache)
-        cards,edges,stats=summarize(data,old,rev,reused)
+        canonical={}
+        rev,data,fresh,reused=ix.scan(system,rules,cache,canonical)
+        cards,edges,stats=summarize(data,old,rev,reused,canonical)
+        source=canonical['source']
+        stats['knowledge_summary']=source['knowledge']['summary']
         stats['rules']=rules
         with self.db() as db:
             db.executemany('insert or ignore into cache values(?,?)',[(k,json.dumps(v)) for k,v in fresh.items()])
             snap=db.execute('insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,?,?,?)',
                 (sid,rev,jobs.now(),json.dumps({p:k for p,(k,r) in data.items()}),json.dumps(stats),json.dumps(edges))).lastrowid
-            source_lookup.index(db,snap,{p:r['source_text'] for p,(_,r) in data.items() if 'source_text' in r},
-                [site for _,r in data.values() for site in r.get('sql_sites',[])])
+            source_lookup.index(db,snap,source['files'],source['sql']['sites'],source['knowledge'])
+            db.execute('insert into originals values(?,?)',(snap,source_lookup.pack(canonical['doc'])))
             db.executemany('insert into cards values(?,?,?,?)',[(snap,c['id'],c['fp'],json.dumps(c)) for c in cards])
 
     def import_job(self,db,j):
@@ -208,7 +229,9 @@ class Hub:
             with zipfile.ZipFile(path) as z:
                 doc=json.loads(z.read('layer1.json'))
                 source=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None
-        cards,edges,stats=frozen(doc)
+        graph=source.get('knowledge') if source else None
+        cards,edges,stats=frozen(doc,bool(graph))
+        if graph:stats['knowledge_summary']=graph['summary']
         branch=job['branch']+' · 快照 '+j
         sid=db.execute("insert into systems(name,site,repo,branch) values(?,?,'',?)",(job['system'],job['fab'],branch)).lastrowid
         snap=db.execute("insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,'{}',?,?)",
@@ -216,7 +239,7 @@ class Hub:
         db.executemany('insert into cards values(?,?,?,?)',[(snap,c['id'],c['fp'],json.dumps(c)) for c in cards])
         if source:
             check(source['revision']==stats['rev'],'來源索引和快照版本不符')
-            source_lookup.index(db,snap,source['files'],source['sql']['sites'])
+            source_lookup.index(db,snap,source['files'],source['sql']['sites'],graph)
         db.execute('insert into originals values(?,?)',(snap,zlib.compress(json.dumps(doc,ensure_ascii=False).encode(),3)))
         return dict(sid=sid)
 
@@ -258,10 +281,11 @@ class Hub:
             actor,role=self.actor(db,owner,cookie)
             if not role:raise PermissionError
             if action=='state':return self.state(db,sid,o,actor,role)
-            if action in ('source_page','sql_coverage'):
+            if action in ('source_page','sql_coverage','knowledge'):
                 snap=int(o.get('snap',0))
                 check(db.execute('SELECT 1 FROM snapshots WHERE sid=? AND id=?',(sid,snap)).fetchone(),'找不到指定版本')
                 offset=max(0,int(o.get('offset',0)))
+                if action=='knowledge':return source_lookup.knowledge(db,snap)
                 if action=='source_page':return source_lookup.search(db,snap,field(o,'q',500),offset)
                 return source_lookup.coverage(db,snap,o.get('group',''),offset) or {}
             if action=='trace':return lineage.explore(db,sid,int(o['snap']),o)

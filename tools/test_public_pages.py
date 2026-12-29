@@ -15,7 +15,12 @@ def check_sql_examples(page):
     assert 'MERGE INTO' in page.locator('#sqlText').inner_text()
     assert 'PROD.ZX_LOT_EVT' in page.locator('#sqlTables').inner_text()
     assert 'SYS_A' in page.locator('#sqlTables [data-write]').inner_text()
-    print('19 SQL examples, interpolated parameter and MERGE PASS',page.url)
+    for lang in ['delphi','plsql','csharp']:
+        page.locator('#sqlLanguage').select_option(lang)
+        for n in range(19):
+            page.locator('#sqlCase').select_option(str(n))
+            assert 'ZX_LOT_EVT' in page.locator('#sqlTables').inner_text()
+    print('57 SQL examples, interpolated parameter and MERGE PASS',page.url)
 
 
 root=Path(__file__).resolve().parent.parent
