@@ -25,11 +25,11 @@
 
 | type | 建立與合併規則 | fields |
 |---|---|---|
-| CODE | 每個已辨識且有實作的 Delphi 方法或 PL/SQL 程序、函式各一張。同名實作分開，宣告和事件不重複建卡。 | language、kind、qualified_name、signature_raw |
+| CODE | 每個已辨識且有實作的 Delphi 方法，或 PL/SQL 程序、函式、觸發器、檢視表各一張。同名實作分開，宣告和事件不重複建卡。 | language、kind、qualified_name、signature_raw |
 | DATA | 每個來源檔案、服務範圍及原始 SQL 名稱組合各一張。直接引用用來源路徑，中介服務用服務名稱與來源路徑。每次辨識的操作都保留關聯。 | raw_name、owner、object_type、resolution、reference_scope |
 | ERROR | 每個支援的拋錯位置一張。同一程序內相同代碼與訊息依出現次序編號，保留各自的條件。 | mechanism、error_number、message_literal、guard_raw、site_no |
 
-signature_raw 只保留能辨認的單行宣告。資料卡的 resolution 為 UNRESOLVED，SQL 中的引用即使是靜態文字也不能證明實際 owner、表、檢視表或同義詞。錯誤卡目前只支援 PL/SQL 中簡單 IF 後直接呼叫 RAISE_APPLICATION_ERROR，且代碼與訊息皆為常值。未知條件、巢狀例外或 Delphi 顯示訊息可能漏掉。未完整支援 C#、二進位 DFM、跨資料庫動態路由或任意動態 SQL。
+signature_raw 只保留能辨認的單行宣告。資料卡的 resolution 為 UNRESOLVED，SQL 中的引用即使是靜態文字也不能證明實際 owner、表、檢視表或同義詞。PL/SQL 錯誤卡支援簡單 IF 後直接呼叫 RAISE_APPLICATION_ERROR，且代碼與訊息皆為常值。Delphi 錯誤卡取自 raise 例外類別的 Create 或 CreateFmt 訊息，執行期內容以 ⟨?⟩ 表示。未知條件、巢狀例外或 ShowMessage 之類的畫面訊息可能漏掉。未完整支援 C#、二進位 DFM、跨資料庫動態路由或任意動態 SQL。
 
 ## 識別與儲存
 

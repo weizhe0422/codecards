@@ -32,7 +32,13 @@ Stop Studio and back up the workspace before upgrading from 5.1. Existing snapsh
 3. Use Audit to inspect unmatched signals, unknown components, ambiguous columns and parser gaps. Verify the original branch and call arguments. Register the Delphi component with its SQL argument and mode, or add a C# execution method to the wrapper list. Rebuild to verify the result.
 4. Check throws, catches, exception handlers and transaction boundaries against runtime logs. Candidate links and source order may differ from the actual path taken.
 
-**Delphi 7 components**  The scanner follows `Q.SQL.Clear`, `Q.SQL.Add` or `Q.SQL.Text :=` followed by `Q.Open` or `Q.ExecSQL` on the same component in the same method. Review mutations across methods, with statements and complex loops manually. C# helper methods can return different table names on different branches. Inspect the alternatives on QUERY cards.
+**Common Delphi 7 code**  No component has to be registered first. The scanner reads `try..except`, `with`, loops, `case`, branches, `Format`, constants, string lists, default parameters and strings passed between methods in source order. A readable table name creates a candidate link. When a shared helper receives the table name from its caller, the link belongs to that caller. Text stored in a property of an in-house component, and SQL handed to one object in several parts, is joined in order and listed as a candidate. Runtime parts appear as `⟨?⟩` and are never guessed. SQL that is only logged, displayed or never executed in its class creates no link. A statement whose table cannot be read is listed as a gap. C# helper methods can return different table names on different branches. Inspect the alternatives on QUERY cards.
+
+**After you register components**  Links come only from those components, from local helpers that forward SQL to them, and from dataset components that set and execute SQL in the same class. Everything else stays in the gap list. Check the execution path of every candidate.
+
+**Compiler directives**  When an `{$I}` file is missing, or a file uses `{$IF}` or `{$IFOPT}`, the original source is read instead. Methods of every build branch are listed and a gap explains why.
+
+**PL/SQL units**  Packages, type bodies, triggers, views and standalone routines get cards. A nested routine gets its own card named `PACKAGE.OUTER.INNER`. A routine that cannot be parsed leaves a gap and does not hide the rest of the package. A trigger also lists the table it belongs to.
 
 **Example**  Copy `Layer1/catalog.example.json` to `codecards.catalog.json` in the analyzed repository root. Adapt the sample F1 site, TEST environment and LAB service to the snapshot. Commit the dictionary with the source. Analysis uses no live database connection.
 

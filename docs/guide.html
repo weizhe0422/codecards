@@ -76,7 +76,10 @@ header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:10
 <li>選「看缺口」核對訊號行、未登錄呼叫、無法確定的欄位與解析器缺口。先用原文搜尋確認分支，再檢查組字串的方式及元件參數。確認用途後，為 Delphi 指定元件、SQL 參數位置及讀寫模式，或將 C# 執行方法加入包裝函式清單，再重新分析。</li>
 <li>例外路徑列出可辨識的 throw、catch、except、WHEN OTHERS 與呼叫端處理點。交易卡依原始碼位置記錄開始、提交、復原等邊界。分支、跨方法傳遞、例外處理與交易的實際先後順序仍需核對執行紀錄。</li>
 </ol>
-<p><strong>常見的 Delphi 7 元件</strong>　同一個方法與元件中的 <code>Q.SQL.Clear</code>、<code>Q.SQL.Add</code> 或 <code>Q.SQL.Text :=</code> 後接 <code>Q.Open</code> 或 <code>Q.ExecSQL</code> 可直接追蹤。只設定文字或開啟其他元件時不建立讀寫關聯。跨方法修改元件、with 或複雜迴圈仍需核對。C# 輔助方法若依條件回傳不同表名，請在 QUERY 卡檢查各路徑。</p>
+<p><strong>常見的 Delphi 7 寫法</strong>　不必先登錄元件。分析依原始碼順序讀取 <code>try..except</code>、<code>with</code>、迴圈、<code>case</code>、條件分支、<code>Format</code>、常數、字串清單、預設參數與跨方法傳遞的字串，看得出表名就建立候選關聯。共用函式由呼叫者傳入表名時，關聯掛在傳入表名的方法。自製元件的屬性，以及分多次交給同一物件的 SQL 片段，會依序組合後列為候選。執行期才知道的部分以 <code>⟨?⟩</code> 表示，不猜測表名。只寫入記錄、畫面或整個類別都未執行的 SQL 不建立關聯。看得出是 SQL 卻無法確認資料表時會列入缺口。C# 輔助方法若依條件回傳不同表名，請在 QUERY 卡檢查各路徑。</p>
+<p><strong>登錄元件之後</strong>　關聯改以登錄內容為準。只有已登錄元件、會把 SQL 送到這些元件的本地函式，以及同一類別內設定並執行 SQL 的資料集元件會建立關聯，其餘留在缺口待核對。候選都需核對實際執行路徑。</p>
+<p><strong>編譯指令</strong>　找不到 <code>{$I}</code> 檔案，或檔案使用 <code>{$IF}</code>、<code>{$IFOPT}</code> 時，改讀未展開的原始碼。各編譯分支的方法都會列出，並在缺口註明原因。</p>
+<p><strong>PL/SQL 單位</strong>　套件、型別本體、觸發器、檢視表與獨立程序都會建卡。巢狀程序以 <code>套件.外層.內層</code> 另建一張。某個程序無法解析時只留下該段缺口，同一套件的其他程序照常建卡。觸發器會列出它所屬的資料表。</p>
 <p><strong>驗收範例</strong>　在專案根目錄加入 <code>codecards.catalog.json</code>。可從安裝包的 <code>Layer1/catalog.example.json</code> 開始。範例適用 F1、TEST、LAB，必須按實際範圍調整。檔案隨 Git 提交後生效。建卡不會連線到資料庫。</p>
 <div class="snippet"><button type="button">複製</button><pre><code>INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x</code></pre></div>
 <p>輸入 <code>ARCHIVE.N</code>，沿 VALUE_TO 回查 <code>V_LOT.QTY</code>，再沿 CATALOG_SOURCE 找到 <code>PROD.LOT.QTY</code>。資料字典可列出 TABLE、VIEW、MATERIALIZED VIEW、SYNONYM 或 DBLINK 的來源。未提供字典時只保留原始參照。範圍不符、循環或有歧義時需人工確認。團隊直接登錄只有站點，未指定環境或服務時，請以 Studio 設定完整範圍後匯入。</p>
