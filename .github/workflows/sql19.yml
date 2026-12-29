@@ -1,7 +1,7 @@
-name: CodeCards SQL-19 regression
+name: CodeCards SQL-57 regression
 on:
   push:
-    branches: [main, build/sql19-ci]
+    branches: [main, build/sql57-ci]
     paths:
       - 'Layer1/**'
       - 'templates/index.html'
@@ -9,6 +9,7 @@ on:
       - 'tools/roslyn/**'
       - 'tools/sql_tour.py'
       - 'tools/test_sql_browser.py'
+      - 'tools/test_knowledge_ui.js'
       - 'tools/test_portable.sh'
       - 'tools/build.py'
   pull_request:
@@ -17,7 +18,7 @@ on:
 permissions:
   contents: read
 jobs:
-  sql19:
+  sql57:
     name: Verify Oracle references, both card indexes, literal search and coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -32,13 +33,15 @@ jobs:
         run: |
           dotnet publish tools/roslyn -c Release -r linux-x64 --self-contained true -o "$RUNNER_TEMP/roslyn"
           echo "CODECARDS_ROSLYN=$RUNNER_TEMP/roslyn/CodeCards.Roslyn" >> "$GITHUB_ENV"
-      - name: Check the 19 fixtures and both indexing paths
+      - name: Check the 57 fixtures and both indexing paths
         working-directory: Layer1
         run: |
           python3 -EsB -c 'import polyglot; assert polyglot.ready()'
-          python3 -EsB -m unittest -v test_sql51
+          python3 -EsB -m unittest -v test_sql51 test_v6
       - name: Compare all interactive examples against the parser
-        run: python3 -IB tools/sql_tour.py
+        run: |
+          python3 -IB tools/sql_tour.py
+          node tools/test_knowledge_ui.js
       - name: Exercise Studio, offline HTML and the authenticated workspace
         run: |
           python3 -m venv "$RUNNER_TEMP/qa"
