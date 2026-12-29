@@ -2,7 +2,7 @@
 import hashlib, json, os, re, subprocess, tempfile, time
 from pathlib import Path
 from collections import Counter, defaultdict
-import jobs, parser_port
+import jobs, parser_port, polyglot, delphi, plsql
 
 ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
 PAS = {'.pas','.dpr','.dpk','.inc'}
@@ -75,6 +75,26 @@ def parse(path, src, rules, scratch):
         starts[a].append(m)
         covered.add(('CODE',a))
         candidates.add(('CODE',a))
+    # Keep database calls separate from ordinary same-language name matching.
+    dbrefs=[]
+    if ext=='.cs':
+        for m in methods:
+            for site in m.get('sites',[]):
+                for kind,target in polyglot.database(site,{'db.call','db.execproc'}):
+                    if kind=='DB_CALL':dbrefs.append((m['id'],target))
+    if ext=='.pas':
+        for call in delphi.extract({path:src},['Db.Call','Db.ExecProc'])['edges']:
+            if call['kind']=='DB_CALL':
+                owners=[m for m in methods if m['start']<=call['start']<=m['end']]
+                if len(owners)==1:dbrefs.append((owners[0]['id'],call['dst']))
+    dbdefs=defaultdict(list)
+    if ext in SQL:
+        for obj in plsql.extract({path:src})['symbols']:
+            dbdefs[obj['start']].append(obj['name'].casefold())
+    byid={c['id']:c for c in cards}
+    for owner,target in dbrefs:byid[owner].setdefault('db_calls',[]).append(target.casefold())
+    for c in cards:
+        if c['line'] in dbdefs:c['db_names']=dbdefs[c['line']]
     for e in events:
         add('CODE',e['source']+' → '+e['handler'],e['line'],calls=[e['handler']],note='event')
     active=[]
@@ -117,14 +137,19 @@ def parse(path, src, rules, scratch):
 
 def link(cards):
     lookup=defaultdict(list)
+    db=defaultdict(list)
     for c in cards:
         if c['kind']=='CODE':
-            lookup[c['name'].split('.')[-1].casefold()].append(c)
+            for name in c.get('db_names',[]):db[name].append(c)
+            lookup[polyglot.language(c['file']),c['name'].split('.')[-1].casefold()].append(c)
     edges=set()
     for c in cards:
         if c['owner']:edges.add((c['owner'],c['kind'],c['id']))
+        for name in c.get('db_calls',[]):
+            targets=db[name]
+            if len(targets)==1:edges.add((c['id'],'DB_CALL · CANDIDATE',targets[0]['id']))
         for name in c['calls']:
-            matches=lookup.get(name.split('.')[-1].casefold(),[])
+            matches=lookup.get((polyglot.language(c['file']),name.split('.')[-1].casefold()),[])
             if len(matches)==1 and matches[0]['id']!=c['id']:
                 edges.add((c['id'],'CALL',matches[0]['id']))
     return sorted(edges)
@@ -144,7 +169,7 @@ def scan(system,rules,cache):
             mode,typ,oid,length=meta.split()
             if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs'}:continue
             if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['4.0.0',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            key=digest(['4.2.0',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
             if key in cache:
                 parsed=cache[key]
                 reused+=1

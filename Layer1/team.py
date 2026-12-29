@@ -84,7 +84,7 @@ def frozen(doc):
         v=ev[c['evidence_id']]
         cards.append(dict(id=ids[c['id']],kind=c['type'],name=c['name'],file=v['path'],line=v['start_line'],
             end=v['end_line'],text=v['snippet'][:650],source=v['snippet'][:32000],fp=ix.digest([c['match_key'],v['snippet']])))
-    edges=[(ids[e['src']],e['kind'],ids[e['dst']]) for e in doc['edge'] if e['src'] in ids and e['dst'] in ids]
+    edges=[(ids[e['src']],e['kind']+(' · CANDIDATE' if e['resolution']=='CANDIDATE' else ''),ids[e['dst']]) for e in doc['edge'] if e['src'] in ids and e['dst'] in ids]
     linked={i for a,k,b in edges for i in (a,b)}
     missing=[dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]
     rev=doc['scope']['revision']

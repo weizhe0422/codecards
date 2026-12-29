@@ -50,6 +50,13 @@ class Mixed(unittest.TestCase):
         self.assertIn(('PKG_BOOK.RESERVE','UPDATES','BOOK_INVENTORY'),edges)
         self.assertIn(('PKG_BOOK.RESERVE','RAISES','E042'),edges)
         self.assertTrue(any(c['fields'].get('mechanism')=='CSHARP_THROW' for c in cards.values()))
+    def test_live_index(self):
+        import hub_index as ix
+        with tempfile.TemporaryDirectory() as tmp:
+            files=[jobs.HOME/'LibraryClient.cs',jobs.HOME/'example/Reserve.pas',jobs.HOME/'example/PKG_BOOK.pkb']
+            cards=[c for p in files for c in ix.parse(p.name,p.read_text(),{},Path(tmp))['cards']]
+            self.assertEqual(sum(k=='DB_CALL · CANDIDATE' for a,k,b in ix.link(cards)),2)
+
     def test_git(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)

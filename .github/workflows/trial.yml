@@ -23,4 +23,4 @@ jobs:
           echo "CODECARDS_ROSLYN=$PWD/vendor/linux-x64/CodeCards.Roslyn" >> "$GITHUB_ENV"
       - run: |
           cd Layer1
-          python3 -EsB -m unittest -v test_polyglot test_layer1
+          python3 -EsB -m unittest -v test_polyglot test_layer1 test_team
