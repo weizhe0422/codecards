@@ -88,7 +88,7 @@ function review(){
 }
 function summary(values){return '<dl>'+values.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
 function settings(){
- app.innerHTML=title('工作區設定')+'<div class="grid"><section class="panel"><h2>啟動偏好</h2>'+summary([['工作區',c.name],['預設分支',c.branch],['解析器',c.parsers.map(k=>names[k]).join(' → ')],['自動清除',c.auto?'開啟':'關閉'],['下次啟動埠',c.port||'自動'],['本次連接埠',ws.port||'僅預覽']])+b('setup','四步設定','primary')+'</section><section class="panel"><h2>地端模型</h2><p>'+esc(ws.model||'尚未設定')+'</p><p>可使用內網 OpenAI 相容 API。可選 Authorization: Bearer 或 api-key，並設定端點、模型與 CA 憑證及測試連線。金鑰只保留在本次服務的記憶體。</p>'+(snap?'<small>安裝後可設定連線。</small>':link('/gap.html','設定並測試 LLM ↗')+b('reload','更新'))+'</section></div>'
+ app.innerHTML=title('工作區設定')+'<div class="grid"><section class="panel"><h2>啟動偏好</h2>'+summary([['工作區',c.name],['預設分支',c.branch],['解析器',c.parsers.map(k=>names[k]).join(' → ')],['自動清除',c.auto?'開啟':'關閉'],['下次啟動埠',c.port||'自動'],['本次連接埠',ws.port||'僅預覽']])+b('setup','四步設定','primary')+'</section><section class="panel"><h2>地端模型</h2><p>'+esc(ws.model||'尚未設定')+'</p><p>可使用內網 OpenAI 相容 API。可選 Authorization: Bearer 或 api-key，並設定端點、模型與 CA 憑證及測試連線。金鑰只保留在本次服務的記憶體。團隊問答另須於「安全與接手」驗證。</p>'+(snap?'<small>安裝後可設定連線。</small>':link('/gap.html','設定並測試 LLM ↗')+b('reload','更新'))+'</section></div>'
 }
 let draft,step;
 function wizard(i){
@@ -123,7 +123,7 @@ function show(k){
  app.innerHTML=title('工程工具')+(snap?'<p>以下工具需安裝後使用。此處可先查看解析覆蓋率或語意卡範例。</p><div class="tabs row">'+b('parser','解析覆蓋率')+b('semantic','語意卡')+'</div>':'')+'<div class="grid">'+tools.map(([url,t,d])=>'<section class="panel"><h3>'+t+'</h3><p>'+d+'</p>'+(snap?'':link(url,'開啟 ↗'))+'</section>').join('')+'</div>'
  }
  if(k==='install'){
- app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>Ubuntu 22.04 / 24.04 x86-64 隨附 Python、SQLite、OpenSSL 和 Git。Mac 需 Python 3.9 以上與 Git。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-4.0.1-Mac.zip\n# Ubuntu · main 根目錄\nsh offline/install.sh\n# 或解壓 Ubuntu Release ZIP 後\nsh install.sh</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
+ app.innerHTML=title('安裝指南','MAC / UBUNTU')+'<section class="panel"><h2>01　安裝到個人目錄</h2><p>Ubuntu 22.04 / 24.04 x86-64 隨附 Python、SQLite、OpenSSL 和 Git。Mac 需 Python 3.9 以上與 Git。Apple Silicon 編譯外部解析器需 Apple 開發工具和 ARM64 Free Pascal。選擇符合系統的指令。</p><pre># macOS\npython3 -I CodeCards-4.1.0-Mac.zip\n# Ubuntu · main 根目錄\nsh offline/install.sh\n# 或解壓 Ubuntu Release ZIP 後\nsh install.sh</pre><p>互動終端機會開啟四步設定。可用方向鍵移動、空白鍵複選及 Enter 確認。也能啟動後在網頁完成。</p>'+b('setup','開啟四步設定')+'</section><section class="panel"><h2>02　檢查並啟動</h2><pre>~/.local/bin/codecards doctor\n~/.local/bin/codecards start</pre><p>預設使用 127.0.0.1 與 8867 埠。若未自動開啟，請使用終端顯示的網址及登入碼。Ctrl+C 停止服務。</p><h3>其他常用指令</h3><pre>~/.local/bin/codecards console\n~/.local/bin/codecards status\n~/.local/bin/codecards token\n~/.local/bin/codecards start --port 0 --no-browser</pre><p>沿用 ~/.codecards-layer1。獨立試用時請先設定 CODECARDS_HOME。</p></section>'
  }
  window.scrollTo(0,0)
 }

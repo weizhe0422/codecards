@@ -64,6 +64,47 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     act('copy')
     page.get_by_text('已複製卡片片段').wait_for()
     assert page.evaluate('navigator.clipboard.readText()')==page.locator('.evidence pre').first.text_content()
+    # Keep real HTTP, sessions, database and UI. Only model inference is substituted.
+    from unittest.mock import patch
+    import gap_model
+    requests=[]
+    def model(cfg,key,system,data):
+        requests.append(data)
+        return dict(answer='7' if data['commit']=='fixture' else '庫存不足',citations=[data['evidence'][0]['id']])
+    server.gaps.cfg.update(url='http://127.0.0.1:9900/v1/chat/completions',model='test-only')
+    with patch.object(gap_model,'ask',side_effect=model):
+        act('case')
+        page.locator('[data-act=evaluate]').first.wait_for()
+        page.locator('#tabs [data-key=guard]').click()
+        page.locator('[data-act=qualify]').wait_for()
+        fit()
+        act('qualify')
+        act('testGuard')
+        page.get_by_text('已通過驗證',exact=True).wait_for()
+        page.locator('#dialog form[method=dialog] button').click()
+        page.locator('#tabs [data-key=cards]').click()
+        page.get_by_text('唯讀問答已啟用',exact=True).wait_for()
+        act('preview')
+        act('answer')
+        page.get_by_text('庫存不足',exact=True).first.wait_for()
+        page.locator('#dialog form[method=dialog] button').click()
+        page.fill('input[name=q]','請重啟服務')
+        page.locator('input[name=q]').press('Enter')
+        page.wait_for_function("document.querySelector('input[name=q]').defaultValue==='請重啟服務'")
+        page.fill('#ticket','INC-42')
+        act('preview')
+        act('queue')
+        act('claim')
+        act('finish')
+        page.fill('[name=note]','已核對來源')
+        page.locator('form[data-action=resolve] button').click()
+        page.get_by_text('已結案',exact=True).first.wait_for()
+        page.locator('.handoff').filter(has_text='已核對來源').wait_for()
+        act('pause')
+        page.locator('#view .tag').filter(has_text='已暫停').wait_for()
+        fit()
+        assert [x['question'] for x in requests]==['範例中的重試次數是多少？answer 只填一個阿拉伯數字。','E042']
+        print('Team preflight, confirmation, unsafe request blocked, claim, resolution and pause PASS')
     assert not errors,errors
     print('Private Studio, wizard, demo, engineering tools, team import, card search and clipboard PASS')
     browser.close()

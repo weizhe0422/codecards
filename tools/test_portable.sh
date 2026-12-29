@@ -21,7 +21,7 @@ for i in {1..100}; do
     sleep .1
 done
 (
-    cd "$HOME"/.local/share/codecards/releases/4.0.1-*
+    cd "$HOME"/.local/share/codecards/releases/4.1.0-*
     rt=$PWD/.runtime
     . "$rt/env.sh"
     python3 -EsSB -X utf8 offline_worker.py --check

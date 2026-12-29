@@ -38,6 +38,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         page.locator('#focus').wait_for()
         assert 'E042' in page.locator('#focus').inner_text()
         page.goto(url)
+        for case,word in [('write','重啟'),('unknown','引用'),('explain','E042')]:
+            page.locator('[data-case='+case+']').click()
+            assert word in page.locator('#safetyText').inner_text()
         page.locator('#zip').click()
         assert page.locator('#cmdParts').is_visible()
         for platform in ('Mac','Ubuntu'):

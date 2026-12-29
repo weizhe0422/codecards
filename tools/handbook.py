@@ -5,9 +5,10 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUGS = {
-    '4.0 功能速查': 'overview',
+    '4.1 功能速查': 'overview',
     'Ubuntu 安裝與升級': 'ubuntu',
     'macOS 安裝': 'mac',
+    '安全與接手': 'guard',
     '團隊工作區': 'team',
     '匯入快照或登錄分支': 'sources',
     '從 E042 查到文件': 'links',

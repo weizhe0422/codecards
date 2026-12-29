@@ -39,17 +39,73 @@ async function load(){
  (sid?'<select id="system" aria-label="選擇系統">'+options(s.systems.map(x=>[x.id,x.name+' · '+x.site+' / '+x.branch]),sid)+'</select>':'')+
  (s.history.length?'<select id="version" aria-label="檢視版本">'+options(s.history.map((x,i)=>[i?x.id:0,(i?'#'+x.id:'最新')+' · '+x.rev.slice(0,8)+' · '+x.created.slice(5,16)]),snap)+'</select>':'')+
  (edit()&&live()?b('sync','重新索引','','primary'):'')+'</div></div>';
- const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',...(admin()?{users:'帳號權限'}:{})};
+ const tabs={cards:'工單與卡片',quality:'建卡品質',docs:'文件對應',patterns:'共用規則',systems:'系統與佇列',...(s.role!=='reader'&&sid?{guard:'安全與接手'}:{}),...(admin()?{users:'帳號權限'}:{})};
  if(!(tab in tabs))tab='cards';
  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>b('tab',v,k,k===tab?'on':'')).join('');
  $('tabs').querySelector('.on').setAttribute('aria-current','page');
  $('view').innerHTML=(s.busy?'<p>正在建立索引，完成前保留上次結果。 '+b('refresh','更新狀態')+'</p>':'')+
- (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{cards,quality,docs,patterns,systems,users}[tab]());
+ (!s.snap&&['quality','cards'].includes(tab)?card('尚無索引','請至「系統與佇列」登錄 Git 專案或查看進度。'):{cards,quality,docs,patterns,systems,users,guard}[tab]());
  if(s.busy)poll=setTimeout(function tick(){if(document.querySelector('input:focus,textarea:focus,select:focus,dialog[open]')||Array.from(document.forms).some(f=>Array.from(f.elements).some(x=>x.value!==x.defaultValue&&['INPUT','TEXTAREA'].includes(x.tagName))))poll=setTimeout(tick,2500);else load().catch(e=>note(e.message))},2500)
 }
+const modeLabel=g=>({locked:'待驗證',ready:'唯讀問答已啟用',paused:'已暫停'})[g.status];
+function guardBar(){
+ const g=s.guard;
+ return '<div class="guardBar '+g.status+'">'+badge(modeLabel(g))+
+ '<span class="grow">模型僅能提供判讀草稿。查卡不需模型。</span>'+
+ b('tab','安全與接手'+(g.open?' · '+g.open:''),'guard')+
+ (admin()&&g.status==='ready'?b('pause','暫停問答','','stop'):'')+'</div>'
+}
+function auditRows(events){
+ return table(['時間與人員','決策與原因','追蹤資訊'],events.map(x=>[
+ esc(x.created.slice(0,19).replace('T',' '))+'<br>'+esc(x.actor),
+ badge(esc(x.event))+' '+esc(x.reason),
+ '<details><summary>#'+x.snap+' · '+esc(x.rev.slice(0,10))+'</summary>'+esc(x.model||'本機')+' · v'+esc(x.policy)+'<br><code>'+esc(x.trace)+'</code>'+
+ x.refs.map(r=>'<br>'+esc(r.file)+' · L'+r.line+' · '+esc(r.id)).join('')+'</details>']))
+}
+function guard(){
+ const g=s.guard;
+ const controls=admin()?'<p>問答只適用於這個系統的最新快照。重新啟動、換版、變更模型或修改評卡、正解與文件對應後要重新驗證。</p>'+
+ '<div class="checks"><div><strong>01　工單回歸</strong><p>'+g.cases+' 筆標註。至少一筆，全部正解須進入前五名。</p>'+(g.cases?b('evaluate','檢視回歸'):b('tab','前往搜尋並標註','cards'))+'</div>'+
+ '<div><strong>02　合成測試</strong><p>只送出虛構範例。答案與引用皆須符合預期。</p>'+(g.url?'<code>'+esc(g.model)+'</code>':'<a href="/">先到工作區設定連接模型 ↗</a>')+'</div>'+
+ '<div><strong>03　逐次確認</strong><p>每次送出前預覽證據。確認效期五分鐘，只能使用一次。</p>'+b('tab','回工單查卡','cards')+'</div></div>'+
+ row((g.url&&g.snap&&latest()?b('qualify','驗證並啟用','','primary'):'')+b('pause','暫停問答','','stop'))+
+ '<small>暫停會阻止後續送出並丟棄晚到的回覆。已傳送的內容無法撤回。此開關僅適用於團隊問答。</small>':'<p>可依下方證據接手處理。只有管理員可以啟用或暫停團隊問答。</p>';
+ return card('團隊問答　'+badge(modeLabel(g)),controls)+card('人工接手　'+g.open+' 件未結案',
+ '<p>顯示本系統所有未結案與最近 15 筆已結案紀錄。點擊檔名查看交接當下的卡片。</p>'+b('refresh','更新清單')+
+ (g.tasks.map(t=>{
+ const canView=s.history.some(h=>h.id===t.snap);
+ const controls=t.status==='open'?b('claim','認領',t.id,'primary'):t.status==='claimed'&&(admin()||s.actor===t.assignee)?b('finish','填寫處理結果',t.id):'';
+ return '<section class="handoff">'+row(badge(({open:'待接手',claimed:'處理中',closed:'已結案'})[t.status],t.status==='open'?'ERROR':'')+
+ '<strong class="grow">#'+t.id+'　'+esc(t.summary||t.reason)+'</strong>'+esc(t.assignee)+controls)+
+ (t.summary?'<p>'+esc(t.reason)+'</p>':'')+'<small>'+esc(t.created.slice(0,19).replace('T',' '))+'　版本 '+esc(t.rev.slice(0,10))+'　追蹤碼 '+esc(t.trace)+'</small>'+
+ row(t.refs.map(r=>canView?b('evidence',r.file+' · L'+r.line,t.snap+':'+r.id):esc(r.file)+' · L'+r.line+'（超出近期清單）').join(''))+
+ (t.note?'<p>處理結果　'+esc(t.note)+' · '+esc(t.closed.slice(0,19))+'</p>':'')+'</section>'
+ }).join('')||'<p>還沒有接手單。</p>'))+
+ (admin()?card('問答決策紀錄',auditRows(g.events)+(g.events.length===40?b('older','查看更早紀錄',g.events.at(-1).id):'')):'')
+}
+function decision(d){
+ const human=d.outcome==='handoff';
+ const html='<h2>'+(human?'已交由人工判讀 · #'+d.task:d.outcome==='ready'?'已通過驗證':'未放行')+'</h2><p>'+
+ esc(d.reason||'請回工單檢查要送出的證據。')+'</p>'+(human?'<p>追蹤碼　'+esc(d.trace)+'</p>':'')+b('queue','查看安全與接手','','primary');
+ if($('dialog').open)$('body').innerHTML=html;else show(html)
+}
+let pendingCall=0;
+$('dialog').addEventListener('close',()=>{pendingCall++;consent=null});
+async function guarded(action,params){
+ const request=++pendingCall;
+ $('body').innerHTML='<h2>等待模型回覆…</h2><p>可以暫停本系統的團隊問答並丟棄尚未顯示的回覆。</p>'+b('pause','暫停問答','','stop');
+ try{
+   const d=await api(action,params);
+   if(request!==pendingCall||!$('dialog').open)return;
+   if(d.outcome!=='draft')decision(d);
+   else $('body').innerHTML='<h2>判讀草稿 · 需人工確認</h2><p>僅核對引用 ID，請對照原始碼。沒有執行任何系統操作。</p>'+pre(d.answer)+row(d.citations.map(i=>b('open',i,i)).join('')+b('manual','交給人工'))+'<small>追蹤碼　'+esc(d.trace)+'</small>';
+   await load()
+ }catch(e){if(request===pendingCall)$('body').textContent=e.message}
+}
+
 function cards(){
- let html=card('從工單追查程式',form('search',input('q','輸入錯誤碼、方法、資料表或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
- row('<span class="grow">'+(uid?'關聯卡片 '+b('back','返回清單'):q?'相關結果 · 最多 20 筆':'共 '+s.total+' 張')+'　<small>'+esc(s.rev.slice(0,12))+'</small></span>'+(admin()&&q&&latest()&&s.total&&!uid&&!kind?b('preview','預覽地端 LLM 提問'):'')+(s.cases?b('evaluate','測試 Top 5 · '+s.cases):''))+
+ let html=card('從工單追查程式',(s.role!=='reader'?guardBar():'')+form('search',input('q','輸入錯誤碼、方法、資料表或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
+ row('<span class="grow">'+(uid?'關聯卡片 '+b('back','返回清單'):q?'相關結果 · 最多 20 筆':'共 '+s.total+' 張')+'　<small>'+esc(s.rev.slice(0,12))+'</small></span>'+(review()&&q?b('manual','交給人工'):'')+(admin()&&q&&latest()&&!uid&&!kind?'<input id="ticket" aria-label="工單編號" placeholder="INC-123（選填）" maxlength="60">'+b('preview','預覽地端 LLM 提問'):'')+(s.cases?b('evaluate','測試 Top 5 · '+s.cases):''))+
  s.docs.filter(d=>!d.uid).map(link).join('　'));
  if(!s.total)return html+card('找不到符合條件的卡片','請換個關鍵字，或到建卡品質查看未涵蓋的候選行。');
  for(const c of s.cards){
@@ -125,14 +181,30 @@ async function click(a,k){
  case 'evaluate':{
    const r=(await api('state',{snap,evaluate:true})).evaluation;
    show('<h2>工單回歸測試</h2><p>Top 1 命中 '+r.filter(x=>x.rank===1).length+' / '+r.length+'　Top 5 命中 '+r.filter(x=>x.rank).length+' / '+r.length+'</p>'+table(['工單查詢','預期卡片','排名'],r.map(x=>[esc(x.q),esc(x.uid),x.rank||'未命中'])));return}
+ case 'queue':$('dialog').close();tab='guard';break;
+ case 'older':{
+   const rows=(await api('trail',{before:+k})).events;
+   show('<h2>問答決策紀錄</h2>'+auditRows(rows)+(rows.length===100?b('older','更早紀錄',rows.at(-1).id):''));return}
+ case 'evidence':{
+   const [version,card]=k.split(':');reset();snap=+version;uid=card;tab='cards';break}
+ case 'claim':await api('claim',{id:+k});break;
+ case 'finish':
+   show('<h2>結案 · #'+esc(k)+'</h2><p>請填寫確認結果，勿貼上密碼、金鑰或完整原始碼。</p>'+form('resolve','<input type="hidden" name="id" value="'+esc(k)+'">'+input('note','處理結果','required maxlength="300"')+button('確認結案')));return;
+ case 'pause':
+   pendingCall++;await api('pause');$('dialog').close();note('已暫停本系統的團隊問答');break;
+ case 'qualify':
+   consent={confirm:true,url:s.guard.url,model:s.guard.model,snap:s.guard.snap};
+   show('<h2>驗證並啟用團隊問答</h2><p>先在本機回放標註工單。全部通過後，送出一筆合成問題，核對模型答案與引用。不傳送工單及專案程式碼。</p>'+pre(s.guard.model+' · '+s.guard.url+'\nT1　RetryCount := 7;')+b('testGuard','同意測試並於通過後啟用','','primary'));return;
+ case 'testGuard':return guarded('qualify',consent);
+ case 'manual':
+   show('<h2>交給人工</h2><p>交接摘要與卡片位置會留在本機，供審核者、編輯者及管理員查看。勿貼上敏感資料。</p>'+form('handoff',input('summary','工單編號或交接摘要','required maxlength="200"')+button('建立接手單')));return;
  case 'preview':{
-   const d=await api('preview',{q});consent={token:d.token,q};
-   show('<h2>確認送出以下證據</h2><p>'+esc(d.model)+' · '+esc(d.url||'請先回 Studio 設定地端模型')+'</p>'+pre(JSON.stringify(d.data,null,2))+(d.url?b('answer','同意送到此模型','','primary'):''));return}
- case 'answer':{
-   $('body').textContent='等待模型回覆…';
-   try{const d=await api('answer',consent);if(!$('dialog').open)return;
-     $('body').innerHTML='<h2>地端模型建議</h2><p>已核對引用 ID，請再核對內容。</p>'+pre(d.answer)+row(d.citations.map(i=>b('open',i,i)).join(''))}
-   catch(e){$('body').textContent=e.message}return}
+   const d=await api('preview',{q,ticket:$('ticket')?.value.trim()||''});
+   if(d.outcome!=='preview'){decision(d);await load();return}
+   consent={token:d.token,q};
+   show('<h2>確認送出以下證據</h2><p>'+esc(d.model)+' · '+esc(d.url)+'</p><p>限本次使用，五分鐘內有效。請先檢查是否含有機敏資訊。</p>'+pre(JSON.stringify(d.data,null,2))+row(b('answer','同意送到此模型','','primary')+b('manual','改由人工處理')));return}
+ case 'answer':return guarded('answer',consent);
+
  }
  $('dialog').open&&a==='open'&&$('dialog').close();
  await load()
@@ -148,7 +220,9 @@ document.addEventListener('submit',async e=>{
    else{
     if(a==='import'&&!confirm('此工作包含程式片段，確認要開放給全部團隊帳號？'))return;
     if(a==='rule'&&!confirm('確認套用此規則並重新索引全部系統？'))return;
+    if(a==='handoff')Object.assign(d,{q,uid,snap:s.snap});
     const r=await api(a,d);
+    if(a==='handoff'||a==='resolve'){$('dialog').close();tab='guard';note(a==='handoff'?'已建立接手單 #'+r.task:'已結案')}
     if(a==='register'||a==='import'){sid=r.sid;reset();if(a==='import')tab='cards'}
     if(a==='login'){tab='cards';reset()}
     if(a==='docs'){$('dialog').close();note('已儲存 '+r.count+' 筆對應')}
