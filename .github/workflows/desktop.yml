@@ -100,6 +100,17 @@ jobs:
           path: dist/*
           retention-days: 3
           compression-level: 0
+  fleet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exercise the real queue on 500 distinct synthetic Git repositories
+        run: python3 -IB tools/test_fleet.py
   replay:
     permissions:
       contents: read

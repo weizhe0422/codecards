@@ -27,7 +27,7 @@ Start with the built-in library example. You can explore C#, Delphi, Pascal and 
 
 1. Run the mixed demo in Studio. Import it from Systems and queue in the team workspace. Register a Git branch separately to track revisions.
 2. Search for `BOOK_INVENTORY` and open an upstream trace from its data card. Check `PKG_BOOK.RESERVE`, then `LibraryClient.Reserve` and `TReserveForm.Submit`. Open a method to see its evidence. Arrows retain the original relationship direction.
-3. Downstream traces include calls, data access and errors. Data flow follows writes to tables and tables to readers. Same-name table links stay inside a single system snapshot and require human confirmation. Check schemas, aliases, dynamic SQL and runtime evidence. Granularity is method and table level.
+3. Branch indexes link text DFM events to unique Delphi methods. Convert binary forms to text copies first. Downstream traces include calls, data access and errors. Data flow follows writes to tables and tables to readers. Same-name table links stay inside a single system snapshot and require human confirmation. Check schemas, aliases, dynamic SQL and runtime evidence. Granularity is method and table level.
 4. Select 1–8 hops with up to 80 cards and 240 links. After a new index, compare the same root with the previous version. A removed path may still exist elsewhere in the codebase.
 5. Reviewers, editors and admins can record a verdict and a non-sensitive note on current cards. Inspect up to 50 entries in review history or filter flagged cards in Quality. Verdicts are reused only for the same ID and fingerprint. Changed content requires another review. Existing verdicts survive upgrades. Detailed history starts with 5.0.
 
@@ -41,7 +41,7 @@ Library,LAB-A,https://git.example.org/apps/library.git,main
 Library,LAB-B,https://git.example.org/apps/library.git,release
 ~~~
 
-Up to 1,000 rows per batch with a 1 MiB request limit. Name, site and branch form the unique key. Identical rows are skipped. Conflicting repositories stop the batch. Preview does not contact remotes. The queue processes one job at a time and retains the previous snapshot on failure. Filter by site, keyword or status. Select branches to retry on the current page of 25. Queued and running jobs are skipped. Tests cover registration, filters, pagination, deduplication and scheduling for 500 synthetic systems. Production indexing throughput remains unmeasured.
+Up to 1,000 rows per batch with a 1 MiB request limit. Name, site and branch form the unique key. Identical rows are skipped. Conflicting repositories stop the batch. Preview does not contact remotes. The queue processes one job at a time and retains the previous snapshot on failure. Filter by site, keyword or status. Select branches to retry on the current page of 25. Queued and running jobs are skipped. Run `python3 -IB tools/test_fleet.py` to index 500 small local Git examples and trace five sampled errors back to Delphi form events. Production indexing throughput remains unmeasured.
 
 ## Expert Agent
 

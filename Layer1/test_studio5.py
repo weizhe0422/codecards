@@ -46,6 +46,23 @@ class Graph(unittest.TestCase):
         self.assertEqual([n['name'] for n in path['nodes']],['Writer','A.T','a.t','Reader'])
         self.assertTrue(path['edges'][1]['candidate'])
 
+    def test_declarations_and_multiline_sql(self):
+        with tempfile.TemporaryDirectory() as d:
+            parsed=[hub_index.parse(p.name,p.read_text(),{},Path(d)) for p in (jobs.HOME/'example').glob('*')]
+            cards=[c for result in parsed for c in result['cards']]
+            missing=[m for result in parsed for m in result['gaps']]
+            links=hub_index.link(cards,missing)
+            self.assertEqual(missing,[])
+            self.assertTrue(any(k=='BINDS · CANDIDATE' for _,k,_ in links))
+            self.assertTrue(any(k=='DB_CALL · CANDIDATE' for _,k,_ in links))
+            self.assertTrue(any(c.get('db_sites')=={'pkg_book.reserve':[24]} for c in cards))
+            source=(jobs.HOME/'example/Reserve.pas').read_text().replace("'PKG_BOOK.RESERVE'",'ProcName')
+            dynamic=hub_index.parse('Test.pas',source,{},Path(d))
+            self.assertTrue(any('動態' in g['reason'] for g in dynamic['gaps']))
+            broken=hub_index.parse('Form.dfm','TPF0',{},Path(d))
+            self.assertFalse(broken['cards'])
+            self.assertIn('二進位',broken['gaps'][0]['reason'])
+
     def test_missing_overload_is_not_a_link(self):
         code=dict(self.cards[0],calls=[],owner='',kind='CODE')
         cards=[dict(code,id='1',db_names=['pkg.x']),dict(code,id='2',db_names=['pkg.x']),

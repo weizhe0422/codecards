@@ -6,7 +6,7 @@ import jobs, parser_port, polyglot, delphi, plsql
 
 ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
 PAS = {'.pas','.dpr','.dpk','.inc'}
-SQL = {'.sql','.pls','.plsql','.pks','.pkb','.prc','.fnc','.trg'}
+SQL = polyglot.LANG['sql']
 DEFS = re.compile(r'(?i)^\s*(?:(?:create\s+(?:or\s+replace\s+)?)?(?:class\s+)?(?:procedure|function|constructor|destructor|trigger|package(?:\s+body)?)\s+)([\w.$#]+)')
 TABLE = re.compile(r'(?i)\b(from|join|delete\s+from|update|insert\s+into|merge\s+into|call|execute\s+procedure)\s+((?:"?[\w$#]+"?\.)?"?[\w$#]+"?)')
 ERROR = re.compile(r'(?i)\b(raise_application_error|raise|showmessage(?:fmt)?|messagedlg|messagebox(?:\.show)?|exception\.create(?:fmt)?|throw|log(?:error|exception)|sqlerrm|except|catch|when\s+others)\b')
@@ -23,7 +23,14 @@ def parse(path, src, rules, scratch):
     effects = defaultdict(list)
     def gap(n, reason):
         gaps.append(dict(file=path,line=n,reason=reason,text=lines[n-1][:200] if 0<n<=len(lines) else ''))
-    if ext in PAS:
+    # DFM event bindings have their own source positions, independent of .pas.
+    if ext=='.dfm':
+        form=delphi.extract({path:src},[])
+        for item in form['gaps']:gap(item['start'],item['reason'])
+        for e in form['edges']:
+            if e['kind']=='BINDS':
+                methods.append(dict(name=e['src'],start=e['start'],end=e['end'],calls=[e['dst']],event=True))
+    elif ext in PAS:
         seen = set()
         for key in parser_port.LABEL:
             if not parser_port.available(key):
@@ -82,6 +89,7 @@ def parse(path, src, rules, scratch):
         if calls is None:
             calls = sorted(set(CALL.findall('\n'.join(lines[a:b])))|set(re.findall(r'(?im)^\s*([\w.]+)\s*;', '\n'.join(lines[a:b]))))[:500]
         m['id']=add('CODE',m['name'],a,b,calls=calls,note=m.get('routes',''))
+        if m.get('event'):cards[-1]['event']=True
         starts[a].append(m)
         covered.add(('CODE',a))
         candidates.add(('CODE',a))
@@ -91,42 +99,79 @@ def parse(path, src, rules, scratch):
         if e['kind']=='CALLS':
             for m in methods:
                 if m['name']==e['src'] and m['start']<=e['start']<=m['end']:
-                    dbrefs.append((m['id'],e['dst']))
+                    dbrefs.append((m['id'],e['dst'],e['start']))
     if ext=='.cs':
         for m in methods:
             for site in m.get('sites',[]):
                 for kind,target in polyglot.database(site,{'db.call','db.execproc'}):
-                    if kind=='DB_CALL':dbrefs.append((m['id'],target))
+                    if kind=='DB_CALL':dbrefs.append((m['id'],target,site['start']))
                     elif kind=='gap':gap(site['start'],target)
                     else:effects[site['start']].append((kind,target))
     if ext=='.pas':
-        for call in delphi.extract({path:src},['Db.Call','Db.ExecProc'])['edges']:
+        pascal=delphi.extract({path:src},['Db.Call','Db.ExecProc'])
+        for issue in pascal['gaps']:
+            if 'DB 呼叫' in issue['reason']:gap(issue['start'],issue['reason'])
+        for call in pascal['edges']:
             if call['kind']=='DB_CALL':
                 owners=[m for m in methods if m['start']<=call['start']<=m['end']]
-                if len(owners)==1:dbrefs.append((owners[0]['id'],call['dst']))
+                if len(owners)==1:dbrefs.append((owners[0]['id'],call['dst'],call['start']))
     dbdefs=defaultdict(list)
     if ext in SQL:
         for obj in database['symbols']:
             dbdefs[obj['start']].append(obj['name'].casefold())
     byid={c['id']:c for c in cards}
-    for owner,target in dbrefs:byid[owner].setdefault('db_calls',[]).append(target.casefold())
+    for owner,target,line in dbrefs:
+        byid[owner].setdefault('db_calls',[]).append(target.casefold())
+        byid[owner].setdefault('db_sites',{}).setdefault(target.casefold(),[]).append(line)
+        covered.add(('DATA',line))
+        candidates.add(('DATA',line))
     for c in cards:
         if c['line'] in dbdefs:c['db_names']=dbdefs[c['line']]
     for e in events:
         add('CODE',e['source']+' → '+e['handler'],e['line'],calls=[e['handler']],note='event')
     active=[]
     suggestions=Counter()
+    # A declaration with a matching implementation does not need a second
+    # method card. A package header is a container, not a missing procedure.
+    implemented={m['name'].rsplit('.',1)[-1].casefold() for m in methods}
+    implementation=next((i for i,line in enumerate(lines,1) if re.match(r'(?i)^\s*implementation\b',line)),0)
+    # Associate SELECT with its parsed FROM, even across lines. Respect nested
+    # subqueries and statement boundaries. Keep genuinely unparsed candidates.
+    linked_selects=set()
+    if database and database['symbols']:
+        depth=0
+        selects={}
+        try:
+            for t in plsql._tokens(src.replace('\r\n','\n').replace('\r','\n')):
+                if t.key==';':
+                    selects.clear()
+                    depth=0
+                elif t.key=='(':depth+=1
+                elif t.key==')':
+                    selects.pop(depth,None)
+                    depth=max(0,depth-1)
+                elif t.key=='SELECT':selects[depth]=t.line
+                elif t.key=='FROM' and depth in selects and any(op=='READS' for op,_ in effects.get(t.line,())):
+                    linked_selects.add(selects.pop(depth))
+        except ValueError:
+            pass  # plsql.extract already reported the malformed source.
     for n,line in enumerate(lines,1):
         active=[m for m in active if m['end']>=n]+starts[n]
         owner=active[-1]['id'] if active else ''
         if not line.strip() or line.lstrip().startswith(('//','--','(*','/*','{*')):continue
-        if ext!='.cs' and DEFS.match(line):candidates.add(('CODE',n))
+        if ext=='.dfm':continue
+        definition=DEFS.match(line)
+        if ext!='.cs' and definition:
+            declaration=(ext in PAS and n<implementation and definition[1].casefold() in implemented)
+            container=(database and database['symbols'] and re.search(r'(?i)\bpackage\s+body\b',definition[0]))
+            if not (declaration or container):candidates.add(('CODE',n))
         if ext=='.cs' and re.search(r'\b(?:public|protected|private|internal)\b[^;=]*\w+\s*\(',line):
             candidates.add(('CODE',n))
             if owner:covered.add(('CODE',n))
         sql = re.sub(r"""['"]\s*(?:\+|\|\|)\s*['"]""",'',line)
         if CANDIDATE.search(line):candidates.add(('DATA',n))
-        accesses=list(effects[n])
+        if n in linked_selects:covered.add(('DATA',n))
+        accesses=list(effects.get(n,()))
         # Fallback only for text outside a parsed routine or SQL embedded in a client.
         if not accesses and not (database and database['symbols']):
             for match in TABLE.finditer(sql):
@@ -180,14 +225,17 @@ def link(cards,missing=None):
                 prefix=c['db_names'][0].rpartition('.')[0]
                 if prefix:targets+=db.get(prefix+'.'+name,[])
             if len(targets)!=1 and missing is not None:
-                missing.append(dict(file=c['file'],line=c['line'],text=name,reason='程序目標不唯一或不存在'))
+                for line in c.get('db_sites',{}).get(name,[c['line']]):
+                    missing.append(dict(file=c['file'],line=line,text=name,reason='程序目標不唯一或不存在'))
             if len(targets)==1:edges.add((c['id'],'DB_CALL · CANDIDATE',targets[0]['id']))
         for name in c['calls']:
             matches=lookup.get((polyglot.language(c['file']),name.split('.')[-1].casefold()),[])
             if '.' in name and not name.casefold().startswith(('self.','this.')):
                 matches=[m for m in matches if m['name'].casefold()==name.casefold()]
             if len(matches)==1 and matches[0]['id']!=c['id']:
-                edges.add((c['id'],'CALL',matches[0]['id']))
+                edges.add((c['id'],'BINDS · CANDIDATE' if c.get('event') else 'CALL',matches[0]['id']))
+            elif c.get('event') and missing is not None:
+                missing.append(dict(file=c['file'],line=c['line'],text=name,reason='事件處理方法不唯一或不存在'))
     return sorted(edges)
 
 def scan(system,rules,cache):
@@ -203,9 +251,9 @@ def scan(system,rules,cache):
             if not item:continue
             meta,path=item.split('\t',1)
             mode,typ,oid,length=meta.split()
-            if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs'}:continue
+            if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
             if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['5.0.0',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            key=digest(['5.0.0/2',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
             if key in cache:
                 parsed=cache[key]
                 reused+=1
