@@ -1,155 +1,52 @@
-name: Publish verified CodeCards Studio v6.0.0
+name: Clarify CodeCards v6.0.0 upgrade instructions
 on:
   push:
     branches: [build/ship-6.0.0]
 permissions:
   contents: write
-  actions: read
 concurrency:
   group: codecards-release-6-0-0
 jobs:
-  release:
+  notes:
     if: github.repository == 'weizhe0422/codecards'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    env:
-      EXPECTED: '7f84f6607941960982634e2ebbdee7ec4c903f51'
-      RELEASE_SHA: 'ee5f464fb5022f3fbdd9782235c9578a60a2aacb'
-      BUILD: '52555334785'
-      BUILD_SHA: 'e9b2f0fec3c453cc6890bbbb1f23f67abf28fc4b'
-      TAG: v6.0.0
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 'ee5f464fb5022f3fbdd9782235c9578a60a2aacb'
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-6.0.0
-          github-token: ${{ github.token }}
-          run-id: 52555334785
-          path: dist
-      - name: Verify approved commit, CI, release files, sources and offline parts
+      - name: Verify the published tag and update only the upgrade note
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
-          test "$(gh api "$api/commits/main" --jq .sha)" = "$EXPECTED"
-          test "$(gh api "$api/commits/$RELEASE_SHA" --jq '.parents[0].sha' )" = "$EXPECTED"
-          test "$(git rev-parse HEAD^{tree})" = "503ec3a34d928d3cde502f007e85e069293e89d2"
-          test "$(git rev-parse HEAD:.github)" = "e48d8b7745c6aaa4f9f2a6f891bb6a21cd573fb7"
-          test "$(git rev-parse HEAD:offline)" = "0af39bfa19b439d899f88cdea716dc87232672e4"
-          gh api "$api/actions/runs/$BUILD" | jq -e --arg src "$BUILD_SHA" '.head_sha==$src and .conclusion=="success"'
-          gh api "$api/actions/runs/$BUILD/artifacts" | jq -e '.artifacts[] | select(.id==18158013232 and .name=="release-6.0.0" and .digest=="sha256:6a793b3a29b881c7fbd6dd0e9e3b2cfe2aa7a187a5e406c8bd622f06c7c5c2b6" and .expired==false) | .name'
-          gh api "$api/actions/runs/52554983810" | jq -e '.head_sha=="8d63da6445a347353b8afb86f0d78067275c0c96" and .conclusion=="success"'
-          echo "a4d8bc7be3de7ef0bdb715658b0f1a858612c7f3753c624133205da8543105d0  dist/CodeCards-6.0.0-Mac.zip" | sha256sum -c -
-          echo "d4f0aaa92c9d709a000ace4a2438664bdd29e790483db8c365bac15820846b85  dist/CodeCards-6.0.0-Ubuntu.zip" | sha256sum -c -
-          python3 -IB tools/check_packages6.py
-          node tools/test_knowledge_ui.js
-          cmp docs/SHA256SUMS.txt dist/SHA256SUMS.txt
-          (cd dist && sha256sum -c SHA256SUMS.txt)
-          (cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-6.0.0-Ubuntu.zip.??? | cmp - ../dist/CodeCards-6.0.0-Ubuntu.zip)
-          echo '7cb228d0968cd78197c99bb894fa598e4002727838e5804952779822fb560860  dist/git-source.tar.gz' | sha256sum -c -
-          python3 -IB tools/check_release.py
-          test -z "$(git status --porcelain --untracked-files=no)"
-          echo 'Verified complete release payload'
-      - name: Stage assets in a draft and publish after matching every digest
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          api="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$api/commits/main" --jq .sha)" = "$EXPECTED"
-          draft_id () {
-            gh api "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v6.0.0") | .id'
-          }
-          id="$(draft_id)"
-          if [ -z "$id" ]; then
-            if gh api "$api/git/ref/tags/$TAG" >/dev/null 2>&1; then echo 'Tag already exists'; exit 1; fi
-            cp RELEASE.md "$RUNNER_TEMP/release.md"
-            echo >> "$RUNNER_TEMP/release.md"
-            echo '[試查 ZX_LOT_EVT](https://weizhe0422.github.io/codecards/lot-trace.html) · [建卡操作指南](https://weizhe0422.github.io/codecards/guide.html#knowledge) · [驗證紀錄](https://github.com/weizhe0422/codecards/blob/v6.0.0/V6-VALIDATION.md) · [平台測試](https://github.com/weizhe0422/codecards/actions/runs/52555334785)' >> "$RUNNER_TEMP/release.md"
-            gh release create "$TAG" --draft --target "$RELEASE_SHA" --title 'CodeCards Studio v6.0.0' --notes-file "$RUNNER_TEMP/release.md" dist/CodeCards-6.0.0-{Mac,Ubuntu}.zip dist/SHA256SUMS.txt dist/git-source.tar.gz
-            id="$(draft_id)"
-          fi
-          [[ "$id" =~ ^[0-9]+$ ]]
-          gh api "$api/releases/$id" | jq -e --arg sha "$RELEASE_SHA" '.draft and .target_commitish==$sha and .tag_name=="v6.0.0"' >/dev/null
-          for f in dist/CodeCards-6.0.0-{Mac,Ubuntu}.zip dist/SHA256SUMS.txt dist/git-source.tar.gz; do
-            if ! gh api "$api/releases/$id" | jq -e --arg n "${f##*/}" '.assets[] | select(.name==$n)' >/dev/null; then
-              gh release upload "$TAG" "$f"
-            fi
-            gh api "$api/releases/$id" | jq -e --arg n "${f##*/}" --arg digest "sha256:$(sha256sum "$f" | cut -d' ' -f1)" '.assets[] | select(.name==$n and .state=="uploaded" and .digest==$digest) | [.name,.size,.digest]'
-          done
-          test "$(gh api "$api/releases/$id" --jq '.assets|length')" = 4
-          test "$(gh api "$api/commits/main" --jq .sha)" = "$EXPECTED"
-          gh release edit "$TAG" --target "$RELEASE_SHA" --draft=false --latest
-          test "$(gh api "$api/commits/$TAG" --jq .sha)" = "$RELEASE_SHA"
-          test "$(gh api "$api/releases/latest" --jq .tag_name)" = "$TAG"
-          echo 'Published and verified release tag'
-      - name: Redownload both public archives and verify SHA-256
-        run: |
-          set -euo pipefail
-          mkdir "$RUNNER_TEMP/public"
-          cd "$RUNNER_TEMP/public"
-          for f in SHA256SUMS.txt CodeCards-6.0.0-Mac.zip CodeCards-6.0.0-Ubuntu.zip; do
-            curl -fsSL --retry 4 --retry-all-errors --max-time 180 -o "$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$f"
-          done
-          cmp SHA256SUMS.txt "$GITHUB_WORKSPACE/docs/SHA256SUMS.txt"
-          sha256sum -c SHA256SUMS.txt
-          echo "Public installers verified from GitHub Release downloads"
-      - name: Check deployed Pages after main advances
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          for attempt in {1..75}; do
-            head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
-            if [ "$head" = "$RELEASE_SHA" ]; then break; fi
-            test "$head" = "$EXPECTED"
-            sleep 5
-          done
-          test "$head" = "$RELEASE_SHA"
+          test "$(gh api "$api/git/ref/tags/v6.0.0" --jq .object.sha)" = 'ee5f464fb5022f3fbdd9782235c9578a60a2aacb'
+          gh api "$api/releases/502622774" > before.json
           python3 -I - <<'PY'
-          import concurrent.futures as cf
-          import os, time, urllib.request as req
+          import json
           from pathlib import Path
-          base='https://weizhe0422.github.io/codecards/'
-          paths=[p.relative_to('docs').as_posix() for p in Path('docs').rglob('*') if p.is_file() and not p.name.startswith('.')]
-          def check(path):
-              try:
-                  url=base+path+'?release='+os.environ['RELEASE_SHA'][:12]+'&verify='+str(attempt)
-                  with req.urlopen(url, timeout=12) as r: data=r.read()
-                  if data != (Path('docs')/path).read_bytes(): return path
-              except Exception as ex:
-                  print(path,str(ex),flush=True)
-                  return path
-          print('Checking',len(paths),'files')
-          for attempt in range(28):
-              with cf.ThreadPoolExecutor(5) as pool:
-                  paths=list(filter(None,pool.map(check,paths)))
-              if not paths: break
-              print('Awaiting Pages refresh on',paths,flush=True)
-              time.sleep(8)
-          assert not paths,paths
-          print('Public site matches verified HTML, scripts, samples and checksums')
+          release = json.loads(Path('before.json').read_text())
+          assert release['tag_name'] == 'v6.0.0' and not release['draft'] and not release['prerelease']
+          assert release['target_commitish'] == 'ee5f464fb5022f3fbdd9782235c9578a60a2aacb'
+          body = release['body']
+          old = '若有 CODECARDS_ROSLYN 環境變數，請移除舊版覆寫或使用 5.1 工具。'
+          new = '\n\n**Roslyn 升級勘誤**　安裝包內 RELEASE.md 提到的 5.1 工具不適用於 6.0。如果先前設定過 `CODECARDS_ROSLYN`，請執行 `unset CODECARDS_ROSLYN` 以使用隨附的 6.0 版，或改用支援格式 60 的自訂工具。執行 `~/.local/bin/codecards doctor` 確認 Roslyn 為 True。詳見[升級指南](https://weizhe0422.github.io/codecards/guide.html#roslyn)。'
+          english = 'Back up the workspace before upgrading.'
+          correction = 'The reference to the 5.1 helper in the bundled RELEASE.md is obsolete. Unset `CODECARDS_ROSLYN` to use the bundled Roslyn helper or supply a format 60 helper. See the [English guide](https://weizhe0422.github.io/codecards/en/guide.html#roslyn).'
+          if new not in body:
+              assert body.count(old)==1 and body.count(english)==1
+              body = body.replace(old,new).replace(english,correction+'\n\n'+english)
+          assert old not in body and correction in body
+          Path('notes.json').write_text(json.dumps({'body':body}))
           PY
-      - name: Check offline mirroring against the public release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python3 -IB tools/sync_ubuntu.py
-          test -z "$(git status --porcelain -- offline)"
-          echo 'Public release matches the source tree offline installer'
-      - name: Install from the verified public installer script in a clean HOME
-        run: |
-          set -euo pipefail
-          export HOME="$(mktemp -d)"
-          curl -fsSL --retry 4 --retry-all-errors "https://weizhe0422.github.io/codecards/install.sh?release=$RELEASE_SHA" -o "$HOME/install.sh"
-          cmp docs/install.sh "$HOME/install.sh"
-          sh "$HOME/install.sh" </dev/null
-          "$HOME/.local/bin/codecards" --version | grep '6.0.0'
-          "$HOME/.local/bin/codecards" doctor
-          echo 'Online Ubuntu installation PASS'
+          gh api --method PATCH "$api/releases/502622774" --input notes.json > after.json
+          python3 -I - <<'PY'
+          import json
+          from pathlib import Path
+          def read(f): return json.loads(Path(f+'.json').read_text())
+          before,after=read('before'), read('after')
+          assert read('notes')['body'].strip()==after['body'].strip()
+          for field in ['tag_name','name','target_commitish','draft','prerelease','published_at']:
+              assert before[field]==after[field]
+          def assets(r): return {a['name']:(a['id'],a['digest'],a['size']) for a in r['assets']}
+          assert assets(before)==assets(after) and len(assets(before))==4
+          print('Upgrade instructions updated. Tag, assets, hashes and publication time unchanged.')
+          PY
