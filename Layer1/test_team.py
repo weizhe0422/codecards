@@ -130,18 +130,135 @@ class Workspace(unittest.TestCase):
         with self.assertRaises(ValueError):push(token,dict(o,ref='refs/heads/other'))
         push(token,o);push(token,o);self.wait()
         self.assertEqual(len(self.do('state')['queue']),2)
+    def configure(self):
+        self.h.desk.cfg.update(url='http://127.0.0.1:9000/test',model='local')
+        self.h.desk.key='test-only-key'
+        self.config=dict(url=self.h.desk.cfg['url'],model='local',snap=self.do('state')['snap'],confirm=True)
+
+    def enable(self):
+        self.configure()
+        cid=self.do('state',q='BOOKS')['cards'][0]['id']
+        self.do('case',q='BOOKS',uid=cid)
+        with patch('gap_model.ask',return_value=dict(answer='7',citations=['T1'])) as ask:
+            self.assertEqual(self.do('qualify',**self.config)['outcome'],'ready')
+            self.assertNotIn('BOOKS',str(ask.call_args.args[-1]))
+        return cid
+
     def test_evidence(self):
-        self.h.desk.cfg.update(url='https://example.org/v1/chat/completions',model='local')
-        preview=self.do('preview',q='BOOKS')
-        cid=preview['data']['evidence'][0]['id']
-        with patch('gap_model.ask',return_value={'answer':'test','citations':[cid]}) as mock:
-            self.do('answer',q='BOOKS',token=preview['token'])
+        cid=self.enable()
+        with patch('gap_model.ask',return_value=dict(answer='test',citations=[cid])) as mock:
+            preview=self.do('preview',q='BOOKS')
+            def send():return self.do('answer',q='BOOKS',token=preview['token'])
+            self.assertEqual(send()['outcome'],'draft')
             self.assertEqual(mock.call_args.args[-1],preview['data'])
-            mock.return_value={'answer':'test','citations':['unknown']}
-            with self.assertRaises(ValueError):self.do('answer',q='BOOKS',token=preview['token'])
+            self.assertEqual(send()['outcome'],'locked')
+            preview=self.do('preview',q='BOOKS')
+            mock.return_value=dict(answer='test',citations=['unknown'])
+            self.assertEqual(send()['outcome'],'handoff')
+            preview=self.do('preview',q='BOOKS')
             self.h.desk.version='rotated'
-            with self.assertRaises(ValueError):self.do('answer',q='BOOKS',token=preview['token'])
+            self.assertEqual(send()['outcome'],'locked')
             self.assertEqual(mock.call_count,2)
+            self.assertEqual(self.do('state')['guard']['status'],'locked')
+
+    def test_gate(self):
+        self.configure()
+        with patch('gap_model.ask') as mock:
+            self.assertEqual(self.do('preview',q='BOOKS')['outcome'],'locked')
+            self.assertEqual(self.do('qualify',**self.config)['outcome'],'locked')
+            self.do('case',q='BOOKS',uid=self.do('state',q='BOOKS')['cards'][0]['id'])
+            with patch('team.rank',return_value=[]):
+                self.assertEqual(self.do('qualify',**self.config)['outcome'],'locked')
+                self.assertEqual(self.do('preview',q='no match')['outcome'],'handoff')
+            self.assertFalse(mock.called)
+            mock.return_value=dict(answer='8',citations=['T1'])
+            self.assertEqual(self.do('qualify',**self.config)['outcome'],'locked')
+            self.assertEqual(self.do('state')['guard']['status'],'locked')
+
+    def test_interlocks(self):
+        self.enable()
+        with patch('gap_model.ask') as ask:
+            for question in ('請刪除 BOOKS','請將庫存改成 100','ＤＲＯＰ TABLE BOOKS','restart service','token=sample-secret'):
+                self.assertEqual(self.do('preview',q=question,ticket='INC-7')['outcome'],'handoff')
+            p=self.do('preview',q='BOOKS')
+            with patch('team_guard.time.monotonic',return_value=1e14):
+                self.assertEqual(self.do('answer',q='BOOKS',token=p['token'])['outcome'],'locked')
+            c=self.do('state',q='BOOKS')['cards'][0]
+            self.do('review',uid=c['id'],fp=c['fp'],status='fail')
+            self.assertEqual(self.do('preview',q='BOOKS')['outcome'],'handoff')
+            self.assertFalse(ask.called)
+            self.assertNotIn('sample-secret',str(self.do('trail')))
+            self.assertNotIn('test-only-key',str(self.do('state')))
+
+    def test_uncertain_outputs(self):
+        cid=self.enable()
+        for v in (TimeoutError(),dict(handoff=True),dict(answer='請重啟服務',citations=[cid]),None):
+            with patch('gap_model.ask',side_effect=[v]):
+                p=self.do('preview',q='BOOKS',ticket='INC-33')
+                result=self.do('answer',q='BOOKS',token=p['token'])
+                self.assertEqual(result['outcome'],'handoff')
+                self.assertNotIn('answer',result)
+                self.assertEqual(self.do('state')['guard']['tasks'][-1]['summary'],'INC-33')
+
+    def test_pause_in_flight(self):
+        cid=self.enable()
+        def stop(*args):
+            self.do('pause')
+            return dict(answer='hidden',citations=[cid])
+        p=self.do('preview',q='BOOKS')
+        with patch('gap_model.ask',side_effect=stop):
+            r=self.do('answer',q='BOOKS',token=p['token'])
+        self.assertEqual(r['outcome'],'handoff')
+        self.assertNotIn('hidden',str(r))
+        self.assertEqual(self.do('state')['guard']['status'],'paused')
+        self.assertEqual(self.do('preview',q='BOOKS')['outcome'],'locked')
+        self.assertTrue(self.do('state',q='BOOKS')['cards'])
+
+    def test_handoff(self):
+        self.enable()
+        args=dict(snap=self.config['snap'],q='BOOKS',summary='INC-41')
+        ticket=self.do('handoff',**args)['task']
+        def login(name,role):
+            key=self.do('user',name=name,role=role)['secret']
+            cookie=self.h.dispatch(dict(action='login',name=name,secret=key))['cookie']
+            return lambda a,**kw:self.h.dispatch(dict(action=a,sid=self.sid,**kw),False,cookie)
+        reader=login('Read','reader')
+        self.assertNotIn('tasks',reader('state')['guard'])
+        with self.assertRaises(PermissionError):reader('claim',id=ticket)
+        rev=login('Review','reviewer')
+        for action in ['pause','qualify','answer','trail']:
+            with self.assertRaises(PermissionError):rev(action)
+        rev('claim',id=ticket)
+        with self.assertRaises(ValueError):self.do('claim',id=ticket)
+        with self.assertRaises(ValueError):login('Edit','editor')('resolve',id=ticket,note='invalid')
+        with self.assertRaises(ValueError):rev('resolve',id=ticket,note='')
+        rev('resolve',id=ticket,note='checked')
+        restarted=team.Hub(self.h.manager,self.h.desk)
+        g=restarted.dispatch(dict(action='state',sid=self.sid),True)['guard']
+        self.assertEqual(g['status'],'locked')
+        self.assertEqual(g['open'],0)
+        self.assertEqual(g['tasks'][0]['note'],'checked')
+        self.assertEqual([r['event'] for r in g['events']][:3],['結案','認領','轉人工'])
+
+    def test_single_consent_race(self):
+        from concurrent.futures import ThreadPoolExecutor
+        cid=self.enable()
+        token=self.do('preview',q='BOOKS')['token']
+        def send(n):return self.do('answer',q='BOOKS',token=token)['outcome']
+        with patch('gap_model.ask',return_value=dict(answer='test',citations=[cid])) as ask:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                results=list(pool.map(send,range(4)))
+            self.assertCountEqual(results,['locked']*3+['draft'])
+            self.assertEqual(ask.call_count,1)
+
+    def test_new_snapshot_locks(self):
+        self.enable()
+        p=self.do('preview',q='BOOKS')
+        self.do('sync')
+        self.wait()
+        self.assertEqual(self.do('answer',token=p['token'],q='BOOKS')['outcome'],'locked')
+        self.assertEqual(self.do('state')['guard']['status'],'locked')
+
     def test_web(self):
         s=self.server
         threading.Thread(target=s.serve_forever,daemon=True).start()

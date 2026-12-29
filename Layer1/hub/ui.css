@@ -60,3 +60,23 @@ form[data-action=login]{display:grid;margin-top:20px}
  form[data-action=search] select{flex:1 1 92px}
  .evidence strong.grow{flex-basis:60%}
 }
+
+/* Team Q&A and handoff */
+.guardBar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 16px;padding:12px 14px;background:#eff5fa;border-radius:12px;font-size:13px;color:#36536b}
+.guardBar.ready{background:#e6f8f2}
+.guardBar.paused{background:#fff4e9}
+.guardBar .grow{min-width:min(195px,100%)}
+.guardBar:not(.ready) .tag{background:#fff2dd;color:#7f4a14}
+button.stop{background:#fff5f0;border:1px solid #e2ae9b;color:#9a371b;font-size:13px;padding:6px 11px}
+button.stop:hover:not(:disabled){background:#ffe1d6;border-color:#d67a53}
+#ticket{flex:0 1 164px;padding:6px 10px;font-size:13px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:16px 0 20px}
+.checks>div{background:linear-gradient(125deg,#e8f8f4,#f2f7fb);border:1px solid #d0e7e4;padding:18px;border-radius:14px}
+.checks strong{color:#006960}
+.checks p{margin:8px 0}
+.handoff{padding:18px 0 0;border-top:1px solid #d7e3eb;margin-top:16px}
+.handoff small{display:block;margin:7px 0 12px}
+#view td details{margin:0}
+#dialog #body{overflow-wrap:anywhere}
+#dialog #body+form{justify-content:flex-end;margin-top:18px}
+@media(min-width:761px){#tabs button{padding-inline:10px}}

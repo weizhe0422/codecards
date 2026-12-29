@@ -1,13 +1,21 @@
-# CodeCards Studio v4.0.1
+# CodeCards Studio v4.1.0
 
-## 4.0.1 操作介面更新
+## 4.1.0 團隊問答與人工接手
+
+- 新增[安全與接手](https://weizhe0422.github.io/codecards/guide.html#guard)與[工單情境示範](https://weizhe0422.github.io/codecards/#safety)。
+- **升級後團隊問答預設關閉。** 管理員需依系統驗證標註工單及合成問題。通過後每次預覽只可確認一次，五分鐘有效。停用、重啟、換版或證據設定異動後需重新驗證。
+- 操作類問題、引用不符或逾時會建立人工接手單。可主動交接、認領、回看原快照證據及結案。只有管理員能查看問答決策紀錄。
+- 暫停只涵蓋團隊問答，無法撤回已送出的資料。程式不執行模型回覆。規則可能誤判，引用符合也需要工程師核對。
+- 升級前請停止服務、備份工作區。沿用 4.0.1 索引與帳號，在本機 team.sqlite 新增問答紀錄與接手單。切回舊版會失去新功能與限制。
+
+## 先前的工作台改版
 
 - 私人工作台、登入與團隊工作區採用官網的深藍和薄荷綠。解析器、建卡狀態和分支選單可在小螢幕操作。
 - 團隊卡片保留檔案位置與行號，支援複製顯示中的片段。卡片關聯和流程圖沿用相同頁首。
 - 裝飾、字型與元件不需連線。停用動態效果時，立體卡片保持靜止。
 - 從 4.0.0 更新前，先停止服務並備份工作區。安裝後重新啟動，既有設定和索引可以沿用。
 
-[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=4.0.1)
+[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=4.1.0)
 
 ## 4.0 團隊工作區
 
@@ -38,7 +46,7 @@ Ubuntu 22.04 / 24.04 x86-64 隨附獨立的 CPython 3.12、SQLite / FTS5、OpenS
 
 - 從 [GitHub main](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 安裝，解壓後在 codecards-main 目錄執行 `sh offline/install.sh`。分檔會自動核對並合併。
 - 從 Release 安裝，核對 SHA256SUMS.txt 後，將 Ubuntu ZIP 解壓至空目錄並在其中執行 `sh install.sh`。
-- Mac 沿用 Python 3.9+ 與 Git，直接執行 `python3 -I CodeCards-4.0.1-Mac.zip`。Apple Silicon 首次建置外部解析器需 Apple 開發工具與原生 FPC。Intel Mac 僅支援內建解析器。Mac 版未經 Apple 公證。
+- Mac 沿用 Python 3.9+ 與 Git，直接執行 `python3 -I CodeCards-4.1.0-Mac.zip`。Apple Silicon 首次建置外部解析器需 Apple 開發工具與原生 FPC。Intel Mac 僅支援內建解析器。Mac 版未經 Apple 公證。
 
 ~~~sh
 ~/.local/bin/codecards doctor

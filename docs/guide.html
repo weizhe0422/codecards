@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091727">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>CodeCards Studio 4.0.1 操作指南</title>
+<title>CodeCards Studio 4.1.0 操作指南</title>
 <link rel="icon" href="mark.svg">
 <style>
 :root{color-scheme:light;--mint:#67ead2;--ink:#102944;--rule:#d6e3ea;--sea:#006e67;--mono:ui-monospace,Consolas,monospace;font:16px/1.85 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f8fafc;scroll-padding-top:92px}
@@ -19,13 +19,14 @@ main{min-width:0;padding-top:6px}h1,h2,h3{letter-spacing:-.032em;line-height:1.4
 @media print{header,aside,button,footer{display:none}.layout{display:block}section{break-inside:avoid}pre code{color:black}a{color:inherit}}
 </style></head>
 <body id="top"><header><div class="bar"><a href="./" class="brand"><img alt="" src="mark.svg" width="36">CodeCards</a><div class="related"><a href="./#install">安裝</a><a href="team.html">團隊示範</a><a href="flow.html" class="optional">流程圖</a></div></div><i id="progress"></i></header>
-<div class="layout"><aside><label for="search">搜尋操作指南</label><input placeholder="例：Token、Roslyn、CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="章節"><a class="h2" href="#overview">4.0 功能速查</a>
+<div class="layout"><aside><label for="search">搜尋操作指南</label><input placeholder="例：Token、Roslyn、CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="章節"><a class="h2" href="#overview">4.1 功能速查</a>
 <a class="h2" href="#ubuntu">Ubuntu 安裝與升級</a>
 <a class="h2" href="#mac">macOS 安裝</a>
 <a class="h2" href="#team">團隊工作區</a>
 <a class="h3" href="#sources">匯入快照或登錄分支</a>
 <a class="h3" href="#links">從 E042 查到文件</a>
 <a class="h3" href="#issues">工單回歸與模型問答</a>
+<a class="h3" href="#guard">安全與接手</a>
 <a class="h3" href="#quality">建卡品質與共用規則</a>
 <a class="h3" href="#roles">本機帳號與權限</a>
 <a class="h3" href="#gitlab">GitLab Push Hook</a>
@@ -35,25 +36,25 @@ main{min-width:0;padding-top:6px}h1,h2,h3{letter-spacing:-.032em;line-height:1.4
 <a class="h2" href="#single">Studio 單次分析</a>
 <a class="h2" href="#storage">版本及資料</a>
 <a class="h2" href="#build">原始碼建置與回放</a></nav></aside>
-<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 4.0.1 操作指南</h1>
+<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 4.1.0 操作指南</h1>
 <p><a href="./">安裝首頁</a> · <a href="team.html">團隊工作區示範</a> · <a href="flow.html">流程圖</a></p>
 <p>第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。單次分析支援 Delphi / Pascal 和 PL/SQL。需要 C#、文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。</p>
-<section id="overview"><h2>4.0 功能速查</h2><div class="scroll"><table><thead><tr><th>我想做什麼</th><th>在哪裡操作</th><th>如何核對</th></tr></thead><tbody>
+<section id="overview"><h2>4.1 功能速查</h2><div class="scroll"><table><thead><tr><th>我想做什麼</th><th>在哪裡操作</th><th>如何核對</th></tr></thead><tbody>
 <tr><td>沿用舊版分析</td><td>系統與佇列 → 匯入既有 Studio 分析</td><td>比對主解析器的卡片與關聯數</td></tr>
 <tr><td>比較版本差異</td><td>登錄 Git 分支 → 重新索引 → 建卡品質</td><td>核對 commit、重用檔案和異動清單</td></tr>
 <tr><td>追查錯誤碼</td><td>工單與卡片 → 搜尋 E042</td><td>點選觸發方法，再查表名、行號與文件</td></tr>
 <tr><td>找到建卡缺口</td><td>建卡品質 → 未涵蓋與診斷</td><td>核對候選行，審查共用規則的誤報</td></tr>
 <tr><td>連結現有手冊</td><td>文件對應 → 新增或貼上 CSV</td><td>以讀者帳號開啟卡片，確認連結和文件權限</td></tr>
-<tr><td>串接地端模型</td><td>工作區設定 → 地端模型</td><td>測試 API，預覽證據後再同意送出</td></tr>
+<tr><td>串接地端模型</td><td>工作區設定 → 地端模型</td><td>在<a href="#guard">安全與接手</a>驗證，逐次確認送出</td></tr>
 <tr><td>分析 C#</td><td>登錄 Git 分支 → 建卡品質</td><td>查看 Roslyn 是否就緒及語法診斷</td></tr>
 </tbody></table></div>
 <p><strong>第一次試用</strong>　先用<a href="team.html">團隊示範</a>選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。</p>
-<p><strong>從 4.0.0 更新</strong>　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。4.0.1 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。</p>
-<p><strong>從 2.8.1 升級</strong>　停止舊服務、備份工作區，再安裝 4.0.1。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。</p></section>
+<p><strong>從 4.0.x 更新</strong>　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。4.1.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。</p>
+<p><strong>從 2.8.1 升級</strong>　停止舊服務、備份工作區，再安裝 4.1.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。</p></section>
 <section id="ubuntu"><h2>Ubuntu 安裝與升級</h2><p>使用一般帳號。Ubuntu 22.04 / 24.04 x86-64 隨附 Python 3.12、SQLite、OpenSSL、Git、.NET 10、Roslyn 以及離線檢索依賴。請準備可執行二進位檔的家目錄、標準 shell、coreutils、tar 和 gzip。生成式模型由內部服務提供。</p>
 <p>先停止舊版服務。預設沿用 ~/.codecards-layer1，更新前請備份。若需完全獨立的試用資料夾，請在安裝及後續每次操作前，於該終端機執行以下指令。</p>
 <div class="snippet"><button type="button">複製</button><pre><code>export CODECARDS_HOME=&quot;$HOME/.codecards-trial&quot;</code></pre></div>
-<p>取得 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.0.1 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。</p>
+<p>取得 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。</p>
 <div class="snippet"><button type="button">複製</button><pre><code>sh offline/install.sh
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start</code></pre></div>
@@ -71,8 +72,8 @@ main{min-width:0;padding-top:6px}h1,h2,h3{letter-spacing:-.032em;line-height:1.4
 ~/.local/bin/codecards console
 ~/.local/bin/codecards setup</code></pre></div>
 <p>編輯終端設定前請先停止服務。若需非互動初始設定，執行 <code>~/.local/bin/codecards setup --defaults</code>，已有設定時會拒絕覆寫。</p></section>
-<section id="mac"><h2>macOS 安裝</h2><p>先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 <a href="https://github.com/weizhe0422/codecards/releases/download/v4.0.1/CodeCards-4.0.1-Mac.zip">Mac ZIP</a>。在下載目錄執行下列命令。</p>
-<div class="snippet"><button type="button">複製</button><pre><code>python3 -I CodeCards-4.0.1-Mac.zip
+<section id="mac"><h2>macOS 安裝</h2><p>先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 <a href="https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip">Mac ZIP</a>。在下載目錄執行下列命令。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>python3 -I CodeCards-4.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start</code></pre></div>
 <p>Apple Silicon 首次使用外部 Delphi 解析器需 Apple 開發工具及 ARM64 Free Pascal。Intel Mac 可使用內建 Delphi 解析器。C# 另見 <a href="#roslyn">Roslyn 設定</a>。</p></section>
@@ -94,8 +95,25 @@ main{min-width:0;padding-top:6px}h1,h2,h3{letter-spacing:-.032em;line-height:1.4
 <div class="snippet"><button type="button">複製</button><pre><code>title,url,card_id
 預約作業說明,https://docs.example.org/reserve,</code></pre></div>
 <p>欄位順序固定，最多 1,000 筆，整個請求上限 1 MiB。有一列無效會取消整批。同系統、同卡片和網址會更新標題。只接受 HTTP(S) 網址，不要放入帳密、簽名網址或金鑰。CodeCards 不抓取文件，實際閱讀權限由文件網站控管。卡片改名或移除後，請解除舊對應並重新指定。</p></section>
-<section id="issues"><h3>工單回歸與模型問答</h3><p>查詢後由審核者或編輯者在目標卡片按「設為此工單正解」，再按「測試 Top 5」。每個查詢保留一張正解。請另留一批未參與調整的工單驗收。</p>
-<p>管理員可在最新版本、不限卡片類別的搜尋結果按「預覽地端 LLM 提問」。檢查端點、模型、問題、commit、前五張卡片片段與直接對應的文件標題，確認後才會送出。模型看不到文件內文。系統核對引用 ID，答案是否正確仍需人工檢查。無模型時可直接查卡。</p></section>
+<section id="issues"><h3>工單回歸與模型問答</h3><p>查詢後由審核者或編輯者在目標卡片按「設為此工單正解」，再按「測試 Top 5」。每個查詢保留一張正解。請另留一批未參與調整的工單驗收。</p></section>
+<section id="guard"><h3>安全與接手</h3><p>團隊問答預設關閉。查卡、建立索引、流程圖與手動交接不依賴模型。這項限制只管「團隊工作區」的問答，不會關閉其他工具的補卡、測試連線或檢索功能，也不會授權模型操作其他系統。</p>
+<p><strong>先試一次交接</strong>　在最新版本搜尋「請重啟服務」，填入選用的工單號 INC-42，按「預覽地端 LLM 提問」。操作類問題會在本機攔下，無須設定模型。到「安全與接手」認領，核對來源後填寫處理結果。按「交給人工」也能主動交接，請填入適合分享的摘要。</p>
+<p><strong>啟用唯讀問答</strong></p>
+<ol>
+<li>登入管理員工作台，設定地端模型。以圖書範例匯入團隊工作區，搜尋 E042，於正確的錯誤卡按「設為此工單正解」。</li>
+<li>在最新版本開啟「安全與接手」，核對目標模型及端點後選擇「驗證並啟用」。先在本機回放全部標註工單，至少一筆且每筆正解都須進入前五名。未命中時先改進索引或核對標註，人工查卡仍可用。</li>
+<li>通過後僅將虛構的 RetryCount 範例送到模型。模型需回傳 JSON 物件，answer 為字串 7，citations 為只含 T1 的陣列。這是格式和引用檢查，無法保證真實工單的答案正確。應另以未參與調整的工單驗收。</li>
+<li>回到「工單與卡片」。管理員可預覽問題、最多五張卡片片段、文件標題、版本、端點和模型。確認後才送出。確認限用一次，五分鐘失效。草稿只顯示文字，請對照卡片與行號再判斷。</li>
+</ol>
+<p><strong>何時交還人工</strong></p>
+<div class="scroll"><table><thead><tr><th>情境</th><th>系統行為</th></tr></thead><tbody>
+<tr><td>問題符合操作或敏感資料規則、查無卡片、候選卡有人工判錯</td><td>不送模型，建立接手單</td></tr>
+<tr><td>模型逾時、要求交接、引用不符或輸出觸發限制</td><td>隱藏答覆，建立接手單</td></tr>
+<tr><td>管理員按「暫停問答」</td><td>立即停止核准新請求，已送出的資料無法撤回。晚到的答覆會丟棄並轉人工</td></tr>
+<tr><td>工作區服務重啟、切換模型設定、建立新快照、修改評卡、正解或文件對應</td><td>舊驗證失效，重新驗證才能繼續問答</td></tr>
+</tbody></table></div>
+<p><strong>權限與紀錄</strong>　讀者可查卡。審核者、編輯者和管理員可查看本系統的接手單、主動交接及認領。認領人或管理員須填寫結果才能結案。可查看所有未結案與最近 15 筆結案，保留快照編號、版本和證據位置。超出最近 50 個快照時仍列出來源位置。工作區不自動通知值班人員，也不會代替人工填寫外部工單。</p>
+<p>只有管理員可放行、暫停及查看問答決策紀錄。紀錄與接手單存入本機 team.sqlite。可按追蹤碼查詢決策、時間、帳號、模型、規則版本及引用。管理員操作以共用身分 Studio 記錄。新紀錄不自動保存問題或回答全文，選填工單號、交接摘要和結案結果會保留。標為正解的查詢仍依工單功能保存。請勿填入敏感資訊。操作關鍵字與憑證檢查可能誤判或漏判，送出前請人工確認。資料庫由本機管理，沒有防竄改保證。</p></section>
 <section id="quality"><h3>建卡品質與共用規則</h3><ul>
 <li>方法、SQL、錯誤以候選行為分母。連結率為至少有一條關聯的卡片占比。人工判正確只計已審卡片。未被候選規則發現的遺漏仍可能存在。</li>
 <li>查看最近 50 個快照。每版列出前 250 筆異動與前 250 筆缺口，每張卡顯示前 650 字及前 40 條連結。審查結果依內容指紋保留。</li>
@@ -133,7 +151,7 @@ export CODECARDS_ROSLYN=&quot;$HOME/cc-roslyn/CodeCards.Roslyn&quot;
 <p>官網可下載的四檔範例只有 3 張程式卡、2 張資料卡、1 張錯誤卡和 6 條關聯。內建版另外包含共用元件。</p>
 <p>切換「Git 儲存庫」可填主機上的絕對路徑或內部 Git HTTPS、SSH URL 和分支。勿把憑證放在 URL。先在相同帳號完成 Git 驗證。請只選擇允許存取的目的地。清除僅限此次 clone 暫存，原始 Git、結果 ZIP、來源資訊及可能含程式碼的紀錄會保留。請按資料保存規定保管工作區與結果檔。</p>
 <p>建卡不需 LLM。從「工作區設定」開啟「設定並測試 LLM」，填入內部 OpenAI 相容的完整 Chat Completions URL、模型名稱、金鑰和選用的 CA 檔。金鑰只在該服務的記憶體內，重啟需重填。送出程式片段前請核對目的地與資料。其他功能請從「工程工具」及「進階模式」進入。</p></section>
-<section id="storage"><h2>版本及資料</h2><p>安裝版本放在 ~/.local/share/codecards/releases/4.0.1-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。</p>
+<section id="storage"><h2>版本及資料</h2><p>安裝版本放在 ~/.local/share/codecards/releases/4.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。</p>
 <p>完整測試可在解壓後進入 Layer1，執行 <code>python3 -EsB -X utf8 -m unittest -q</code>。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。</p></section>
 <section id="build"><h2>原始碼建置與回放</h2><p>從原始碼的 <code>Layer1</code> 目錄執行 <code>python3 -B validate_team.py</code>，以固定的 17 張歷史工單及修復前快照重測匯入後的搜尋。限有可執行 Tree-sitter Pascal 的 Linux x86-64。這是回歸集，不能當成新盲測。</p>
 <p>建置者可在準備好 vendor/runtime.tar.gz 後執行 bash tools/add_roslyn.sh 再封裝 Ubuntu。此步驟需 Linux x64、.NET 10 SDK 與建置端網路。執行端不需下載套件。 .NET 和 Roslyn 隨附授權與第三方聲明放在 .runtime/roslyn。原始碼見 https://github.com/dotnet/runtime 與 https://github.com/dotnet/roslyn 。</p></section>
