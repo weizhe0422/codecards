@@ -10,6 +10,8 @@ _Token = namedtuple("_Token", "text key line last")
 _IDENT = re.compile(r"[^\W\d]\w*")
 _DBNAME = re.compile(r"[A-Za-z][\w$#]*(?:\.[A-Za-z][\w$#]*){0,2}", re.ASCII)
 _METHOD = {"procedure", "function", "constructor", "destructor"}
+_DIRECTIVE = set("""overload virtual override stdcall cdecl register pascal safecall reintroduce dynamic abstract
+ message forward external inline assembler far near export platform deprecated library varargs static final""".split())
 _TOKENS = re.compile(
     r"\s+|//[^\n]*|\{[^}]*(?:\}|\Z)|\(\*.*?(?:\*\)|\Z)|"
     r"'(?:''|[^'\n])*(?:'|(?=\n)|\Z)|\w+|:=|.", re.S)
@@ -22,6 +24,9 @@ def _lex(text, gap):
     line = 1
     for match in _TOKENS.finditer(text):
         x = match.group()
+        if x[0].isalnum() or x[0] == "_":
+            tokens.append(_Token(x, x.casefold(), line, line))
+            continue
         first = line
         line += x.count("\n")
         if x.isspace() or x.startswith("//"):
@@ -33,8 +38,8 @@ def _lex(text, gap):
                 gap("", first, line, "未展開條件編譯或 include，需核對建置設定")
             continue
         if x.startswith("'") and x.count("'") % 2:
-            gap("", line, line, "字串未結束，此檔略過")
-            return []
+            gap("", line, line, "字串未結束，該行後段略過")
+            continue
         tokens.append(_Token(x, x.casefold(), first, line))
     return tokens
 
@@ -70,8 +75,73 @@ def _form(text, add, link, gap):
         gap("", 1, max(1, len(text.splitlines())), "文字 DFM 結構不完整或格式未支援")
 
 
+def _semicolon(keys, i):
+    depth = 0
+    while i < len(keys):
+        depth += (keys[i] in ("(", "[")) - (keys[i] in (")", "]"))
+        if keys[i] == ";" and depth <= 0:
+            return i
+        i += 1
+    return i
+
+
+def _block_end(keys, i):
+    """Matching end of the begin, try, case or asm at i."""
+    depth = 0
+    for j in range(i, len(keys)):
+        if keys[j-1] == "." and j:
+            continue
+        if keys[j] in ("begin", "try", "case", "asm"):
+            depth += 1
+        elif keys[j] == "end":
+            depth -= 1
+            if not depth:
+                return j
+        elif keys[j] in _METHOD and keys[j-1] not in ("(", ",", ":=", "=", "to"):
+            return None  # another routine starts before this one closes
+    return None
+
+
+def _nested_end(keys, i):
+    """Index after a nested routine. None when a top-level routine starts here."""
+    if keys[i+2:i+3] == ["."]:
+        return None
+    j = _semicolon(keys, i+1) + 1
+    while j < len(keys) and keys[j] in _DIRECTIVE:
+        final = keys[j] in ("forward", "external")
+        j = _semicolon(keys, j) + 1
+        if final:
+            return j
+    begin = _own_body(keys, j)[0]
+    end = begin and _block_end(keys, begin)
+    return end and end + 1
+
+
+def _own_body(keys, i):
+    """Skip local declarations. Return (own begin or None, first nested header or None)."""
+    nested = None
+    while i < len(keys):
+        key = keys[i]
+        if key in ("begin", "asm"):
+            return i, nested
+        if key in ("forward", "external", "implementation", "initialization", "finalization"):
+            break
+        if key == "record":
+            while i < len(keys) and keys[i] != "end":
+                i += 1
+        elif key in _METHOD and keys[i-1] not in (":", "=", "to", "of"):
+            after = _nested_end(keys, i)
+            if not after:
+                break
+            nested = i if nested is None else nested
+            i = after
+            continue
+        i += 1
+    return None, nested
+
+
 def _methods(tokens, add, gap):
-    """Index implementation bodies only. Skip declarations and nested routines."""
+    """Index implementation bodies. A nested routine belongs to the method around it."""
     t = tokens
     keys = [tok.key for tok in t]
     n = len(t)
@@ -88,29 +158,19 @@ def _methods(tokens, add, gap):
             i += 1
             continue
         start, name = t[i].line, t[i+1].text + "." + t[i+3].text
-        i += 4
-        while i < n and keys[i] not in _METHOD | {"begin", "asm", "forward", "external"}:
-            i += 1
-        if i >= n or keys[i] not in ("begin", "asm"):
-            gap(name, start, t[i-1].last, "無法定位方法主體，可能包含巢狀函式或外部宣告")
+        i = _semicolon(keys, i+4) + 1
+        begin, nested = _own_body(keys, i)
+        if begin is None:
+            gap(name, start, t[min(i, n)-1].last, "無法定位方法主體，可能為外部宣告或條件編譯")
             continue
-        begin, depth = i, 0
-        while i < n:
-            if keys[i] in ("begin", "try", "case", "asm"):
-                depth += 1
-            elif keys[i] == "end":
-                depth -= 1
-                if not depth:
-                    break
-            elif keys[i] in _METHOD:
-                break
-            i += 1
-        if depth:
-            gap(name, start, t[i-1].last, "無法確認方法結尾，此段略過")
+        end = _block_end(keys, begin)
+        if end is None:
+            gap(name, start, t[begin].last, "無法確認方法結尾，此段略過")
+            i = begin + 1
             continue
-        add(name, "method", start, t[i].last)
-        yield name, t[begin:i+1]
-        i += 1
+        add(name, "method", start, t[end].last)
+        yield name, t[begin if nested is None else nested:end+1]
+        i = end + 1
 
 
 def _calls(name, tokens, members, wrappers, link, gap):

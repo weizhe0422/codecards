@@ -133,23 +133,38 @@ def build(source,conf,out,ref=None):
     data={'scope':scope,'manifest':manifest,'symbols':symbols,'gaps':skips+df['gaps']+db['gaps'],'rules':db['rules']}
     sym=defaultdict(list)
     for s in symbols:
+        # Triggers and views are definitions, never the target of a call.
+        if s['kind'] in ('trigger','view'):continue
         sym[s['name'].casefold()].append(s)
+    routines={s['name'].casefold():s['name'] for s in db['symbols'] if s['kind'] in ('procedure','function')}
+    alias=defaultdict(set)
+    for s in db['symbols']:
+        if s.get('alias') and s['kind'] in ('procedure','function'):alias[s['alias'].casefold()].add(s['name'])
+    def routine(name):
+        """Stored routine for a name used by a client. A schema may be missing on either side."""
+        key=name.casefold()
+        near=alias[key] if key in alias else {key.partition('.')[2]}
+        return routines.get(key) or (routines.get(next(iter(near)).casefold(),'') if len(near)==1 else '')
     bind={k.casefold():v for k,v in mappings.items()}
     edges=df['edges']+db['edges']
     for e in edges:
         kind=e['kind']
+        weak=e.pop('weak',False)
         if kind in ('BINDS','CALLS','DB_CALL'):
             target=e['dst']
             if kind=='DB_CALL' and target.casefold() in bind:
                 e['literal']=target
                 target=bind[target.casefold()]
                 e['dst']=target
+            if kind=='DB_CALL' and target.casefold() not in sym and routine(target):
+                e.setdefault('literal',target)
+                target=e['dst']=routine(target)
             options=sym.get(target.casefold(),[])
             if kind=='DB_CALL':
                 options=[s for s in options if s['kind'] in ('procedure','function')]
             if len(options)==1 and len(sym[target.casefold()])==1:
                 e['dst']=options[0]['name']
-                e['resolution']='candidate' if kind=='DB_CALL' else 'static'
+                e['resolution']='candidate' if kind=='DB_CALL' or weak else 'static'
             else:
                 e['resolution']='ambiguous' if options else 'unresolved'
         else:
@@ -201,6 +216,7 @@ def build(source,conf,out,ref=None):
         con.close()
     save_new(out/'facts.json',serialize(data))
     data['aux']=extra
+    data['routine']=routine
     if 'parser' in conf:data['originals']=originals
     return data
 

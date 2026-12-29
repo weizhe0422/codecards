@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field, asdict
 from plsql import _tokens
 
-ID = re.compile(r'(?:[A-Z][A-Z0-9_$#]*|"(?:[^"]|"")+")\Z')
+ID = re.compile(r'(?:[^\W\d_][\w$#]*|"(?:[^"]|"")+")\Z')
 DML = {'SELECT','WITH','INSERT','UPDATE','DELETE','MERGE'}
 STOP = set('SELECT FROM JOIN LEFT RIGHT FULL OUTER INNER CROSS NATURAL APPLY USING ON WHERE AND OR GROUP ORDER HAVING START CONNECT MODEL FETCH OFFSET UNION INTERSECT MINUS FOR AS SET WHEN THEN VALUES INTO RETURNING PARTITION SUBPARTITION SAMPLE PIVOT UNPIVOT MATCH_RECOGNIZE WINDOW QUALIFY BY'.split())
 END_FROM = set('WHERE GROUP ORDER HAVING START CONNECT MODEL FETCH OFFSET UNION INTERSECT MINUS FOR WINDOW QUALIFY RETURNING'.split())
@@ -130,12 +130,14 @@ class Parser:
                 i+=1
         select=None
         in_from=False
+        multi=False
         op=self.key(i)
         if op in DML:
             node.kind=op
             i+=1
             if op=='SELECT':select=node
-            if op in ('MERGE','DELETE','INSERT','UPDATE'):
+            if op=='INSERT' and self.key(i) in ('ALL','FIRST'):multi=True
+            elif op in ('MERGE','DELETE','INSERT','UPDATE'):
                 if self.key(i) in ('INTO','FROM'):i+=1
                 role=dict(MERGE='TARGET',INSERT='INSERTS',DELETE='DELETES',UPDATE='UPDATES')[op]
                 i=self.relation(i,role,node,scope,depth)
@@ -150,6 +152,9 @@ class Parser:
                 node.children.append(select)
                 in_from=False
             elif w in END_FROM:in_from=False
+            elif multi and w=='INTO':
+                i=self.relation(i+1,'INSERTS',node,scope,depth)
+                continue
             elif op=='MERGE' and w=='USING':
                 i=self.relation(i+1,'READS',node,scope,depth)
                 continue

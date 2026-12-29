@@ -37,7 +37,7 @@ def schema(legacy=False):
     pos = dict(type='integer', minimum=1)
     sha = dict(type='string', pattern='^[a-f0-9]{64}$')
     subtypes = dict(
-        CODE=object_spec(language=enum('PL/SQL','Delphi','C#'), kind=enum('method','procedure','function'),
+        CODE=object_spec(language=enum('PL/SQL','Delphi','C#'), kind=enum('method','procedure','function','trigger','view'),
                          qualified_name=value, signature_raw=optional),
         DATA=object_spec(raw_name=value, owner=optional, object_type=optional,
                          resolution=enum('UNRESOLVED'), reference_scope=value),

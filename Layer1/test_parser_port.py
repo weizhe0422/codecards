@@ -101,9 +101,9 @@ end.
         self.assertTrue(any('中文' in r['snippet'] for r in d['rows']))
     def test_all(self):
         r=self.build(['builtin','ast','tree'],True)
-        self.assertEqual([m['metrics']['correct'] for m in r['metrics']],[43,53,53])
+        self.assertEqual([m['metrics']['correct'] for m in r['metrics']],[49,53,53])
         self.assertEqual(len(r['files']),31)
-        self.assertEqual(sum(x['state']=='missing' for x in r['rows']),10)
+        self.assertEqual(sum(x['state']=='missing' for x in r['rows']),4)
         self.assertEqual(sum(x['state']=='different' for x in r['rows']),1)
         c=r['coverage']
         self.assertEqual((c['totals']['pas']['eligible'],c['totals']['pas']['common']),(248,9))

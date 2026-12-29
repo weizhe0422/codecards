@@ -77,7 +77,10 @@ begin
 end;""")
             d=compile_cards(src,HOME/'pilot.json',root/'out')
             idx=Index([('test','main',compact(d))])
-            self.assertFalse(idx.query('table','HIDDEN')['rows'])
+            # Without any registered component the text is shown as a candidate, never as a linked flow.
+            hidden,=idx.query('table','HIDDEN')['rows']
+            self.assertIn('候選',hidden['note'])
+            self.assertNotIn('state',hidden)
             self.assertFalse(idx.query('table','SECRET')['rows'])
             self.assertEqual(idx.query('component','External.Run')['rows'][0]['state'],'PENDING')
             self.assertEqual(idx.query('component','Shared.Publish')['rows'][0]['entry'],'TF.Load')

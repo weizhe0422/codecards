@@ -159,9 +159,11 @@ def scan(lines,cfg,observations=None,analysis=None,flows=None):
     # In complex bodies retain directly visible calls. Avoid speculative branch propagation.
     if blocked:
         ranges=[m for m in engine.methods if m.blocked]
+        places={}
+        for m in ranges:places.setdefault((m.path,m.symbol),[]).append(m)
         for ev in calls({k:lines[k] for k in blocked},skip,ranges):
             at,call,key,values,cond=ev
-            m=next((r for r in ranges if r.path==at['path'] and r.symbol==at['src'] and r.start<=at['start']<=r.end),None)
+            m=next((r for r in places.get((at['path'],at['src']),()) if r.start<=at['start']<=r.end),None)
             if not m:continue
             for v in values:
                 if v['shape']!='literal' or cond or any(t.key in ('if','case','exit','for','repeat','while') for t in m.body):v.update(sql=None,op=None,effects=[],shape='dynamic',error=m.blocked)

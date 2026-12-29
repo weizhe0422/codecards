@@ -53,8 +53,21 @@ class Routine:
     conditional:bool
     byref:set=field(default_factory=set)
     program:list=field(default_factory=list)
+    defaults:dict=field(default_factory=dict)
 
-def parse(path,src,gaps):
+def conditional_lines(raw):
+    """Line ranges that a build setting or an include file may change."""
+    found=[];opened=[]
+    for m in re.finditer(r'(?:\{|\(\*)\s*\$\s*(if\w*|endif|include|i)\b',raw,re.I):
+        line=raw.count('\n',0,m.start())+1
+        word=m[1].lower()
+        if word in ('endif','ifend'):
+            if opened:found.append((opened.pop(),line))
+        elif word in ('i','include'):found.append((line,line))
+        else:opened.append(line)
+    return found+[(line,raw.count('\n')+1) for line in opened]
+
+def parse(path,src,gaps,exports=None):
     raw='\n'.join(src)
     def warn(_,a,b,msg):gaps.append(dict(path=path,start=a,end=b,src='',reason=msg))
     tt=delphi._lex(raw,warn)
@@ -64,7 +77,7 @@ def parse(path,src,gaps):
     if 'unit' in k and not start:return
     imports=set()
     exported=set()
-    conditional=bool(re.search(r'\{\s*\$\s*(?:if|include|i\b)|\(\*\s*\$\s*(?:if|include|i\b)',raw,re.I))
+    guarded=conditional_lines(raw)
     for i,s in enumerate(k[:-1]):
         if s=='uses':
             j=i+1
@@ -88,6 +101,14 @@ def parse(path,src,gaps):
                     if name!=',':out[name]=t[sep+1]
         return out
     global_types=vartypes(tt[:start])
+    if exports is not None:
+        # Forms and data modules are usually reached through a variable of their own unit.
+        for i in range(start-2):
+            if k[i]=='var':
+                j=i+1
+                while j+2<start and word(tt[j]) and k[j+1]==':':
+                    exports[unit.casefold()][k[j]]=k[j+2]
+                    j=delphi._semicolon(k,j)+1
     # Class fields in form declarations and typed module-level variables.
     for i in range(1,start-2):
         if k[i+1]==':' and k[i-1] in (';','private','public','published','protected','var',')') and word(tt[i]):
@@ -105,42 +126,35 @@ def parse(path,src,gaps):
         name=tt[i].text
         symbol=(owner or unit)+'.'+name
         i+=1
-        args=[];ref=set();types=global_types.copy();unsupported=False
+        args=[];ref=set();types=global_types.copy();unsupported=False;defaults={}
         if k[i:i+1]==['(']:
             last=close(tt,i)
             if last is None:break
             for param in split(tt[i+1:last],';'):
                 p=keys(param)
-                if ':' not in p:unsupported=True;continue
-                colon=p.index(':')
-                if '=' in p:unsupported=True
+                # An untyped parameter still takes a position in the call.
+                if ':' not in p:unsupported=True
+                colon=p.index(':') if ':' in p else len(p)
                 for arg in p[:colon]:
                     if arg in ('const','var','out',','):continue
                     if p[0] in ('out','var'):ref.add(arg)
                     args.append(arg)
                     if len(p)>colon+1:types[arg]=p[colon+1]
+                    if '=' in p:defaults[arg]=param[p.index('=')+1:]
             i=last+1
         while i<len(k) and k[i]!=';':i+=1
         i+=1
         local=i
-        while i<len(k) and k[i] not in METHOD|{'begin','asm','external','forward','end'}:i+=1
-        if i>=len(k):break
-        if k[i] in METHOD:
-            # Nested methods require lexical scopes; refuse the rest of this unit.
-            warn('',tt[first].line,tt[i].line,'無法安全區分巢狀方法或缺少實作，停止該 Unit 的資料流解析。')
-            break
-        if k[i] not in ('begin','asm'):continue
-        types.update(vartypes(tt[local:i]))
-        begin=i
-        level=0
-        while i<len(k):
-            if k[i] in ('begin','asm','try','case'):level+=1
-            elif k[i]=='end':
-                level-=1
-                if not level:break
-            i+=1
-        if i==len(tt):break
+        begin,nested=delphi._own_body(k,i)
+        if begin is None:continue
+        types.update(vartypes(tt[local:begin if nested is None else nested]))
+        i=delphi._block_end(k,begin)
+        if i is None:
+            warn('',tt[first].line,tt[begin].line,'無法確認方法結尾，此段略過。')
+            i=begin+1
+            continue
         body=tt[begin+1:i]
+        conditional=any(a<=tt[i].last and tt[first].line<=b for a,b in guarded)
         # Accept a straight-line try block ending in object cleanup only.
         # Nothing after finally can use the pre-cleanup values.
         bk=keys(body)
@@ -156,13 +170,14 @@ def parse(path,src,gaps):
         if unsupported:reasons.append('未支援的參數宣告')
         if conditional:reasons.append('條件編譯或 include')
         if ref:reasons.append('var/out 參數可能改寫來源')
+        if nested is not None:reasons.append('含巢狀程序')
         if k[begin]=='asm' or any(x in BAD for x in keys(body)):reasons.append('分支、迴圈或例外路徑未合併')
         program=[]
         if not reasons:
             try:program=cf.Parser(body).parse()
             except cf.Unsupported as err:reasons.append('未解析分支：'+str(err))
         yield Routine(path,unit,imports,owner,name,symbol,tt[first].line,tt[i].last,args,
-                      body,types,'、'.join(reasons),bool(owner or not start or name.casefold() in exported),conditional,ref,program)
+                      body,types,'、'.join(reasons),bool(owner or not start or name.casefold() in exported),conditional,ref,program,defaults)
         i+=1
 
 @dataclass
@@ -190,6 +205,11 @@ def join(parts):
     if sum(len(x.text) for x in parts)>MAX_TEXT:return unknown('SQL 超過長度上限',steps,hint)
     return Value(''.join(x.text for x in parts),steps,'','concat',hint)
 
+def append(old,value):
+    """A string list keeps every item on a line of its own, also after Text := '...'."""
+    line=[Value('\n')] if old.text and not old.text.endswith('\n') else []
+    return join([old]+line+[value,Value('\n')])
+
 def render(v):
     if v.reason:return None,v.reason
     if HOLE not in v.text:return v.text,''
@@ -216,11 +236,11 @@ class Analysis:
         self.scoped={(r['call'].casefold(),r['arity']) for r in cfg.get('reviewed',[])}
         self.methods=[];self.gaps=[];self.events=[];self.links={};self.sites=[]
         self.sinks={r.split('.')[-1] for r in self.rules}|{r.split('.')[-1] for r,_ in self.scoped}
-        self.index=defaultdict(list);self.units=defaultdict(set)
+        self.index=defaultdict(list);self.units=defaultdict(set);self.exports=defaultdict(dict)
         self.visited=set();self.count=defaultdict(int);self.seen=set()
         for path,src in sorted(lines.items()):
             if path.lower().endswith('.pas'):
-                for m in parse(path,src,self.gaps):
+                for m in parse(path,src,self.gaps,self.exports):
                     self.methods.append(m)
                     self.index[m.name.casefold()].append(m)
                     self.units[m.unit.casefold()].add(path)
@@ -240,14 +260,14 @@ class Analysis:
             options=same if self_only else (same or local or [x for x in candidates if not x.owner])
         elif len(seg)==1:
             q=seg[0]
-            cls=m.types.get(q,q)
+            cls=m.types.get(q) or next((self.exports[u][q] for u in sorted(m.imports) if q in self.exports[u]),q)
             options=[x for x in candidates if (x.owner and x.owner.casefold()==cls) or
                      (not x.owner and x.unit.casefold()==q)]
         elif len(seg)==2:
             options=[x for x in candidates if x.unit.casefold()==seg[0] and x.owner.casefold()==seg[1]]
         else:options=[]
         if not options:return None,''
-        exact=[x for x in options if len(x.args)==n]
+        exact=[x for x in options if len(x.args)==n] or [x for x in options if len(x.args)-len(x.defaults)<=n<len(x.args)]
         if len(exact)!=1 or len(self.units[exact[0].unit.casefold()])>1:
             return None,'同名、參數數量不符或多載無法唯一解析'
         return exact[0],''
@@ -383,6 +403,7 @@ class Analysis:
         stack=parents+(m,)
         self.visited.add(m);self.count[m]+=int(fresh)
         env=dict(zip(m.args,args))
+        for arg in m.args[len(args):]:env[arg]=self.expr(m,m.defaults[arg],{},stack,context)
         for arg in m.byref:env[arg]=unknown('var/out 參數可能改寫來源')
         # Never treat the last lexical assignment of an IF/ELSE as a proven return.
         if m.blocked:
@@ -408,7 +429,7 @@ class Analysis:
                 continue
             if k[1:6]==['.','sql','.','add','('] and k[-1]==')' and key in env:
                 value=self.expr(m,part[6:-1],env,stack,context)
-                env[key]=join([env[key],value,Value('\n')]).push(step(m,t,'append',t.text+'.SQL.Add'),'list')
+                env[key]=append(env[key],value).push(step(m,t,'append',t.text+'.SQL.Add'),'list')
                 continue
             if key in env and k[1:2]==['.'] and len(k)>2 and k[2] in ('open','execsql') and k[3:] in ([],['(',')']):
                 self.emit(m,t,part[-1],flat(part[:3]),[env[key]],context,component=True)
@@ -429,37 +450,48 @@ class Analysis:
             elif k[1:4]==['.','add','('] and k[-1]==')' and t.key+'.text' in env:
                 old=env[t.key+'.text']
                 val=self.expr(m,part[4:-1],env,stack,context)
-                env[t.key+'.text']=join([old,val,Value('\n')]).push(step(m,t,'append','加入 SQL 片段'),'list')
+                env[t.key+'.text']=append(old,val).push(step(m,t,'append','加入 SQL 片段'),'list')
             else:
                 self.expr(m,part,env,stack,context)
                 if t.key+'.text' in env:env.pop(t.key+'.text')
         return env.get('result',unknown('沒有可追蹤的回傳值',context))
+
+    def references(self,m):
+        """Calls that name one known method. Bare names inside WITH may mean something else."""
+        ambiguous='with' in keys(m.body)
+        for i,t in enumerate(m.body):
+            if t.key not in self.index:continue
+            after=m.body[i+1].key if i+1<len(m.body) else ''
+            if after in ('.',':='):continue
+            j=i
+            while j>=2 and m.body[j-1].key=='.' and word(m.body[j-2]):j-=2
+            name=flat(m.body[j:i+1])
+            n=0;last=i
+            if after=='(':
+                last=close(m.body,i+1)
+                if last is None:continue
+                n=len(list(split(m.body[i+2:last],',')))
+            elif i==j and t.key in m.types:continue
+            if ambiguous and i==j or j and m.body[j-1].key in ('.','@'):continue
+            key=name.casefold().removeprefix('self.')
+            if key in self.skip or key in self.rules or (key,n) in self.scoped:continue
+            target,_=self.resolve(m,name,n)
+            if target:yield t,m.body[last],target
 
     def analyze(self):
         # Process callers before callees so each input is evaluated in its own context.
         called=set()
         graph=defaultdict(set)
         for m in self.methods:
-            if m.blocked:continue
-            for i,t in enumerate(m.body):
-                if t.key not in self.index:continue
-                after=m.body[i+1].key if i+1<len(m.body) else ''
-                if after in ('.',':='):continue
-                j=i
-                while j>=2 and m.body[j-1].key=='.' and word(m.body[j-2]):j-=2
-                name=flat(m.body[j:i+1])
-                n=0
-                if after=='(':
-                    last=close(m.body,i+1)
-                    if last is None:continue
-                    n=len(list(split(m.body[i+2:last],',')))
-                elif i==j and t.key in m.types:continue
-                key=name.casefold().removeprefix('self.')
-                if key in self.skip or key in self.rules or (key,n) in self.scoped:continue
-                target,_=self.resolve(m,name,n)
-                if target:
+            for t,last,target in self.references(m):
+                if not m.blocked:
                     called.add(target)
                     graph[m].add(target)
+                elif target is not m:
+                    # The paths are unknown, the calls are still written in the source.
+                    self.links.setdefault((m.path,t.line,target.path,target.start),dict(src=m.symbol,dst=target.symbol,
+                        path=m.path,start=t.line,end=last.last,kind='CALLS',resolution='candidate',
+                        dest_path=target.path,dest_start=target.start))
         # Avoid reintroducing a statically pruned callee as an unconditional root.
         # Components without a root (e.g. mutual recursion) still get one entry.
         covered=set()

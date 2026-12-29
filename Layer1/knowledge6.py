@@ -170,7 +170,7 @@ def build(doc,extra,files,sql,flows):
             process(k,c['name'],graph[k]['file'],graph[k]['line'])
     statements=list(sql)
     for f in flows:
-        if not f.get('sql') or f.get('state')=='EXCLUDED':continue
+        if not f.get('sql') or f.get('state')=='EXCLUDED' or f.get('recovered'):continue
         try:_,refs,notes=oracle_sql.analyze(f['sql'])
         except (ValueError,RecursionError):refs=[];notes=['Unsupported SQL']
         statements.append(dict(file=f['path'],line=f['line'],method=f['src'],target=f['call'],sql=f['sql'],
@@ -190,7 +190,7 @@ def build(doc,extra,files,sql,flows):
         p,n=r['file'],r['line'];k=owner(p,r['method'],n)
         by_path[p].append(r)
         if r.get('audit_only') or not r['refs']:uncertain_lines.add((p,n))
-        if r['refs'] and not r.get('audit_only'):locations[p].add(n)
+        if r['refs'] and not r.get('audit_only'):locations[p].update([n]+r.get('lines',[]))
         uid=node('QUERY',r['target']+' · '+r['method'],p,n,str(i),r['status'],sql=r['sql'][:131072],
                  conditions=r.get('conditions',[]),reasons=r['reasons'],references=r['refs'],trace=r.get('trace',[]))
         link(k,'CANDIDATE_SQL' if r.get('audit_only') else 'USES_SQL',uid,p,n)
@@ -237,5 +237,5 @@ def build(doc,extra,files,sql,flows):
     if any(e['src'] not in graph or e['dst'] not in graph for e in links):raise ValueError('Dangling knowledge link')
     summary=dict(types=dict(Counter(n['kind'] for n in graph.values())),links=len(links),signals=len(signal),
         matched=len(matched),unmatched=len(signal-matched),problems=len(unique),statements=len(statements),
-        unregistered=sum(bool(r.get('audit_only')) for r in statements))
+        unregistered=sum(bool(r.get('audit_only')) for r in statements)+sum(f['state']=='PENDING' and bool(f.get('recovered')) for f in flows))
     return dict(version='6.0',scope=scope,nodes=list(graph.values()),edges=links,issues=unique,summary=summary)

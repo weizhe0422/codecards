@@ -41,7 +41,7 @@ def compact(doc):
             conditions=[g['detail'] for g in x['guards']]))
     ev={x['id']:[x['path'],x['start_line'],x['snippet'][:360]] for x in doc['evidence'] if x['id'] in needed}
     return dict(scope=doc['scope'],cards=cards,edges=edges,binding=doc['binding'],ev=ev,flows=flows,
-        sites=sites,covered=list(covered),legacy='call_sites' not in doc,gaps=len(doc['gap']))
+        sites=sites,covered=list(covered),text=doc.get('text_edges',[]),legacy='call_sites' not in doc,gaps=len(doc['gap']))
 
 def namespace(meta):
     parts=[meta.get(k) for k in ('fab','environment','db')]
@@ -71,8 +71,10 @@ class Index:
             for cid,c in d['cards'].items():
                 if c['kind'] in ('procedure','function'):
                     name=c['name'].upper()
-                    self.local[job,name].append(cid)
-                    if namespace(meta):self.defs[namespace(meta),name].append((job,cid))
+                    # OWNER.PACKAGE.ROUTINE also answers to PACKAGE.ROUTINE.
+                    for key in {name,name.partition('.')[2] if name.count('.')>1 else name}:
+                        self.local[job,key].append(cid)
+                        if namespace(meta):self.defs[namespace(meta),key].append((job,cid))
                     self.add('procedure',name,'DEFINITION',[self.step(job,cid,c['ev'])],expand=False)
         for j,d in self.docs.items():self.populate(j,d)
         if self.missing:self.notes.append(f'{self.missing} 個程序呼叫點未能唯一連結，資料表影響可能低估。請從程序名稱查閱原因。')
@@ -128,6 +130,7 @@ class Index:
             self.add('procedure',proc,'CALL',route,x['fallback'],note=note,conditions=x['conditions'],
                      state='LINKED' if len(options)==1 else 'UNRESOLVED')
         covered=set(d.get('covered',[]))
+        text=set(d.get('text',[]))
         for e in d['edges']:
             a,b=e['src'],e['dst']
             caller=self.step(j,a,e['evidence_id'])
@@ -140,7 +143,8 @@ class Index:
                     # Direct PL/SQL evidence and older bridge traces with no flow IDs.
                     generic=cards[a]['kind']=='method'
                     self.add('table',name,e['kind'],[caller],not generic,
-                             note='舊版元件證據，請重掃以確認入口。' if generic else '')
+                             note='依字串內容還原的候選關聯，請核對實際執行路徑。' if e['id'] in text else
+                                  '舊版元件證據，請重掃以確認入口。' if generic else '')
             else:
                 if (a,caller['line'],name.upper()) in seen_db:continue
                 self.incoming[j,b].append(([caller],True,[]))
