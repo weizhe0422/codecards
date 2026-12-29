@@ -134,12 +134,21 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
             if name=='studio':
                 page.locator('#nav button').first.wait_for()
                 if width==1360:
+                    assert page.locator('#detect').is_checked()
+                    page.locator('[data-lang=pas]').uncheck()
+                    assert not page.locator('#pasOptions').is_visible()
+                    page.locator('#detect').check()
                     page.locator('#nav [data-act=cards]').click()
                     for action, selector in [('sample','#list'),('parser','#cvStats'),('semantic','#cards')]:
                         page.locator('[data-act='+action+']').first.click()
                         frame=page.frame_locator('#pop iframe')
                         frame.locator('html[lang=en]').wait_for(state='attached')
                         frame.locator(selector+' > *').first.wait_for(state='attached')
+                        if action=='parser':
+                            frame.locator('#cvKind').select_option('cs')
+                            assert 'Roslyn' in frame.locator('#cvInfo').inner_text()
+                        if action=='sample':
+                            assert 'LibraryClient' in frame.locator('#list').inner_text()
                         page.locator('[data-act=close]').click()
             if name=='flow':
                 page.locator('#focus').wait_for()

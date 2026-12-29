@@ -1,10 +1,10 @@
-# CodeCards Studio 4.1.0 guide
+# CodeCards Studio 4.2.0 guide
 
 [Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
 
-Start with the built-in library example. You can explore Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for C#, shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
+Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
 
-## What you can do in 4.1
+## What you can do in 4.2
 
 | Goal | Where to start | Check |
 |---|---|---|
@@ -14,11 +14,11 @@ Start with the built-in library example. You can explore Delphi, Pascal and PL/S
 | Find gaps | Quality → Gaps and diagnostics | Candidate lines and false positives |
 | Link a manual | Documents → Add or paste CSV | Open the link as a reader |
 | Connect a model | Settings → Local model | [Validate](#guard) and confirm each request |
-| Analyze C# | Register a branch → Quality | Roslyn readiness and syntax diagnostics |
+| Analyze C# | Studio → Mixed demo or Git repository | Roslyn, coverage and candidate links |
 
 **First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
 
-**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 4.1.0 reuses 4.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 4.2.0 reuses 4.0.x and 4.1.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
 
 ## Install or upgrade Ubuntu
 
@@ -58,10 +58,10 @@ Stop the service before terminal configuration. For unattended setup, `~/.local/
 
 ## Install on macOS
 
-Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip) and run these commands from Downloads.
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.2.0/CodeCards-4.2.0-Mac.zip) and run these commands from Downloads.
 
 ~~~sh
-python3 -I CodeCards-4.1.0-Mac.zip
+python3 -I CodeCards-4.2.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -153,15 +153,14 @@ Studio binds to 127.0.0.1. In Systems and queue create a key for the registered 
 
 ## Roslyn
 
-Ubuntu x86-64 includes .NET 10 and Roslyn. Register a C# project and check Quality. Syntax analysis reads methods, properties, route attributes, events and calls without building the project or loading .NET Framework 4.7 dependencies. Verify dynamic SQL, overloads and conditional compilation.
+The Mac ZIP bundles self-contained .NET 10 and Roslyn for Apple Silicon and Intel. Only the matching runtime is installed. Ubuntu x86-64 also includes Roslyn. No target SDK download is needed. Mac still needs Git and Python 3.9+. Clear stale overrides with `unset CODECARDS_ROSLYN` and verify Roslyn with `~/.local/bin/codecards doctor`.
 
-On Mac use the .NET 10 SDK at the source root. For Intel substitute `osx-x64`. Export the path in the launch terminal before each start.
+1. Choose Mixed demo or Git repository on the home screen. Enter your repository and branch for Git. Auto detection selects supported extensions in a single commit. Select languages manually to narrow the run.
+2. C# uses Roslyn and PL/SQL uses the shared parser. Select Delphi engines in priority order. The first builds primary cards. Preview and confirm the run. The website opens a fixed snapshot only.
+3. Search E042 in Links. Follow PKG_BOOK.RESERVE to TReserveForm.Submit and LibraryClient.Reserve. The mixed demo yields 13 cards and 11 links. Include candidates on the map. Import this snapshot to share it with the team.
+4. In Coverage select C#. The denominator includes all nonblank lines including declarations and comments. It measures ranges only. The ZIP keeps cards, evidence, graphs and coverage after temporary clone cleanup.
 
-~~~sh
-dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o "$HOME/cc-roslyn"
-export CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"
-~/.local/bin/codecards start
-~~~
+Syntax analysis does not build the target .NET Framework 4.7 project. Supported evidence includes literal first arguments to Db.Call, Db.ExecProc and configured wrappers, literal CommandText assignments, common SQL operations, throw sites and some method calls. Ambiguous database targets become gaps. Check overloads, generated SQL, conditional branches, service routing and deployed databases manually. Advanced Delphi mode retains its existing scope.
 
 ## Local LLM authentication
 
@@ -201,7 +200,7 @@ Analysis works without a model. For optional assistance review the destination a
 
 ## Versions and storage
 
-Releases live under `~/.local/share/codecards/releases/4.1.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+Releases live under `~/.local/share/codecards/releases/4.2.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
 
 From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
 

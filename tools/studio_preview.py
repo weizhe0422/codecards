@@ -18,7 +18,7 @@ def preview():
     parsers = ['builtin', 'ast', 'tree']
     with tempfile.TemporaryDirectory() as tmp:
         manager = Manager(Path(tmp) / 'runs')
-        key = manager.start(dict(demo=True, parsers=parsers, auto=True, cards_only=True))
+        key = manager.start(dict(demo=True, mixedDemo=True, parsers=parsers, auto=True, cards_only=True))
         for _ in range(600):
             if manager.active is None:
                 break
@@ -26,13 +26,13 @@ def preview():
         row = manager.items[key]
         if row['state'] != 'done':
             raise RuntimeError(row.get('note'))
-        fields = ('state', 'system', 'branch', 'commit', 'started', 'parsers', 'counts', 'coverage', 'work')
+        fields = ('state', 'system', 'branch', 'commit', 'started', 'parsers', 'counts', 'coverage', 'work', 'language_files')
         job = {k: row[k] for k in fields}
         job['id'] = 'example'
         print(job)
         config = dict(studio_config.DEFAULT, name='範例工作區', parsers=parsers)
         with zipfile.ZipFile(manager.folder(key) / 'result.zip') as result:
-            snap = dict(workspace=dict(ready=True, private=False, model='', port=0, config=config),
+            snap = dict(workspace=dict(ready=True, roslyn=True, private=False, model='', port=0, config=config),
                         job=job, cards=result.read('Cards.html').decode(),
                         parser=result.read('Parser.html').decode(),
                         semantic=(L / 'sem/demo.html').read_text(encoding='utf8'))

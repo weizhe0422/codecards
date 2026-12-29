@@ -1,0 +1,19 @@
+{
+  "可編譯或沿用原生解析器。Intel Mac 使用內建 Delphi 解析器。兩種架構均已": "can build or reuse native Delphi parsers. Intel Mac uses the built-in Delphi parser. Both architectures include ",
+  "內建 Roslyn 工具": "bundled Roslyn",
+  "填寫系統、站點、儲存庫與分支。重新索引會重用未變更的檔案。到「建卡品質」比對版本、查看缺口與人工審核結果。首頁也能直接建立 C# 卡片。": "Enter the system, site, repository and branch. Reindexing reuses unchanged files. Review versions, gaps and feedback in Quality. C# is also available directly on the home screen.",
+  "一支程序，兩個呼叫端": "Two clients, one procedure",
+  "試用混合範例": "Try the mixed demo",
+  "首頁自動辨識 C#、Delphi 和 PL/SQL。從 E042 回查預約程序，點選候選連線核對呼叫位置。": "Studio detects C#, Delphi and PL/SQL. Trace E042 to the reservation procedure and inspect the source of each candidate link.",
+  "庫存不足時拋出 E042。兩條呼叫都是靜態候選，實際連線與部署版本仍須核對。": "Insufficient stock raises E042. Both calls are static candidates. Verify the connection and deployed version.",
+  "查看混合建卡步驟": "Explore mixed projects",
+  "保留自動偵測或勾選語言。Delphi 可選多套解析器比對。": "Keep auto detection or select languages. Compare multiple Delphi parsers.",
+  "程式語言": "Languages",
+  "自動偵測": "Auto detect",
+  "依分支檔案選用解析器，可取消勾選以限定範圍。": "Match parsers to files in the branch. Uncheck a language to narrow the run.",
+  "只處理勾選的語言。跨語言呼叫請一併選取目標語言。": "Select both source and target languages to trace calls across them.",
+  "混合範例": "Mixed demo",
+  "從兩個用戶端追到同一支預約程序，檢查庫存與錯誤卡。": "Follow two clients to one reservation procedure and inspect stock and error cards.",
+  "請至少選擇一種語言": "Choose at least one language",
+  "非空白行落在程式卡內的比例，包含註解及宣告。": "Share of nonblank lines inside code card ranges, including comments and declarations."
+}

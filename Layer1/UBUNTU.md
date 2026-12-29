@@ -1,4 +1,4 @@
-# CodeCards Studio 4.1.0｜Ubuntu 封閉網路
+# CodeCards Studio 4.2.0｜Ubuntu 封閉網路
 
 Ubuntu 22.04 / 24.04 x86-64 請用內附的 Python、SQLite、OpenSSL、Git 與 Roslyn。先停止舊服務並備份工作區。在原始碼 ZIP 解壓後的 codecards-main 目錄執行下列指令。保留整個 offline 目錄，四個分卷由安裝器核對後合併。
 

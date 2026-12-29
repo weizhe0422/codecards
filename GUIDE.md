@@ -1,10 +1,10 @@
-# CodeCards Studio 4.1.0 操作指南
+# CodeCards Studio 4.2.0 操作指南
 
 [安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
-第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。單次分析支援 Delphi / Pascal 和 PL/SQL。需要 C#、文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
+第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。首頁可選「混合範例」或 Git 分支，自動偵測 C#、Delphi / Pascal 與 PL/SQL。Mac 與 Ubuntu 已隨附 Roslyn。需要文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
-## 4.1 功能速查
+## 4.2 功能速查
 
 | 我想做什麼 | 在哪裡操作 | 如何核對 |
 |---|---|---|
@@ -14,13 +14,13 @@
 | 找到建卡缺口 | 建卡品質 → 未涵蓋與診斷 | 核對候選行，審查共用規則的誤報 |
 | 連結現有手冊 | 文件對應 → 新增或貼上 CSV | 以讀者帳號開啟卡片，確認連結和文件權限 |
 | 串接地端模型 | 工作區設定 → 地端模型 | 在[安全與接手](#guard)驗證，逐次確認送出 |
-| 分析 C# | 登錄 Git 分支 → 建卡品質 | 查看 Roslyn 是否就緒及語法診斷 |
+| 分析 C# | 首頁 → 混合範例或 Git 儲存庫 | 查看 Roslyn 狀態、覆蓋率及候選關聯 |
 
 **第一次試用**　先用[團隊示範](https://weizhe0422.github.io/codecards/team.html)選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。
 
-**從 4.0.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。4.1.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
+**從 4.0.x 或 4.1.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。4.2.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
 
-**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 4.1.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 4.2.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
 
 ## Ubuntu 安裝與升級
 
@@ -32,7 +32,7 @@
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v4.2.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -62,10 +62,10 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 
 ## macOS 安裝
 
-先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.1.0/CodeCards-4.1.0-Mac.zip)。在下載目錄執行下列命令。
+先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v4.2.0/CodeCards-4.2.0-Mac.zip)。在下載目錄執行下列命令。
 
 ~~~sh
-python3 -I CodeCards-4.1.0-Mac.zip
+python3 -I CodeCards-4.2.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -159,15 +159,14 @@ title,url,card_id
 
 ## Roslyn
 
-Ubuntu x86-64 套件內含 .NET 10 與 Roslyn。在「團隊工作區」登錄 C# 專案後，可於「建卡品質」查看 Roslyn 狀態。只讀取語法樹，不編譯目標專案或載入 .NET Framework 4.7 相依。方法、屬性、路由標註、事件及呼叫為靜態線索。動態 SQL、多載及條件編譯仍可能誤判。
+Mac ZIP 內含 Apple Silicon 與 Intel 兩套獨立的 .NET 10 / Roslyn，安裝時只取本機架構。Ubuntu x86-64 也已內建，不必在使用端下載 .NET SDK。Mac 仍需 Python 3.9 以上與 Git。若沿用舊環境設定，請先執行 `unset CODECARDS_ROSLYN`，再執行 `~/.local/bin/codecards doctor` 確認 Roslyn 為 True。
 
-Mac 可在原始碼根目錄用 .NET 10 SDK 建置，Intel 改為 `osx-x64`。每次啟動前須在相同終端設定路徑。
+1. 首頁選「混合範例」或「Git 儲存庫」，輸入 Git 路徑與分支。自動偵測會按副檔名處理同一提交內的支援檔案。手動可複選，取消 Delphi 後不必選 Pascal 解析器。
+2. C# 使用 Roslyn，PL/SQL 使用共用解析器。Delphi 第一套產生主卡片，其餘用來比對。按「預覽建卡」再確認，完成後查看任務中的語言與檔數。公開預覽只開啟固定範例。
+3. 在「卡片關聯」搜尋 E042，沿 PKG_BOOK.RESERVE 查看 TReserveForm.Submit 和 LibraryClient.Reserve。混合範例共 13 張卡、11 條關聯。開啟流程圖時勾選「含候選」。若需團隊共用相同結果，匯入這次快照。
+4. 覆蓋率切換 C#，查看非空白行中落在程式卡範圍內的比例。它包含註解和宣告，不能當作正確率。ZIP 含卡片、來源證據、流程圖及覆蓋率，清除暫存不會刪除結果。
 
-~~~sh
-dotnet publish tools/roslyn -c Release -r osx-arm64 --self-contained true -o "$HOME/cc-roslyn"
-export CODECARDS_ROSLYN="$HOME/cc-roslyn/CodeCards.Roslyn"
-~/.local/bin/codecards start
-~~~
+只解析語法，不建置 .NET Framework 4.7 目標專案。可辨識 Db.Call、Db.ExecProc、首頁設定的元件第一個字串引數，以及 CommandText 的常值。可追蹤常見 SQL 讀寫、throw 與部分方法呼叫。資料庫呼叫需唯一對應，否則記錄缺口。多載、動態 SQL、條件編譯、跨服務路由和實際資料庫對象仍須核對。既有進階 Delphi 模式保留原範圍。
 
 ## 地端 LLM 驗證
 
@@ -207,7 +206,7 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/4.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/4.2.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。
 

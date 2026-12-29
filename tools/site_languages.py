@@ -46,7 +46,7 @@ def translate(source):
             for key in ('cards', 'semantic', 'parser'):
                 snap[key] = translate(snap[key])
             snap['workspace']['config']['name'] = 'Demo workspace'
-            snap['job']['system'] = 'Library reservations'
+            snap['job']['system'] = 'Library reservations · C# + Delphi + PL/SQL'
             raw = json.dumps(snap, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
             parts[i] = tag + '>' + raw + '</script>'
     return ''.join(parts)
