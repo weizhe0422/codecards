@@ -1,0 +1,25 @@
+name: Compile standalone Roslyn for three targets
+on:
+  push:
+    branches: [build/roslyn-5.1.0]
+    paths: ['.github/workflows/compilers.yml','tools/roslyn/**','tools/publish_roslyn.sh']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          bash tools/publish_roslyn.sh
+          git rev-parse HEAD:tools/roslyn >vendor/roslyn.sha
+          tar -C vendor -czf "$RUNNER_TEMP/compilers.tgz" roslyn.sha osx-arm64 osx-x64 linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compilers
+          path: ${{ runner.temp }}/compilers.tgz
+          compression-level: 0
+          retention-days: 7
