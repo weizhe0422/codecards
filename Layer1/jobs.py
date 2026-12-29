@@ -291,14 +291,15 @@ class Manager:
             counts.update(conditional_flows=sum(bool(f['conditions']) for f in result['flows']),flows=len(result['flows']),edges=len(result['edge']),gaps=len(result['gap']),cards=len(result['cards']))
             summary={k:s[k] for k in ('system','fab','environment','branch','commit','started','demo')}
             summary.update(language_files=found,languages=s.get('languages'),detect=s.get('detect'),extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
+            summary['sql_coverage']=json.loads((stage/'SQLCoverage.json').read_bytes())['summary']
             summary['candidates']=[{k:r[k] for k in ('call','sql_arg','operation','hits')} for r in result['pattern_candidates']]
             with zipfile.ZipFile(w/'pending.zip','x',compression=zipfile.ZIP_DEFLATED) as z:
-                for name in ('cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
+                for name in ('SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
                 for i,k in enumerate(s['parsers']):
                     folder=stage/k if i else stage
                     z.write(folder/'methods.json','parsers/'+k+'/methods.json')
                     if i:
-                        for name in ('cards.json','cards.sqlite','layer1.json','semantic.json','Cards.html'):
+                        for name in ('SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','semantic.json','Cards.html'):
                             z.write(folder/name,'parsers/'+k+'/'+name)
                 import atlas
                 atlas.add(z,stage,s['parsers'],clone,sha)

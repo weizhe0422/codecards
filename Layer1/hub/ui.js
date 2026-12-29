@@ -27,10 +27,38 @@ function login(){
  $('top').innerHTML=$('tabs').innerHTML=$('who').innerHTML='';
  $('view').innerHTML='<article class="login"><h1>登入團隊工作區</h1><p>使用管理員發給你的本機帳號與登入金鑰。管理員請由 Studio 首頁登入。</p>'+form('login',input('name','帳號')+input('secret','登入金鑰','type="password" required')+button('登入'))+'</article>'
 }
-function reset(){snap=start=0;q=kind=uid=''}
+let sqlGroup='',sqlOffset=0,textOffset=0;
+function clearPaging(){sqlGroup='';sqlOffset=textOffset=0}
+function sourceSection(){
+ const page=s.sourceMatches;
+ if(!q||uid||kind)return '';
+ if(!s.source_ready)return card('原文搜尋','此快照尚無全文索引，請重新索引分支或重新分析並匯入。');
+ if(!page||!page.items.length)return '';
+ return '<article class="rawMatches"><details '+(s.total?'':'open')+'><summary>原文命中 · '+(page.offset+1)+'–'+(page.offset+page.items.length)+(page.more?'＋':'')+' 行</summary>'+
+ '<p>同一版本的原始碼文字，包含註解和未建卡的行。這些文字不構成資料表關聯。</p>'+
+ page.items.map(r=>'<section><strong>'+esc(r.file)+' · L'+r.line+'</strong>'+pre(r.text)+'</section>').join('')+
+ row((page.offset?b('textOffset','上一頁',page.offset-30):'')+(page.more?b('textOffset','下一頁',page.offset+30):''))+'</details></article>'
+}
+function sqlPanel(){
+ const data=s.sqlCoverage;
+ if(!data)return card('C# SQL 解析覆蓋率','此快照尚無 SQL 報告，請重新索引或重新分析並匯入。');
+ const t=data.summary,labels={parsed:'已解析',candidate:'候選',unresolved:'未解析'};
+ const filters=[['','全部',t.total],...Object.entries(labels).map(([k,v])=>[k,v,t[k]])];
+ return card('C# SQL 解析覆蓋率　'+(t.percent===null?'—':t.percent+'%'),
+  '<p>完整解析 '+t.parsed+' / '+t.total+' 組 SQL 呼叫與路徑。分母是已偵測的 SQL，不含程序名稱。展開可核對來源、靜態推導與原因。</p>'+
+  row(filters.map(([k,v,n])=>b('sqlGroup',v+' '+n,k,k===sqlGroup?'primary':'quiet')).join(''))+
+  '<div class="sqlSites">'+data.sites.map(r=>'<details><summary>'+badge(labels[r.status],r.status==='parsed'?'pass':r.status==='unresolved'?'fail':'')+
+  ' <b>'+esc(r.file)+' · L'+r.line+'</b>　'+esc(r.method)+'　<small>'+esc(r.refs.map(a=>a.kind+' '+a.name+(a.alias?' ('+a.alias+')':'')).join(' · '))+
+  '</small></summary><p>'+esc(r.reasons.join(' · ')||'已建立靜態關聯')+'</p><small>'+
+  r.trace.map(t=>esc(t.method)+' · '+esc(t.file)+' L'+t.line).join(' → ')+'</small>'+pre(r.sql)+
+  row(r.refs.map(a=>b('lookupTable','查詢 '+a.name,a.name)).join(''))+'</details>').join('')+'</div>'+
+  row((sqlOffset?b('sqlOffset','上一頁',sqlOffset-30):'')+(sqlOffset+30<data.total?b('sqlOffset','下一頁',sqlOffset+30):'')))
+}
+
+function reset(){clearPaging();snap=start=0;q=kind=uid=''}
 async function load(){
  clearTimeout(poll);let n=++last;
- const data=await api('state',{snap,q,uid,kind,start,patterns:tab==='patterns',summaryOnly:['fleet','agents','systems','users'].includes(tab)});
+ const data=await api('state',{snap,q,uid,kind,start,textOffset,sqlPanel:tab==='quality',group:sqlGroup,offset:sqlOffset,patterns:tab==='patterns',summaryOnly:['fleet','agents','systems','users'].includes(tab)});
  if(!data||n!==last)return;
  s=data;sid=s.sid;
  if(!s.systems.length&&tab!=='fleet')tab='systems';
@@ -111,6 +139,8 @@ function cards(){
  let html=card('從工單追查程式',(s.role!=='reader'?guardBar():'')+form('search',input('q','輸入錯誤碼、方法、資料表或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯'],['fail','人工判錯'],['pass','人工通過'],['open','尚未審核']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
  row('<span class="grow">'+(uid?'關聯卡片 '+b('back','返回清單'):q?'相關結果 · 最多 20 筆':'共 '+s.total+' 張')+'　<small>'+esc(s.rev.slice(0,12))+'</small></span>'+(review()&&q?b('manual','交給人工'):'')+(admin()&&q&&latest()&&!uid&&!kind?'<input id="ticket" aria-label="工單編號" placeholder="INC-123（選填）" maxlength="60">'+b('preview','預覽地端 LLM 提問'):'')+(s.cases?b('evaluate','測試 Top 5 · '+s.cases):''))+
  s.docs.filter(d=>!d.uid).map(link).join('　'));
+ html+=sourceSection();
+ if(!s.total&&s.sourceMatches?.items?.length)return html;
  if(!s.total)return html+card('找不到符合條件的卡片','請換個關鍵字，或到建卡品質查看未涵蓋的候選行。');
  for(const c of s.cards){
  const id=c.id;
@@ -127,7 +157,7 @@ function quality(){
  const ratio=([a,n])=>n?Math.round(a/n*100)+'%':'—', pass=s.review.pass||0, reviewed=pass+(s.review.fail||0);
  return '<div class="stats">'+Object.entries(s.coverage).map(([k,v])=>card(({CODE:'方法',DATA:'SQL',ERROR:'錯誤',LINK:'有關聯卡片'})[k],'<strong>'+ratio(v)+'</strong><progress max="'+(v[1]||1)+'" value="'+v[0]+'"></progress>'+v.join(' / '))).join('')+card('人工判正確','<strong>'+ratio([pass,reviewed])+'</strong>'+pass+' / '+reviewed+' 已審')+'</div>'+
  '<p>前三項以解析結果與候選行規則合併計算，不代表全部程式行或語意正確率。'+s.files+' 個檔案，重用 '+s.reused+' 個，'+s.edges+' 條關聯。'+b('orphans','查看無關聯卡片')+'</p>'+
- auditPanel()+card('解析器比較',table(['解析器','符號數','累計 ms','診斷數'],Object.entries(s.parsers).map(([k,v])=>[esc(k),...(v||['未就緒','—','—'])]))+'<small>跨檔加總，含快取初次解析所需時間。SQL 文字規則另計。</small>')+
+ sqlPanel()+auditPanel()+card('解析器比較',table(['解析器','符號數','累計 ms','診斷數'],Object.entries(s.parsers).map(([k,v])=>[esc(k),...(v||['未就緒','—','—'])]))+'<small>跨檔加總，含快取初次解析所需時間。SQL 文字規則另計。</small>')+
  card('版本趨勢',table(['版本','卡片','異動','缺口','方法','SQL','錯誤','規則數'],s.history.map(x=>[b('snap','#'+x.id+' · '+x.rev.slice(0,8),x.id),x.cards,x.changes,x.gaps,...['CODE','DATA','ERROR'].map(k=>ratio(x.coverage[k])),Object.keys(x.rules).length])))+
  card('未涵蓋與診斷 · '+s.gaps+'（前 250 筆）',table(['位置','原因','片段'],s.missing.map(x=>[esc(x.file)+':'+x.line,esc(x.reason),esc(x.text)])))+
  card('與上次索引比較 · '+s.changes+'（前 250 筆）',table(['變更','卡片','位置'],s.delta.map(x=>[x.op,x.op==='-'?esc(x.name):b('open',x.name,x.id),esc(x.file)+':'+x.line])))
@@ -145,8 +175,8 @@ function patterns(){
  card('已啟用規則',table(['方法','類別','審核者',''],s.patterns.map(p=>[esc(p.name),p.kind,esc(p.actor),admin()?b('disable','停用',p.name):''])))
 }
 function systems(){
- return (admin()?card('登錄系統',form('register',input('name','系統名稱')+input('site','站點或環境')+input('repo','Git HTTPS、SSH 或絕對路徑')+input('branch','Branch','required value="main"')+button('加入並索引'))+'<small>只讀取指定分支。每次在暫存目錄淺層複製，結束後清除。請勿在網址中加入密碼。</small>'):'')+
- (admin()&&s.jobs.length?card('匯入既有 Studio 分析','<p>選擇已完成的工作，複製主解析器的卡片與關聯。所有團隊帳號均可讀取。匯入的是固定快照，不重新同步或套用規則。</p>'+form('import','<select aria-label="分析工作" name="job">'+options(s.jobs.map(j=>[j.id,j.name+' · '+j.branch+' · '+j.rev.slice(0,10)+' · '+j.id]),'')+'</select>'+button('匯入團隊'))):'')+
+ return (admin()?card('登錄系統','<p>所有團隊帳號均可查詢此系統已索引的完整原始碼。</p>'+form('register',input('name','系統名稱')+input('site','站點或環境')+input('repo','Git HTTPS、SSH 或絕對路徑')+input('branch','Branch','required value="main"')+button('加入並索引'))+'<small>只讀取指定分支。每次在暫存目錄淺層複製，結束後清除。請勿在網址中加入密碼。</small>'):'')+
+ (admin()&&s.jobs.length?card('匯入既有 Studio 分析','<p>選擇已完成的工作，複製主解析器的卡片與關聯，5.1 起包括已索引檔案的完整原始碼。所有團隊帳號均可讀取。匯入的是固定快照，不重新同步或套用規則。</p>'+form('import','<select aria-label="分析工作" name="job">'+options(s.jobs.map(j=>[j.id,j.name+' · '+j.branch+' · '+j.rev.slice(0,10)+' · '+j.id]),'')+'</select>'+button('匯入團隊'))):'')+
  card('系統清單 · '+s.systems.length+'　'+(admin()&&sid?b('batch','全部排程'):'') ,row(b('tab','系統總覽與批次登錄','fleet'))+table(['編號','系統','站點','分支'],s.systems.slice(0,25).map(x=>[x.id,b('select',x.name,x.id),esc(x.site),esc(x.branch)])))+
  (admin()&&live()?card('GitLab Push Hook',row('<code>'+esc(location.origin)+'/api/gitlab/'+sid+'</code>'+b('hook','產生或輪替金鑰')+b('unhook','停用'))+'<small>僅限本機。遠端 GitLab 需另設受控轉送，僅允許這個路徑。</small>'):'')+
  card('近期工作　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],s.queue.map(x=>[x.id,x.sid,esc(x.created.slice(0,19)),({done:'完成',failed:'失敗',queued:'等候',running:'執行中'})[x.status],esc(x.detail)])))
@@ -167,12 +197,16 @@ async function click(a,k){
    try{await navigator.clipboard.writeText(text);note('已複製卡片片段')}
    catch{note('瀏覽器未允許複製，請直接選取片段。')}
    return}
- case 'tab':tab=k;break;
+ case 'tab':clearPaging();tab=k;break;
+ case 'sqlGroup':sqlGroup=k;sqlOffset=0;break;
+ case 'sqlOffset':sqlOffset=+k;break;
+ case 'textOffset':textOffset=+k;break;
+ case 'lookupTable':clearPaging();q=k;uid='';kind='DATA';start=0;tab='cards';break;
  case 'all':case 'select':case 'orphans':q=uid=kind='';start=0;tab='cards';if(a==='select'){sid=+k;reset()}if(a==='orphans')kind='orphan';break;
  case 'logout':await api(a);reset();sid=0;s={};break;
  case 'next':start+=25;break;
  case 'prev':start=Math.max(0,start-25);break;
- case 'snap':snap=+k;break;
+ case 'snap':clearPaging();snap=+k;break;
  case 'open':tab='cards';uid=k;kind='';start=0;break;
  case 'back':uid='';break;
  case 'fill':$('ruleName').value=k;$('ruleName').focus();return;
@@ -233,19 +267,19 @@ async function click(a,k){
  await load()
 }
 document.addEventListener('click',e=>{const x=e.target.closest('[data-act]');if(x)click(x.dataset.act,x.dataset.key).catch(e=>note(e.message))});
-document.addEventListener('change',e=>{if(e.target.id==='system'){sid=+e.target.value;reset()}else if(e.target.id==='version'){snap=+e.target.value;uid='';start=0}else return;load().catch(e=>note(e.message))});
+document.addEventListener('change',e=>{if(e.target.id==='system'){sid=+e.target.value;reset()}else if(e.target.id==='version'){clearPaging();snap=+e.target.value;uid='';start=0}else return;load().catch(e=>note(e.message))});
 document.addEventListener('submit',async e=>{
  const f=e.target,a=f.dataset.action;if(!a)return;
  e.preventDefault();
  const d=Object.fromEntries(new FormData(f));const btn=f.querySelector('button');btn.disabled=true;
  try{
-   if(a==='search'){q=d.q.trim();kind=d.kind;uid='';start=0}
+   if(a==='search'){clearPaging();q=d.q.trim();kind=d.kind;uid='';start=0}
    else if(a==='filter'){filters={...d,offset:0}}
    else if(a==='trace'){await displayTrace(d.uid,d.mode,+d.depth);return}
    else if(a==='bulk_preview'){
     const r=await api(a,d);
     pendingCsv={csv:d.csv,digest:r.digest};
-    show('<h2>確認批次登錄</h2><p>共 '+r.total+' 列，將登錄並排程 '+r.added+' 個系統，略過 '+r.skipped+' 列。所有團隊帳號均可讀取建卡結果。</p>'+
+    show('<h2>確認批次登錄</h2><p>共 '+r.total+' 列，將登錄並排程 '+r.added+' 個系統，略過 '+r.skipped+' 列。所有團隊帳號均可讀取建卡結果和已索引的完整原始碼。</p>'+
      '<small>前八筆新增項目</small>'+table(['系統','站點','分支'],r.sample.map(i=>[esc(i.name),esc(i.site),esc(i.branch)]))+
      (r.added?b('bulk_register','確認登錄並排程','','primary'):''));return}
    else{
@@ -254,7 +288,7 @@ document.addEventListener('submit',async e=>{
      if(d.snippets&&!confirm('允許讀取已通過審核的程式片段？請先確認服務位於受信任的地端環境。'))return
     }
     if(a==='review')d.snap=+d.snap;
-    if(a==='import'&&!confirm('此工作包含程式片段，確認要開放給全部團隊帳號？'))return;
+    if(a==='import'&&!confirm('5.1 起建卡結果包含完整已索引原始碼。確認開放給此工作區所有團隊帳號？'))return;
     if(a==='rule'&&!confirm('確認套用此規則並重新索引全部系統？'))return;
     if(a==='handoff')Object.assign(d,{q,uid,snap:s.snap});
     const r=await api(a,d);

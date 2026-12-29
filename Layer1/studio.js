@@ -51,7 +51,7 @@ function task(j){
  const state=j.state,n=j.counts||{},key=j.id,done=state==='done',running=state==='running',cov=j.coverage||{};
  const count=Object.values(cov).reduce((s,v)=>s+(v.common||0),0);
  const a=snap?b('sample','卡片關聯','primary')+b('parser','解析覆蓋率'):
- link('/api/'+key+'/map','互動流程圖 ↗','primary')+link('/api/'+key+'/study','卡片關聯 ↗')+link('/parser.html#'+key,'解析覆蓋率 ↗')+link('/semantic#'+key,'語意卡 ↗')+link('/api/'+key+'/download','下載 ZIP');
+ link('/api/'+key+'/map','互動流程圖 ↗','primary')+link('/api/'+key+'/study','卡片關聯 ↗')+link('/parser.html#'+key,'解析覆蓋率 ↗')+link('/semantic#'+key,'語意卡 ↗')+link('/api/'+key+'/download','下載 ZIP')+'<small>結果含已索引的原始碼，請妥善保管。</small>';
  return '<article class="task"><div class="head"><h3>'+esc(j.system)+'</h3><span class="pill '+(done?'ok':running?'':'bad')+'">'+(done?'✓ 已完成':running?'建卡中':'失敗')+'</span></div><p>'+esc(j.branch)+'　·　'+esc(j.commit?.slice(0,8)||'等待 Git')+'　·　'+esc(j.started.slice(0,16).replace('T',' '))+'</p><p>'+esc(j.language_files?Object.entries(j.language_files).map(([k,n])=>langNames[k]+' × '+n+(k==='pas'?' · '+j.parsers.map(v=>names[v]).join(' / '):'')).join('　'):(j.parsers||[]).map(k=>names[k]).join('  /  '))+'</p>'+
  (done?'<div class="numbers"><span>程式卡 '+(n.CODE||0)+'</span><span>資料卡 '+(n.DATA||0)+'</span><span>錯誤卡 '+(n.ERROR||0)+'</span><span>關聯 '+(n.edges||0)+'</span></div><p>'+(j.coverage&&(cov.pas?.files||cov.sql?.files||cov.cs?.files)?'未涵蓋 '+count+' 行　·　':'')+'　'+(n.gaps||0)+' · 解析缺口　'+(j.work==='cleaned'?'已清除暫存':j.work==='warning'?'清除異常':'保留暫存')+'</p><div class="row">'+a+'</div>':(running?'<progress max="5" value="'+(Number(j.step)+1)+'"></progress>':'')+'<p>'+esc(j.note)+'</p>')+
  (!snap&&['warning','kept'].includes(j.work)?'<div class="row">'+b('clean-'+key,'清除暫存')+'</div>':'')+'</article>'
@@ -102,7 +102,7 @@ function review(){
  if(!pending.repo||!pending.branch)throw Error('請填入 Git 路徑和分支。');
  if(/https?:\/\/[^/]*@|[?#]/i.test(pending.repo))throw Error('請移除網址內的憑證或查詢參數。')
  }
- modal('確認建卡',summary([['來源',pending.mixedDemo?'混合範例':pending.demo?'內建圖書範例':pending.repo],['分支',pending.branch||'demo/main'],['程式語言',(pending.languages==='auto'?'自動偵測 · ':'')+keys.map(k=>langNames[k]).join(' / ')],...(keys.includes('pas')?[['Delphi',sel.map(k=>names[k]).join(' → ')]]:[]),['暫存',pending.auto?'完成後清除':'手動清除']])+'<p>'+(snap?'預覽只開啟先前使用三套解析器完成的範例快照，欄位變更不影響結果。':'結果會保留原始碼片段、行號與關聯。請依團隊規範保管。')+'</p>'+b('confirm',snap?'開啟實測卡片':'確認並開始','primary'))
+ modal('確認建卡',summary([['來源',pending.mixedDemo?'混合範例':pending.demo?'內建圖書範例':pending.repo],['分支',pending.branch||'demo/main'],['程式語言',(pending.languages==='auto'?'自動偵測 · ':'')+keys.map(k=>langNames[k]).join(' / ')],...(keys.includes('pas')?[['Delphi',sel.map(k=>names[k]).join(' → ')]]:[]),['暫存',pending.auto?'完成後清除':'手動清除']])+'<p>'+(snap?'預覽只開啟先前使用三套解析器完成的範例快照，欄位變更不影響結果。':'結果 ZIP 與離線檢視器會保留已索引檔案的完整原始碼。請限制存取與分享。')+'</p>'+b('confirm',snap?'開啟實測卡片':'確認並開始','primary'))
 }
 function summary(values){return '<dl>'+values.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
 function settings(){

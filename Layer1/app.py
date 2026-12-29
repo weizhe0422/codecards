@@ -63,6 +63,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.signed_in():
             if self.path=='/':return self.send((HOME/'login.html').read_bytes(),'text/html; charset=utf-8')
             return self.send({'error':'請回首頁登入 Studio。'},status=401)
+        if self.path in ('/source.js','/source.css'):
+            return self.send((HOME/self.path[1:]).read_bytes(),('text/javascript' if self.path.endswith('js') else 'text/css')+'; charset=utf-8')
         if self.path=='/studio.js':return self.send((HOME/'studio.js').read_bytes(),'text/javascript; charset=utf-8')
         if self.path=='/api/workspace':
             root=self.server.manager.root.parent
@@ -159,8 +161,11 @@ class Handler(BaseHTTPRequestHandler):
                     p=m.folder(j)/'result.zip'
                     job=m.items[j]
                     if job['state']!='done' or k not in job['parsers'][1:] or p.is_symlink():raise InputError()
-                with zipfile.ZipFile(p) as z:doc=json.loads(z.read('parsers/'+k+'/layer1.json'))
-                return self.send(card_contract.viewer(doc,False).encode(),'text/html; charset=utf-8')
+                with zipfile.ZipFile(p) as z:
+                    prefix='parsers/'+k+'/'
+                    doc=json.loads(z.read(prefix+'layer1.json'))
+                    search=json.loads(z.read(prefix+'SourceIndex.json')) if prefix+'SourceIndex.json' in z.namelist() else None
+                return self.send(card_contract.viewer(doc,False,search).encode(),'text/html; charset=utf-8')
             except (OSError,KeyError,ValueError,InputError,zipfile.BadZipFile):
                 return self.send({'error':'無法讀取快照。'},status=404)
         match=re.fullmatch(r'/api/([0-9a-f]{32})/(download|cards|layer1|viewer|parser|offline|study)',self.path)
@@ -171,14 +176,16 @@ class Handler(BaseHTTPRequestHandler):
                     p=m.folder(j)/'result.zip'
                     if m.items[j]['state']!='done' or p.is_symlink():raise InputError()
                 if action=='study':
-                    with zipfile.ZipFile(p) as z:doc=json.loads(z.read('layer1.json'))
-                    return self.send(card_contract.viewer(doc,False).encode(),'text/html; charset=utf-8')
+                    with zipfile.ZipFile(p) as z:
+                        doc=json.loads(z.read('layer1.json'))
+                        search=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None
+                    return self.send(card_contract.viewer(doc,False,search).encode(),'text/html; charset=utf-8')
                 if action=='parser':
                     with zipfile.ZipFile(p) as z:return self.send(z.read('Parser.json'))
                 if action in ('layer1','viewer','offline'):
                     name='Parser.html' if action=='offline' else 'Cards.html' if action=='viewer' else 'layer1.json'
                     with zipfile.ZipFile(p) as z:
-                        content=card_contract.viewer(json.loads(z.read('layer1.json'))).encode() if action=='viewer' else z.read(name)
+                        content=card_contract.viewer(json.loads(z.read('layer1.json')),search=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None).encode() if action=='viewer' else z.read(name)
                     self.send_response(200)
                     self.send_header('Content-Disposition','attachment; filename="'+name+'"')
                     self.send_header('Content-Type','application/octet-stream')
