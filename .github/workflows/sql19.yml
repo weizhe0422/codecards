@@ -1,0 +1,47 @@
+name: CodeCards SQL-19 regression
+on:
+  push:
+    branches: [main, build/sql19-ci]
+    paths:
+      - 'Layer1/**'
+      - 'templates/index.html'
+      - 'SQL-REGRESSION.md'
+      - 'tools/roslyn/**'
+      - 'tools/sql_tour.py'
+      - 'tools/test_sql_browser.py'
+      - 'tools/test_portable.sh'
+      - 'tools/build.py'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sql19:
+    name: Verify Oracle references, both card indexes, literal search and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build the C# parser from the checked-out source
+        run: |
+          dotnet publish tools/roslyn -c Release -r linux-x64 --self-contained true -o "$RUNNER_TEMP/roslyn"
+          echo "CODECARDS_ROSLYN=$RUNNER_TEMP/roslyn/CodeCards.Roslyn" >> "$GITHUB_ENV"
+      - name: Check the 19 fixtures and both indexing paths
+        working-directory: Layer1
+        run: |
+          python3 -EsB -c 'import polyglot; assert polyglot.ready()'
+          python3 -EsB -m unittest -v test_sql51
+      - name: Compare all interactive examples against the parser
+        run: python3 -IB tools/sql_tour.py
+      - name: Exercise Studio, offline HTML and the authenticated workspace
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          cd Layer1
+          PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_sql_browser.py
