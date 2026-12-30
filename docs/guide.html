@@ -76,8 +76,10 @@ header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:10
 <li>選「看缺口」核對訊號行、未登錄呼叫、無法確定的欄位與解析器缺口。先用原文搜尋確認分支，再檢查組字串的方式及元件參數。確認用途後，為 Delphi 指定元件、SQL 參數位置及讀寫模式，或將 C# 執行方法加入包裝函式清單，再重新分析。</li>
 <li>例外路徑列出可辨識的 throw、catch、except、WHEN OTHERS 與呼叫端處理點。交易卡依原始碼位置記錄開始、提交、復原等邊界。分支、跨方法傳遞、例外處理與交易的實際先後順序仍需核對執行紀錄。</li>
 </ol>
-<p><strong>常見的 Delphi 7 寫法</strong>　不必先登錄元件。分析依原始碼順序讀取 <code>try..except</code>、<code>with</code>、迴圈、<code>case</code>、條件分支、<code>Format</code>、常數、字串清單、預設參數與跨方法傳遞的字串，看得出表名就建立候選關聯。共用函式由呼叫者傳入表名時，關聯掛在傳入表名的方法。自製元件的屬性，以及分多次交給同一物件的 SQL 片段，會依序組合後列為候選。執行期才知道的部分以 <code>⟨?⟩</code> 表示，不猜測表名。只寫入記錄、畫面或整個類別都未執行的 SQL 不建立關聯。看得出是 SQL 卻無法確認資料表時會列入缺口。C# 輔助方法若依條件回傳不同表名，請在 QUERY 卡檢查各路徑。</p>
-<p><strong>登錄元件之後</strong>　關聯改以登錄內容為準。只有已登錄元件、會把 SQL 送到這些元件的本地函式，以及同一類別內設定並執行 SQL 的資料集元件會建立關聯，其餘留在缺口待核對。候選都需核對實際執行路徑。</p>
+<p><strong>常見的 Delphi 7 寫法</strong>　不必先登錄元件。分析依原始碼順序讀取 <code>try..except</code>、<code>with</code>、迴圈、<code>case</code>、條件分支、<code>Format</code>、常數、字串清單、預設參數與跨方法傳遞的字串，看得出表名就建立候選關聯。共用函式由呼叫者傳入表名時，關聯掛在傳入表名的方法。自製元件的屬性，以及分多次交給同一物件的 SQL 片段，會依序組合後列為候選。SQL Server 的 <code>EXEC(&#x27;…&#x27;)</code> 和 <code>sp_executesql</code> 會讀取字串內的 SQL。執行期才知道的部分以 <code>⟨?⟩</code> 表示，不猜測表名。只寫入記錄、畫面或整個類別都未執行的 SQL 不建立關聯。看得出是 SQL 卻無法確認資料表時會列入缺口。C# 輔助方法若依條件回傳不同表名，請在 QUERY 卡檢查各路徑。</p>
+<p><strong>表單檔裡的 SQL</strong>　文字 DFM 的 <code>SQL.Strings</code>、<code>CommandText</code>、<code>InsertSQL</code> 等屬性，以及 <code>TableName</code> 和預存程序名稱都會讀取。關聯掛在執行該元件的方法，例如 <code>qryLot.Open</code>，證據指向表單檔裡寫著 SQL 的那幾行。資料模組、父表單、Frame、經 Provider 查詢的 <code>ClientDataSet</code>、報表預覽，以及把元件傳給共用函式開啟，都會追到實際元件。程式用 <code>SQL.Add</code> 或 <code>SQL[3] := …</code> 修改時，會套用在表單原有的 SQL 上。<code>Post</code>、<code>Delete</code> 和 <code>ApplyUpdates</code> 對應元件或 <code>UpdateSQL</code> 裡的寫入語句。</p>
+<p>找不到開啟它的方法時，元件自成一張「表單元件」程式卡，並註明可能的開啟方式，例如 <code>Active = True</code> 或父表單的方法。看得到的程式都先換掉才執行的 SQL 只列入缺口，並列出換掉它的方法。資料集編輯後由元件自動產生的寫入沒有 SQL 文字，不會列出。卡片證據只引用寫著 SQL 的行，不含連線密碼，但原文索引仍保留整個檔案。二進位 DFM 請先複製一份，用 Delphi Bin 目錄的 <code>convert.exe -i -t</code> 轉成文字再提交。Windows 也有同名程式，請指定完整路徑。</p>
+<p><strong>登錄元件之後</strong>　關聯改以登錄內容為準。只有已登錄元件、會把 SQL 送到這些元件的本地函式、同一類別內設定並執行 SQL 的資料集元件，以及表單檔裡存有 SQL 的元件會建立關聯，其餘留在缺口待核對。候選都需核對實際執行路徑。</p>
 <p><strong>編譯指令</strong>　找不到 <code>{$I}</code> 檔案，或檔案使用 <code>{$IF}</code>、<code>{$IFOPT}</code> 時，改讀未展開的原始碼。各編譯分支的方法都會列出，並在缺口註明原因。</p>
 <p><strong>PL/SQL 單位</strong>　套件、型別本體、觸發器、檢視表與獨立程序都會建卡。巢狀程序以 <code>套件.外層.內層</code> 另建一張。某個程序無法解析時只留下該段缺口，同一套件的其他程序照常建卡。觸發器會列出它所屬的資料表。</p>
 <p><strong>驗收範例</strong>　在專案根目錄加入 <code>codecards.catalog.json</code>。可從安裝包的 <code>Layer1/catalog.example.json</code> 開始。範例適用 F1、TEST、LAB，必須按實際範圍調整。檔案隨 Git 提交後生效。建卡不會連線到資料庫。</p>
@@ -110,7 +112,7 @@ cmd.CommandText = sql.ToString();</code></pre></div>
 <section id="lineage"><h2>影響追蹤與審核</h2><ol>
 <li>在 Studio 首頁跑「混合範例」。進入團隊工作區，在「系統與佇列」匯入已完成的分析。若希望追蹤後續改版，請另行登錄 Git 分支。</li>
 <li>搜尋 <code>BOOK_INVENTORY</code>，選資料卡的「資料流與影響」→ 上游影響。在第 1 層核對 <code>PKG_BOOK.RESERVE</code>，再往上可找到 <code>LibraryClient.Reserve</code> 與 <code>TReserveForm.Submit</code>。點方法名查卡。箭頭保留原始關聯方向。</li>
-<li>團隊分支索引會把文字 DFM 的事件連到唯一的 Delphi 方法。若是二進位 DFM，請提供文字副本。選「下游依賴」檢查呼叫、讀寫和錯誤。選「資料流」時，讀取關聯會從表走向讀取端，寫入仍從方法走向表。相同名稱的表只在同一系統、同一快照建立候選路徑。請核對 Schema、別名、動態 SQL 和執行紀錄。這是方法與資料表層級分析，沒有逐欄或逐值追蹤。</li>
+<li>團隊分支索引會把文字 DFM 的事件連到唯一的 Delphi 方法。二進位 DFM 請先轉成文字副本。選「下游依賴」檢查呼叫、讀寫和錯誤。選「資料流」時，讀取關聯會從表走向讀取端，寫入仍從方法走向表。相同名稱的表只在同一系統、同一快照建立候選路徑。請核對 Schema、別名、動態 SQL 和執行紀錄。這是方法與資料表層級分析，沒有逐欄或逐值追蹤。</li>
 <li>可選 1–8 層，畫面上限 80 張卡片及 240 條關聯。重新同步分支後，從相同起點比較上一快照的新增、移出及內容差異。移出路徑不表示檔案已被刪除。</li>
 <li>審核者、編輯者或管理員可標記最新卡片正確或有誤，選擇原因並留下備註。避免填入機敏資訊。「審核履歷」列出最近 50 筆；「建卡品質」統計各類卡片和待重審項目。相同卡片 ID 及內容指紋沿用最近判定，內容改變後需再審核。舊版既有判定保留，新增履歷自 5.0 開始。</li>
 </ol></section>
