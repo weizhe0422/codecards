@@ -59,7 +59,8 @@ def build(doc,extra,files,sql,flows):
         if c['type']=='CODE':
             methods[p].append((n,ev['end_line'],key));lookup[p,c['name'].casefold()].append(key)
         elif c['type']=='DATA':
-            tables[p,c['name'].upper()].append(key)
+            # The text that names a table can stand in a form file. Its reader is still the unit.
+            for place in dict.fromkeys((p,c['fields']['reference_scope'])):tables[place,c['name'].upper()].append(key)
             paths,notes=dictionary.resolve(c['name'])
             if paths:graph[key]['dictionaryPaths']=paths
             if notes:graph[key]['resolutionNotes']=notes
@@ -96,6 +97,7 @@ def build(doc,extra,files,sql,flows):
         lines=files.get(p,'').splitlines()
         for start,end,key in items:
             c=cards[key];last_rule=None;transaction=None;writes=[]
+            if c['fields']['kind']=='component':continue        # SQL of a form, not a step or an entry
             for n in range(start,min(end,len(lines))+1):
                 raw=lines[n-1].strip()
                 if not raw or raw.startswith(('--','//','/*','*','(*')):continue
@@ -166,7 +168,7 @@ def build(doc,extra,files,sql,flows):
     for k,values in list(entries.items()):
         for title,p,n in dict.fromkeys(values):process(k,title,p,n)
     for k,c in cards.items():
-        if c['type']=='CODE' and k not in reached:
+        if c['type']=='CODE' and c['fields']['kind']!='component' and k not in reached:
             process(k,c['name'],graph[k]['file'],graph[k]['line'])
     statements=list(sql)
     for f in flows:
@@ -190,7 +192,9 @@ def build(doc,extra,files,sql,flows):
         p,n=r['file'],r['line'];k=owner(p,r['method'],n)
         by_path[p].append(r)
         if r.get('audit_only') or not r['refs']:uncertain_lines.add((p,n))
-        if r['refs'] and not r.get('audit_only'):locations[p].update([n]+r.get('lines',[]))
+        if r['refs'] and not r.get('audit_only'):
+            locations[p].update([n]+r.get('lines',[]))
+            for place,row in r.get('form',[]):locations[place].add(row)
         uid=node('QUERY',r['target']+' · '+r['method'],p,n,str(i),r['status'],sql=r['sql'][:131072],
                  conditions=r.get('conditions',[]),reasons=r['reasons'],references=r['refs'],trace=r.get('trace',[]))
         link(k,'CANDIDATE_SQL' if r.get('audit_only') else 'USES_SQL',uid,p,n)

@@ -37,7 +37,7 @@ jobs:
         working-directory: Layer1
         run: |
           python3 -EsB -c 'import polyglot; assert polyglot.ready()'
-          python3 -EsB -m unittest -v test_sql51 test_v6 test_legacy_sql
+          python3 -EsB -m unittest -v test_sql51 test_v6 test_legacy_sql test_form_sql
       - name: Compare all interactive examples against the parser
         run: |
           python3 -IB tools/sql_tour.py

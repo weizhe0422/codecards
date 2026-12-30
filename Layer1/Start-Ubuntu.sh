@@ -11,7 +11,7 @@ command -v git >/dev/null || { echo '需要 Git，請使用本地套件庫準備
 python3 -EsB -X utf8 check_ubuntu.py "${1:-}"
 case "${1:-}" in
   --check) exit 0 ;;
-  --self-test) exec python3 -EsB -X utf8 -m unittest -v test_parser_port test_source_audit test_gap_review test_pp test_issue1557 test_issue_bench test_retrieval test_pilot test_semantic test_legacy_sql ;;
+  --self-test) exec python3 -EsB -X utf8 -m unittest -v test_parser_port test_source_audit test_gap_review test_pp test_issue1557 test_issue_bench test_retrieval test_pilot test_semantic test_legacy_sql test_form_sql ;;
   --neural-check) sha256sum --quiet -c validation/models.sha256
     exec python3 -EsSB -X utf8 offline_worker.py --check ;;
   --semantic-test) shift; exec python3 -EsB -X utf8 sem_eval.py "$@" ;;

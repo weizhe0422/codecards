@@ -21,11 +21,13 @@ _EVENT = re.compile(r"\s*(On\w+)\s*=\s*(\w+)\s*$", re.I)
 
 def _lex(text, gap):
     tokens = []
+    words = {}      # one copy of every name. Large projects hold millions of tokens
     line = 1
     for match in _TOKENS.finditer(text):
         x = match.group()
         if x[0].isalnum() or x[0] == "_":
-            tokens.append(_Token(x, x.casefold(), line, line))
+            x, key = words.get(x) or words.setdefault(x, (x, x.casefold()))
+            tokens.append(_Token(x, key, line, line))
             continue
         first = line
         line += x.count("\n")
@@ -40,7 +42,8 @@ def _lex(text, gap):
         if x.startswith("'") and x.count("'") % 2:
             gap("", line, line, "字串未結束，該行後段略過")
             continue
-        tokens.append(_Token(x, x.casefold(), first, line))
+        x, key = words.get(x) or words.setdefault(x, (x, x.casefold()))
+        tokens.append(_Token(x, key, first, line))
     return tokens
 
 
@@ -54,7 +57,7 @@ def _form(text, add, link, gap):
                 root = cls
             stack.append(name)
             if kind.lower() != "object":
-                gap("", no, no, "繼承或嵌入表單僅讀取當前檔案，需補查父表單")
+                gap("", no, no, "繼承或嵌入表單的事件僅讀取當前檔案，需補查父表單")
             continue
         # Delphi collections have their own 'item ... end' blocks.
         if row.strip().lower() == "item":

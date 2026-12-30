@@ -47,6 +47,8 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     linked={(e['path'],e['src'],e['kind'],e['dst']) for e in facts['edges'] if e['kind'] not in ('CALLS','BINDS')}
     text=delphi_text.recover(lines,facts['symbols'],engine,flows,cfg,facts['routine'],linked)
     facts['edges'].extend(text['edges'])
+    facts['symbols'].extend(text['symbols'])
+    facts['gaps']=[g for g in facts['gaps'] if not (g['path'] in text['forms'] and '僅完成全文切片' in g['reason'])]
     facts['queries']=facts.get('queries',[])+text['queries']
     for n in text['recovered']:flows[n]['recovered']=True
     noted={(g['path'],g['start']) for g in misses if '動態 SQL 或來源未確認' in g['reason']}
@@ -94,7 +96,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         raw=snippet(x).splitlines()[0].strip()
         if not (raw.endswith(';') if pas else raw.upper().endswith((' IS',' AS'))):
             raw=None
-        if lang=='Delphi' and cfg.get('parser') in ('ast','tree'):
+        if pas and lang=='Delphi' and cfg.get('parser') in ('ast','tree'):
             import delphi
             # Include multiline declaration up to the first top-level semicolon.
             declaration=snippet(x)
@@ -117,7 +119,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         if x.get('rule'):extension_hits.append(dict(card=cid,**x))
         key_by_id[cid]=key
         symbols[x['path'],name].append((x,cid))
-        if x['kind'] not in ('trigger','view'):by_name[name].append(cid)
+        if x['kind'] not in ('trigger','view','component'):by_name[name].append(cid)
         db.execute('INSERT INTO code_card VALUES(?,?,?,?,?)',(cid,lang,x['kind'],x['name'],raw))
     def caller(x):
         matches=[cid for s,cid in symbols[x['path'],x['src'].casefold()] if s['start']<=x['start']<=s['end']]
@@ -159,9 +161,17 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     for e in facts.get('external',[])+[x for x in facts['edges'] if x['kind']=='DB_CALL']:
         if (e['path'],e['start'],e['dst'].upper()) in captured:continue
         if e['kind']=='DB_CALL' and card_at(e['path'],e['src'],e['start']) in covered_methods:continue
-        sites.append(dict(e,source_card=card_at(e['path'],e['src'],e['start']),db=True,
+        sites.append(dict({k:v for k,v in e.items() if k!='proof'},source_card=card_at(e['path'],e['src'],e['start']),db=True,
             method='',arity=None,proc=e['dst'].upper(),route=[],guards=[],evidence_id=evidence(e),fallback=True))
-    refs={};near={};text_edges=[]
+    refs={};near={};text_edges=[];stored={}
+    def shown(x):
+        """One quotation of a form file serves every table and method that depends on it."""
+        key=x['path'],x['start'],x['end']
+        if key not in stored:stored[key]=evidence(x)
+        return stored[key]
+    def opened(x,name):
+        """The evidence is the form. Say where the unit runs the component."""
+        return f"{name} · {x['path']}:{x['start']}" if x.get('proof') else name
     for x in facts['edges']:
         kind=x['kind']
         name=x['dst']
@@ -176,12 +186,12 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
                 db.execute('INSERT INTO binding VALUES(?,?,?)',(x['src'],targets[0],evidence(x)))
                 continue
             src=caller(x)
-            if src:link(src,kind,targets[0],evidence(x),x.get('literal') or name,x['resolution'].upper())
+            if src:link(src,kind,targets[0],shown(x['proof']) if x.get('proof') else evidence(x),opened(x,x.get('literal') or name),x['resolution'].upper())
         else:
             src=caller(x)
             if not src:continue
             rule=x.get('bridge')
-            ev=evidence(dict(x,start=x.get('evidence_start',x['start'])))
+            ev=shown(x['proof']) if x.get('proof') else evidence(dict(x,start=x.get('evidence_start',x['start'])))
             refscope=x['path'] if not rule else rule['service']+' / '+x['path']
             key=(refscope,name)
             # The same table read from text joins the card that a component rule already made.
@@ -190,7 +200,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
             if key not in refs:
                 refs[key]=new('DATA',['REF',*key],name,ev)
                 db.execute('INSERT INTO data_card VALUES(?,?,?,?,?,?)',(refs[key],name,None,None,'UNRESOLVED',refscope))
-            lid=link(src,kind,refs[key],ev,name,'CANDIDATE' if rule or x.get('resolution')=='candidate' else 'STATIC')
+            lid=link(src,kind,refs[key],ev,opened(x,name),'CANDIDATE' if rule or x.get('resolution')=='candidate' else 'STATIC')
             if x.get('text'):text_edges.append(lid)
             if rule:
                 flowmap[x['flow_id']]['edge_ids'].append(lid)

@@ -125,7 +125,7 @@ class Parser:
             self.take()
         part=self.body[start:self.i]
         if k=='exit' and len(part)>1:raise Unsupported('帶回傳值的 Exit')
-        return [part]
+        return [part] if part else []       # 5: ;
 
     def parse(self):
         body=self.sequence()

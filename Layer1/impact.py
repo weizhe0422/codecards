@@ -142,8 +142,11 @@ class Index:
                 else:
                     # Direct PL/SQL evidence and older bridge traces with no flow IDs.
                     generic=cards[a]['kind']=='method'
+                    form=caller['path'].lower().endswith('.dfm')
                     self.add('table',name,e['kind'],[caller],not generic,
-                             note='依字串內容還原的候選關聯，請核對實際執行路徑。' if e['id'] in text else
+                             note='SQL 寫在表單元件裡，由這個方法執行，請核對實際執行路徑。' if form and generic else
+                                  '表單元件自己的 SQL，沒看到直接執行它的方法。' if form else
+                                  '依字串內容還原的候選關聯，請核對實際執行路徑。' if e['id'] in text else
                                   '舊版元件證據，請重掃以確認入口。' if generic else '')
             else:
                 if (a,caller['line'],name.upper()) in seen_db:continue

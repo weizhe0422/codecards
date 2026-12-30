@@ -17,7 +17,7 @@ const fixed=Boolean(bench && location.hash==='#fixed');
 const d=JSON.parse($(fixed?'fixedData':'data').textContent),s=d.scope;
 const types={CODE:'程式卡',DATA:'資料卡',ERROR:'錯誤卡',GAP:'解析缺口'};
 const verbs={LOOKUP:'查設定',TRUNCATES:'清空',READS:'讀取',UPDATES:'更新',DELETES:'刪除',INSERTS:'新增',CALLS:'呼叫',DB_CALL:'呼叫程序',RAISES:'拋錯',BIND:'畫面事件'};
-const kinds={method:'方法',function:'函式',procedure:'預存程序',trigger:'觸發器',view:'檢視表'};
+const kinds={method:'方法',function:'函式',procedure:'預存程序',trigger:'觸發器',view:'檢視表',component:'表單元件'};
 const evidence=new Map(d.evidence.map(v=>[v.id,v])),sql=new Map(d.sql_calls.map(v=>[v.edge_id,v]));
 const gaps=d.gap.map((g,i)=>({...g,id:'G'+(i+1),name:g.reason,type:'GAP',fields:{}}));
 const all=[...d.cards,...gaps],catalog=new Map(all.map(c=>[c.id,c])),links=new Map(all.map(c=>[c.id,[]]));

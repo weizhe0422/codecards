@@ -69,6 +69,13 @@ DELPHI = {
 begin
   FDb.ExecSQL('UPDATE LOT_T SET x=1');
 end;'''), UPDATES),
+    'empty statements': (unit('''procedure TF.A;
+begin
+  case Tag of 1: ; 2: Beep; else ; end;
+  if Tag = 3 then ;
+  if Tag = 4 then Beep else ;
+  FDb.ExecSQL('UPDATE LOT_T SET x=1');
+end;'''), UPDATES),
     'try except around a variable': (unit('''procedure TF.A;
 var s: string;
 begin
@@ -396,6 +403,27 @@ class Delphi(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(data(build({'U1.pas': source})), set())
 
+    def test_sql_server_scripts(self):
+        """Scripts without semicolons, texts run by EXEC and brackets inside comments."""
+        call = 'DB_CALL 找不到唯一目標 '
+        for sql, expected, gaps in (
+                ("declare @x int set @x = :x select * from LOT_T where a = @x", {('TF.A', 'READS', 'LOT_T')}, []),
+                ("exec('select * from LOT_T where a = ' + @x)", {('TF.A', 'READS', 'LOT_T')}, []),
+                ("declare @s int; set @s = 1 execute ('update LOT_T set a = ''1'' where b = ' + @s) select 1 from STEP_T",
+                 {('TF.A', 'UPDATES', 'LOT_T'), ('TF.A', 'READS', 'STEP_T')}, []),
+                ("exec sp_executesql N'update LOT_T set a = @x', N'@x int', @x", {('TF.A', 'UPDATES', 'LOT_T')}, []),
+                ("select * from LOT_T /* old: ) from OLD_T */ where a = (select max(a) from STEP_T) -- (",
+                 {('TF.A', 'READS', 'LOT_T'), ('TF.A', 'READS', 'STEP_T')}, []),
+                ("exec @rc = dbo.usp_move @lot", set(), [call+'DBO.USP_MOVE']),
+                ("exec usp_a @x; exec usp_b", set(), [call+'USP_A', call+'USP_B']),
+                ("execute procedure MOVE_LOT(:x)", set(), [call+'MOVE_LOT']),
+                ("exec('select * from ' + @t)", set(), ['TF.A · Q.ExecSQL · 看得出是 SQL，資料表由執行期決定或無法解析。']),
+                ("declare @s int exec(@s)", set(), ['TF.A · Q.ExecSQL · 看得出是 SQL，資料表由執行期決定或無法解析。'])):
+            with self.subTest(sql):
+                r = build({'U1.pas': unit("procedure TF.A;\nbegin\n  Q.SQL.Text := '"+sql.replace("'", "''")+"';\n  Q.ExecSQL;\nend;")})
+                self.assertEqual(data(r), expected)
+                self.assertEqual(sorted(g['reason'] for g in r['gap'] if 'DB_CALL' in g['reason'] or '看得出是 SQL' in g['reason']), gaps)
+
     def test_unknown_table_is_reported(self):
         r = build({'U1.pas': NOT_SQL['table name typed by the user']})
         self.assertTrue(any('看得出是 SQL' in g['reason'] for g in r['gap']))
@@ -696,6 +724,8 @@ class TeamWorkspace(unittest.TestCase):
 begin
   try Q.SQL.Text := 'DELETE FROM EQP_T'; Q.ExecSQL; except raise; end;
 end;''', 'procedure B;', name='U2'), encoding='utf8')
+            (repo/'U3.pas').write_text(unit('procedure TF.C;\nbegin\n  Q.Open;\nend;', 'procedure C;', name='U3'), encoding='utf8')
+            (repo/'U3.dfm').write_text("object F: TF\n  object Q: TQuery\n    SQL.Strings = (\n      'select 1 from FORM_T')\n  end\nend\n", encoding='utf8')
             for args in (['init', '-q', '-b', 'main'], ['add', '.'],
                          ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgSign=false', 'commit', '-qm', 'x']):
                 subprocess.run(['git', *args], cwd=repo, check=True, capture_output=True)
@@ -706,7 +736,7 @@ end;''', 'procedure B;', name='U2'), encoding='utf8')
             while hub.running and time.monotonic() < deadline:
                 time.sleep(.05)
             state = hub.dispatch(dict(action='state', sid=sid), True)
-            self.assertEqual({c['name'] for c in state['cards'] if c['kind'] == 'DATA'}, {'LOT_T', 'EQP_T'})
+            self.assertEqual({c['name'] for c in state['cards'] if c['kind'] == 'DATA'}, {'LOT_T', 'EQP_T', 'FORM_T'})
 
 
 if __name__ == '__main__':
