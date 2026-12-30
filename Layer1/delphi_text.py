@@ -66,17 +66,22 @@ _MEMBERS = _LISTS | set('''sql commandtext storedprocname procedurename open clo
  selectsql insertsql modifysql updatesql deletesql refreshsql sqltext'''.split())
 # Methods of a data component that do not send its SQL.
 _NEUTRAL = _LISTS | set('''close free destroy create next prior first last moveby edit post cancel delete fieldbyname
- parambyname params parameters fields findfield locate lookup disablecontrols enablecontrols isempty setfocus prepare
- unprepare eof bof recordcount getbookmark gotobookmark freebookmark assigned freeandnil release'''.split())
-_OPENS = {'open', 'execsql', 'execute', 'execproc', 'execquery', 'active'}
+ parambyname params parameters fetchparams fields findfield locate lookup disablecontrols enablecontrols isempty setfocus
+ prepare unprepare eof bof recordcount getbookmark gotobookmark freebookmark assigned freeandnil release'''.split())
+_OPENS = {'open', 'execsql', 'execute', 'execproc', 'execquery'}
 # Members that run SQL stored in the form file again, or its statements for saving a row.
 _AGAIN = {'refresh', 'requery', 'reopen'}
 _SAVES = {'post': {'insert', 'modify'}, 'delete': {'delete'}, 'insertrecord': {'insert'}, 'appendrecord': {'insert'},
           'applyupdates': dfm.SAVES, 'flushupdates': dfm.SAVES}
 _EDITS = {'insert': 'insert', 'append': 'insert', 'edit': 'modify'}
-_REPORTS = {'preview', 'previewmodal', 'previewmodeless', 'print', 'prepare', 'exporttofilter'}      # QuickRep1.DataSet = qryLot
+_REPORTS = re.compile(r'(?:preview|print|show|prepare|export|save|build|generate)(?!er)')       # QuickRep1.DataSet = qryLot
 _RUNS = re.compile(r'(?:do|re)?(?:open|exec|run|query|send|call|fetch|submit)')
 _LOADS = {'loadfromfile', 'loadfromstream'}
+_FILES = _LOADS | {'savetofile', 'savetostream'}
+# Assigned(qryLot.BeforeOpen) and OnExecute name an event. Reading it runs nothing.
+_EVENT = re.compile(r'(?:before|after|on)(?:open|close|exec|run|query|send|call|fetch|submit|post|insert|edit|delete|cancel|update|apply|scroll|refresh)')
+# Members of the usual datasets that take arguments. WITH qryLot do SendMessage(Handle, ..) is no member.
+_OWN = _OPENS | _AGAIN | set(_SAVES) | set(_EDITS) | {'execdirect', 'executedirect', 'openorexecute', 'fetchall', 'executeall', 'executescript'}
 _REPLACES = {'stringreplace', 'ansireplacestr', 'ansireplacetext', 'replacestr', 'replacetext'}
 _DATASET = re.compile(r't\w*(?:query|dataset|table|proc|sql|command)')
 # Properties that show or store a text instead of sending it.
@@ -103,6 +108,11 @@ def quiet(call):
     """Logging, previews, messages and string functions never prove that SQL is sent."""
     base, _, last = call.rpartition('.')
     return last.lower() in _RUNTIME or not active(call) and bool((words(base) | words(last)) & _QUIET)
+
+
+def passive(last):
+    """Members that never run a component: rows, cursor, parameters, and events that are only read."""
+    return last in _NEUTRAL or bool(_EVENT.match(last))
 
 
 def glued(a, b):
@@ -504,7 +514,7 @@ class Walk:
             # WITH qryLot do Post belongs to the component. Delete(S, 1, 2) and a method of the unit do not.
             if first == name and (first in _AGAIN or _RUNS.match(first) or not count and (first in _SAVES or first in _EDITS)):
                 scope = next((s for s in reversed(self.scopes) if s in self.designs), None)
-                if scope and not self.reader.routine(self.m, name):
+                if scope and self.reader.member(self.m, name, count, self.designs[scope]):
                     return scope+'.'+name
             # WITH DM do qryLot.Open means DM.qryLot.
             path = re.split(r'[(\[]', name, maxsplit=1)[0].split('.')
@@ -667,7 +677,7 @@ class Walk:
             self.edits[base].add(_EDITS[last])
         if base in self.designs and last in _SAVES:
             self.save(base, last, shown, line)
-        elif last not in _NEUTRAL and (statement or _EXECUTES.search(last)):
+        elif not passive(last) and (statement or _EXECUTES.search(last)):
             if self.sends(base, last, env, shown):
                 self.execute(base, shown, line, env)
             elif not base and 'sql.text' in env and last in _MEMBERS:
@@ -758,7 +768,7 @@ class Walk:
                 self.execute(component, shown, line, env)
         if base in self.designs and last in _SAVES:
             self.save(base, last, shown, line)
-        elif last not in _NEUTRAL and self.sends(base, last, env, shown) or base and last in _OPENS:
+        elif not passive(last) and self.sends(base, last, env, shown) or base and last in _OPENS:
             self.execute(base, shown, line, env)
         self.supply(target, values, shown, line)
         self.gather(base, last, shown, args, values, line, target, env)
@@ -895,9 +905,12 @@ class Walk:
         """Does this member run the component? SQL that this method set itself needs less evidence."""
         if not self.untouched(base, env):
             return 'sql:'+base in env
+        if last in _AGAIN or _EXECUTES.search(last):
+            return True
         design = self.designs[base]
-        return (last in _OPENS | _AGAIN or bool(_EXECUTES.search(last)) or design.linked and last in _REPORTS or
-                not design.standard and not quiet(shown))
+        if last in _FILES or design.standard:
+            return False
+        return bool(_REPORTS.match(last)) if design.linked else not quiet(shown)
 
     def save(self, base, last, via, line):
         """Post, Delete and ApplyUpdates send the statements stored for changed rows."""
@@ -1076,9 +1089,13 @@ class Reader:
                             found[name] = self.designs[key]
         return found
 
-    def routine(self, method, name):
-        """A plain routine or a method of a form. Methods added to a component class do not count."""
-        return any(not x.owner or x.path == method.path or x.owner.casefold() in self.forms.classes for x in self.engine.index.get(name, ()))
+    def member(self, method, name, count, design):
+        """After WITH qryLot: does this name belong to the component, or is it a routine that the method can call as well?"""
+        found = self.engine.index.get(name, ())
+        if any(not x.owner or x.path == method.path or x.owner.casefold() in self.forms.classes for x in found):
+            return False        # a plain routine, or a method of a form
+        # Not defined in this project: SendMessage(Handle, ..) or a routine of a shared library.
+        return bool(found) or not count or name in _OWN or not design.standard
 
     def target(self, method, name, count):
         if not method.info:

@@ -43,6 +43,8 @@ def a(body, var=''):
 
 LOT = query('Q', 'select LOT_ID', 'from LOT_T')
 READS = {('TFRMLOT.A', 'READS', 'LOT_T')}
+UNSEEN = {('TFRMLOT.Q', 'READS', 'LOT_T')}     # the component has a card, no method opens it
+REPORT = LOT+'\n  object R: TQuickRep\n    DataSet = Q\n  end'
 UPDATE = '''  object Q: TQuery
     SQL.Strings = (
       'select * from LOT_T')
@@ -61,13 +63,19 @@ UPDATE = '''  object Q: TQuery
 CASES = {
     'open': (a('Q.Close; Q.Open;'), LOT, READS),
     'active': (a('Q.Active := True;'), LOT, READS),
-    'close only': (a('Q.Active := False; Q.Close;'), LOT, {('TFRMLOT.Q', 'READS', 'LOT_T')}),
+    'close only': (a('Q.Active := False; Q.Close;'), LOT, UNSEEN),
+    'state and events are only read': (a('if Assigned(Q.BeforeOpen) then Q.Active;'), LOT, UNSEEN),
+    'parameters only': (a('Q.FetchParams;'), LOT, UNSEEN),
     'with': (a("with Q do begin Close; ParamByName('X').AsString := '1'; Open; end;"), LOT, READS),
     'with and an unusual member': (a('with Q do begin Close; ExecOrOpen; end;'), LOT, READS),
     'with and a function of the unit': ('function ExecOrOpen: Boolean;\nbegin\nend;\n'+a('with Q do begin Close; ExecOrOpen; end;'), LOT, {('TFRMLOT.Q', 'READS', 'LOT_T')}),
     'with and an event handler': ('procedure TfrmLot.B(D: TDataSet);\nbegin\nend;\nprocedure QueryDone(D: TDataSet);\nbegin\nend;\n'+
                                   a('with Q do begin AfterOpen := QueryDone; BeforePost := frmLot.B; end;'), LOT, {('TFRMLOT.Q', 'READS', 'LOT_T')}),
-    'report': (a('R.Preview;'), LOT+'\n  object R: TQuickRep\n    DataSet = Q\n  end', READS),
+    'with and a routine of a library': (a('with Q do begin Close; SendMessage(Handle, 1, 0, 0); end;'), LOT, UNSEEN),
+    'with and an in-house component': (a('with B do SendLot(1);'), query('B', 'delete from LOT_T', cls='TDbBridge', prop='Statement.Strings'), {('TFRMLOT.A', 'DELETES', 'LOT_T')}),
+    'report': (a('R.Preview;'), REPORT, READS),
+    'report with a layout from a file': (a("R.LoadFromFile('x.frf'); R.ShowReport;"), REPORT, READS),
+    'report that is only prepared': (a("R.LoadFromFile('x.frf'); R.PrinterSetup; R.SaveToFile('y.frf');"), REPORT, UNSEEN),
     'with and a string function': (a('with Q do Delete(S, 1, 2);', 'var S: string;'), UPDATE, {('TFRMLOT.Q', 'READS', 'LOT_T'), *(('TFRMLOT.U', k, 'LOT_T') for k in ('INSERTS', 'UPDATES', 'DELETES'))}),
     'own variable': (a('frmLot.Q.Open;'), LOT, READS),
     'alias': (a('L := Q; L.Open;', 'var L: TQuery;'), LOT, READS),
