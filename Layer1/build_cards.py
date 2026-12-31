@@ -4,6 +4,7 @@ import card_contract
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 import sqlite3
 import bridge
 import csharp_sql
@@ -26,6 +27,9 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         lines={p:(s or '').splitlines() for p,s in con.execute('SELECT path,content FROM files')}
     finally:
         con.close()
+    # The C# parser defines no symbols. What it leaves out has to be visible as well.
+    facts['gaps'].extend(dict(path=p,src='',start=n,end=n,reason='條件編譯只讀取沒有定義符號時的內容，需核對建置設定')
+        for p,rows in lines.items() if p.lower().endswith('.cs') for n,row in enumerate(rows,1) if re.match(r'\s*#\s*if\b',row))
     observations=[];flows=[]
     engine=dataflow.Analysis(lines,cfg,bridge.identify).analyze()
     extra,misses,patterns=bridge.scan(lines,cfg,observations,engine,flows)
@@ -51,10 +55,12 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     facts['gaps']=[g for g in facts['gaps'] if not (g['path'] in text['forms'] and '僅完成全文切片' in g['reason'])]
     facts['queries']=facts.get('queries',[])+text['queries']
     for n in text['recovered']:flows[n]['recovered']=True
+    # Each place with an unknown part is reported once, by the tracer or by the reading of the text.
+    read={(f['path'],f['line']) for f in flows if f.get('recovered')}
+    misses=[g for g in misses if not ((g['path'],g['start']) in read and '動態 SQL 或來源未確認' in g['reason'])]
     noted={(g['path'],g['start']) for g in misses if '動態 SQL 或來源未確認' in g['reason']}
     facts['gaps'].extend(g for g in text['gaps'] if (g['path'],g['start']) not in noted)
-    read={(f['path'],f['line']) for f in flows if f.get('recovered')}
-    facts['gaps'].extend(g for g in misses if not ((g['path'],g['start']) in read and '動態 SQL 或來源未確認' in g['reason']))
+    facts['gaps'].extend(misses)
     db=sqlite3.connect(out/'cards.sqlite')
     db.row_factory=sqlite3.Row
     db.executescript((HOME/'schema.sql').read_text(encoding='utf8'))
@@ -82,8 +88,9 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         return lid
     def gap(x,reason):
         db.execute('INSERT INTO gap VALUES(?,?,?)',(x['path'],x['start'],reason))
-    for x in facts['gaps']:
-        gap(x,x['reason'])
+    # Several paths of one line often share a reason. It is told once.
+    for path,start,reason in dict.fromkeys((x['path'],x['start'],x['reason']) for x in facts['gaps']):
+        gap(dict(path=path,start=start),reason)
     symbols=defaultdict(list)
     extension_hits=[]
     by_name=defaultdict(list)
@@ -260,7 +267,8 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
         card_contract.export(result,db,out,render=False)
         doc=json.loads((out/'layer1.json').read_bytes())
         knowledge=knowledge6.build(doc,facts.get('aux',{}),search['files'],
-                                   facts.get('sql_sites',[])+facts.get('queries',[]),flows)
+                                   facts.get('sql_sites',[])+facts.get('queries',[]),
+                                   [dict(f,runs=text['again'].get(n,[])) for n,f in enumerate(flows)])
         result['knowledge_summary']=knowledge['summary']
         search['knowledge']=knowledge
         (out/'Knowledge.json').write_text(serialize(knowledge),encoding='utf8')

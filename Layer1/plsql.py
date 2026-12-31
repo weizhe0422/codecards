@@ -4,7 +4,7 @@ This is a token scanner for packages, type bodies, stored routines, triggers and
 views, not a compiler. A lexical reference does not establish a runtime call or write.
 A routine that cannot be read is reported and skipped. It never hides its neighbours.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 import re
 from typing import NamedTuple
@@ -18,6 +18,7 @@ _LEX = re.compile(
     re.I | re.S)
 _ROUTINE = {'PROCEDURE', 'FUNCTION'}
 _ROUTINE_KINDS = ('procedure', 'function')
+MAX_CALLS = 4               # routines of one file that change a text for each other, one after the other
 
 
 class Token(NamedTuple):
@@ -80,8 +81,8 @@ def _name(keys, i):
 
 
 def _plain(tokens):
-    """Drop $IF .. $THEN, $ELSE and $END. Both branches stay visible."""
-    out, i = [], 0
+    """Take out $IF .. $THEN, $ELSE and $END. The marks tell which tokens they stand in front of."""
+    out, marks, waiting, i = [], {}, [], 0
     while i < len(tokens):
         after = tokens[i+1].key if tokens[i].raw == '$' and i + 1 < len(tokens) else ''
         if after in ('IF', 'ELSIF', 'ERROR'):
@@ -89,13 +90,55 @@ def _plain(tokens):
             j = i + 2
             while j < len(tokens) and not (tokens[j-1].raw == '$' and tokens[j].key == stop):
                 j += 1
+            if j == len(tokens):        # without $THEN there is no telling where the condition ends
+                i += 2
+                continue
+            if after != 'ERROR':
+                waiting.append(('if' if after == 'IF' else 'elseif', ''.join(t.key for t in tokens[i+2:j-1])))
             i = j + 1
         elif after in ('ELSE', 'END'):
+            waiting.append(('else' if after == 'ELSE' else 'endif', ''))
             i += 2
         else:
+            if waiting:
+                marks[id(tokens[i])], waiting = waiting, []
             out.append(tokens[i])
             i += 1
-    return out
+    return out, marks
+
+
+def _versions(own, marks, read):
+    """Read a routine once for every combination of $IF. What several of them show is reported once."""
+    import query6
+    versions, whole = query6.builds(own, marks)
+    parts, texts, merged = [read(tokens) for tokens in versions], defaultdict(dict), {}
+    for row in (row for part in parts for row in part['queries'] if row['target'] == 'DYNAMIC'):
+        texts[row['line']][row['sql']] = None
+    kept = {(line, sql) for line, found in texts.items() for sql in query6.complete(list(found))}
+    for part in parts:
+        # The build in which no $IF has chosen a table cannot run.
+        lost = [row for row in part['queries'] if row['target'] == 'DYNAMIC' and (row['line'], row['sql']) not in kept]
+        notes = {(row['line'], reason) for row in lost for reason in row['reasons']}
+        part['queries'] = [row for row in part['queries'] if row not in lost]
+        part['gaps'] = [x for x in part['gaps'] if (x['start'], x['reason']) not in notes]
+        for row in part['queries']:
+            if row['target'] == 'DYNAMIC' and len(texts[row['line']]) > 1 and not {query6.BRANCH, query6.OTHER_PATH, query6.TOO_MANY} & set(row['reasons']):
+                row['reasons'].append(query6.BRANCH)
+                part['gaps'].append(dict(path=row['file'], src=row['method'], start=row['line'], end=row['line'], reason=query6.BRANCH))
+    for key in parts[0]:
+        have, merged[key] = Counter(), []
+        for part in parts:
+            mine = Counter()
+            for row in part[key]:
+                text = repr(row)
+                mine[text] += 1
+                if mine[text] > have[text]:
+                    have[text] += 1
+                    merged[key].append(row)
+    if not whole and texts:
+        first = merged['queries'][0]
+        merged['gaps'].append(dict(path=first['file'], src=first['method'], start=own[0].line, end=own[0].line, reason=query6.TOO_MANY))
+    return merged
 
 
 def _header(k, i):
@@ -174,7 +217,62 @@ def _declared(k):
     return names
 
 
-def _effects(tokens, src, path, out, calls, cursors=None):
+def _writers(bodies):
+    """Routines of one file that can change a text of their caller: {name: (OUT parameters, variables that are not their own, what becomes of them)}."""
+    found, uses = {}, {}
+    for tokens, src in bodies:
+        k = [t.key for t in tokens]
+        name, i = src.rpartition('.')[2], _name(k, 1)[1]
+        takes, others, _ = found.setdefault(name, ({}, set(), {}))
+        own, position, depth = _declared(k), 0, 0
+        while i < len(k) and k[i:i+1] != [';'] and (depth or k[i] in ('(', ',')):       # (A VARCHAR2, B IN OUT CLOB)
+            depth += (k[i] == '(') - (k[i] == ')')
+            position += depth == 1 and k[i] == ','
+            if depth == 1 and k[i] in ('(', ',') and 'OUT' in k[i+2:i+4]:
+                takes.update({position: k[i+1], k[i+1]: k[i+1]})
+            i += 1
+        others.update(k[j-1] for j in range(2, len(k)) if k[j] == ':=' and _part(k[j-1]) and k[j-2] != '.' and k[j-1] not in own)
+        others.update(k[j+1] for j in range(len(k)-1) if k[j] == 'INTO' and _part(k[j+1]) and k[j+2:j+3] != ['('] and k[j+1] not in own)
+        uses.setdefault(name, []).append((set(k), own))
+    changed = True
+    while changed:      # a routine also changes what the routines that it calls change
+        changed = False
+        for name, parts in uses.items():
+            more = {v for used, own in parts for x in used & found.keys() if x != name for v in found[x][1]-own}-found[name][1]
+            found[name][1].update(more)
+            changed = changed or bool(more)
+    return {name: value for name, value in found.items() if value[0] or value[1]}
+
+
+def _makes(bodies, writers, cursors):
+    """Read what these routines leave in the variables of their caller. Those that call another one are read again after it."""
+    import query6
+    keys = [{t.key for t in tokens} for tokens, _ in bodies]
+    if not any(k & {'IMMEDIATE', 'DBMS_SQL', 'OPEN'} for k in keys):
+        return writers          # no text of this file is ever run
+    ends, news = {}, set(writers)
+    for turn in range(MAX_CALLS):
+        for n, (tokens, src) in enumerate(bodies):
+            name = src.rpartition('.')[2]
+            if name in writers and (not turn or keys[n] & news-{name}):
+                takes, others, _ = writers[name]
+                k = [t.key for t in tokens]
+                fresh = {k[i] for i in range(1, len(k)-1) if k[i+1] == 'OUT' and k[i-1] in ('(', ',')}      # OUT starts without a value, IN OUT with one
+                given = {x: [''] if x in fresh and x in takes else [query6.held(x)] for x in {*others, *takes.values()}}
+                left = query6.statements(tokens, src, '', dict(edges=[], gaps=[], queries=[]), None, cursors, writers, given)
+                ends[n] = {x: left[x] for x in given if x in left}
+        made = {name: {} for name in writers}
+        for n, found in ends.items():       # several routines can share a name
+            mine = made[bodies[n][1].rpartition('.')[2]]
+            mine.update((x, query6.unique(mine.get(x, [])+value)) for x, value in found.items())
+        news = {name for name in writers if made[name] != writers[name][2]}
+        if not news:
+            break
+        writers = {name: (takes, others, made[name]) for name, (takes, others, _) in writers.items()}
+    return writers
+
+
+def _effects(tokens, src, path, out, calls, cursors=None, writers=None):
     k = [t.key for t in tokens]
 
     def at(a, b):
@@ -184,7 +282,7 @@ def _effects(tokens, src, path, out, calls, cursors=None):
         out['gaps'].append(dict(**at(a, b), reason=reason))
 
     import query6
-    aliases = query6.statements(tokens,src,path,out,calls,cursors) | _declared(k)
+    aliases = query6.statements(tokens,src,path,out,calls,cursors,writers) | _declared(k)
     first=guards=0
     handled_errors=set()
     seen=set()
@@ -247,10 +345,11 @@ def _format(tokens):
 
 
 def _unit(tokens, path, out, calls):
-    tokens = _plain(tokens)
+    plain, marks = _plain(tokens)
+    tokens = plain or tokens
     k = [t.key for t in tokens]
     package = owner = ''
-    cursors = {}
+    cursors, bodies = {}, []        # every routine, read as soon as all of them are known
 
     def gap(a, b, reason, src=''):
         out['gaps'].append(dict(src=src, path=path, start=tokens[a].line,
@@ -285,8 +384,23 @@ def _unit(tokens, path, out, calls):
         for a, b in inner:
             own += tokens[last:a]
             last = b
-        _effects(own + tokens[last:end+1], src, path, out, calls, cursors)
+        bodies.append((own + tokens[last:end+1], src))
         return end + 1
+
+    def read():
+        writers = _makes(bodies, _writers(bodies), cursors)
+        for own, src in bodies:
+            inside = [(i, *mark) for i, t in enumerate(own) for mark in marks.get(id(t), ()) if i] if marks else ()
+            if not inside:
+                _effects(own, src, path, out, calls, cursors, writers)
+                continue
+
+            def once(version):
+                found = dict(edges=[], gaps=[], rules=[], queries=[], calls=[])
+                _effects(version, src, path, found, found['calls'], cursors, writers)
+                return found
+            for key, rows in _versions(own, inside, once).items():
+                (calls if key == 'calls' else out[key]).extend(rows)
 
     i = 0
     while i < len(k) and k[i] not in _ROUTINE | {'PACKAGE', 'TRIGGER', 'TYPE', 'VIEW'}:
@@ -325,7 +439,7 @@ def _unit(tokens, path, out, calls):
             end = len(k)-1 if k[start] in ('CALL', 'COMPOUND') else _body(k, start, child)
         except ValueError as exc:
             gap(i, -1, str(exc), name)
-            return
+            return read()
         symbol(name, 'trigger', i, end)
         table = _name(k, on+1)[0]
         if table not in ('', 'SCHEMA', 'DATABASE', 'NESTED', 'PLUGGABLE'):
@@ -336,8 +450,8 @@ def _unit(tokens, path, out, calls):
         for a, b in inner:
             own += tokens[last:a]
             last = b
-        _effects(own + tokens[last:end+1], name, path, out, calls)
-        return
+        bodies.append((own + tokens[last:end+1], name))
+        return read()
     if not kind or kind == 'TYPE' and k[i+1:i+2] != ['BODY']:
         gap(0, -1, '此檔段未辨識為獨立程序、函式或套件本體。')
         return
@@ -363,7 +477,7 @@ def _unit(tokens, path, out, calls):
             cursors.update(_cursors(tokens[last:i]))
         else:
             owner = _name(k, i+1)[0].rpartition('.')[0]
-        mark = {key: len(value) for key, value in out.items()}, len(calls)
+        mark = {key: len(value) for key, value in out.items()}, len(bodies)
         try:
             i = last = routine(i, package)
             failed = False
@@ -371,7 +485,7 @@ def _unit(tokens, path, out, calls):
             # Discard partial facts, report this routine and carry on with the next one.
             for key, size in mark[0].items():
                 del out[key][size:]
-            del calls[mark[1]:]
+            del bodies[mark[1]:]
             name = _name(k, i+1)[0]
             gap(i, i, str(exc), package + '.' + name if package else name)
             i += 1
@@ -383,7 +497,8 @@ def _unit(tokens, path, out, calls):
         stop = next((j for j in range(len(rest)-1, begin, -1) if rest[j].key == 'END'), -1)
         if begin >= 0 and stop > begin:
             symbol(package + '.$init', 'procedure', len(tokens)-len(rest)+begin, len(tokens)-len(rest)+stop)
-            _effects(rest[begin:stop], package + '.$init', path, out, calls, cursors)
+            bodies.append((rest[begin:stop], package + '.$init'))
+    read()
 
 
 def _cursors(tokens):

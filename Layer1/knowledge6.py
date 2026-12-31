@@ -177,7 +177,7 @@ def build(doc,extra,files,sql,flows):
         except (ValueError,RecursionError):refs=[];notes=['Unsupported SQL']
         statements.append(dict(file=f['path'],line=f['line'],method=f['src'],target=f['call'],sql=f['sql'],
             refs=refs,status='candidate' if refs else 'unresolved',reasons=notes+([f['reason']] if f['reason'] else []),
-            conditions=f['conditions'],audit_only=f['state']!='LINKED'))
+            conditions=f['conditions'],audit_only=f['state']!='LINKED',runs=f.get('runs',[])))
     def column(name,p,n):
         table,_,col=name.rpartition('.')
         cid=node('COLUMN',name,p,n,table,table=table,column=col)
@@ -187,17 +187,23 @@ def build(doc,extra,files,sql,flows):
     for e in edges.values():
         if e['kind']=='BOUNDARY':boundaries[e['src']].append((e['line'],e['dst']))
     locations=defaultdict(set);by_path=defaultdict(list)
-    uncertain_lines=set()
-    for i,r in enumerate(statements):
+    uncertain_lines=set();same=Counter()
+    call=lambda r:(r['file'],r['line'],r['method'],r['target'])
+    read={call(r) for r in statements if r['refs'] and not r.get('audit_only')}
+    for r in statements:
         p,n=r['file'],r['line'];k=owner(p,r['method'],n)
         by_path[p].append(r)
-        if r.get('audit_only') or not r['refs']:uncertain_lines.add((p,n))
+        # An unknown path has a gap of its own. It does not undo the text that another path of the same call confirms.
+        if (r.get('audit_only') or not r['refs']) and call(r) not in read:uncertain_lines.add((p,n))
         if r['refs'] and not r.get('audit_only'):
             locations[p].update([n]+r.get('lines',[]))
             for place,row in r.get('form',[]):locations[place].add(row)
-        uid=node('QUERY',r['target']+' · '+r['method'],p,n,str(i),r['status'],sql=r['sql'][:131072],
+        # A statement is known by its place and its text, a table link by method, operation and table.
+        which=(p,n,r['method'],r['target'],r['sql']);same[which]+=1
+        uid=node('QUERY',r['target']+' · '+r['method'],p,n,digest(r['sql'],same[which]),r['status'],sql=r['sql'][:131072].replace(oracle_sql.UNKNOWN,'⟨?⟩'),
                  conditions=r.get('conditions',[]),reasons=r['reasons'],references=r['refs'],trace=r.get('trace',[]))
         link(k,'CANDIDATE_SQL' if r.get('audit_only') else 'USES_SQL',uid,p,n)
+        for x in r.get('runs',[]):link(owner(x['file'],x['method'],x['line']),'USES_SQL',uid,x['file'],x['line'])
         for condition in r.get('conditions',[]):
             rid=node('RULE',condition,p,n,k)
             link(k,'CHECKS',rid,p,n);link(rid,'SELECTS_PATH',uid,p,n)
@@ -211,8 +217,9 @@ def build(doc,extra,files,sql,flows):
         for at,step in boundaries[k]:
             if at>=n:link(uid,'FOLLOWED_BY',step,p,n);break
         fields,notes=columns6.field_refs(r['sql'],r['refs'],dictionary)
-        for note in notes:gap(p,n,note,'column')
+        for note in notes:gap(p,n,note.replace(oracle_sql.UNKNOWN,'⟨?⟩'),'column')
         for field in fields:
+            field['expression']=field['expression'].replace(oracle_sql.UNKNOWN,'⟨?⟩')
             dst=column(field['table']+'.'+field['column'],p,n)
             link(uid,field['role'],dst,p,n,detail=field['expression'])
             for src in field['inputs']:

@@ -12,14 +12,21 @@ _DBNAME = re.compile(r"[A-Za-z][\w$#]*(?:\.[A-Za-z][\w$#]*){0,2}", re.ASCII)
 _METHOD = {"procedure", "function", "constructor", "destructor"}
 _DIRECTIVE = set("""overload virtual override stdcall cdecl register pascal safecall reintroduce dynamic abstract
  message forward external inline assembler far near export platform deprecated library varargs static final""".split())
+# Routines of the runtime library that read or change a text. None of them sends it anywhere.
+_STRINGS = set("""pos posex ansipos length copy delete insert setlength stringreplace trim trimleft trimright uppercase lowercase
+ ansiuppercase ansilowercase quotedstr concat leftstr rightstr midstr comparestr comparetext sametext ansicomparetext ansisametext
+ containstext ansicontainstext startstext endstext reversestring dupestring adjustlinebreaks wraptext""".split())
 _TOKENS = re.compile(
     r"\s+|//[^\n]*|\{[^}]*(?:\}|\Z)|\(\*.*?(?:\*\)|\Z)|"
     r"'(?:''|[^'\n])*(?:'|(?=\n)|\Z)|\w+|:=|.", re.S)
+# A comment such as { $IFDEF X} is no directive. People switch one off that way.
+_SETTING = re.compile(r"(?:\{|\(\*)\$(ifdef|ifndef|ifopt|if|elseif|else|endif|ifend)\b\s*(.*?)(?:\}|\*\)|\Z)", re.S)
 _OBJECT = re.compile(r"\s*(object|inherited|inline)\s+(\w+)\s*:\s*(\w+)", re.I)
 _EVENT = re.compile(r"\s*(On\w+)\s*=\s*(\w+)\s*$", re.I)
 
 
-def _lex(text, gap):
+def _lex(text, gap, marks=None):
+    """MARKS receives the build settings around the tokens: (number of tokens in front, IFDEF or ELSE or ENDIF, condition)."""
     tokens = []
     words = {}      # one copy of every name. Large projects hold millions of tokens
     line = 1
@@ -38,6 +45,8 @@ def _lex(text, gap):
                 gap("", first, line, "未結束的註解，後續內容略過")
             if re.match(r"(?:\{|\(\*)\s*\$\s*(?:if\w*|i|include)\b", x, re.I):
                 gap("", first, line, "未展開條件編譯或 include，需核對建置設定")
+            if marks is not None and (found := _SETTING.match(x.lower())):
+                marks.append((len(tokens), found[1], " ".join(found[2].split())))
             continue
         if x.startswith("'") and x.count("'") % 2:
             gap("", line, line, "字串未結束，該行後段略過")

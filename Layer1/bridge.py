@@ -8,6 +8,7 @@ def verdict(call):
     words=re.sub(r'([a-z])([A-Z])',r'\1 \2',call).lower()
     if re.search(r'\b(?:log|logging|logger|trace|tracer|debug|metrics|print|preview|format|audit|display|show|cache|record|writelog)\b',words) or call.lower().endswith(('.add','.append')):
         return 'SINK'
+    if call.lower() in delphi._STRINGS:return 'SINK'
     return 'REVIEW'
 
 def validate(rules,wrappers):
