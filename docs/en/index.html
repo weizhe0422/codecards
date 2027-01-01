@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060f1d"><meta name="description" content="Trace an issue to Delphi, PL/SQL or C# code and its documentation with CodeCards Studio. Install offline on macOS and Ubuntu.">
-<title>CodeCards Studio 6.0.0　｜　Installation and demos</title>
+<title>CodeCards Studio 6.1.0　｜　Installation and demos</title>
 <link rel="icon" href="../mark.svg?v=ffa31df974">
 <link rel="stylesheet" href="../coast.css?v=59f1861f80">
 <script defer src="optics.js?v=d394805d94"></script>
@@ -35,14 +35,14 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <div class="night">
 <header class="wrap bar">
 <a href="#top" class="brand"><img alt="" src="../mark.svg?v=ffa31df974">CodeCards</a>
-<nav aria-label="Main navigation"><a href="#install">Install</a><a href="#guide">6.0 features</a><a href="guide.html">Guide</a><a href="#demo">Examples</a><a href="flow.html?v=569f61d386">Flow map <span>↗</span></a></nav>
+<nav aria-label="Main navigation"><a href="#install">Install</a><a href="#guide">6.1 features</a><a href="guide.html">Guide</a><a href="#demo">Examples</a><a href="flow.html?v=d24bdb1dd4">Flow map <span>↗</span></a></nav>
 <!--locale--><a id="language" href="../index.html" hreflang="zh-Hant" lang="zh-Hant"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>繁體中文</a><!--/locale--><a class="git" href="https://github.com/weizhe0422/codecards" aria-label="GitHub · CodeCards"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.65 22.4c.58.1.8-.25.8-.55v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.26 3.38.96.11-.75.41-1.26.75-1.55-2.57-.29-5.27-1.28-5.27-5.71 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.18 1.19a10.9 10.9 0 0 1 5.81 0c2.2-1.5 3.18-1.19 3.18-1.19.63 1.59.23 2.77.11 3.07.74.81 1.2 1.84 1.2 3.11 0 4.44-2.71 5.41-5.28 5.7.42.36.78 1.06.78 2.14v3.2c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg>GitHub <span>↗</span></a>
 </header>
 <section class="hero">
 <canvas id="terrain" aria-hidden="true"></canvas>
 <div class="wrap stage">
 <div class="lead">
-<a class="version" href="https://github.com/weizhe0422/codecards/releases/tag/v6.0.0"><i></i> STUDIO　v6.0.0 <em></em> Release notes <span>↗</span></a>
+<a class="version" href="https://github.com/weizhe0422/codecards/releases/tag/v6.1.0"><i></i> STUDIO　v6.1.0 <em></em> Release notes <span>↗</span></a>
 <h1>From a ticket<br><span>to the code</span><b>.</b></h1>
 <p>Turn Delphi, PL/SQL and C# into connected cards.<br>Trace an error to a method, a table and its documentation.</p>
 <div class="row"><a class="button primary" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install CodeCards</a><a class="button" href="team.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Try the team demo</a></div>
@@ -126,7 +126,7 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <button class="tag data" data-layer="data" aria-pressed="false"><span>02　Data</span>BOOK_INVENTORY</button>
 <button class="tag error" data-layer="error" aria-pressed="false"><span>03　Error</span>E042</button>
 </div>
-<figcaption><a href="flow.html?v=569f61d386" id="proof"><span id="where">PKG_BOOK.pkb　L2–17</span><strong id="fact" aria-live="polite">View reservation procedure</strong> <span>Flow map ↗</span></a></figcaption>
+<figcaption><a href="flow.html?v=d24bdb1dd4" id="proof"><span id="where">PKG_BOOK.pkb　L2–17</span><strong id="fact" aria-live="polite">View reservation procedure</strong> <span>Flow map ↗</span></a></figcaption>
 </figure>
 </div>
 </section><section class="install wrap" id="install"><span class="rim" aria-hidden="true"></span><div class="bar"><h2>Install CodeCards</h2>
@@ -137,12 +137,12 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <div class="warn sub" id="local" hidden>Viewing a local copy? Choose the offline ZIP installer.</div></div>
 <div id="offline" role="tabpanel" aria-labelledby="zip"><p>Download on a connected computer and transfer the ZIP using an approved method. Extract the Ubuntu ZIP into an empty directory. Run the Mac ZIP directly.</p>
 <div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon can build or reuse native Delphi parsers. Intel Mac uses the built-in Delphi parser. Both architectures include <a href="guide.html#roslyn">bundled Roslyn</a>.</p>
-<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip">Download ZIP ↓ · 89.4 MiB</a>
-<div class="command"><code id="cmdMac">python3 -I CodeCards-6.0.0-Mac.zip</code><button data-copy="cmdMac">Copy</button></div>
-<details><summary>Verify SHA-256</summary><p><code>shasum -a 256 CodeCards-6.0.0-Mac.zip</code></p><code>a4d8bc7be3de7ef0bdb715658b0f1a858612c7f3753c624133205da8543105d0</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>Includes Python 3.12, SQLite, OpenSSL, Git, three Delphi parsers, .NET 10 and Roslyn. Run the command from the extracted folder.</p>
-<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Ubuntu.zip">Download ZIP ↓ · 172.2 MiB</a>
+<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip">Download ZIP ↓ · 89.6 MiB</a>
+<div class="command"><code id="cmdMac">python3 -I CodeCards-6.1.0-Mac.zip</code><button data-copy="cmdMac">Copy</button></div>
+<details><summary>Verify SHA-256</summary><p><code>shasum -a 256 CodeCards-6.1.0-Mac.zip</code></p><code>2098818463228de7854ecc95486fe0f4c575d65086dfca6c19d372ec41f4a7c5</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>Includes Python 3.12, SQLite, OpenSSL, Git, three Delphi parsers, .NET 10 and Roslyn. Run the command from the extracted folder.</p>
+<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Ubuntu.zip">Download ZIP ↓ · 172.4 MiB</a>
 <div class="command"><code id="cmdUbuntu">sh install.sh</code><button data-copy="cmdUbuntu">Copy</button></div>
-<details><summary>Verify SHA-256</summary><p><code>sha256sum CodeCards-6.0.0-Ubuntu.zip</code></p><code>d4f0aaa92c9d709a000ace4a2438664bdd29e790483db8c365bac15820846b85</code></details></article></div><div class="row sub"><a href="../SHA256SUMS.txt" download>Download checksums ↓</a><a href="https://github.com/weizhe0422/codecards/releases/tag/v6.0.0">Release notes ↗</a></div>
+<details><summary>Verify SHA-256</summary><p><code>sha256sum CodeCards-6.1.0-Ubuntu.zip</code></p><code>12db1db0a9664ed892ce1a1025dbde52255e13ea64d11f42937f01533330dccd</code></details></article></div><div class="row sub"><a href="../SHA256SUMS.txt" download>Download checksums ↓</a><a href="https://github.com/weizhe0422/codecards/releases/tag/v6.1.0">Release notes ↗</a></div>
 <article class="tile"><h3>Ubuntu · Install offline from the repository</h3><p>If GitHub Releases is blocked, download the <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main source ZIP</a> for the full installer. Extract it and open <code>codecards-main</code>. Keep the <code>offline/</code> script, checksums and all parts (.001 through .004) together. This command checks and joins the parts.</p><div class="command"><code id="cmdParts">sh offline/install.sh</code><button data-copy="cmdParts">Copy</button></div></article>
 </div><p class="sub">Stop Studio and back up your workspace before upgrading. If Releases is blocked, choose <a href="#zip" id="chooseZip">ZIP offline install</a> and use the Ubuntu repository option.</p>
 <div class="row start"><strong>Start after installing</strong><div class="command"><code id="startCmd">~/.local/bin/codecards start</code><button data-copy="startCmd">Copy</button></div></div>
@@ -151,6 +151,7 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <div class="wrap">
 <section id="sql" class="section sql51">
 <div class="bar"><h2>Find the tables across three languages</h2><a class="button primary" href="guide.html#knowledge">Inspect cards and audit results ↗</a></div>
+<p><a href="guide.html#knowledge"><strong>6.1　Trace tables in exception handlers back to execution sites ↗</strong></a>　Repeated calls and unknown branches remain visible. The scanner tracks replacement flags and named arguments.</p>
 <p>Switch languages to compare source, recovered SQL and read or write targets. Each release checks 57 cases.</p>
 <p><a class="button" href="../lot-trace.html">Code → Card Demo · ZX_LOT_EVT ↗</a></p>
 <div class="sql51-box">
@@ -199,7 +200,7 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 </section>
 <section id="safety" class="section" aria-labelledby="boundary">
 <div class="bar"><h2 id="boundary">When should a person take over?</h2><a class="button" href="guide.html#guard">Set up review and handoff ↗</a></div>
-<p>6.0 team Q&A checks labeled tickets and a synthetic example before activation. Choose a scenario to see the outcome. This demo never contacts a model.</p>
+<p>6.1 team Q&A checks labeled tickets and a synthetic example before activation. Choose a scenario to see the outcome. This demo never contacts a model.</p>
 <div class="safety-demo">
 <div class="safety-choices" role="group" aria-label="Choose a troubleshooting scenario">
 <button aria-pressed="true" data-case="explain">Why did E042 occur?</button>
@@ -236,7 +237,7 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 })();
 </script>
 <section id="guide" class="section">
-<div class="bar"><h2>6.0 Team workspace</h2><a class="button" href="guide.html">Full handbook ↗</a></div>
+<div class="bar"><h2>6.1 Team workspace</h2><a class="button" href="guide.html">Full handbook ↗</a></div>
 <div class="v5highlights"><article class="tile"><small>01　/　IMPACT</small><h3>Which callers could a change affect?</h3><p>Trace a table back to its procedure and C# and Delphi callers. Compare paths and lines across revisions.</p><a href="guide.html#lineage">Trace impact and review cards <span>↗</span></a></article><article class="tile"><small>02　/　SYSTEMS</small><h3>Which branches need another run?</h3><p>Preview and register systems from CSV. Filter by site, branch and index status, then retry selected jobs.</p><a href="guide.html#fleet">Manage systems in bulk <span>↗</span></a></article><article class="tile"><small>03　/　EXPERT AGENT</small><h3>What can an agent read?</h3><p>Create a read-only key for one system. Query reviewed cards in the latest snapshot with revision and line references over MCP or local HTTP.</p><a href="guide.html#expert">View integration examples <span>↗</span></a></article></div>
 <p>Open Team workspace → Systems & queue. Choose a snapshot for a fixed result or a branch to track changes.</p>
 <div class="grid">
@@ -261,12 +262,12 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <details><summary>How do I connect a local LLM?</summary><p>Under Workspace settings → Local model → Configure and test LLM, enter the complete Chat Completions URL and model name. Choose <code>Authorization: Bearer</code> or <code>api-key</code> and enter only the key. Validate team Q&A in Safety & handoff. Re-enter the key after restarting. The connection test sends no source code.</p><p>Admins search the latest revision, review the question, snippets and document titles, then approve sending. Check every citation against the source.</p></details>
 <details><summary>How was search tested?</summary><p>On 17 historical tickets replayed against imported pre-fix Tree-sitter Pascal snapshots, 16 targets were indexed, 7 ranked first and 13 appeared in the top five. HeidiSQL #1557 ranked first. This development set does not measure accuracy on new tickets or the live Git index.</p><a href="https://github.com/weizhe0422/codecards/blob/main/REGRESSION.md">See regression results ↗</a></details>
 </section>
-<section class="section" id="mixed"><div class="bar"><h2>Two clients, one procedure</h2><a class="button primary" href="studio.html?v=6.0.0">Try the mixed demo ↗</a></div>
+<section class="section" id="mixed"><div class="bar"><h2>Two clients, one procedure</h2><a class="button primary" href="studio.html?v=6.1.0">Try the mixed demo ↗</a></div>
 <p>Studio detects C#, Delphi and PL/SQL. Trace E042 to the reservation procedure and inspect the source of each candidate link.</p>
 <div class="grid"><article class="tile"><small>01　/　C# · Roslyn</small><h3>LibraryClient.Reserve</h3><code>Db.Call("PKG_BOOK.RESERVE", quantity)</code></article>
 <article class="tile"><small>02　/　Delphi</small><h3>TReserveForm.Submit</h3><code>Db.Call('PKG_BOOK.RESERVE', Qty)</code></article></div>
 <article class="tile"><small>03　/　PL/SQL</small><h3>PKG_BOOK.RESERVE</h3><p>Insufficient stock raises E042. Both calls are static candidates. Verify the connection and deployed version.</p><a href="guide.html#roslyn">Explore mixed projects ↗</a></article></section>
-<section class="section" id="setup"><div class="bar"><h2>First steps in Studio</h2><a class="button" href="studio.html?v=6.0.0-guide">Preview Studio ↗</a></div>
+<section class="section" id="setup"><div class="bar"><h2>First steps in Studio</h2><a class="button" href="studio.html?v=6.1.0-guide">Preview Studio ↗</a></div>
 <div class="strip"><div><small>01　/　WORKSPACE</small><h3>Create a workspace</h3><p>Keep the default directory or set <code>CODECARDS_HOME</code> and enter a default Git branch.</p></div><div><small>02　/　PARSER</small><h3>Choose parsers</h3><p>Keep auto detection or select languages. Compare multiple Delphi parsers.</p></div><div><small>03　/　SERVICE</small><h3>Configure the local service</h3><p>The default port is 8867. You can remove temporary clones after analysis.</p></div><div><small>04　/　STUDIO</small><h3>Confirm and start</h3><p>Save your settings, run the start command and use the URL and sign-in code printed in the terminal.</p></div></div>
 <details><summary>Environment checks and management commands</summary><div class="command"><code id="doctorCmd">~/.local/bin/codecards doctor</code><button data-copy="doctorCmd">Copy</button></div><p>Use <code>codecards token</code> to retrieve the sign-in code and <code>codecards status</code> to check service status. If needed, prefix commands with <code>~/.local/bin/</code>. Stop the service with Ctrl+C. Optional neural retrieval requires CPython 3.12, Linux x86-64 and libseccomp.so.2. Supply your own internal generative model.</p></details></section>
 <section class="section" id="demo"><h2>Try a project</h2><p>Check the cards in a small example, then trace a real issue. Static analysis never runs database operations.</p>
@@ -274,7 +275,7 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <p>The four-file download has 6 cards and 6 links. The built-in example adds shared components for 10 cards and 8 links. Both reproduce E042. Run these commands on a machine with Python 3 and Git.</p>
 <a class="button" href="../codecards-demo.zip" download>Download example ZIP ↓</a>
 <div class="command"><code id="gitCmd">mkdir codecards-demo &amp;&amp; cd codecards-demo &amp;&amp; python3 -I -m zipfile -e ../codecards-demo.zip . &amp;&amp; git init -b main &amp;&amp; git add Reserve.pas Reserve.dfm PKG_BOOK.pkb README.md &amp;&amp; git -c user.name=Demo -c user.email=demo@example.invalid commit -m Demo &amp;&amp; pwd</code><button data-copy="gitCmd">Copy</button></div>
-<ol><li>Under Git repository in Studio, paste the absolute path. Set the branch to <code>main</code>.</li><li>Search for <code>E042</code> and open <code>PKG_BOOK.RESERVE</code> to inspect the stock check.</li><li>Expect 3 code cards, 2 data cards, 1 error card and 6 links.</li></ol><a href="flow.html?v=569f61d386">Trace in the flow map E042 ↗</a></article>
+<ol><li>Under Git repository in Studio, paste the absolute path. Set the branch to <code>main</code>.</li><li>Search for <code>E042</code> and open <code>PKG_BOOK.RESERVE</code> to inspect the stock check.</li><li>Expect 3 code cards, 2 data cards, 1 error card and 6 links.</li></ol><a href="flow.html?v=d24bdb1dd4">Trace in the flow map E042 ↗</a></article>
 <article class="tile"><small>02　/　GITHUB ＋ DELPHI</small><h3>HeidiSQL Why could SQLite tables not be emptied?</h3><p>Use <a href="https://github.com/HeidiSQL/HeidiSQL/issues/1557">Issue #1557 ↗</a> to trace the historical issue. The SQL path has changed since then.</p>
 <a class="button" href="https://github.com/HeidiSQL/HeidiSQL">Open GitHub ↗</a>
 <div class="command"><code id="repoCmd">https://github.com/HeidiSQL/HeidiSQL.git</code><button data-copy="repoCmd">Copy</button></div>
@@ -282,8 +283,8 @@ html[lang=en] .hero h1{font-size:clamp(36px,5vw,72px);line-height:1.08;letter-sp
 <a class="button" href="https://github.com/oracle-samples/db-sample-schemas">Open GitHub ↗</a>
 <div class="command"><code id="oraCmd">https://github.com/oracle-samples/db-sample-schemas.git</code><button data-copy="oraCmd">Copy</button></div>
 <ol><li>Branch is <code>main</code>. Use the built-in CodeCards parser. This project has no Delphi methods to compare.</li><li>Search for <code>ADD_JOB_HISTORY</code> and inspect the write to <code>JOB_HISTORY</code> on the data card.</li><li>Search for <code>SECURE_DML</code> and check error <code>-20205</code> and its triggering condition.</li></ol><a href="https://github.com/oracle-samples/db-sample-schemas/blob/6660bad68c07bd143430ace58565b3f727e17263/human_resources/hr_code.sql#L66-L104">Review the HR source ↗</a></article>
-<article class="tile"><small>04　/　AIR-GAPPED</small><h3>Try a public project offline</h3><p>If Ubuntu cannot reach GitHub, mirror the repository to an approved internal GitLab instance. Keep the original branch and enter the internal URL in Studio.</p><p>Alternatively, enter the absolute path of a local Git repository. A standard source ZIP does not include the Git history needed to select a branch.</p><p>For a quick interface test, download the library example here and initialize its Git repository offline.</p><a href="demo.html?v=6.0.0">Preview the cards ↗</a></article></div></section>
-<footer><span>CodeCards Studio　/　6.0.0</span><a href="#top">Back to top ↑</a></footer></div></main>
+<article class="tile"><small>04　/　AIR-GAPPED</small><h3>Try a public project offline</h3><p>If Ubuntu cannot reach GitHub, mirror the repository to an approved internal GitLab instance. Keep the original branch and enter the internal URL in Studio.</p><p>Alternatively, enter the absolute path of a local Git repository. A standard source ZIP does not include the Git history needed to select a branch.</p><p>For a quick interface test, download the library example here and initialize its Git repository offline.</p><a href="demo.html?v=6.1.0">Preview the cards ↗</a></article></div></section>
+<footer><span>CodeCards Studio　/　6.1.0</span><a href="#top">Back to top ↑</a></footer></div></main>
 <output id="notice" hidden aria-live="polite"></output>
 <script>
 const tabs=[...document.querySelectorAll('[role=tab]')],by=id=>document.getElementById(id);

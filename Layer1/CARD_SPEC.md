@@ -1,4 +1,8 @@
-# CodeCards 1.5　程式碼建卡規格
+# CodeCards 6.1　程式碼建卡規格
+
+先升級團隊工作區，再匯入 Studio 建卡結果。一般輸出沿用 1.1.0。含 `trigger`、`view`、`component` 的結果使用 1.2.0，v6.0 讀取器無法直接匯入。舊工具若僅需卡片，可在 6.1 原始碼根目錄執行 `python3 -IB Layer1/card_contract.py layer1.json --export-v60 compat.zip`。請先從結果 ZIP 解出 layer1.json。相容檔將前兩種標為 procedure、元件標為 method，在 gap 和 original-kinds.json 記錄原種類，保留卡片 ID 與關聯。相容檔不含完整原始碼索引，也不能取代 Studio 工作檔。請保留原始結果。
+
+## 歷史格式
 
 適用於 Layer 1 格式 1.0.0。主交付檔為 layer1.json，對應 layer1.schema.json。兩者均由產生器輸出。Cards.html 內嵌同一份資料，可以離線閱讀或還原 JSON。範例為虛構程式碼。
 

@@ -1,10 +1,10 @@
-# CodeCards Studio 6.0.0 操作指南
+# CodeCards Studio 6.1.0 操作指南
 
 [安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [流程圖](https://weizhe0422.github.io/codecards/flow.html)
 
 第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。首頁可選「混合範例」或 Git 分支，自動偵測 C#、Delphi / Pascal 與 PL/SQL。Mac 與 Ubuntu 已隨附 Roslyn。需要文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。
 
-## 6.0 功能速查
+## 6.1 功能速查
 
 | 我想做什麼 | 在哪裡操作 | 如何核對 |
 |---|---|---|
@@ -21,13 +21,21 @@
 
 **第一次試用**　先用[團隊示範](https://weizhe0422.github.io/codecards/team.html)選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。
 
-**從 4.0.x、4.1.x 或 5.0.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。6.0.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
+**從 4.0.x、4.1.x 或 5.0.x 更新**　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。6.1.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。
 
-**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 6.0.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
+**從 2.8.1 升級**　停止舊服務、備份工作區，再安裝 6.1.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。
 
 ## 從程式碼追到欄位與規則
 
-從 5.1 升級時請先停止服務、備份工作區，再安裝 6.0。既有快照保留當時的分析結果。為舊專案重新索引 Git，或在 Studio 重新分析並匯入。自訂 CODECARDS_ROSLYN 需要格式 60。
+**6.1 的 SQL 追蹤**　搜尋資料表後，先看 QUERY 的檔案和執行行，再對照還原的 SQL 與讀寫方向。相同方法在兩行執行相同查詢，會留下兩個位置，資料關聯可共用。若同一位置既有已知表又有動態表，請一起檢查未解析分支。未登錄的 Delphi 元件仍需人工核對。
+
+**例外與替換**　例如 Delphi 將 `flags := []` 傳入 `StringReplace`，只應改第一個表名。含 `rfReplaceAll` 才改全部。當除數可能為零或 Oracle 字串指派可能超長時，請核對處理例外前最後一次成功指派的 SQL。具名 `DBMS_SQL.PARSE` 依 `statement` 取值。這些都是靜態路徑，無法確認哪一條實際執行。
+
+**混合版本**　先升級團隊工作區，再匯入 Studio 建卡結果。一般輸出沿用 1.1.0。含 `trigger`、`view`、`component` 的結果使用 1.2.0，v6.0 讀取器無法直接匯入。舊工具若僅需卡片，可在 6.1 原始碼根目錄執行 `python3 -IB Layer1/card_contract.py layer1.json --export-v60 compat.zip`。請先從結果 ZIP 解出 layer1.json。相容檔將前兩種標為 procedure、元件標為 method，在 gap 和 original-kinds.json 記錄原種類，保留卡片 ID 與關聯。相容檔不含完整原始碼索引，也不能取代 Studio 工作檔。請保留原始結果。
+
+[6.1 測試範圍與限制](https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL61-VALIDATION.md)
+
+從 5.1 或 6.0 升級時請先停止服務、備份工作區，再安裝 6.1。既有快照保留當時的分析結果。為舊專案重新索引 Git，或在 Studio 重新分析並匯入。自訂 CODECARDS_ROSLYN 需要格式 60。
 
 1. 在 Studio 選「混合範例」或已提交的 Git 分支。完成後，開啟「卡片關聯」並展開「知識卡與建卡稽核」。離線結果可直接開啟 Cards.html。團隊工作區請選系統、快照與 Code → Card。
 2. 輸入表名、欄位或規則，切換卡片類別。從 SYSTEM 選 FEATURE，沿 PROCESS 回查入口與方法，再從 QUERY 點進 DATA 或 COLUMN。查看每條線的方向、檔案、行號與狀態。切換 RULE 核對條件，切換 INTERFACE 查看 HTTP、服務呼叫與資料庫介面。
@@ -91,7 +99,7 @@ Oracle 查詢樹追蹤 CTE、別名、巢狀查詢、逗號連接、JOIN、引�
 
 **分享前請確認原始碼權限。** 結果 ZIP、其中的 Cards.html 與 FlowMap.html 含完整已索引來源。SourceIndex.json 保存本機全文，SQLCoverage.json 保存查詢樹、關聯、路徑與診斷。清除暫存只移除分析副本。團隊資料庫保留來源，所有工作區帳號均可搜尋。Expert Agent 僅能查詢已審核的卡片，不提供原文檢索。
 
-[檢視 19 個 SQL 案例](https://weizhe0422.github.io/codecards/#sql) · [回歸測試規格](https://github.com/weizhe0422/codecards/blob/v6.0.0/SQL-REGRESSION.md)
+[檢視 19 個 SQL 案例](https://weizhe0422.github.io/codecards/#sql) · [回歸測試規格](https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL-REGRESSION.md)
 
 ## 影響追蹤與審核
 
@@ -144,7 +152,7 @@ HTTP 使用 `POST /api/expert/v1`，僅接受 JSON。search 需要 query，可�
 export CODECARDS_HOME="$HOME/.codecards-trial"
 ```
 
-取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v6.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
+取得 [main 原始碼 ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v6.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。
 
 ~~~sh
 sh offline/install.sh
@@ -174,10 +182,10 @@ Studio 在前景執行，僅監聽 127.0.0.1。輸入終端顯示的登入碼，
 
 ## macOS 安裝
 
-先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip)。在下載目錄執行下列命令。
+先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip)。在下載目錄執行下列命令。
 
 ~~~sh
-python3 -I CodeCards-6.0.0-Mac.zip
+python3 -I CodeCards-6.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -318,7 +326,7 @@ ssh -N -L 127.0.0.1:8867:127.0.0.1:8867 user@ubuntu-host
 
 ## 版本及資料
 
-安裝版本放在 ~/.local/share/codecards/releases/6.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
+安裝版本放在 ~/.local/share/codecards/releases/6.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。
 
 完整測試可在解壓後進入 Layer1，執行 `python3 -EsB -X utf8 -m unittest -q`。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。
 

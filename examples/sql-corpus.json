@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "HeidiSQL/HeidiSQL",
+    "sha": "50d4bd2f4fab2e81cca53129f27a1bfdc0429c7b",
+    "language": "pas"
+  },
+  {
+    "repo": "OraOpenSource/Logger",
+    "sha": "600f0c44cd0cc7f064776d31de50e9006d3476c4",
+    "language": "sql"
+  },
+  {
+    "repo": "mortenbra/alexandria-plsql-utils",
+    "sha": "ada48755255df1be0bde6708adf243747c0000bd",
+    "language": "sql"
+  },
+  {
+    "repo": "utPLSQL/utPLSQL",
+    "sha": "b8ed5824475c0bc2425ebaf7e82fab677503d3dd",
+    "language": "sql"
+  },
+  {
+    "repo": "oracle-samples/db-sample-schemas",
+    "sha": "6660bad68c07bd143430ace58565b3f727e17263",
+    "language": "sql"
+  }
+]

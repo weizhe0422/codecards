@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060f1d"><meta name="description" content="用 CodeCards Studio 管理 Delphi、PL/SQL 與 C# 卡片，從工單追到程式碼與文件。提供 Mac 和 Ubuntu 離線安裝。">
-<title>CodeCards Studio 6.0.0　｜　安裝與示範</title>
+<title>CodeCards Studio 6.1.0　｜　安裝與示範</title>
 <link rel="icon" href="mark.svg?v=ffa31df974">
 <link rel="stylesheet" href="coast.css?v=59f1861f80">
 <script defer src="optics.js?v=83dca2d904"></script>
@@ -16,14 +16,14 @@
 <div class="night">
 <header class="wrap bar">
 <a href="#top" class="brand"><img alt="" src="mark.svg?v=ffa31df974">CodeCards</a>
-<nav aria-label="主要導覽"><a href="#install">安裝</a><a href="#guide">6.0 功能</a><a href="guide.html">操作指南</a><a href="#demo">範例</a><a href="@FlowURL@">流程圖 <span>↗</span></a></nav>
+<nav aria-label="主要導覽"><a href="#install">安裝</a><a href="#guide">6.1 功能</a><a href="guide.html">操作指南</a><a href="#demo">範例</a><a href="@FlowURL@">流程圖 <span>↗</span></a></nav>
 <a class="git" href="https://github.com/weizhe0422/codecards" aria-label="GitHub · CodeCards"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.65 22.4c.58.1.8-.25.8-.55v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.26 3.38.96.11-.75.41-1.26.75-1.55-2.57-.29-5.27-1.28-5.27-5.71 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.18 1.19a10.9 10.9 0 0 1 5.81 0c2.2-1.5 3.18-1.19 3.18-1.19.63 1.59.23 2.77.11 3.07.74.81 1.2 1.84 1.2 3.11 0 4.44-2.71 5.41-5.28 5.7.42.36.78 1.06.78 2.14v3.2c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg>GitHub <span>↗</span></a>
 </header>
 <section class="hero">
 <canvas id="terrain" aria-hidden="true"></canvas>
 <div class="wrap stage">
 <div class="lead">
-<a class="version" href="https://github.com/weizhe0422/codecards/releases/tag/v6.0.0"><i></i> STUDIO　v6.0.0 <em></em> 版本紀錄 <span>↗</span></a>
+<a class="version" href="https://github.com/weizhe0422/codecards/releases/tag/v6.1.0"><i></i> STUDIO　v6.1.0 <em></em> 版本紀錄 <span>↗</span></a>
 <h1>從一張工單，<br><span>找到關鍵程式碼</span><b>。</b></h1>
 <p>把 Delphi、PL/SQL 與 C# 轉成關聯卡片。<br>從錯誤碼追到方法、資料表和操作手冊。</p>
 <div class="row"><a class="button primary" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>安裝 CodeCards</a><a class="button" href="team.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>體驗團隊工作區</a></div>
@@ -118,12 +118,12 @@
 <div class="warn sub" id="local" hidden>正在離線預覽安裝頁，可切換至 ZIP 離線安裝。</div></div>
 <div id="offline" role="tabpanel" aria-labelledby="zip"><p>先在可連外的電腦下載 ZIP，再依存取規範移入封閉環境。Ubuntu 請解壓縮到空目錄，Mac 可直接執行 ZIP。</p>
 <div class="grid"><article class="tile"><h3>macOS</h3><p>Apple Silicon 可編譯或沿用原生解析器。Intel Mac 使用內建 Delphi 解析器。兩種架構均已<a href="guide.html#roslyn">內建 Roslyn 工具</a>。</p>
-<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip">下載 ZIP ↓ · @MacSIZE@</a>
-<div class="command"><code id="cmdMac">python3 -I CodeCards-6.0.0-Mac.zip</code><button data-copy="cmdMac">複製</button></div>
-<details><summary>核對 SHA-256</summary><p><code>shasum -a 256 CodeCards-6.0.0-Mac.zip</code></p><code>@MacSHA@</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>內建 Python 3.12、SQLite、OpenSSL、Git、三套 Delphi 解析器和 .NET 10 / Roslyn。解壓後在該目錄執行。</p>
-<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Ubuntu.zip">下載 ZIP ↓ · @UbuntuSIZE@</a>
+<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip">下載 ZIP ↓ · @MacSIZE@</a>
+<div class="command"><code id="cmdMac">python3 -I CodeCards-6.1.0-Mac.zip</code><button data-copy="cmdMac">複製</button></div>
+<details><summary>核對 SHA-256</summary><p><code>shasum -a 256 CodeCards-6.1.0-Mac.zip</code></p><code>@MacSHA@</code></details></article><article class="tile"><h3>Ubuntu · x86-64</h3><p>內建 Python 3.12、SQLite、OpenSSL、Git、三套 Delphi 解析器和 .NET 10 / Roslyn。解壓後在該目錄執行。</p>
+<a class="button primary" href="https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Ubuntu.zip">下載 ZIP ↓ · @UbuntuSIZE@</a>
 <div class="command"><code id="cmdUbuntu">sh install.sh</code><button data-copy="cmdUbuntu">複製</button></div>
-<details><summary>核對 SHA-256</summary><p><code>sha256sum CodeCards-6.0.0-Ubuntu.zip</code></p><code>@UbuntuSHA@</code></details></article></div><div class="row sub"><a href="SHA256SUMS.txt" download>下載檢查碼 ↓</a><a href="https://github.com/weizhe0422/codecards/releases/tag/v6.0.0">版本紀錄 ↗</a></div>
+<details><summary>核對 SHA-256</summary><p><code>sha256sum CodeCards-6.1.0-Ubuntu.zip</code></p><code>@UbuntuSHA@</code></details></article></div><div class="row sub"><a href="SHA256SUMS.txt" download>下載檢查碼 ↓</a><a href="https://github.com/weizhe0422/codecards/releases/tag/v6.1.0">版本紀錄 ↗</a></div>
 <article class="tile"><h3>Ubuntu · 從原始碼離線安裝</h3><p>無法下載 Release 時，可從 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 取得完整安裝檔。解壓後進入 <code>codecards-main</code>。保留 <code>offline/</code> 的腳本、檢查碼和全部分卷（本版 .001 到 .004），執行下方指令自動驗證並合併。</p><div class="command"><code id="cmdParts">sh offline/install.sh</code><button data-copy="cmdParts">複製</button></div></article>
 </div><p class="sub">更新前請先停止舊服務並備份工作區。無法存取 Release 時，請選 <a href="#zip" id="chooseZip">ZIP 離線安裝</a>，使用 Ubuntu 原始碼安裝方式。</p>
 <div class="row start"><strong>安裝後啟動</strong><div class="command"><code id="startCmd">~/.local/bin/codecards start</code><button data-copy="startCmd">複製</button></div></div>
@@ -132,6 +132,7 @@
 <div class="wrap">
 <section id="sql" class="section sql51">
 <div class="bar"><h2>從三種語言追查資料表</h2><a class="button primary" href="guide.html#knowledge">查看建卡與稽核指南 ↗</a></div>
+<p><a href="guide.html#knowledge"><strong>6.1　從執行位置找回例外處理中的資料表 ↗</strong></a>　新版會保留多次執行與未知分支，並追蹤替換旗標和具名參數。</p>
 <p>切換語言，對照原始碼、還原的查詢與讀寫資料表。每次發版驗證 57 個案例。</p>
 <p><a class="button" href="lot-trace.html">Code → Card Demo · ZX_LOT_EVT ↗</a></p>
 <div class="sql51-box">
@@ -180,7 +181,7 @@
 </section>
 <section id="safety" class="section" aria-labelledby="boundary">
 <div class="bar"><h2 id="boundary">這張工單，該由誰接手？</h2><a class="button" href="guide.html#guard">設定安全與接手 ↗</a></div>
-<p>6.0 團隊問答先回放標註工單，再用合成資料驗證模型。選一個情境，看看工程師會收到什麼。此處為本機示範，不連接模型。</p>
+<p>6.1 團隊問答先回放標註工單，再用合成資料驗證模型。選一個情境，看看工程師會收到什麼。此處為本機示範，不連接模型。</p>
 <div class="safety-demo">
 <div class="safety-choices" role="group" aria-label="選擇排障情境">
 <button aria-pressed="true" data-case="explain">為什麼出現 E042？</button>
@@ -217,7 +218,7 @@
 })();
 </script>
 <section id="guide" class="section">
-<div class="bar"><h2>6.0 團隊工作區</h2><a class="button" href="guide.html">完整操作手冊 ↗</a></div>
+<div class="bar"><h2>6.1 團隊工作區</h2><a class="button" href="guide.html">完整操作手冊 ↗</a></div>
 <div class="v5highlights"><article class="tile"><small>01　/　IMPACT</small><h3>程式改版會影響誰？</h3><p>從資料表反查程序、C# 和 Delphi 呼叫端。對照上一版的路徑與程式行，區分新增、移出與內容變動。</p><a href="guide.html#lineage">追蹤影響與審核 <span>↗</span></a></article><article class="tile"><small>02　/　SYSTEMS</small><h3>哪個分支需要重試？</h3><p>以 CSV 預覽並登錄多個系統，依站點、分支和索引狀態找出待處理項目，選取後重新排程。</p><a href="guide.html#fleet">批次管理系統 <span>↗</span></a></article><article class="tile"><small>03　/　EXPERT AGENT</small><h3>哪些證據可交給 Agent？</h3><p>管理員為單一系統建立唯讀金鑰。透過 MCP 或本機 HTTP 取得已人工核對的最新卡片、版本與程式行。</p><a href="guide.html#expert">查看串接範例 <span>↗</span></a></article></div>
 <p>登入 Studio，開啟「團隊工作區 → 系統與佇列」。依照要保留的資料，選擇下列其中一種方式。</p>
 <div class="grid">
@@ -242,12 +243,12 @@
 <details><summary>如何連接地端 LLM？</summary><p>從「工作區設定 → 地端模型 → 設定並測試 LLM」輸入完整 Chat Completions URL 和模型名稱，選擇 <code>Authorization: Bearer</code> 或 <code>api-key</code>，只填入金鑰原始值。團隊問答另須在「安全與接手」完成驗證。重啟後需重新輸入。測試不傳程式碼。</p><p>管理員搜尋最新版本，預覽問題、卡片片段及對應文件標題後再確認送出。模型只看到這次提供的證據，請核對引用與原始碼。</p></details>
 <details><summary>搜尋命中率如何驗證？</summary><p>匯入修復前的 Tree-sitter Pascal 快照，回放 17 張歷史工單。16 張建出目標方法，7 張排第一，13 張進入前五名。HeidiSQL #1557 排第一。這批資料曾用於調整，無法代表新工單或直接登錄 Git 的表現。</p><a href="https://github.com/weizhe0422/codecards/blob/main/REGRESSION.md">查看回歸紀錄 ↗</a></details>
 </section>
-<section class="section" id="mixed"><div class="bar"><h2>一支程序，兩個呼叫端</h2><a class="button primary" href="studio.html?v=6.0.0">試用混合範例 ↗</a></div>
+<section class="section" id="mixed"><div class="bar"><h2>一支程序，兩個呼叫端</h2><a class="button primary" href="studio.html?v=6.1.0">試用混合範例 ↗</a></div>
 <p>首頁自動辨識 C#、Delphi 和 PL/SQL。從 E042 回查預約程序，點選候選連線核對呼叫位置。</p>
 <div class="grid"><article class="tile"><small>01　/　C# · Roslyn</small><h3>LibraryClient.Reserve</h3><code>Db.Call("PKG_BOOK.RESERVE", quantity)</code></article>
 <article class="tile"><small>02　/　Delphi</small><h3>TReserveForm.Submit</h3><code>Db.Call('PKG_BOOK.RESERVE', Qty)</code></article></div>
 <article class="tile"><small>03　/　PL/SQL</small><h3>PKG_BOOK.RESERVE</h3><p>庫存不足時拋出 E042。兩條呼叫都是靜態候選，實際連線與部署版本仍須核對。</p><a href="guide.html#roslyn">查看混合建卡步驟 ↗</a></article></section>
-<section class="section" id="setup"><div class="bar"><h2>第一次開啟 Studio</h2><a class="button" href="studio.html?v=6.0.0-guide">預覽工作台 ↗</a></div>
+<section class="section" id="setup"><div class="bar"><h2>第一次開啟 Studio</h2><a class="button" href="studio.html?v=6.1.0-guide">預覽工作台 ↗</a></div>
 <div class="strip"><div><small>01　/　WORKSPACE</small><h3>建立工作區</h3><p>沿用預設目錄或設定 <code>CODECARDS_HOME</code>，輸入預設 Git 分支。</p></div><div><small>02　/　PARSER</small><h3>選擇解析器</h3><p>保留自動偵測或勾選語言。Delphi 可選多套解析器比對。</p></div><div><small>03　/　SERVICE</small><h3>設定本機服務</h3><p>預設使用 8867 埠。可選建卡後清除暫存副本。</p></div><div><small>04　/　STUDIO</small><h3>確認並啟動</h3><p>儲存設定後執行啟動指令，依終端機顯示的網址和登入碼進入工作台。</p></div></div>
 <details><summary>環境檢查與管理指令</summary><div class="command"><code id="doctorCmd">~/.local/bin/codecards doctor</code><button data-copy="doctorCmd">複製</button></div><p>使用 <code>codecards token</code> 查詢登入碼、<code>codecards status</code> 查看服務狀態。若未設定 PATH，請在指令前加 <code>~/.local/bin/</code>。按 Ctrl+C 停止服務。選用的神經檢索需 CPython 3.12、Linux x86-64 與 libseccomp.so.2。生成式 LLM 由內網另行提供。</p></details></section>
 <section class="section" id="demo"><h2>選個專案試跑</h2><p>先用小型專案核對卡片，再用真實工單練習找程式。示範只做靜態解析，不會執行資料表操作。</p>
@@ -263,8 +264,8 @@
 <a class="button" href="https://github.com/oracle-samples/db-sample-schemas">開啟 GitHub ↗</a>
 <div class="command"><code id="oraCmd">https://github.com/oracle-samples/db-sample-schemas.git</code><button data-copy="oraCmd">複製</button></div>
 <ol><li>Branch 填 <code>main</code>，用內建 CodeCards 即可。沒有 Delphi 方法可比較屬正常現象。</li><li>搜尋 <code>ADD_JOB_HISTORY</code>，核對寫入 <code>JOB_HISTORY</code> 的資料卡。</li><li>搜尋 <code>SECURE_DML</code>，核對錯誤碼 <code>-20205</code> 與觸發條件。</li></ol><a href="https://github.com/oracle-samples/db-sample-schemas/blob/6660bad68c07bd143430ace58565b3f727e17263/human_resources/hr_code.sql#L66-L104">核對 HR 原始碼 ↗</a></article>
-<article class="tile"><small>04　/　AIR-GAPPED</small><h3>在封閉環境試跑公開專案</h3><p>若 Ubuntu 主機不能連 GitHub，請依存取規範先把儲存庫鏡像到內部 GitLab。保留原始分支，將介面的 Git 路徑改成內網網址。</p><p>也可使用經核准的本機 Git 儲存庫絕對路徑。一般原始碼 ZIP 解開後沒有 Git 歷史，無法直接指定分支。</p><p>只要測試介面與卡片關聯，可下載本頁的圖書範例，在封閉環境用 Git 還原。</p><a href="demo.html?v=6.0.0">開啟卡片預覽 ↗</a></article></div></section>
-<footer><span>CodeCards Studio　/　6.0.0</span><a href="#top">回到頂端 ↑</a></footer></div></main>
+<article class="tile"><small>04　/　AIR-GAPPED</small><h3>在封閉環境試跑公開專案</h3><p>若 Ubuntu 主機不能連 GitHub，請依存取規範先把儲存庫鏡像到內部 GitLab。保留原始分支，將介面的 Git 路徑改成內網網址。</p><p>也可使用經核准的本機 Git 儲存庫絕對路徑。一般原始碼 ZIP 解開後沒有 Git 歷史，無法直接指定分支。</p><p>只要測試介面與卡片關聯，可下載本頁的圖書範例，在封閉環境用 Git 還原。</p><a href="demo.html?v=6.1.0">開啟卡片預覽 ↗</a></article></div></section>
+<footer><span>CodeCards Studio　/　6.1.0</span><a href="#top">回到頂端 ↑</a></footer></div></main>
 <output id="notice" hidden aria-live="polite"></output>
 <script>
 const tabs=[...document.querySelectorAll('[role=tab]')],by=id=>document.getElementById(id);

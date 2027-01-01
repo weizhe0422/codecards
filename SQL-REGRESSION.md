@@ -1,4 +1,6 @@
-# CodeCards 6.0 SQL 回歸測試
+# CodeCards 6.1 SQL 回歸測試
+
+6.1 在原有的 57 案外，新增 [6 個 Delphi 與 PL/SQL 反例](Layer1/test_sql61.py)。另有 765 組固定輸入與隨機程式，分母和比較方法分開計算。參閱 [SQL 路徑驗證](SQL61-VALIDATION.md)。
 
 [三語言測試資料](Layer1/sql57.json) · [離線驗證](Layer1/test_v6.py)
 

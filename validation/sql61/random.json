@@ -1,0 +1,30 @@
+{
+  "rounds": 120,
+  "program_groups": {
+    "Components": {
+      "generated": 360,
+      "compared": 359,
+      "filtered": 1
+    },
+    "Paths_pas": {
+      "generated": 120,
+      "compared": 116,
+      "filtered": 4
+    },
+    "Paths_pls": {
+      "generated": 120,
+      "compared": 119,
+      "filtered": 1
+    },
+    "SingleLines": {
+      "generated": 720,
+      "filtered": 627,
+      "compared": 93
+    }
+  },
+  "recursion_checks": 120,
+  "string_function_cases": 2400,
+  "generated_programs": 1440,
+  "filtered_programs": 633,
+  "check_returned_true": 687
+}

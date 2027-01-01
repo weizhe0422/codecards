@@ -1,10 +1,10 @@
-# CodeCards Studio 6.0.0 guide
+# CodeCards Studio 6.1.0 guide
 
 [Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
 
 Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
 
-## What you can do in 6.0
+## What you can do in 6.1
 
 | Goal | Where to start | Check |
 |---|---|---|
@@ -21,11 +21,19 @@ Start with the built-in library example. You can explore C#, Delphi, Pascal and 
 
 **First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
 
-**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 6.0.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 6.1.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
 
 ## Trace code to columns and rules
 
-Stop Studio and back up the workspace before upgrading from 5.1. Existing snapshots keep their original results. Reindex the branch or rebuild and import a Studio snapshot. A custom CODECARDS_ROSLYN must emit format 60.
+**SQL paths in 6.1**  Search for a table and open QUERY. Check the file and execution line against the recovered SQL and its read or write targets. Two calls in one method may share a data link while retaining separate execution sites. Inspect unresolved branches even if a known table is present. Unregistered Delphi components remain candidates.
+
+**Exceptions and replacements**  In Delphi, passing `flags := []` into `StringReplace` replaces only the first match. All matches require `rfReplaceAll`. Check the last successful assignment before a possible division by zero or Oracle string overflow. Named `DBMS_SQL.PARSE` calls bind by `statement`. Static analysis cannot determine which path actually ran.
+
+**Mixed versions**  Upgrade the team workspace before importing jobs. Ordinary exports keep 1.1.0. Jobs containing `trigger`, `view` or `component` require the 1.2.0 contract and a 6.1 reader. For older card consumers, extract layer1.json from the result and run `python3 -IB Layer1/card_contract.py layer1.json --export-v60 compat.zip` in the 6.1 source root. The optional card copy maps triggers and views to procedure and components to method. It records each original kind in gap and original-kinds.json while preserving IDs and edges. Keep the native job. The copy omits the full source index and cannot replace a Studio job.
+
+[6.1 validation and limitations](https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL61-VALIDATION.md)
+
+Stop Studio and back up the workspace before upgrading from 5.1 or 6.0. Existing snapshots keep their original results. Reindex the branch or rebuild and import a Studio snapshot. A custom CODECARDS_ROSLYN must emit format 60.
 
 1. Run a mixed demo or analyze a committed branch. Open the knowledge and audit panel in Cards.html, or select a snapshot and Code → Card in the team workspace. Choose English in the panel.
 2. Search for a table or a column. Start at SYSTEM, then open FEATURE and PROCESS to reach an entry point. Follow a method to QUERY and then DATA or COLUMN. Check file, line, direction and status. RULE shows branch evidence. INTERFACE shows observed HTTP endpoints and service or database calls.
@@ -89,7 +97,7 @@ Oracle query trees cover CTEs, aliases, subqueries, comma joins, explicit joins,
 
 **Check source permissions before sharing.** The result ZIP and its Cards.html and FlowMap.html contain the indexed source files in full. SourceIndex.json holds local text. SQLCoverage.json includes query trees, references, paths and diagnostics. Cleaning the temporary clone keeps these artifacts. Every account in the same team workspace can search its indexed source. Expert Agent remains restricted to reviewed cards and cannot query the raw index.
 
-[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v6.0.0/SQL-REGRESSION.md)
+[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL-REGRESSION.md)
 
 ## Impact, data flow and review
 
@@ -170,10 +178,10 @@ Stop the service before terminal configuration. For unattended setup, `~/.local/
 
 ## Install on macOS
 
-Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip) and run these commands from Downloads.
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip) and run these commands from Downloads.
 
 ~~~sh
-python3 -I CodeCards-6.0.0-Mac.zip
+python3 -I CodeCards-6.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -312,7 +320,7 @@ Analysis works without a model. For optional assistance review the destination a
 
 ## Versions and storage
 
-Releases live under `~/.local/share/codecards/releases/6.0.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+Releases live under `~/.local/share/codecards/releases/6.1.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
 
 From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
 
