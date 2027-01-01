@@ -19,7 +19,7 @@
 - mode 可為 QUERY（SELECT）、WRITE（INSERT、UPDATE、DELETE）或 AUTO（允許前述四種）。實際讀寫依 SQL 判斷。模式與 SQL 不符會留下缺口。資料關聯保留 CANDIDATE。
 - 規則檔是 JSON 陣列。patterns.example.json 可匯入。summary.json 記錄本次規則，cards.json 的 sql_calls 可按 edge_id 找到方法、操作、參數位置、規則、服務、行號和 SQL。SQLite 對應 sql_call。
 
-1.1 版的跨方法與跨 Unit 證據請見 DATAFLOW.md。支援方法內的 SQL 常值、加號串接、相鄰簡單變數指派及基本 SQL 語句。帶參數的 SQL 可保留 :id。控制流程、動態物件名、多層屬性的 SQL.Add、無法唯一定位的函式回傳、條件編譯及複雜 SQL 可能無法解析或漏判。候選只收錄工具能辨識的語句。解析缺口數不等於全部未覆蓋的程式。這版不做資料庫實體解析、不判定是否已提交，也不將服務名當成資料庫 Owner。
+1.1 版的跨方法與跨 Unit 證據請見 DATAFLOW.md。支援方法內的 SQL 常值、加號串接、相鄰簡單變數指派及基本 SQL 語句。帶參數的 SQL 可保留 :id。控制流程、多層屬性的 SQL.Add、條件編譯及跨方法字串可還原成候選。動態物件名、無法唯一定位的函式回傳及複雜 SQL 仍可能無法解析或漏判。候選只收錄工具能辨識的語句。解析缺口數不等於全部未覆蓋的程式。這版不做資料庫實體解析、不判定是否已提交，也不將服務名當成資料庫 Owner。
 
 ## 適合交給地端 LLM 的工作
 

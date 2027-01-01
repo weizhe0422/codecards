@@ -1,4 +1,8 @@
-# CodeCards 1.5　程式碼建卡規格
+# CodeCards 6.1　程式碼建卡規格
+
+先升級團隊工作區，再匯入 Studio 建卡結果。一般輸出沿用 1.1.0。含 `trigger`、`view`、`component` 的結果使用 1.2.0，v6.0 讀取器無法直接匯入。舊工具若僅需卡片，可在 6.1 原始碼根目錄執行 `python3 -IB Layer1/card_contract.py layer1.json --export-v60 compat.zip`。請先從結果 ZIP 解出 layer1.json。相容檔將前兩種標為 procedure、元件標為 method，在 gap 和 original-kinds.json 記錄原種類，保留卡片 ID 與關聯。相容檔不含完整原始碼索引，也不能取代 Studio 工作檔。請保留原始結果。
+
+## 歷史格式
 
 適用於 Layer 1 格式 1.0.0。主交付檔為 layer1.json，對應 layer1.schema.json。兩者均由產生器輸出。Cards.html 內嵌同一份資料，可以離線閱讀或還原 JSON。範例為虛構程式碼。
 
@@ -25,11 +29,11 @@
 
 | type | 建立與合併規則 | fields |
 |---|---|---|
-| CODE | 每個已辨識且有實作的 Delphi 方法或 PL/SQL 程序、函式各一張。同名實作分開，宣告和事件不重複建卡。 | language、kind、qualified_name、signature_raw |
+| CODE | 每個已辨識且有實作的 Delphi 方法，或 PL/SQL 程序、函式、觸發器、檢視表各一張。表單檔裡存有 SQL 而看不到開啟它的方法時，該元件以 kind=component 另建一張。同名實作分開，宣告和事件不重複建卡。 | language、kind、qualified_name、signature_raw |
 | DATA | 每個來源檔案、服務範圍及原始 SQL 名稱組合各一張。直接引用用來源路徑，中介服務用服務名稱與來源路徑。每次辨識的操作都保留關聯。 | raw_name、owner、object_type、resolution、reference_scope |
 | ERROR | 每個支援的拋錯位置一張。同一程序內相同代碼與訊息依出現次序編號，保留各自的條件。 | mechanism、error_number、message_literal、guard_raw、site_no |
 
-signature_raw 只保留能辨認的單行宣告。資料卡的 resolution 為 UNRESOLVED，SQL 中的引用即使是靜態文字也不能證明實際 owner、表、檢視表或同義詞。錯誤卡目前只支援 PL/SQL 中簡單 IF 後直接呼叫 RAISE_APPLICATION_ERROR，且代碼與訊息皆為常值。未知條件、巢狀例外或 Delphi 顯示訊息可能漏掉。未完整支援 C#、二進位 DFM、跨資料庫動態路由或任意動態 SQL。
+signature_raw 只保留能辨認的單行宣告。資料卡的 resolution 為 UNRESOLVED，SQL 中的引用即使是靜態文字也不能證明實際 owner、表、檢視表或同義詞。PL/SQL 錯誤卡支援簡單 IF 後直接呼叫 RAISE_APPLICATION_ERROR，且代碼與訊息皆為常值。Delphi 錯誤卡取自 raise 例外類別的 Create 或 CreateFmt 訊息，執行期內容以 ⟨?⟩ 表示。未知條件、巢狀例外或 ShowMessage 之類的畫面訊息可能漏掉。未完整支援 C#、二進位 DFM、跨資料庫動態路由或任意動態 SQL。
 
 ## 識別與儲存
 
@@ -57,7 +61,7 @@ match_key 使用格式版本、系統、站點、環境、資料庫別名、卡�
 | READS、INSERTS、UPDATES、DELETES | CODE → DATA | 每個使用位置分開，讀寫不互相覆蓋 |
 | RAISES | CODE → ERROR | 每張錯誤卡對應一個來源 |
 
-- edge 另含 id、resolution、evidence_id 與 literal。STATIC 有文字或結構依據，CANDIDATE 需核對映射或元件規則。兩者均不保證執行時必定經過。
+- edge 另含 id、resolution、evidence_id 與 literal。STATIC 有文字或結構依據，CANDIDATE 需核對映射或元件規則。兩者均不保證執行時必定經過。SQL 寫在表單檔時，evidence_id 指向 DFM 的行，literal 在名稱後附上執行元件的檔案與行號。
 - evidence 含 id、path、檔案 sha256、start_line、end_line 和 snippet。行號從 1 起算，包含最後一行。資料卡記首次引用，各操作以 edge 的證據為準。
 - binding 紀錄 DFM event、目標程式卡 target、evidence_id。sql_calls 依 edge_id 補充 rule_id、service、method、sql_arg、call_line、operation 與 sql_text。sql_arg 從 1 起算。
 - gap 記錄檔案、起始行與原因，不計入卡片數。找不到唯一目標不應猜測。缺口清單不保證涵蓋所有未識別語法。

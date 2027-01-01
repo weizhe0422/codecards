@@ -90,6 +90,11 @@ def enrich(lines,symbols,db,evidence,new,link,gap):
                         db.execute('INSERT INTO error_card VALUES(?,?,?,?,?,?)',(target,'DELPHI_RAISE',None,None,guard[0] if guard else None,ordinal))
                         link(cid,'RAISES',target,ev,m[2])
             selector=None
+    def dispatch(src,dst,at,ev,literal):
+        """The configured route replaces the plain call found at the same line."""
+        db.execute("""DELETE FROM edge WHERE src=? AND kind='CALLS' AND dst=? AND evidence_id IN
+                      (SELECT id FROM evidence WHERE path=? AND start_line=?) AND evidence_id<>?""",(src,dst,at['path'],at['start'],ev))
+        link(src,'CALLS',dst,ev,literal,'CANDIDATE')
     for entry,owner,expr,call in calls:
         receiver,api,fn,key,table=expr
         gets=getters[owner,fn.lower()]
@@ -100,7 +105,7 @@ def enrich(lines,symbols,db,evidence,new,link,gap):
         if not options:
             gap(call,'無法確認設定鍵對應的 SQL 前綴 '+key);continue
         call_ev=evidence(call)
-        link(entry,'CALLS',getter,call_ev,fn+'('+key+')','CANDIDATE')
+        dispatch(entry,getter,call,call_ev,fn+'('+key+')')
         for (selector,branch,_),config,prefix,assign in options:
             candidates=[(c,v) for c,v in factories[selector,branch.lower()] if parents[c]=={owner}]
             if len(candidates)!=1 or sum(1 for opt in options if opt[0][:2]==(selector,branch))!=1:
@@ -110,7 +115,7 @@ def enrich(lines,symbols,db,evidence,new,link,gap):
                 gap(call,'SQL 執行目標不唯一 '+branch);continue
             executor=dest[0];config_ev=evidence(assign);factory_ev=evidence(factory)
             link(getter,'LOOKUP',config,config_ev,branch+' · '+key+' · '+prefix.strip(),'CANDIDATE')
-            link(entry,'CALLS',executor,call_ev,branch+' · '+api,'CANDIDATE')
+            dispatch(entry,executor,call,call_ev,branch+' · '+api)
             scope=f"{call['path']}:{call['start']} / {key} / {branch}"
             name='{'+table+'} · '+branch
             ref=new('DATA',['DYNAMIC',scope,name],name,call_ev)

@@ -85,7 +85,7 @@ def attach(facts, files, cfg):
     db=defaultdict(list)
     for s in facts['symbols']:
         if s['kind'] in ('procedure','function'):
-            db[s['name'].casefold()].append(s)
+            for name in {s['name'].casefold(),s.get('alias',s['name']).casefold()}:db[name].append(s)
     methods=defaultdict(list)
     pending=[]
     try:units=analyze_project(files)
@@ -135,7 +135,8 @@ def attach(facts, files, cfg):
             if rec.get('audit_only'):continue
             if rec.get('proc'):
                 name=rec['proc']
-                candidate('DB_CALL',name,db.get(name.casefold(),[]))
+                key=name.casefold()
+                candidate('DB_CALL',name,db.get(key) or db.get(key.partition('.')[2],[]))
             for ref in rec['refs']:
                 facts['edges'].append(dict(**pos,kind=ref['kind'],dst=ref['name'],
                     resolution='candidate' if rec['status']!='parsed' else 'static'))

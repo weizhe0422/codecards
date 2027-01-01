@@ -1,0 +1,5 @@
+{
+  "從執行位置找回例外處理中的資料表": "Trace tables in exception handlers back to execution sites",
+  "新版會保留多次執行與未知分支，並追蹤替換旗標和具名參數。": "Repeated calls and unknown branches remain visible. The scanner tracks replacement flags and named arguments.",
+  "此結果含新卡片種類，請先將團隊工作區升級至 6.1 再匯入。": "New card kinds detected. Upgrade the team workspace to 6.1 before importing."
+}

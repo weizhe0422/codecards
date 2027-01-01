@@ -155,19 +155,22 @@ def stage(files,manifest,cfg,out):
         lookup[key]=None if key in lookup else f
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
         for path in sorted(x for x in manifest if x.lower().endswith('.pas')):
-            src=files.get(path);rows=[];notes=[];state='ok';ms=0
+            src=files.get(path);rows=[];notes=[];state='ok';ms=0;expanded=cfg['preprocess']
             if src is None:state='skipped';notes=['無法解碼或二進位檔']
             else:
                 try:
-                    if cfg['preprocess']:
-                        clean=preprocess(files,path,cfg['defines'],lookup)
-                        if clean!=src:changed[path]=src;files[path]=clean
+                    if expanded:
+                        try:
+                            clean=preprocess(files,path,cfg['defines'],lookup)
+                            if clean!=src:changed[path]=src;files[path]=clean
+                        except Unsupported as ex:
+                            # One directive must not hide a whole file. Every build branch stays visible.
+                            expanded=False;notes=['前處理未完成，改讀未展開的原始碼，各編譯分支都會列出。'+str(ex)]
                     started=time.perf_counter()
-                    rows,notes=run_one(k,files[path],path,Path(temp))
+                    rows,more=run_one(k,files[path],path,Path(temp))
                     ms=round((time.perf_counter()-started)*1000,3)
+                    notes+=more
                     if notes:state='partial'
-                except Unsupported as ex:
-                    state='skipped';notes=[str(ex)]
                 except (OSError,subprocess.SubprocessError,ValueError,AttributeError,TypeError,ET.ParseError,IndexError,RecursionError) as ex:
                     state='failed';notes=[type(ex).__name__+' · '+str(ex)[:200]]
                 if state in ('failed','skipped'):
@@ -175,7 +178,7 @@ def stage(files,manifest,cfg,out):
                     files[path]='\n'*src.count('\n')
             for msg in notes:gaps.append(dict(src='',path=path,start=1,end=1,reason=LABEL[k]+' · '+msg))
             extra=[]
-            if cfg.get('extensions') and state in ('ok','partial') and cfg.get('preprocess'):
+            if cfg.get('extensions') and state in ('ok','partial') and expanded:
                 extra=pp_engine.candidates(files[path],'Delphi',cfg['extensions'],[(r[0],r[1]) for r in rows])
                 symbols.extend(dict(path=path,**v) for v in extra)
             report.append(dict(path=path,extensions=extra,sha=manifest[path],state=state,notes=notes,ms=ms,methods=rows))

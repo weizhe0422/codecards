@@ -1,10 +1,10 @@
-# CodeCards Studio 6.0.0 guide
+# CodeCards Studio 6.1.0 guide
 
 [Install](https://weizhe0422.github.io/codecards/en/) · [Team demo](https://weizhe0422.github.io/codecards/en/team.html) · [Flow map](https://weizhe0422.github.io/codecards/en/flow.html)
 
 Start with the built-in library example. You can explore C#, Delphi, Pascal and PL/SQL without a GitHub account or a model. Open the team workspace for shared reviews, document links or branch tracking. This guide uses English labels for the Chinese controls in the installed app.
 
-## What you can do in 6.0
+## What you can do in 6.1
 
 | Goal | Where to start | Check |
 |---|---|---|
@@ -21,18 +21,38 @@ Start with the built-in library example. You can explore C#, Delphi, Pascal and 
 
 **First visit**  Open the [team demo](https://weizhe0422.github.io/codecards/en/team.html), select the error card and link the sample document. Changes last only on that page. Install Studio to keep your results.
 
-**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 6.0.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
+**Upgrades**  Stop Studio and back up the workspace before replacing the application. Version 6.1.0 reuses 4.0.x, 4.1.x and 5.0.x cards and indexes. Check parser availability and run status at the top of the workspace. Use Copy excerpt or select text manually if clipboard access is blocked. For 2.8.1, an administrator must import each older analysis to share it. Imports leave the original intact.
 
 ## Trace code to columns and rules
 
-Stop Studio and back up the workspace before upgrading from 5.1. Existing snapshots keep their original results. Reindex the branch or rebuild and import a Studio snapshot. A custom CODECARDS_ROSLYN must emit format 60.
+**SQL paths in 6.1**  Search for a table and open QUERY. Check the file and execution line against the recovered SQL and its read or write targets. Two calls in one method may share a data link while retaining separate execution sites. Inspect unresolved branches even if a known table is present. Unregistered Delphi components remain candidates.
+
+**Exceptions and replacements**  In Delphi, passing `flags := []` into `StringReplace` replaces only the first match. All matches require `rfReplaceAll`. Check the last successful assignment before a possible division by zero or Oracle string overflow. Named `DBMS_SQL.PARSE` calls bind by `statement`. Static analysis cannot determine which path actually ran.
+
+**Mixed versions**  Upgrade the team workspace before importing jobs. Ordinary exports keep 1.1.0. Jobs containing `trigger`, `view` or `component` require the 1.2.0 contract and a 6.1 reader. For older card consumers, extract layer1.json from the result and run `python3 -IB Layer1/card_contract.py layer1.json --export-v60 compat.zip` in the 6.1 source root. The optional card copy maps triggers and views to procedure and components to method. It records each original kind in gap and original-kinds.json while preserving IDs and edges. Keep the native job. The copy omits the full source index and cannot replace a Studio job.
+
+[6.1 validation and limitations](https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL61-VALIDATION.md)
+
+Stop Studio and back up the workspace before upgrading from 5.1 or 6.0. Existing snapshots keep their original results. Reindex the branch or rebuild and import a Studio snapshot. A custom CODECARDS_ROSLYN must emit format 60.
 
 1. Run a mixed demo or analyze a committed branch. Open the knowledge and audit panel in Cards.html, or select a snapshot and Code → Card in the team workspace. Choose English in the panel.
 2. Search for a table or a column. Start at SYSTEM, then open FEATURE and PROCESS to reach an entry point. Follow a method to QUERY and then DATA or COLUMN. Check file, line, direction and status. RULE shows branch evidence. INTERFACE shows observed HTTP endpoints and service or database calls.
 3. Use Audit to inspect unmatched signals, unknown components, ambiguous columns and parser gaps. Verify the original branch and call arguments. Register the Delphi component with its SQL argument and mode, or add a C# execution method to the wrapper list. Rebuild to verify the result.
 4. Check throws, catches, exception handlers and transaction boundaries against runtime logs. Candidate links and source order may differ from the actual path taken.
 
-**Delphi 7 components**  The scanner follows `Q.SQL.Clear`, `Q.SQL.Add` or `Q.SQL.Text :=` followed by `Q.Open` or `Q.ExecSQL` on the same component in the same method. Review mutations across methods, with statements and complex loops manually. C# helper methods can return different table names on different branches. Inspect the alternatives on QUERY cards.
+**Common Delphi 7 code**  No component has to be registered first. The scanner reads `try..except`, `with`, loops, `case`, branches, `Format`, constants, string lists, default parameters and strings passed between methods in source order. A readable table name creates a candidate link. When a shared helper receives the table name from its caller, the link belongs to that caller. Text stored in a property of an in-house component, and SQL handed to one object in several parts, is joined in order and listed as a candidate. SQL inside the string of a SQL Server `EXEC('…')` or `sp_executesql` is read too. Runtime parts appear as `⟨?⟩` and are never guessed. SQL that is only logged, displayed or never executed in its class creates no link. A statement whose table cannot be read is listed as a gap. C# helper methods can return different table names on different branches. Inspect the alternatives on QUERY cards.
+
+**Several statements at one place**  Delphi and PL/SQL code is listed path by path. A QUERY card is known by the place that runs it and by its text. When a method reads one table several times, every statement has a card of its own, even when the link to that table exists already. Variables that one branch sets together are never combined with those of another branch. A path ends at `Exit`, `raise`, `RETURN` or `RAISE`. When a loop replaces a text that it has used, the SQL of the next round is listed as well. When one component gets several statements that other methods open, each statement is listed with the places that run it. SQL in an exception handler or in `finally` is listed for every point where an error can occur. `{$IFDEF}` in Delphi and `$IF` in PL/SQL are listed for each combination of build settings, so the tables of two sites are never joined into one name. A path that cannot be read becomes an unresolved QUERY which says that the tables may be incomplete, and the other paths stay as they are. `Chr(95)`, `#13#10`, `CHR(39)`, `Trim` and `Format` are applied only when the result is certain. Everything else stays `⟨?⟩`. When a shared method adds a condition to the SQL that it receives, or changes it with `StringReplace` or `Format` before running it, the caller shows the complete SQL that is sent. When the result is not certain, it shows `⟨?⟩` and not the tables of the text that was passed in. Beyond 32 combinations of optional filters the list shows representative ones and says so. Every visible table still appears.
+
+**SQL in form files**  Text DFM files are read for `SQL.Strings`, `CommandText`, `InsertSQL` and similar properties, for `TableName` and for stored procedure names. The link belongs to the method that runs the component, such as `qryLot.Open`, and its evidence is the rows of the form file that hold the SQL. Data modules, parent forms, frames, a `ClientDataSet` behind a provider, report previews, and helpers that open a component passed to them all lead to the real component. `SQL.Add` and `SQL[3] := …` are applied to the text that the form or another method has set. When nobody can tell which line changes and the SQL names several tables, `⟨?⟩` stands for the old lines. `Post`, `Delete` and `ApplyUpdates` stand for the write statements stored in the component or its `UpdateSQL`.
+
+A component that no visible method opens gets its own card, labelled "Form component", with a note on how it may be opened, for example `Active = True` or a method of the parent form. SQL that every visible method replaces before running is listed as a gap that names those methods. Writes that a dataset generates by itself have no SQL text and are not listed. Card evidence quotes only the rows that hold SQL, never a connection password. The full-text index still keeps the whole file. Copy a binary DFM first, convert it to text with `convert.exe -i -t` from the Delphi Bin folder and commit the result. Windows has a program of the same name, so use the full path.
+
+**After you register components**  Links come only from those components, from local helpers that forward SQL to them, from dataset components that set and execute SQL in the same class, and from components whose SQL is stored in a form file. Everything else stays in the gap list. Check the execution path of every candidate.
+
+**Compiler directives**  When an `{$I}` file is missing, or a file uses `{$IF}` or `{$IFOPT}`, the original source is read instead. Methods of every build branch are listed and a gap explains why.
+
+**PL/SQL units**  Packages, type bodies, triggers, views and standalone routines get cards. A nested routine gets its own card named `PACKAGE.OUTER.INNER`. A routine that cannot be parsed leaves a gap and does not hide the rest of the package. A trigger also lists the table it belongs to.
 
 **Example**  Copy `Layer1/catalog.example.json` to `codecards.catalog.json` in the analyzed repository root. Adapt the sample F1 site, TEST environment and LAB service to the snapshot. Commit the dictionary with the source. Analysis uses no live database connection.
 
@@ -77,7 +97,7 @@ Oracle query trees cover CTEs, aliases, subqueries, comma joins, explicit joins,
 
 **Check source permissions before sharing.** The result ZIP and its Cards.html and FlowMap.html contain the indexed source files in full. SourceIndex.json holds local text. SQLCoverage.json includes query trees, references, paths and diagnostics. Cleaning the temporary clone keeps these artifacts. Every account in the same team workspace can search its indexed source. Expert Agent remains restricted to reviewed cards and cannot query the raw index.
 
-[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v6.0.0/SQL-REGRESSION.md)
+[Explore all 19 SQL cases](https://weizhe0422.github.io/codecards/en/#sql) · [Regression specification](https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL-REGRESSION.md)
 
 ## Impact, data flow and review
 
@@ -158,10 +178,10 @@ Stop the service before terminal configuration. For unattended setup, `~/.local/
 
 ## Install on macOS
 
-Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip) and run these commands from Downloads.
+Stop Studio and back up the workspace. Install Python 3.9+ and Git. Download the [Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip) and run these commands from Downloads.
 
 ~~~sh
-python3 -I CodeCards-6.0.0-Mac.zip
+python3 -I CodeCards-6.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start
 ~~~
@@ -300,7 +320,7 @@ Analysis works without a model. For optional assistance review the destination a
 
 ## Versions and storage
 
-Releases live under `~/.local/share/codecards/releases/6.0.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
+Releases live under `~/.local/share/codecards/releases/6.1.0-<digest>` with launcher `~/.local/bin/codecards`. Installation leaves PATH, shell profiles and system services unchanged. Reinstall verifies the same version and retains other releases and existing data. For rollback stop the service and use the previous installer and a compatible backup. To uninstall verify paths and remove the launcher and unused releases. Manage workspace data separately.
 
 From Layer1 run `python3 -EsB -X utf8 -m unittest -q`. See UBUNTU.md, SEMANTIC.md, PILOT.md and RETRIEVAL.md. Historical reports retain original versions and test conditions.
 

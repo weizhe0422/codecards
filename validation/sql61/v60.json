@@ -1,0 +1,237 @@
+{
+  "compiler": "25fdb3a872515f96600c25a6edc795ff2b511ce582c0e2264ef57c79ab0cc595",
+  "machine": "x86_64",
+  "manifest": "c53c4071d8560ef610e221aac1a9cd9355ad8cf4763b6932022c70e98a84e691",
+  "projects": [
+    {
+      "distinct_data_links": 0,
+      "edges": 5467,
+      "extensions": [
+        ".dfm",
+        ".dpk",
+        ".dpr",
+        ".inc",
+        ".pas"
+      ],
+      "files": 302,
+      "gaps": 14311,
+      "histogram": {},
+      "inputs": "21caea62f0c5b461b210e00bd28d7e0aa0ced317bfc76a14c891706d7846b253",
+      "language": "pas",
+      "locations": 0,
+      "max_per_location": 0,
+      "ops": {
+        "CALLS": 5433,
+        "RAISES": 34
+      },
+      "output_bytes": 307347657,
+      "peak_mib": 743.3,
+      "queries": 0,
+      "repo": "HeidiSQL/HeidiSQL",
+      "seconds": 18.689,
+      "sha": "50d4bd2f4fab2e81cca53129f27a1bfdc0429c7b",
+      "status": {},
+      "unreadable": 4
+    },
+    {
+      "distinct_data_links": 14,
+      "edges": 66,
+      "extensions": [
+        ".bdy",
+        ".ddl",
+        ".fnc",
+        ".pck",
+        ".pkb",
+        ".pks",
+        ".plb",
+        ".pls",
+        ".plsql",
+        ".prc",
+        ".spc",
+        ".sql",
+        ".trg"
+      ],
+      "files": 29,
+      "gaps": 136,
+      "histogram": {
+        "1": 25
+      },
+      "inputs": "5567ea78fdbae0479513069f86a0db48a0a943a4c29341eb9ea5c654455ee8b9",
+      "language": "sql",
+      "locations": 25,
+      "max_per_location": 1,
+      "ops": {
+        "CALLS": 47,
+        "DELETES": 1,
+        "INSERTS": 1,
+        "READS": 9,
+        "UPDATES": 8
+      },
+      "output_bytes": 2707777,
+      "peak_mib": 32.55,
+      "queries": 25,
+      "repo": "OraOpenSource/Logger",
+      "seconds": 0.144,
+      "sha": "600f0c44cd0cc7f064776d31de50e9006d3476c4",
+      "status": {
+        "candidate": 3,
+        "parsed": 15,
+        "unresolved": 7
+      },
+      "unreadable": 0
+    },
+    {
+      "distinct_data_links": 21,
+      "edges": 259,
+      "extensions": [
+        ".bdy",
+        ".ddl",
+        ".fnc",
+        ".pck",
+        ".pkb",
+        ".pks",
+        ".plb",
+        ".pls",
+        ".plsql",
+        ".prc",
+        ".spc",
+        ".sql",
+        ".trg"
+      ],
+      "files": 160,
+      "gaps": 1756,
+      "histogram": {
+        "1": 76
+      },
+      "inputs": "aecedb3fc15d70761510c0952fa2c7d0bcb75a1c9d815057ad45ee4533ba4922",
+      "language": "sql",
+      "locations": 76,
+      "max_per_location": 1,
+      "ops": {
+        "CALLS": 226,
+        "RAISES": 12,
+        "READS": 21
+      },
+      "output_bytes": 22587158,
+      "peak_mib": 79.86,
+      "queries": 76,
+      "repo": "mortenbra/alexandria-plsql-utils",
+      "seconds": 0.836,
+      "sha": "ada48755255df1be0bde6708adf243747c0000bd",
+      "status": {
+        "candidate": 2,
+        "parsed": 19,
+        "unresolved": 55
+      },
+      "unreadable": 2
+    },
+    {
+      "distinct_data_links": 108,
+      "edges": 727,
+      "extensions": [
+        ".bdy",
+        ".ddl",
+        ".fnc",
+        ".pck",
+        ".pkb",
+        ".pks",
+        ".plb",
+        ".pls",
+        ".plsql",
+        ".prc",
+        ".spc",
+        ".sql",
+        ".trg"
+      ],
+      "files": 285,
+      "gaps": 4838,
+      "histogram": {
+        "1": 1354
+      },
+      "inputs": "e37a5c3e07abbc28a7b9db9aae6e058f9288bff13901fccea008c625c229f439",
+      "language": "sql",
+      "locations": 1354,
+      "max_per_location": 1,
+      "ops": {
+        "CALLS": 590,
+        "DELETES": 8,
+        "INSERTS": 14,
+        "READS": 114,
+        "UPDATES": 1
+      },
+      "output_bytes": 62505931,
+      "peak_mib": 259.12,
+      "queries": 1354,
+      "repo": "utPLSQL/utPLSQL",
+      "seconds": 1.904,
+      "sha": "b8ed5824475c0bc2425ebaf7e82fab677503d3dd",
+      "status": {
+        "candidate": 24,
+        "parsed": 93,
+        "unresolved": 1237
+      },
+      "unreadable": 0
+    },
+    {
+      "distinct_data_links": 16,
+      "edges": 21,
+      "extensions": [
+        ".bdy",
+        ".ddl",
+        ".fnc",
+        ".pck",
+        ".pkb",
+        ".pks",
+        ".plb",
+        ".pls",
+        ".plsql",
+        ".prc",
+        ".spc",
+        ".sql",
+        ".trg"
+      ],
+      "files": 89,
+      "gaps": 544,
+      "histogram": {
+        "1": 19
+      },
+      "inputs": "fa8303c9fdd5636b00dd252da9140c6fa46ffa9fcdcdda7c7b7cde79cd1545d6",
+      "language": "sql",
+      "locations": 19,
+      "max_per_location": 1,
+      "ops": {
+        "CALLS": 4,
+        "DELETES": 1,
+        "INSERTS": 1,
+        "RAISES": 1,
+        "READS": 10,
+        "UPDATES": 4
+      },
+      "output_bytes": 48578574,
+      "peak_mib": 119.38,
+      "queries": 19,
+      "repo": "oracle-samples/db-sample-schemas",
+      "seconds": 2.077,
+      "sha": "6660bad68c07bd143430ace58565b3f727e17263",
+      "status": {
+        "parsed": 13,
+        "unresolved": 6
+      },
+      "unreadable": 0
+    }
+  ],
+  "python": "3.12.3",
+  "system": "Linux",
+  "totals": {
+    "distinct_data_links": 159,
+    "edges": 6540,
+    "files": 865,
+    "gaps": 21585,
+    "locations": 1474,
+    "max_peak_mib": 743.3,
+    "queries": 1474,
+    "seconds": 23.65,
+    "unreadable": 6,
+    "unresolved": 1305
+  }
+}

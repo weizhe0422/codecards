@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091727">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>CodeCards Studio 6.0.0 操作指南</title>
+<title>CodeCards Studio 6.1.0 操作指南</title>
 <link rel="icon" href="mark.svg">
 <style>
 :root{color-scheme:light;--mint:#67ead2;--ink:#102944;--rule:#d6e3ea;--sea:#006e67;--mono:ui-monospace,Consolas,monospace;font:16px/1.85 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f8fafc;scroll-padding-top:92px}
@@ -29,7 +29,7 @@ a#language:focus-visible{outline:3px solid #16b9a4;outline-offset:3px}
 @media(max-width:660px){header .bar{flex-wrap:wrap;gap:6px;height:auto;padding:8px 0}
 header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:106px}}</style><!--/locale--></head>
 <body id="top"><header><div class="bar"><a href="./" class="brand"><img alt="" src="mark.svg" width="36">CodeCards</a><!--locale--><a id="language" href="en/guide.html" hreflang="en" lang="en"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/></svg>English</a><!--/locale--><div class="related"><a href="./#install">安裝</a><a href="team.html">團隊示範</a><a href="flow.html" class="optional">流程圖</a></div></div><i id="progress"></i></header>
-<div class="layout"><aside><label for="search">搜尋操作指南</label><input placeholder="例：Token、Roslyn、CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="章節"><a class="h2" href="#overview">6.0 功能速查</a>
+<div class="layout"><aside><label for="search">搜尋操作指南</label><input placeholder="例：Token、Roslyn、CSV" id="search" type="search" autocomplete="off"><div id="count" role="status"></div><nav aria-label="章節"><a class="h2" href="#overview">6.1 功能速查</a>
 <a class="h2" href="#knowledge">從程式碼追到欄位與規則</a>
 <a class="h2" href="#sql">C# SQL 解析與原文搜尋</a>
 <a class="h2" href="#lineage">影響追蹤與審核</a>
@@ -51,10 +51,10 @@ header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:10
 <a class="h2" href="#single">Studio 單次分析</a>
 <a class="h2" href="#storage">版本及資料</a>
 <a class="h2" href="#build">原始碼建置與回放</a></nav></aside>
-<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 6.0.0 操作指南</h1>
+<main><div class="eyebrow">CODECARDS　/　HANDBOOK</div><h1>CodeCards Studio 6.1.0 操作指南</h1>
 <p><a href="./">安裝首頁</a> · <a href="team.html">團隊工作區示範</a> · <a href="flow.html">流程圖</a></p>
 <p>第一次使用可直接在 Studio 選「圖書範例」，無須 GitHub 或地端模型。首頁可選「混合範例」或 Git 分支，自動偵測 C#、Delphi / Pascal 與 PL/SQL。Mac 與 Ubuntu 已隨附 Roslyn。需要文件連結、多人審核或追蹤分支時，請開啟「團隊工作區」。</p>
-<section id="overview"><h2>6.0 功能速查</h2><div class="scroll"><table><thead><tr><th>我想做什麼</th><th>在哪裡操作</th><th>如何核對</th></tr></thead><tbody>
+<section id="overview"><h2>6.1 功能速查</h2><div class="scroll"><table><thead><tr><th>我想做什麼</th><th>在哪裡操作</th><th>如何核對</th></tr></thead><tbody>
 <tr><td>追蹤跨語言影響</td><td><a href="#lineage">資料流與影響</a></td><td>切換上下游，核對版本與證據</td></tr>
 <tr><td>批次登錄</td><td><a href="#fleet">系統總覽</a></td><td>按站點篩選、預覽與排程</td></tr>
 <tr><td>連接 Expert Agent</td><td><a href="#expert">建立唯讀金鑰</a></td><td>依系統限制，只分享已審證據</td></tr>
@@ -67,16 +67,26 @@ header .related{width:100%;justify-content:flex-end}section{scroll-margin-top:10
 <tr><td>分析 C#</td><td>首頁 → 混合範例或 Git 儲存庫</td><td>查看 Roslyn 狀態、覆蓋率及候選關聯</td></tr>
 </tbody></table></div>
 <p><strong>第一次試用</strong>　先用<a href="team.html">團隊示範</a>選擇錯誤卡，再試著對應範例文件。官網的變更只留在當前分頁。需要保存結果時，請安裝 Studio。</p>
-<p><strong>從 4.0.x、4.1.x 或 5.0.x 更新</strong>　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。6.0.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。</p>
-<p><strong>從 2.8.1 升級</strong>　停止舊服務、備份工作區，再安裝 6.0.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。</p></section>
-<section id="knowledge"><h2>從程式碼追到欄位與規則</h2><p>從 5.1 升級時請先停止服務、備份工作區，再安裝 6.0。既有快照保留當時的分析結果。為舊專案重新索引 Git，或在 Studio 重新分析並匯入。自訂 CODECARDS_ROSLYN 需要格式 60。</p>
+<p><strong>從 4.0.x、4.1.x 或 5.0.x 更新</strong>　先停止服務、備份工作區，再按下方的作業系統步驟安裝並重新啟動。6.1.0 沿用原本的卡片與索引。工作台頂部會顯示可用解析器與任務狀態。團隊的工單與卡片頁可用「複製片段」複製卡片顯示的文字，瀏覽器未開放剪貼簿權限時可以手動選取。</p>
+<p><strong>從 2.8.1 升級</strong>　停止舊服務、備份工作區，再安裝 6.1.0。登入後，只有經管理員確認匯入的舊分析會出現在團隊工作區。匯入不會改寫原本的分析結果。</p></section>
+<section id="knowledge"><h2>從程式碼追到欄位與規則</h2><p><strong>6.1 的 SQL 追蹤</strong>　搜尋資料表後，先看 QUERY 的檔案和執行行，再對照還原的 SQL 與讀寫方向。相同方法在兩行執行相同查詢，會留下兩個位置，資料關聯可共用。若同一位置既有已知表又有動態表，請一起檢查未解析分支。未登錄的 Delphi 元件仍需人工核對。</p>
+<p><strong>例外與替換</strong>　例如 Delphi 將 <code>flags := []</code> 傳入 <code>StringReplace</code>，只應改第一個表名。含 <code>rfReplaceAll</code> 才改全部。當除數可能為零或 Oracle 字串指派可能超長時，請核對處理例外前最後一次成功指派的 SQL。具名 <code>DBMS_SQL.PARSE</code> 依 <code>statement</code> 取值。這些都是靜態路徑，無法確認哪一條實際執行。</p>
+<p><strong>混合版本</strong>　先升級團隊工作區，再匯入 Studio 建卡結果。一般輸出沿用 1.1.0。含 <code>trigger</code>、<code>view</code>、<code>component</code> 的結果使用 1.2.0，v6.0 讀取器無法直接匯入。舊工具若僅需卡片，可在 6.1 原始碼根目錄執行 <code>python3 -IB Layer1/card_contract.py layer1.json --export-v60 compat.zip</code>。請先從結果 ZIP 解出 layer1.json。相容檔將前兩種標為 procedure、元件標為 method，在 gap 和 original-kinds.json 記錄原種類，保留卡片 ID 與關聯。相容檔不含完整原始碼索引，也不能取代 Studio 工作檔。請保留原始結果。</p>
+<p><a href="https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL61-VALIDATION.md">6.1 測試範圍與限制</a></p>
+<p>從 5.1 或 6.0 升級時請先停止服務、備份工作區，再安裝 6.1。既有快照保留當時的分析結果。為舊專案重新索引 Git，或在 Studio 重新分析並匯入。自訂 CODECARDS_ROSLYN 需要格式 60。</p>
 <ol>
 <li>在 Studio 選「混合範例」或已提交的 Git 分支。完成後，開啟「卡片關聯」並展開「知識卡與建卡稽核」。離線結果可直接開啟 Cards.html。團隊工作區請選系統、快照與 Code → Card。</li>
 <li>輸入表名、欄位或規則，切換卡片類別。從 SYSTEM 選 FEATURE，沿 PROCESS 回查入口與方法，再從 QUERY 點進 DATA 或 COLUMN。查看每條線的方向、檔案、行號與狀態。切換 RULE 核對條件，切換 INTERFACE 查看 HTTP、服務呼叫與資料庫介面。</li>
 <li>選「看缺口」核對訊號行、未登錄呼叫、無法確定的欄位與解析器缺口。先用原文搜尋確認分支，再檢查組字串的方式及元件參數。確認用途後，為 Delphi 指定元件、SQL 參數位置及讀寫模式，或將 C# 執行方法加入包裝函式清單，再重新分析。</li>
 <li>例外路徑列出可辨識的 throw、catch、except、WHEN OTHERS 與呼叫端處理點。交易卡依原始碼位置記錄開始、提交、復原等邊界。分支、跨方法傳遞、例外處理與交易的實際先後順序仍需核對執行紀錄。</li>
 </ol>
-<p><strong>常見的 Delphi 7 元件</strong>　同一個方法與元件中的 <code>Q.SQL.Clear</code>、<code>Q.SQL.Add</code> 或 <code>Q.SQL.Text :=</code> 後接 <code>Q.Open</code> 或 <code>Q.ExecSQL</code> 可直接追蹤。只設定文字或開啟其他元件時不建立讀寫關聯。跨方法修改元件、with 或複雜迴圈仍需核對。C# 輔助方法若依條件回傳不同表名，請在 QUERY 卡檢查各路徑。</p>
+<p><strong>常見的 Delphi 7 寫法</strong>　不必先登錄元件。分析依原始碼順序讀取 <code>try..except</code>、<code>with</code>、迴圈、<code>case</code>、條件分支、<code>Format</code>、常數、字串清單、預設參數與跨方法傳遞的字串，看得出表名就建立候選關聯。共用函式由呼叫者傳入表名時，關聯掛在傳入表名的方法。自製元件的屬性，以及分多次交給同一物件的 SQL 片段，會依序組合後列為候選。SQL Server 的 <code>EXEC(&#x27;…&#x27;)</code> 和 <code>sp_executesql</code> 會讀取字串內的 SQL。執行期才知道的部分以 <code>⟨?⟩</code> 表示，不猜測表名。只寫入記錄、畫面或整個類別都未執行的 SQL 不建立關聯。看得出是 SQL 卻無法確認資料表時會列入缺口。C# 輔助方法若依條件回傳不同表名，請在 QUERY 卡檢查各路徑。</p>
+<p><strong>同一個位置有好幾段 SQL</strong>　Delphi 與 PL/SQL 依分支逐條列出。QUERY 卡以執行位置與 SQL 內容識別，同一方法多次讀寫同一張表時，每段 SQL 各有一張卡，不會因為資料表關聯已經存在而省略。同一分支一起設定的變數不會與其他分支交叉組合。<code>Exit</code>、<code>raise</code>、<code>RETURN</code> 與 <code>RAISE</code> 之後不再延續。迴圈裡用過的文字在後面被換掉時，下一輪送出的 SQL 也會列出。同一個元件先後設定幾段 SQL、由其他方法開啟時，每段各自列出並註明執行位置。例外處理段與 <code>finally</code> 裡的 SQL，依例外可能發生的每個位置列出。Delphi 的 <code>{$IFDEF}</code> 與 PL/SQL 的 <code>$IF</code> 依各種建置設定分別列出，不會把兩個廠別的表名接在一起。其中一條路徑讀不出來時，另列一張未解析的 QUERY，註明資料表可能不完整，其他路徑照常列出。<code>Chr(95)</code>、<code>#13#10</code>、<code>CHR(39)</code>、<code>Trim</code>、<code>Format</code> 等只在結果確定時計算，其餘保留 <code>⟨?⟩</code>。共用方法把傳入的 SQL 接上條件，或用 <code>StringReplace</code>、<code>Format</code> 改寫後才執行時，呼叫處列出的是實際送出的整段 SQL。改寫結果無法確定時只列 <code>⟨?⟩</code>，不列原本傳入的資料表。選填條件超過 32 種組合時只列出代表組合並註明未全部列出，看得到的資料表仍會出現。</p>
+<p><strong>表單檔裡的 SQL</strong>　文字 DFM 的 <code>SQL.Strings</code>、<code>CommandText</code>、<code>InsertSQL</code> 等屬性，以及 <code>TableName</code> 和預存程序名稱都會讀取。關聯掛在執行該元件的方法，例如 <code>qryLot.Open</code>，證據指向表單檔裡寫著 SQL 的那幾行。資料模組、父表單、Frame、經 Provider 查詢的 <code>ClientDataSet</code>、報表預覽，以及把元件傳給共用函式開啟，都會追到實際元件。程式用 <code>SQL.Add</code> 或 <code>SQL[3] := …</code> 修改時，會套用在表單或其他方法設定的 SQL 上。無法確定改的是哪一行，而 SQL 又有多張資料表時，原有的部分改以 <code>⟨?⟩</code> 表示。<code>Post</code>、<code>Delete</code> 和 <code>ApplyUpdates</code> 對應元件或 <code>UpdateSQL</code> 裡的寫入語句。</p>
+<p>找不到開啟它的方法時，元件自成一張「表單元件」程式卡，並註明可能的開啟方式，例如 <code>Active = True</code> 或父表單的方法。看得到的程式都先換掉才執行的 SQL 只列入缺口，並列出換掉它的方法。資料集編輯後由元件自動產生的寫入沒有 SQL 文字，不會列出。卡片證據只引用寫著 SQL 的行，不含連線密碼，但原文索引仍保留整個檔案。二進位 DFM 請先複製一份，用 Delphi Bin 目錄的 <code>convert.exe -i -t</code> 轉成文字再提交。Windows 也有同名程式，請指定完整路徑。</p>
+<p><strong>登錄元件之後</strong>　關聯改以登錄內容為準。只有已登錄元件、會把 SQL 送到這些元件的本地函式、同一類別內設定並執行 SQL 的資料集元件，以及表單檔裡存有 SQL 的元件會建立關聯，其餘留在缺口待核對。候選都需核對實際執行路徑。</p>
+<p><strong>編譯指令</strong>　找不到 <code>{$I}</code> 檔案，或檔案使用 <code>{$IF}</code>、<code>{$IFOPT}</code> 時，改讀未展開的原始碼。各編譯分支的方法都會列出，並在缺口註明原因。</p>
+<p><strong>PL/SQL 單位</strong>　套件、型別本體、觸發器、檢視表與獨立程序都會建卡。巢狀程序以 <code>套件.外層.內層</code> 另建一張。某個程序無法解析時只留下該段缺口，同一套件的其他程序照常建卡。觸發器會列出它所屬的資料表。</p>
 <p><strong>驗收範例</strong>　在專案根目錄加入 <code>codecards.catalog.json</code>。可從安裝包的 <code>Layer1/catalog.example.json</code> 開始。範例適用 F1、TEST、LAB，必須按實際範圍調整。檔案隨 Git 提交後生效。建卡不會連線到資料庫。</p>
 <div class="snippet"><button type="button">複製</button><pre><code>INSERT INTO ARCHIVE (N) SELECT x.QTY FROM V_LOT x</code></pre></div>
 <p>輸入 <code>ARCHIVE.N</code>，沿 VALUE_TO 回查 <code>V_LOT.QTY</code>，再沿 CATALOG_SOURCE 找到 <code>PROD.LOT.QTY</code>。資料字典可列出 TABLE、VIEW、MATERIALIZED VIEW、SYNONYM 或 DBLINK 的來源。未提供字典時只保留原始參照。範圍不符、循環或有歧義時需人工確認。團隊直接登錄只有站點，未指定環境或服務時，請以 Studio 設定完整範圍後匯入。</p>
@@ -103,11 +113,11 @@ cmd.CommandText = sql.ToString();</code></pre></div>
 <p>支援字串常值、一般欄位、區域變數、加號、插值、StringBuilder、常見 Format 與 Concat、可唯一辨識的跨方法參數與回傳值，最多追蹤八層。支援 OracleCommand、CommandText、常見 Dapper Query 與 Execute 呼叫及非同步形式。自訂 DAL 可在 Studio 的元件呼叫欄填入 <code>Repo.ReadData</code>，預設取第一個引數。直接登錄 Git 可在「共用規則」登錄 DATA 方法短名，重新索引後核對。</p>
 <p>Oracle 查詢樹追蹤 CTE、別名、巢狀查詢、逗號連接、JOIN、引號識別字、DB Link，以及 SELECT、INSERT、UPDATE、DELETE 與 MERGE 的讀寫分支。未展開資料庫端 View、Synonym、表函式或遠端資料字典。反射、任意執行路徑、同名多載和動態表名可能需要人工確認。</p>
 <p><strong>分享前請確認原始碼權限。</strong> 結果 ZIP、其中的 Cards.html 與 FlowMap.html 含完整已索引來源。SourceIndex.json 保存本機全文，SQLCoverage.json 保存查詢樹、關聯、路徑與診斷。清除暫存只移除分析副本。團隊資料庫保留來源，所有工作區帳號均可搜尋。Expert Agent 僅能查詢已審核的卡片，不提供原文檢索。</p>
-<p><a href="#sql">檢視 19 個 SQL 案例</a> · <a href="https://github.com/weizhe0422/codecards/blob/v6.0.0/SQL-REGRESSION.md">回歸測試規格</a></p></section>
+<p><a href="#sql">檢視 19 個 SQL 案例</a> · <a href="https://github.com/weizhe0422/codecards/blob/v6.1.0/SQL-REGRESSION.md">回歸測試規格</a></p></section>
 <section id="lineage"><h2>影響追蹤與審核</h2><ol>
 <li>在 Studio 首頁跑「混合範例」。進入團隊工作區，在「系統與佇列」匯入已完成的分析。若希望追蹤後續改版，請另行登錄 Git 分支。</li>
 <li>搜尋 <code>BOOK_INVENTORY</code>，選資料卡的「資料流與影響」→ 上游影響。在第 1 層核對 <code>PKG_BOOK.RESERVE</code>，再往上可找到 <code>LibraryClient.Reserve</code> 與 <code>TReserveForm.Submit</code>。點方法名查卡。箭頭保留原始關聯方向。</li>
-<li>團隊分支索引會把文字 DFM 的事件連到唯一的 Delphi 方法。若是二進位 DFM，請提供文字副本。選「下游依賴」檢查呼叫、讀寫和錯誤。選「資料流」時，讀取關聯會從表走向讀取端，寫入仍從方法走向表。相同名稱的表只在同一系統、同一快照建立候選路徑。請核對 Schema、別名、動態 SQL 和執行紀錄。這是方法與資料表層級分析，沒有逐欄或逐值追蹤。</li>
+<li>團隊分支索引會把文字 DFM 的事件連到唯一的 Delphi 方法。二進位 DFM 請先轉成文字副本。選「下游依賴」檢查呼叫、讀寫和錯誤。選「資料流」時，讀取關聯會從表走向讀取端，寫入仍從方法走向表。相同名稱的表只在同一系統、同一快照建立候選路徑。請核對 Schema、別名、動態 SQL 和執行紀錄。這是方法與資料表層級分析，沒有逐欄或逐值追蹤。</li>
 <li>可選 1–8 層，畫面上限 80 張卡片及 240 條關聯。重新同步分支後，從相同起點比較上一快照的新增、移出及內容差異。移出路徑不表示檔案已被刪除。</li>
 <li>審核者、編輯者或管理員可標記最新卡片正確或有誤，選擇原因並留下備註。避免填入機敏資訊。「審核履歷」列出最近 50 筆；「建卡品質」統計各類卡片和待重審項目。相同卡片 ID 及內容指紋沿用最近判定，內容改變後需再審核。舊版既有判定保留，新增履歷自 5.0 開始。</li>
 </ol></section>
@@ -134,7 +144,7 @@ client.close()</code></pre></div>
 <section id="ubuntu"><h2>Ubuntu 安裝與升級</h2><p>使用一般帳號。Ubuntu 22.04 / 24.04 x86-64 隨附 Python 3.12、SQLite、OpenSSL、Git、.NET 10、Roslyn 以及離線檢索依賴。請準備可執行二進位檔的家目錄、標準 shell、coreutils、tar 和 gzip。生成式模型由內部服務提供。</p>
 <p>先停止舊版服務。預設沿用 ~/.codecards-layer1，更新前請備份。若需完全獨立的試用資料夾，請在安裝及後續每次操作前，於該終端機執行以下指令。</p>
 <div class="snippet"><button type="button">複製</button><pre><code>export CODECARDS_HOME=&quot;$HOME/.codecards-trial&quot;</code></pre></div>
-<p>取得 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v6.0.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。</p>
+<p>取得 <a href="https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip">main 原始碼 ZIP</a> 並解壓縮，在 codecards-main 目錄執行，保留 offline/ 中的安裝腳本、檢查碼和所有分卷。v6.1.0 有 .001 到 .004 四卷，安裝器會核對及合併。若改用完整的 Ubuntu Release ZIP，請核對 SHA-256 後解壓縮至空目錄，在其內執行 sh install.sh 取代第一行。安裝不需 sudo、pip 或外部網路。</p>
 <div class="snippet"><button type="button">複製</button><pre><code>sh offline/install.sh
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start</code></pre></div>
@@ -152,8 +162,8 @@ client.close()</code></pre></div>
 ~/.local/bin/codecards console
 ~/.local/bin/codecards setup</code></pre></div>
 <p>編輯終端設定前請先停止服務。若需非互動初始設定，執行 <code>~/.local/bin/codecards setup --defaults</code>，已有設定時會拒絕覆寫。</p></section>
-<section id="mac"><h2>macOS 安裝</h2><p>先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 <a href="https://github.com/weizhe0422/codecards/releases/download/v6.0.0/CodeCards-6.0.0-Mac.zip">Mac ZIP</a>。在下載目錄執行下列命令。</p>
-<div class="snippet"><button type="button">複製</button><pre><code>python3 -I CodeCards-6.0.0-Mac.zip
+<section id="mac"><h2>macOS 安裝</h2><p>先停止舊服務並備份工作區。準備 Python 3.9 以上、Git 及 <a href="https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip">Mac ZIP</a>。在下載目錄執行下列命令。</p>
+<div class="snippet"><button type="button">複製</button><pre><code>python3 -I CodeCards-6.1.0-Mac.zip
 ~/.local/bin/codecards doctor
 ~/.local/bin/codecards start</code></pre></div>
 <p>Apple Silicon 首次使用外部 Delphi 解析器需 Apple 開發工具及 ARM64 Free Pascal。Intel Mac 可使用內建 Delphi 解析器。C# 另見 <a href="#roslyn">Roslyn 設定</a>。</p></section>
@@ -234,7 +244,7 @@ client.close()</code></pre></div>
 <p>官網可下載的四檔範例只有 3 張程式卡、2 張資料卡、1 張錯誤卡和 6 條關聯。內建版另外包含共用元件。</p>
 <p>切換「Git 儲存庫」可填主機上的絕對路徑或內部 Git HTTPS、SSH URL 和分支。勿把憑證放在 URL。先在相同帳號完成 Git 驗證。請只選擇允許存取的目的地。清除僅限此次 clone 暫存，原始 Git、結果 ZIP、來源資訊及可能含程式碼的紀錄會保留。請按資料保存規定保管工作區與結果檔。</p>
 <p>建卡不需 LLM。從「工作區設定」開啟「設定並測試 LLM」，填入內部 OpenAI 相容的完整 Chat Completions URL、模型名稱、金鑰和選用的 CA 檔。金鑰只在該服務的記憶體內，重啟需重填。送出程式片段前請核對目的地與資料。其他功能請從「工程工具」及「進階模式」進入。</p></section>
-<section id="storage"><h2>版本及資料</h2><p>安裝版本放在 ~/.local/share/codecards/releases/6.0.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。</p>
+<section id="storage"><h2>版本及資料</h2><p>安裝版本放在 ~/.local/share/codecards/releases/6.1.0-摘要，入口為 ~/.local/bin/codecards。安裝程式不修改 PATH、登入腳本或系統服務。重裝會驗證相同版本，保留舊版資料及不同版本的程式。如要切回先前發行版，請先停止服務並使用當時的安裝包和相容的資料備份。解除安裝時可在確認路徑後移除上述命令及不用的版本目錄。請另外管理工作區資料。</p>
 <p>完整測試可在解壓後進入 Layer1，執行 <code>python3 -EsB -X utf8 -m unittest -q</code>。進階操作請參閱 Layer1/UBUNTU.md、SEMANTIC.md、PILOT.md 及 RETRIEVAL.md。隨附的舊版實驗報告保留各自版本及實測條件。</p></section>
 <section id="build"><h2>原始碼建置與回放</h2><p>從原始碼的 <code>Layer1</code> 目錄執行 <code>python3 -B validate_team.py</code>，以固定的 17 張歷史工單及修復前快照重測匯入後的搜尋。限有可執行 Tree-sitter Pascal 的 Linux x86-64。這是回歸集，不能當成新盲測。</p>
 <p>建置者可在準備好 vendor/runtime.tar.gz 後執行 bash tools/add_roslyn.sh 再封裝 Ubuntu。此步驟需 Linux x64、.NET 10 SDK 與建置端網路。執行端不需下載套件。 .NET 和 Roslyn 隨附授權與第三方聲明放在 .runtime/roslyn。原始碼見 https://github.com/dotnet/runtime 與 https://github.com/dotnet/roslyn 。</p></section>

@@ -91,7 +91,7 @@ const fixed=Boolean(bench && location.hash==='#fixed');
 const d=JSON.parse($(fixed?'fixedData':'data').textContent),s=d.scope;
 const types={CODE:'程式卡',DATA:'資料卡',ERROR:'錯誤卡',GAP:'解析缺口'};
 const verbs={LOOKUP:'查設定',TRUNCATES:'清空',READS:'讀取',UPDATES:'更新',DELETES:'刪除',INSERTS:'新增',CALLS:'呼叫',DB_CALL:'呼叫程序',RAISES:'拋錯',BIND:'畫面事件'};
-const kinds={method:'方法',function:'函式',procedure:'預存程序'};
+const kinds={method:'方法',function:'函式',procedure:'預存程序',trigger:'觸發器',view:'檢視表',component:'表單元件'};
 const evidence=new Map(d.evidence.map(v=>[v.id,v])),sql=new Map(d.sql_calls.map(v=>[v.edge_id,v]));
 const gaps=d.gap.map((g,i)=>({...g,id:'G'+(i+1),name:g.reason,type:'GAP',fields:{}}));
 const all=[...d.cards,...gaps],catalog=new Map(all.map(c=>[c.id,c])),links=new Map(all.map(c=>[c.id,[]]));
@@ -214,12 +214,12 @@ function code(v,marks=[]){
  visibleCode=v.snippet;
  return `<div class="codebar">${icon('file',14)}${esc(v.path)}<span class="right">L${v.start_line}${v.end_line>v.start_line?'–'+v.end_line:''}</span></div><pre>${v.snippet.split('\n').map((l,i)=>'<span class="'+(marks.some(m=>m.path===v.path&&m.start_line<=v.start_line+i&&m.end_line>=v.start_line+i)?'mark':'')+'"><i>'+(v.start_line+i)+'</i>'+high(l)+'</span>').join('')}</pre>`
 }
-function errorLabel(f){return f.mechanism==='DELPHI_RAISE'?'Delphi · 訊息由執行期提供':'Oracle '+f.error_number}
+function errorLabel(f){return f.mechanism==='DELPHI_RAISE'?'Delphi · '+(f.message_literal||'訊息由執行期提供'):'Oracle '+f.error_number}
 function fields(c,v){
  const f=c.fields;
  let arr=c.type==='CODE'?[['限定名稱',c.name],['語言',f.language],['實作類型',c.name.includes('.$')?'生命週期區段':kinds[f.kind]],['宣告',f.signature_raw]]:
  c.type==='DATA'?[['物件名稱',f.raw_name],['引用範圍',f.reference_scope],['Owner',f.owner],['資料庫物件類型',f.object_type],['解析狀態',f.resolution]]:
- f.mechanism==='DELPHI_RAISE'?[['例外及訊息來源',c.name],['實際訊息','需執行期日誌'],['可能觸發條件',f.guard_raw]]:[['訊息',f.message_literal],['Oracle 錯誤碼',f.error_number],['觸發條件',f.guard_raw],['拋錯方式',f.mechanism],['出現序號',f.site_no]];
+ f.mechanism==='DELPHI_RAISE'?[['例外及訊息來源',c.name],['實際訊息',f.message_literal||'需執行期日誌'],['可能觸發條件',f.guard_raw]]:[['訊息',f.message_literal],['Oracle 錯誤碼',f.error_number],['觸發條件',f.guard_raw],['拋錯方式',f.mechanism],['出現序號',f.site_no]];
  const dl=a=>'<dl>'+a.map(([k,t])=>'<div><dt>'+k+'</dt><dd>'+esc(t??'未確認')+'</dd></div>').join('')+'</dl>';
  return '<div class="info">'+dl(arr)+'<details><summary>識別碼與來源指紋</summary>'+dl([['卡片 UID',c.uid],['比對鍵',c.match_key],['檔案 SHA-256',v.sha256],['版本',s.revision],['快照',s.snapshot],['Schema',d.schema_version]])+'</details></div>'
 }

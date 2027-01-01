@@ -6,6 +6,9 @@ from pathlib import Path
 import re
 
 VERSION = "1.1.0"
+EXTENDED = "1.2.0"
+V60_KINDS = ('method','procedure','function')
+NEW_KINDS = ('trigger','view','component')
 ENGINE = "cards-2.1"
 HOME = Path(__file__).resolve().parent
 DEST = dict(CALLS='CODE', DB_CALL='CODE', READS='DATA', INSERTS='DATA',
@@ -29,7 +32,9 @@ def many(spec):
     return dict(type='array', items=spec)
 
 
-def schema(legacy=False):
+def schema(legacy=False, version=VERSION, preview=False):
+    check(version in (VERSION, EXTENDED), 'Unsupported CodeCards schema')
+    kinds = V60_KINDS + (NEW_KINDS if version == EXTENDED or preview else ())
     text = dict(type='string')
     value = dict(type='string', minLength=1)
     optional = dict(type=['string', 'null'])
@@ -37,7 +42,7 @@ def schema(legacy=False):
     pos = dict(type='integer', minimum=1)
     sha = dict(type='string', pattern='^[a-f0-9]{64}$')
     subtypes = dict(
-        CODE=object_spec(language=enum('PL/SQL','Delphi','C#'), kind=enum('method','procedure','function'),
+        CODE=object_spec(language=enum('PL/SQL','Delphi','C#'), kind=enum(*kinds),
                          qualified_name=value, signature_raw=optional),
         DATA=object_spec(raw_name=value, owner=optional, object_type=optional,
                          resolution=enum('UNRESOLVED'), reference_scope=value),
@@ -54,7 +59,7 @@ def schema(legacy=False):
     gap = object_spec(path=text, start_line=number, reason=value)
     sql = object_spec(edge_id=value, rule_id=text, service=text, method=value, sql_arg=number,
                       call_line=pos, operation=text, sql_text=text)
-    root = object_spec(schema_version=enum(VERSION), engine=enum(ENGINE), scope=scope,
+    root = object_spec(schema_version=enum(version), engine=enum(ENGINE), scope=scope,
                        cards=many(dict(oneOf=variants)), edge=many(edge), binding=many(bind),
                        evidence=many(ev), gap=many(gap), sql_calls=many(sql),
                        ui_label=many(object_spec(target=value,caption=value,evidence_id=value)),
@@ -112,14 +117,19 @@ def match_key(scope, card, path, parent, ordinal,version=VERSION):
         parts=[f['reference_scope'],f['raw_name']]
     else:
         parts=[parent,f['error_number'],card['name'],f['site_no']]
-    return digest(version, [scope[k] for k in ('system','fab','environment','db_service')],
+    # 1.2 only extends the kind enum. Adding a view must not re-key
+    # every existing card in a system or break history for 1.1 readers.
+    return digest(VERSION if version == EXTENDED else version, [scope[k] for k in ('system','fab','environment','db_service')],
                   card['type'], parts)
 
 
 def validate(doc, assign=False):
     """Validate independently of the scanner. No unresolved endpoints are permitted."""
     if not assign:
-        shape(doc,schema(doc.get('schema_version')=='1.0.0'))
+        version=doc.get('schema_version')
+        # PR #1 preview output already used the new kinds under 1.1.
+        spec=schema(True) if version=='1.0.0' else schema(version=version, preview=version==VERSION)
+        shape(doc,spec)
     scope=doc['scope']
     def index(rows, key):
         by_id={item[key]:item for item in rows}
@@ -188,7 +198,7 @@ def validate(doc, assign=False):
         check(c['uid']==uid and c['match_key']==key,ident+' 識別碼')
     index(doc['cards'],'uid')
     if assign:
-        shape(doc,schema())
+        shape(doc,schema(version=doc['schema_version']))
     return True
 
 
@@ -198,20 +208,47 @@ def export(result, db, out, render=True):
     used.update(x['evidence_id'] for x in doc['ui_label'])
     used.update(x[k] for x in doc['sql_route'] for k in ('call_ev','assignment_ev','factory_ev'))
     doc['evidence']=[v for v in doc['evidence'] if v['id'] in used]
-    doc.update(schema_version=VERSION,engine=ENGINE,cards=[
+    version=EXTENDED if any(c['fields'].get('kind') in NEW_KINDS for c in result['cards']) else VERSION
+    doc.update(schema_version=version,engine=ENGINE,cards=[
         {k:c[k] for k in ('id','type','name','evidence_id','fields')} for c in result['cards']])
     validate(doc,assign=True)
     for old,new in zip(result['cards'],doc['cards']):
         old.update(uid=new['uid'],match_key=new['match_key'])
-    result.update(schema_version=VERSION,engine=ENGINE)
-    db.execute('INSERT INTO card_contract VALUES(?,?)',(VERSION,ENGINE))
+    result.update(schema_version=version,engine=ENGINE)
+    db.execute('INSERT INTO card_contract VALUES(?,?)',(version,ENGINE))
     db.executemany('INSERT INTO card_identity VALUES(?,?,?)',
                    [(c['id'],c['uid'],c['match_key']) for c in doc['cards']])
-    for name,data in [('layer1.json',doc),('layer1.schema.json',schema())]:
+    for name,data in [('layer1.json',doc),('layer1.schema.json',schema(version=version))]:
         (out/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
     if render:(out/'Cards.html').write_text(viewer(doc,search=json.loads((out/'SourceIndex.json').read_bytes()) if (out/'SourceIndex.json').is_file() else None),encoding='utf8')
     import semantic_cards
     (out/'semantic.json').write_text(json.dumps(semantic_cards.compile_semantics(doc),ensure_ascii=False),encoding='utf8')
+
+
+def export_v60(doc, destination):
+    """Opt-in, labelled projection for the 6.0 card reader. Keep the native file."""
+    from copy import deepcopy
+    import zipfile
+    validate(doc)
+    check(doc['schema_version'] in (VERSION,EXTENDED), 'Expected version 1.1 or 1.2')
+    out=deepcopy(doc)
+    out['schema_version']=VERSION
+    ev={v['id']:v for v in out['evidence']}
+    original={}
+    for c in out['cards']:
+        kind=c['fields'].get('kind')
+        if kind in NEW_KINDS:
+            old='method' if kind=='component' else 'procedure'
+            c['fields']['kind']=old
+            original[c['id']]=kind
+            v=ev[c['evidence_id']]
+            out['gap'].append(dict(path=v['path'], start_line=v['start_line'],
+                reason='6.0 compatibility only: '+c['id']+' '+kind+' shown as '+old))
+    shape(out,schema())
+    validate(out)
+    with zipfile.ZipFile(destination,'x',compression=zipfile.ZIP_DEFLATED) as archive:
+        for name,obj in [('layer1.json',out), ('layer1.schema.json',schema()), ('original-kinds.json',original)]:
+            archive.writestr(name,json.dumps(obj,ensure_ascii=False,indent=2).encode('utf8'))
 
 
 def viewer(doc,offline=True,search=None):
@@ -233,3 +270,19 @@ if __name__=='__main__':
     data=json.loads(parser.parse_args().file.read_text(encoding='utf8'))
     validate(data)
     print('PASS',len(data['cards']),'cards,',len(data['edge']),'edges')
+
+if __name__ == '__main__':
+    import argparse
+    cli=argparse.ArgumentParser(description='Check a native CodeCards layer1.json before import.')
+    cli.add_argument('source', type=Path)
+    cli.add_argument('--export-v60', type=Path, help='New card-only ZIP with labelled 6.0 substitutes')
+    options=cli.parse_args()
+    record=json.loads(options.source.read_bytes())
+    validate(record)
+    kinds=sorted({c['fields'].get('kind') for c in record['cards']} & set(NEW_KINDS))
+    print('Contract',record['schema_version'])
+    if kinds or record['schema_version']==EXTENDED:
+        print('Upgrade the reader to 6.1 before native import.', ', '.join(kinds))
+    if options.export_v60:
+        export_v60(record,options.export_v60)
+        print('6.0 compatibility copy only. Check gap entries before use.')

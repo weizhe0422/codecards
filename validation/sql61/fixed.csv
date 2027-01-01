@@ -1,0 +1,766 @@
+group,case,source_sha256,duplicate,table_check,462cf63,961cfbd,9012601,v6.1.0
+direct,both branches,10badc4a05dc7731f2acdbd27997c291539443a8e5e7999cd77a8cc33dce256d,0,1,OK,OK,OK,OK
+direct,field that one branch sets,2c47e077d5ea4fdef094ae54e6824995db26b2bca783a9b31d43cba0c34d5ba3,0,1,sql/method,OK,OK,OK
+direct,property that one branch sets,2b6732ad00bbd015a894ea352b4fbcf639f787be6003323d6592135e6036cb3a,0,1,sql/method,OK,OK,OK
+direct,field that a CASE without ELSE sets,0d10d56d5159e20d7e7382ce4e816406247d03d125f433cd5f88afd9ef8f712a,0,1,sql/method,OK,OK,OK
+direct,field that a loop sets,4b7d656f57465dabff66b33878e53011ccdc58062353c4b9201035ac240a11f5,0,1,sql/method,OK,OK,OK
+direct,field that an attempt sets,2b0a7bf87332d41cd55539f8e4d3ffff7e7fb4d6cc2be57df58d98eb92d0b7db,0,1,sql/method,OK,OK,OK
+direct,field that is set before,b36684bedde1ea84953b3df0af7dbf548f569c3fd625554ae84103de7386a3b7,0,1,OK,OK,OK,OK
+direct,one branch is unknown,c5725067091bba3cc4ce451ba4d35da1beeb9a9804c5a4fe772645bfa4b8d551,0,1,sql/method,OK,OK,OK
+direct,CASE with an unknown default,20f10fb88266bc86ff282e55f0d363a0dfbaec2d4df79260af0ae309baaacfe6,0,1,sql/method,OK,OK,OK
+direct,unknown table name in one branch,7f90568df78ee68d9c2d2d5cf1c36fed9e249018fc5e1e63f2f3096ec94d2ef5,0,1,sql/method,OK,OK,OK
+direct,optional filter,666297b133cafefbae5bb6336f9accea68a285d446de087b8692c350097cb864,0,1,OK,OK,OK,OK
+direct,optional table,fdd16064ece218dfbf0a290df5c6e8b8979391c8291c23296acb882b010ea8e3,0,1,OK,OK,OK,OK
+direct,schema and table belong together,eb6444cdcd7974f19c979ee0a3780371bff55063d4bba5acaff9fdf6b836fd84,0,1,OK,OK,OK,OK
+direct,CASE of schema and table,7ff44fe45c4aada0829bf4d654452d143a2e3c1a1b8dc28f0d6776d15082f900,0,1,sql/method +FAB0.T1 +FAB0.T2 +FAB0.T3 +FAB0.T4 +FAB1.T0 +FAB1.T2,OK,OK,OK
+direct,arms that share some of their values,b8ba6bd7fcd5e634944ae5cb0321e2b0619e51429b6591877762c7276969e15e,0,1,OK,OK,OK,OK
+direct,every branch of a long CASE,2842317e3a00b0a4d888de5bf9a55e42fc873868fc42b428b7820878722c2a37,0,1,sql/method -T08 -T09 -T10 -T11 -T12 -T13 -T14 -T15 -T16 -T17 -T18 -T19 -T20 -T21 -T22 -T23 -T24 -T25 -T26 -T27 -T28 -T29 -T30 -T31 -T32 -T33 -T34 -T35 -T36 -T37 -T38 -T39 -T40 -T41 -T42 -T43 -T44 -T45 -T46 -T47 -T48 -T49 -T50 -T51 -T52 -T53 -T54 -T55 -T56 -T57 -T58 -T59 -T60 -T61 -T62 -T63 -T64 -T65 -T66 -T67 -T68 -T69,OK,OK,OK
+direct,"long CASE, two texts in each arm",e17cac9039d71b0a7c43ebe80a53aca0d3b81ac0e70fc2bab8c04ce36ecdb1fa,0,1,OK,OK,OK,OK
+direct,CASE after an optional filter,6a70efce1be7035ba103393588ef4d07571271b9607c213f0248d3bde0582f52,0,1,OK,OK,OK,OK
+direct,EXIT ends a path,ebae5ac268c3f205eff812fafd712748e7f2a316d43d8ed5442bf2e5f828d26d,0,1,OK,OK,OK,OK
+direct,RAISE ends a path,06e4e3251103ba3170be508038f1da4441257e8f0d16bea5fc6c74344f52bebd,0,1,OK,OK,OK,OK
+direct,TRY .. EXCEPT,f23d09d4171896257b48c3dd4175e9d4dba94f70b9b57ffde37a50bead2d9cb1,0,1,OK,OK,OK,OK
+direct,text of a failed attempt,ae92062ebabc92c10fcaff2037309e09412c966b851b3e4bffffabf7941bbdce,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+direct,every text that an attempt can fail with,3a94f93a16325844dcfe57f66b77c5d6777ce8faa6321a901580e37058af6770,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+direct,text after an attempt,4bff0784c88e9c70bb79f011e58702cf68c4d89db2b76740fc3a5a7339f9025f,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,attempt that calls nothing,95d02637dfe0c33a8b9b2417f77cd33b03c2b210458ba58408d11ce0b0e27b33,0,1,OK,OK,OK,OK
+direct,schema and table of a failed attempt,35dd829051633c1eefc21b7d5546b52c209883acc4e6ac2393ed631c3017252b,0,1,sql/method -FABA.LOT_T,sql/method -FABA.LOT_T,OK,OK
+direct,RAISE in one branch of an attempt,3897f832fa2130d751c65ef22709265258ee8a8dc27f181621c7a0fa18d59a27,0,1,sql/method -EQP_T,sql/method -EQP_T,OK,OK
+direct,Abort in one branch of an attempt,68674de470a637eccb00c6a3cfeca5c993a8ea1c4d6368c1da63c6239655d4f0,0,1,sql/method -EQP_T,sql/method -EQP_T,OK,OK
+direct,Exit does not reach the handler,476cf15421de41cc8bc82b6da0ae7b9815d9d201b13b9a286d3191d191f3e01a,0,1,OK,OK,OK,OK
+direct,condition that fails,d73b68c45720642fa19693ddf5e7602f3b6985976b4e0927a4a726e91219d533,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+direct,function that fails,cf8f8fbaa0319c9c20871a43668b9f6177a54745741c2815feeb58819a0f9742,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+direct,function that cannot fail,4904d88a268c37a4d63e18d2c4bab8870042947e1954b758f48841a98f2cf140,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+direct,property that fails,df0b3f5e1afdff24604bef8f004a39bf848c42db192b08cfe46b5de16ad59a56,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+direct,property that is set and fails,83296f9f67758e364b083eb38a8328df409964b7d23c992a8736c9416f3dd7d5,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+direct,component that cannot be opened,aaada3d18c0079e27558123e4ce72890d3c75be09479303a340dba6f93dbe9cc,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+direct,failure in a loop,d6b12496a02f5344a7fb35a72f5181c61946283aa52c8d4aa74f79895f160cf0,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+direct,failure in a later round,729f0a9def26a61137e3d109dd62f0a8cf033184a15af49c505c99a17893c04d,0,1,OK,OK,OK,OK
+direct,condition that fails after a round,635ccf2f3d26c0f393e3044713e2008c74da1ac74d8d90722ecbacdcd3987aa1,0,1,OK,OK,OK,OK
+direct,constant in a set,4ccfc4e1cd76d191b7332d35cd8b5e6d230208da4a9fc888bd62304d8cc51dd0,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+direct,failure while a text is put together,b51dd9b17362165d38d561f8e8242561fdee2abcc1dd59651b440cd021510961,0,1,OK,OK,OK,OK
+direct,failure while a condition is added,8f4ad388f41088f081609c4be9379fd7e1c4fe7914915215c6466c442a448e0c,0,1,OK,OK,OK,OK
+direct,exception that ON Exception handles,4f4a5b86713bcce0bfce69465998d7e1c6c4559f5c81716882644fe5ff513aa6,0,1,OK,OK,OK,OK
+direct,exception of an inner loop,8ce01ec46040236b32abe2e8d2997a0fd50f800e7a1130f86b464ff2f38d745d,0,1,OK,OK,OK,OK
+direct,"exception in a later round, with nothing before",8065f798ecae6909d203a2ea8451db9ecf4da48fc789bd8c1e494ca495fb4d5f,0,1,OK,OK,OK,OK
+direct,the same in an inner loop,dc82c34e5c882c0069f8866075a4ec972f211958e06b87d19116936af965dae1,0,1,OK,OK,OK,OK
+direct,variable that cannot fail,617840f3f40670146e655afb56aac0ea10673d4a1c8bb1ae442556c83308b900,0,1,OK,OK,OK,OK
+direct,attempt that ends before an exception,0f0cdfdd84b51d8976a210275b1b5956bfbc90e7d8eb422345d376dad5c518bd,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,text that has grown when a later round fails,6d5d411d02f678d286646863bd9f091dca18e211024f3a2d273a76ad02eb4fec,0,1,sql/method,OK,OK,OK
+direct,function that gets the text and fails,09a5224eb8b61ca5898ec9620238de0595d97b9baa7d8a8a65acf7cc1fc48d7a,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+direct,function that gets its length and fails,8fad22111d1cb64ca422d9d456e97375a0fbd355601f9c326ba3def55c946b91,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+direct,failure behind a function of the text,943ff7e9001f49a58b445a5defa01af2c822aa8aadd76b71a6bb0b8c589e6ef2,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+direct,failure in the method of the parent form,63fdaefaa0b59e91cd96ca75b4b5935c044704801a495746152eaf2e95ea1f1e,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+direct,failure while a list is put together,ae0a496095ffd24a3ae2cec724510a1308f357562c3fa8faf86f507c5d8a117d,0,1,OK,OK,OK,OK
+direct,other text at that time,da7935f2a6b4f299f3d195e013295a38ea477ac08425403563478ea143a0547f,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+direct,one handler of several,2f2518646fa5b2c59a2de4731ea5e7514be992e0c9e0206ed5e3aa0e11e8aee7,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,no handler follows another,64351b332224ad7ebfa4ac807f55addae0602e039d74967d1c55e49a45a42c60,0,1,sql/method -EQP_T +LOT_T,sql/method -EQP_T +LOT_T,OK,OK
+direct,handler that raises again,761ac6e86e1a1789d0617ae3f58809f82dcb5f18eb19fad746627cb7284ddb00,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,handler for all other errors,d417fa9fc9e907b0975e7cdac540836a68ec4ac6f38573d51312710c8c7191e0,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,error that nobody handles there,4dd4f8eef1ac4a519c8899227b3501953b93d075ca260efae590444636e4dd0d,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,error that somebody handles there,8b87a8dd557fa54eb1902aba33975acfc28c32d460f572a27cd3e09d889d36e3,0,1,OK,OK,OK,OK
+direct,error that a handler passes on,e835792a8b813363b9a2f9aeb06ffbf34ba8a20ca2d5985330e775fd006a89a8,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,FINALLY after an error,68760e82680b21b1a68d32ff63f9677d76e52a48ce9ef51aecce781cb798b00a,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,text behind FINALLY,0fcfd647712469821b71a833da8a9c4db1035c9c376d875925e5eb03768c5ded,0,1,OK,OK,OK,OK
+direct,error that passes FINALLY,b8df14bfcd23396ddeb576be2ade4ea87c89c8eeae1743f88e744c29d2b1da33,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,error that FINALLY uses first,b62c7ea850dba5f0ad1450a9f3dc2b8294421799b78a91deacd6aca413b1f5f6,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,FINALLY changes the text of a failed attempt,f453a54babe24d20c260970b4d190af62764bf9fbeeae97fb7016cdadc254da6,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,texts that belong together after FINALLY,3e383a140854bd41ca380707f64a013a9ccb19fc9127d70108d9cd7bb0326ecc,0,1,sql/method +FABA.WIP_T +FABB.LOT_T,OK,OK,OK
+direct,GOTO,1f9593099c76bfcc7de3d5d4e902510cbe3823e9256925c69b4e36351595ca0f,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+direct,GOTO skips a text,e81fa965f80d9648a2ded5964ccc2a16b6cb0b422b7dc168edf82896e29c0ee6,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,other command on one path,505d9c7064d754c25664d6ad9b05c704a2669b5883ab68f7a1fc0189f9d4ee2c,0,1,sql/method,sql/method,OK,OK
+direct,GOTO out of a loop,08d06a1da3754cab2c04c97bcbaf02056367da55b214c1d8d293c0da82c9e3d9,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,GOTO back,5ad0953d759db206a847e63048357f851a307f257bf6c6862e0e578fbc914f0e,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+direct,GOTO back in a loop,dd8ac17bec21c19463f864d3fb663de1701ea45d1d76859adf60f8f8e3fe64ea,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T,OK,OK
+direct,GOTO back to the beginning of an attempt,e87865ee6ddcf537a0f55052527107670a2810ef8137896da4e501b7131b98b3,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,label in front of a statement,ef9420734062e1927f5fe94918c828e71dcb57f82b65dd8b963aec790816f232,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,method without a name,362a0b795f12c22424de3188f6544ed329433b44c7ef59d771d93cdad1b142ce,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,method without a name in a variable,bc5c16b09cddae7f4d7520b0caab62bfa0748c477fa22ceb0dd7843579d40c3e,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,function without a name,7a5c5df5c2eea7dd269ac04529417af4c53c08b18ae5c9031a5ef7eb37cd8e7f,0,1,OK,OK,OK,OK
+direct,subject of a CASE,26e762ba231e3d95a7a85d5cfa94590098ff11d02469255e8416a5049a1af9a0,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,index of an array,7061df3ef51dcf2daa753f0b628e31ba8af1b75b7c33810ec40b3679e61ed714,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+direct,loop adds conditions,2f86519d3f1e8327688fb4d37d6a5f8d516984bc0486c8f6f9ae03ef4b0dc6cd,0,1,sql/method,OK,OK,OK
+direct,loop with a separator,47643ea656211061ba0479ff460ba1fd4ca8815112b910a080e49e9230da40bd,0,1,sql/method,OK,OK,OK
+direct,next round of a loop,3a2df217d1077c96f70abe81ab2b7c4892a2e80fcffaf52b0debb7173f47983b,0,1,sql/method -EQP_T,OK,OK,OK
+direct,REPEAT,4f26a820be61c5bae9a44ba078bd1d27fccb08168ccec5b86b35567ab018a2ab,0,1,sql/method -EQP_T,OK,OK,OK
+direct,text that is replaced after its use,ec53df95955cc246023fdcef20097da9242bc57e67fb94325e76ca436074eea7,0,1,sql/method -LOT_T,OK,OK,OK
+direct,unknown text after its use,930edd5fc2c61249dc9a7cd12d3d23da5a15e78f0ca7a67cd3fcc7833431ae40,0,1,sql/method,OK,OK,OK
+direct,longer name after its use,5b69d1ab070b5b1bb8d494f99c2c973737a1005d3c0978d88ae0913946173fd3,0,1,sql/method -LOT_T_HIST,OK,OK,OK
+direct,condition that every round adds,adf6b6ada2d0037ed2a6598d9f9571c5b229d06e5fddeac59567bf9ba349ef74,0,1,sql/method,OK,OK,OK
+direct,text that comes through another name,2a61e490840b08e448e35014512ad11162138154096fd4cb74d20ff29e149506,0,1,sql/method -LOT_T,OK,OK,OK
+direct,"text that comes through another name, used behind the loop",b15a50c3bd93343ca6abeb8fe771dc7df59952b074d718c12364a1f7d36a8a3c,0,1,sql/method -LOT_T,OK,OK,OK
+direct,part of a text that is in use,b57b25fa2eddf617f9cbe93027d124d816b50a955bf760d92b849bdd58ff1171,0,1,sql/method -LOT_T,OK,OK,OK
+direct,text that starts anew in every round,f55c13b6e91c733885f3a548d53d71086a03364c70ff3f10ff2d8ec3978670e4,0,1,sql/method -LOT_T,OK,OK,OK
+direct,"added to, used and then replaced",221df97973f2f4ea4fd95b571db35e8bea90809ede3dcb2f99124c58a7f07331,0,1,sql/method -EQP_T,OK,OK,OK
+direct,empty text that a library fills,3917fbfce1981209b19e169e4793a3eaec5f7a36624debb0d4db56b681d6294f,0,1,sql/method,OK,OK,OK
+direct,empty text that a library fills in a loop,8694b9a1e0aaa2a4e2df3d1b93d9eb8ac9b6458cfbb6ccf8d911f5c596b7930a,0,1,sql/method,OK,OK,OK
+direct,"list that is added to, used and then replaced",b8851a281351f9bd944f42cc04289a09af5c15e0a5c362cfb221d810d61cf202,0,1,sql/method -EQP_T,OK,OK,OK
+direct,list that is replaced after its use,8b9330dbd737d014e054e58aec3d87d62edd7b845e37bb79115bfba815e18087,0,1,sql/method,OK,OK,OK
+direct,set in front of CONTINUE,e4ed7c23bcbaab71ac26bb6ad627647faa846d393579d0a3e9d49f2fe0ab3388,0,1,sql/method -LOT_T,OK,OK,OK
+direct,inner loop,5a4f1562c21a1c7b80a9da75809ea518b178d350fa25b17a1b757430618d7710,0,1,sql/method -LOT_T,OK,OK,OK
+direct,inner loop that collects,4c9b970d228662faf13af1961c09ad48c1acd569c8080ab219acf11daaf485fc,0,1,sql/method -LOT_T,OK,OK,OK
+direct,field that is set after its use,0ddff05bcf49a52e82b79dc41a50e21c9c27640ace2e666663f910a3717245df,0,1,sql/method,OK,OK,OK
+direct,texts of two loops,b34b6aba73d2a5f3c098fba74a22a01acf17320689055121db105a58d29ec0f7,0,1,sql/method -LOT_T,OK,OK,OK
+direct,WHILE runs a statement,8fcef7393e9aadfe6b27fab11a96cc603d0a56921babbc27c2f2c9e5c113d09b,0,1,sql/method -LOT_T,OK,OK,OK
+direct,text that a condition hands to a routine,84bd0cbb366d030b98b4a0b0b8244fa5e39d8fd18ad1cbec3947cac7bc46ea1e,0,1,sql/method -LOT_T,OK,OK,OK
+direct,separator that starts empty,f6cc7b7b07952272a6222c0581f5a5e89da59642a72731805994efb5a872ac53,0,1,sql/method,OK,OK,OK
+direct,separator of a list,06afc38f402383d775b2865d46343a2644533cd0f864e990f9b6c6c054cfa7f5,0,1,sql/method,OK,OK,OK
+direct,the same loop twice,c8fab35f6c0431f6024050dfce73d573b7d3cab11b41e933f5fbad72d5cc44f0,0,1,sql/method,OK,OK,OK
+direct,list that a loop clears,c1a2ea02510360d9a83a2f78665b7f46d68c67cd22a940599cfd7014f2a2d9ac,0,1,sql/method,OK,OK,OK
+direct,text that only a condition reads,28737af2d5f1bd549ca40e793bebbda95cbb3686f042666e0160a77e4372ed88,0,1,sql/method -LOT_T,OK,OK,OK
+direct,separator with a table,1486c1508ed2c45c1da793a478f5eef580cce8420d74815461f3dd46e1eae11b,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+direct,unknown part of a later round,46cde01e617a86fd85451f07cad4a536af95ea53ec3a5db2039d7ba9990d4503,0,1,sql/method -LOT_T,OK,OK,OK
+direct,BREAK keeps the text,6720ee079b7a2e71704e0140bc39d1b52b40ba1f60f5e13a57ebd7a019ef4842,0,1,sql/method -LOT_T,OK,OK,OK
+direct,CONTINUE,d223093f0038dbddc3cde38fb004307721467e3031793c8bea6fe8be7eb392a6,0,1,OK,OK,OK,OK
+direct,text of a list,d7fbbdc18a1e69fd0bcbb90064a8f8c6575233cc1e80ca918eba97de3fd23e4e,0,1,sql/method -LOT_T +LOT_TWHERE,OK,OK,OK
+direct,text of an edit,f2db17ffe304606444a48d2174c27d55f61c53424595ceeec6b88d2ee3a0eae2,0,1,OK,OK,OK,OK
+direct,list and string belong together,88cc42795c2fd6427a1f1aa4804b8091426d6391e9ab0e1c1fae5bd4ec0a2c2e,0,1,OK,OK,OK,OK
+direct,line breaks that become blanks,dffa1b9c34bdc33de95b726ea4bd8a6e2269f93d291392cb1b49cf474228829b,0,1,OK,OK,OK,OK
+direct,line breaks that lose a half,cab4b55645105acad99d9caba4a26d19534e31312fa9f0354b232b837421e23f,0,1,sql/method -LOT_T +LOT_TWHERE,OK,OK,OK
+direct,first line break,aa84c502f8c243b2cb62d18753c909137153d1a36894ae8d3ce11baaf88ca65d,0,1,sql/method,OK,OK,OK
+direct,character codes,9cad3a610b3cbf9e5a67c496642e38c6967d620fa3e144039ac007fa254d4870,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+direct,Chr,75050ae1fad4dbf137f6fbc1c826e86038bc929c225742740f5e5ce5e3275c48,0,1,sql/method -LOT_T,OK,OK,OK
+direct,Chr of a variable,5d63315550e7ac8fc265a7c3ea270ceb422c3c70f9840c395b297212e8f121b3,0,1,sql/method,OK,OK,OK
+direct,Chr above 127 depends on the code page,1efbb45cf5424e8716d4e23dc3c1119e21b4179143fc2995a8ee82a5024c0d5e,0,1,sql/method +LOT,OK,OK,OK
+direct,Trim joins the parts of a name,1f534fba653074cbac4bc378f7843158766ece622b727bdbfc39bd287b1efe9b,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+direct,TrimLeft keeps the space behind,f3cf1c54b09793880004e016dd7a5db1609d4556ad65a07a34d21b99a747b98a,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+direct,UpperCase of a part,7aca54d178a71f441435b2d6f26b1c4500c4ef9fcc2a908632d6d682f4b564ad,0,1,sql/method,OK,OK,OK
+direct,Format with a width,81cb7f58cd51600853e20590fa7fd2b27af5dd1fffd27dac1612b7771065a197,0,1,sql/method -LOT_007 +LOT_7,OK,OK,OK
+direct,Format cuts a text,83317e30063ce337f34aee7b6c756385cf2ce5fc1d8b69c57be26bf9ef70fe57,0,1,sql/method -LOT_T +LOT_TEMP,OK,OK,OK
+direct,Format of an unknown value,3ea05264fdaeb727c9c9a62838626e282ff0d4448e46991c2d394a82b5ef0460,0,1,sql/method,OK,OK,OK
+direct,StringReplace changes the first match,3c9e948d067a8889bf158cbaf040f64ade7a601d1ef460351191cf938b7cd8d5,0,1,sql/method,OK,OK,OK
+direct,StringReplace of an unknown part,174cb43634c9ca4d12244122ec8a0afcaf03a3846276ed56c541e918813417c2,0,1,sql/method +LOT_T,OK,OK,OK
+direct,QuotedStr,e7a09bac4e757463bd7065e369ca4a9e185d004c4c2575226a4590eac8d2c8cc,0,1,OK,OK,OK,OK
+direct,Delete at a known place,90985de0a61b4741a07585bae8bf0835f8445ea2e0e867bcb6046818af40b4c2,0,1,sql/method -LOT_T +XLOT_T,OK,OK,OK
+direct,Delete at an unknown place,d478d65364c0a732b2cefdb84073164644345773c2ff360160f7f6051edfc928,0,1,sql/method +XLOT_T,OK,OK,OK
+direct,Delete behind an unknown part,15ea02c70a9b24a9b68979c59bdd9c1ad6d44359a6e791fe38fc0b75b2773b10,0,1,sql/method,OK,OK,OK
+direct,last word cut off,bc6b75d8ea0934e2e357c069c6bf0432e25d18a0b10f2161f75ff9cea5aaede1,0,1,sql/method,OK,OK,OK
+direct,one character replaced,8fba0ffea32916b6c67d9f04dd808ff13c9cbe472dc6b328ce68ba6dae169ee0,0,1,sql/method +XOT_T,OK,OK,OK
+direct,string that nobody filled,b62d23fa0ad9df9ebca7a9f014f243c223c348c359307eff33a93b37d46c2931,0,1,sql/method,OK,OK,OK
+direct,condition that fills a string,9d7bbfcbb551ec48c719ce728d8520b49235a5d678358f8886403a6ed3f3c4ed,0,1,sql/method,OK,OK,OK
+direct,condition that only reads a string,0247e481205c0ee055a113f84c454f4562008e20b11f2703f090efdb571d92f3,0,1,sql/method,OK,OK,OK
+direct,local string that is empty,10b49e0cb22f574fec8d0406fccccbf627bc758f87a085a31222311e258f493e,0,1,sql/method -LOT_T,OK,OK,OK
+direct,build setting,58b00b363f60a860410f5b9c8bb399e06775c439c59408afd03e763f9dcedf78,0,1,sql/method -LOT_T,OK,OK,OK
+direct,build setting inside an expression,164b85003c42a8c534dcb7d5bc2f714ea78e58436ccdf25b8f7a224488e63615,0,1,sql/method -EQP_T -LOT_T +LOT_TEQP_T,OK,OK,OK
+direct,build setting without ELSE,b66310bb16de74ec1dfbcd7e6192e137667de598c506461b47d8b00eef029c10,0,1,sql/method,OK,OK,OK
+direct,build setting with an unknown part,5ee89317f9bdb77ac3fe6908d4685fd24023f8f76a4308f7795001e9626129b3,0,1,sql/method -LOT_T,OK,OK,OK
+direct,build setting that is asked in three ways,9e14795d4f3184f01d4d5ef6788e439848652e89229996829ab5a5c4a53df356,0,1,sql/method -FABA.LOT_1 -FABB.WIP_2 +FABB.LOT_1,OK,OK,OK
+direct,build settings inside each other,58bedb342d6ac27d09c7dcf8f4d9e9bfcdf55118732ee3cd6af68b9ebce0074c,0,1,sql/method -LOT_T -LOT_T_TEST,OK,OK,OK
+direct,build setting for a branch,8723123e1d45643b27579f62125ded5cc358dd58e26e86081e68d36f36917be3,0,1,OK,OK,OK,OK
+direct,ELSEIF,e70de19dd00b2e7c0e1fce2bfe165f965758e9d86815868164de4cb61ce2816e,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+direct,a setting for each site,ed1f837e4cbcc5e867b3c40d38b26e2c2080993cba70f856a152573b0e4d0d4b,0,1,sql/method -T0 -T1 -T10 -T2 -T3 -T4 -T5 -T6 -T7 -T8 -T9,OK,OK,OK
+direct,a text for each site,39188baef9f268b085c3abee5b61fa7539d1c9546c40d3d12cb11fc30c2af8bf,0,1,sql/method -T0 -T1 -T2 -T3 -T4 +T0T1T2T3T4,OK,OK,OK
+direct,a variable for each site,7ece2b9934dc68ca1480a74546740ecc8489c13bd05c4586f9c60eda159df203,0,1,sql/method -EQP_T -LOT_T +LOT_TEQP_T,OK,OK,OK
+direct,directive that is switched off,5db12a3cb4eda9678465dcf3081770b01c2749d66501549645b1ac51033cbfe8,0,1,OK,OK,OK,OK
+direct,directive behind a dot,7da94c17db1e59fb1d27baa8e75ef6803946dd2bc7c396ccdedfdbe26d156544,0,1,OK,OK,OK,OK
+direct,names side by side,e1f58ed186ff2a4241aa95be43bab5dfdfcc48dabbba99f8242de2feaa87ef63,0,1,sql/method +LOT_T,OK,OK,OK
+direct,texts side by side,7e6931a5bc52adc482b24a189963a660c3e60bce1cff6455db3c12195e29294c,0,1,sql/method +LOT_T,OK,OK,OK
+with,both branches,ce386b93d441aef4fdb60d78fef0a5e188cda24eb40e691491b11186050d8009,0,1,OK,OK,OK,OK
+with,field that one branch sets,ae7ec2f27fafcd69f03c1c7cbc9b44e694cc01a5ef40770f63db6fe62fc3408c,0,1,sql/method,OK,OK,OK
+with,property that one branch sets,46f642182a1561855bebd2cc326081626d17e9bc4a8d298426d5145415455347,0,1,sql/method,OK,OK,OK
+with,field that a CASE without ELSE sets,f2a91804daa334eff2eadafa6cb5e6cb8410d8d319c9fb3b2d433872a1711520,0,1,sql/method,OK,OK,OK
+with,field that a loop sets,e607585690b61187ee93e916051390c39995c58abba3134d2bed6cd3da9c1bee,0,1,sql/method,OK,OK,OK
+with,field that an attempt sets,72ac31d783f4449622156db43518349bf7ed48441008e4fc914d381bba0b4e72,0,1,sql/method,OK,OK,OK
+with,field that is set before,06417535110a0c552e29a24c2da3c967dad4dbf07a67c05d19b44d1e7cfde43b,0,1,OK,OK,OK,OK
+with,one branch is unknown,c04be62c981d4a241f58324f3489441b93f5e358c758f6d78cce9f93433280fd,0,1,sql/method,OK,OK,OK
+with,CASE with an unknown default,9ca74f8fe2ecfae20a8a656978e8de72c4ddeb3bdd3490cf01c06825084f841d,0,1,sql/method,OK,OK,OK
+with,unknown table name in one branch,f02e13a151550069dded214283a5f91486e3f95642287335cdd78e24da2688e6,0,1,OK,OK,OK,OK
+with,optional filter,7e3363ccd384e076d331100e5b03dccdc26f0c3e88e91e716a2e14d07e5c024b,0,1,sql/method,OK,OK,OK
+with,optional table,07039e83b32084dbaaa8d75f2d88a443f1507c3fe7c3c441f55659fac581a640,0,1,sql/method,OK,OK,OK
+with,schema and table belong together,619dadc7cba0d8dd2c3afc69d94669815e17784337c2acb37d653c6749403121,0,1,sql/method +FABA.WIP_T +FABB.LOT_T,OK,OK,OK
+with,CASE of schema and table,2f682e9fb44f1a5018ff01ca61cc29bc5576c708a30b68f0249946bb0d350d3e,0,1,sql/method -FAB2.T2 -FAB3.T3 -FAB4.T4 +FAB0.T1 +FAB0.T2 +FAB0.T3 +FAB0.T4 +FAB1.T0 +FAB1.T2,OK,OK,OK
+with,arms that share some of their values,8d64823573302b8cf4afe83f46eca672f9ccfec93813819279e636a3fe01c0a3,0,1,sql/method -FABB.WIP_3 +FABA.LOT_2 +FABA.LOT_3 +FABA.WIP_1 +FABA.WIP_3 +FABB.LOT_1 +FABB.LOT_2,OK,OK,OK
+with,every branch of a long CASE,28d2c0d9033f053ddff21eaef745b105b0c65a5f353bc8abbd0c2463df6d850b,0,1,sql/method -T08 -T09 -T10 -T11 -T12 -T13 -T14 -T15 -T16 -T17 -T18 -T19 -T20 -T21 -T22 -T23 -T24 -T25 -T26 -T27 -T28 -T29 -T30 -T31 -T32 -T33 -T34 -T35 -T36 -T37 -T38 -T39 -T40 -T41 -T42 -T43 -T44 -T45 -T46 -T47 -T48 -T49 -T50 -T51 -T52 -T53 -T54 -T55 -T56 -T57 -T58 -T59 -T60 -T61 -T62 -T63 -T64 -T65 -T66 -T67 -T68 -T69,OK,OK,OK
+with,"long CASE, two texts in each arm",b5d84f4026619a8c70aa2a9ae7ffedc9d4cd9506c8908d538d02aaa79d62986e,0,1,sql/method -T04_A -T04_B -T05_A -T05_B -T06_A -T06_B -T07_A -T07_B -T08_A -T08_B -T09_A -T09_B -T10_A -T10_B -T11_A -T11_B -T12_A -T12_B -T13_A -T13_B -T14_A -T14_B -T15_A -T15_B -T16_A -T16_B -T17_A -T17_B -T18_A -T18_B -T19_A -T19_B,OK,OK,OK
+with,CASE after an optional filter,5f5bc3e8062f8cf1da1604c3f5b231f0dc8887a3549d2f213bf88d18afc9e458,0,1,-T08 -T09 -T10 -T11 -T12 -T13 -T14 -T15 -T16 -T17 -T18 -T19 -T20 -T21 -T22 -T23 -T24 -T25 -T26 -T27 -T28 -T29 -T30 -T31 -T32 -T33 -T34 -T35 -T36 -T37 -T38 -T39,OK,OK,OK
+with,EXIT ends a path,4e5b0cb62e480e65263681058aa4d75a570096a9d4483add8a3bc1d8d618647b,0,1,OK,OK,OK,OK
+with,RAISE ends a path,503f2e1d3c9904ff521b5bfe654ed2c099a60c72fc38012bc2ea2ff5afb6dcb4,0,1,OK,OK,OK,OK
+with,TRY .. EXCEPT,715fd92be1c21d24ed425af6ce7dd19663d2e9ea0b158763b761a3c5dfae8d76,0,1,OK,OK,OK,OK
+with,text of a failed attempt,b15bed83cf8d5195c9c0c596648d41977b29c9cee95b4af19780bfc572a43fd6,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+with,every text that an attempt can fail with,1094d9f66a53caeedc51ea2bdd7864a4ce11680f975785b2c09c190b1587989f,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+with,text after an attempt,de61b5b7317db04e2240c5c2dedb7dc770fcdfc5cd8e4e2b46e6cd07624565ab,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,attempt that calls nothing,eb7b0a6ef25181c42bd8338d7f8b4a32f5f1105c1c25b9b5f4767b1f1be43e79,0,1,OK,OK,OK,OK
+with,schema and table of a failed attempt,2d15f4722a4e1a7312ad7642e1a6c9c4255195a80c80907cce2dce7b596f1f03,0,1,sql/method -FABA.LOT_T,sql/method -FABA.LOT_T,OK,OK
+with,RAISE in one branch of an attempt,e05de2fe5c6ae8b649fa47b505b78a1492f36da88927ceaee224990a557b4ca5,0,1,sql/method -EQP_T,sql/method -EQP_T,OK,OK
+with,Abort in one branch of an attempt,c7e123e8ac075f1c4e542ff1d097d28a633bfb768bb4e09fa18d50d72390ae21,0,1,sql/method -EQP_T,sql/method -EQP_T,OK,OK
+with,Exit does not reach the handler,3492821e43ff8dd0b8cafb5331f46ed207ab3daaa9f6c9ef9e5a5b96ec6eb69c,0,1,OK,OK,OK,OK
+with,condition that fails,861cad83d1230731e40837679d62ca7aafacdf4942d24d2f6235820213ea795a,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+with,function that fails,04ea2e84e0ff09d67f4cb1ef04a07b8a8fa3aa52ff33b95f3b216992e6ea80e3,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+with,function that cannot fail,42f782c0af03fff51514f5c01190d5d6f79b45c992933e9865f0eb317559343d,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+with,property that fails,6d2d1d2792e909b1b7ebe856d8b3a23f98f376644eabdc8e90fd23869847e9c2,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+with,property that is set and fails,49fd5202116b376a680cdb702695e3d6cf4b3fd36e3826d7975e29ea0fe07c39,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+with,component that cannot be opened,144994f4e1550ee541cbd14f1ff26822f10c0d2df50d1bdd9d5c8b1e2fbb5892,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+with,failure in a loop,c39b05841da04cf81dfc67f865b60c52ff533fcdd360dca89767a083333bf450,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+with,failure in a later round,e2900b78320b5524f2e006ec3753c82f288762c246a990e248a653a36eb556b6,0,1,OK,OK,OK,OK
+with,condition that fails after a round,e1bbedad29309f5ab8c50c7f64c10c12f8f673084c5d71dc4aa7544acf58799c,0,1,OK,OK,OK,OK
+with,constant in a set,bf0c840a9777e2e652022bc2279c33c80a7c0919223786d94db50d93645a1f0a,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+with,failure while a text is put together,1e42f6d79f30795827a11ea496dbd00ee806e3bdeeae4f8355a8214837e7f8c9,0,1,OK,OK,OK,OK
+with,failure while a condition is added,16a3e01d6f74787947dce635992e7377176ae0d4d93c477e57e19f18283b6a4a,0,1,OK,OK,OK,OK
+with,exception that ON Exception handles,ff5d9ac70b6d278d61d9517e7fde02edf1a1b3d39c4a25eb07b664c33bbb5fdf,0,1,OK,OK,OK,OK
+with,exception of an inner loop,a1591525b7710aa45ef458ce0722ada4a2d0458eab9af4680fbd8fcd63038526,0,1,OK,OK,OK,OK
+with,"exception in a later round, with nothing before",37889fcaf9481135fe41e46160470ac1d811a110e86b11cd15ece52e499f57ee,0,1,OK,OK,OK,OK
+with,the same in an inner loop,8c9e524887f83d6b18990252b24d6d2a84d8ea172236c55855ad5714229a7e04,0,1,OK,OK,OK,OK
+with,variable that cannot fail,a1274a7b86fc8ce824b3d4d77a901a652a5b100af32a7f3b7e4a9adf39d6d35d,0,1,OK,OK,OK,OK
+with,attempt that ends before an exception,ef56205d4709757848d4820fac8bcf6d952a465b61cb978d77efbb98dc7de5ef,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,text that has grown when a later round fails,adc0bde759034a53b3a2dd5afa407b397813a6943a3cee99cc154f8bdc44e447,0,1,sql/method,OK,OK,OK
+with,function that gets the text and fails,52aa39d6ca92ed41fba9e4f5b99377262ab942bb49e2a7df5fc450e84d2b3db5,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+with,function that gets its length and fails,a3ddf8e2897f86971cd629fb718ff2d41b374411f8742ac6e05ae91c640b262f,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+with,failure behind a function of the text,604bec2b62f3d4fa18ad2b4f701f53fb7ca8a6d462c3b53b6b158cf3d3a7a3aa,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+with,failure in the method of the parent form,4638071280c004593d615b79c88352547df5de173db67632e729c8690f279826,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+with,failure while a list is put together,cd17b4cb864ba237406947306ca5884d42c9d4881169d12c540bef1da06d08ca,0,1,OK,OK,OK,OK
+with,other text at that time,49fa728f422195c5b28f5fbb83dc5253cf63a944f100af0890faca016a7346a3,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+with,one handler of several,a73e88fbb9de8f2e4bd6646ce588a9abd690cd1e159a52bf234846af34677d9e,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,no handler follows another,856e9b26debf4128541aba255241aea008d7942e2f343c95d1965fd0d0ffbb25,0,1,sql/method -EQP_T +LOT_T,sql/method -EQP_T +LOT_T,OK,OK
+with,handler that raises again,3bf41596f0fde0c4e23d1dca9cb840e267a2299647f3ce99ee381b8eb5295c08,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,handler for all other errors,ad7ab9e88a79e06e2b13bb2ec1918f3429c40d9e8c0cd109bf3d5115eb307947,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,error that nobody handles there,9681534b29bb44e1100d10e4ef28b658348ac55f09dffa571acd12740d002162,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,error that somebody handles there,26cc00c5a77d8f955d20fd645ca27be3104a00471487447da130914724438fd1,0,1,OK,OK,OK,OK
+with,error that a handler passes on,ba989aa5d665e57aa620d522ed832131716c9a0867d911c3952adefa9d616caf,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,FINALLY after an error,d83fa660723cba8c0d03625b150b3fc240b5f6c3d5568ea33771ad29c45cbf07,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,text behind FINALLY,4e6460ca9cfc57b2887fbdc9a1a5e0c29413996f450f572c04a86958de487936,0,1,OK,OK,OK,OK
+with,error that passes FINALLY,d16d4780d0f6eef7cf19985c17465aa238d9e508c72f0f28b7e979616f9670ba,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,error that FINALLY uses first,d1d33bc9e48d529e8f9dcd5a09cb9ee9dc3826f52a3a37afc0ad5ff4708194e6,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,FINALLY changes the text of a failed attempt,081d3082871e7772882315c2523881bee1420d9de7dbf3a15848dc4146d08687,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,texts that belong together after FINALLY,5d9a63e203fcb3821e6923b112a1b0d99a6ff059df56e91ccf996bc89c0e1bf4,0,1,sql/method +FABA.WIP_T +FABB.LOT_T,OK,OK,OK
+with,GOTO,65c58b5e986740ebd62d028c16e51409063248e0c49413959378c4a47f929bc0,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+with,GOTO skips a text,2ed62e9bb717ca53f8148f90df63fcef56863480b5260200a60ee0a50058274b,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,other command on one path,c95802dd5ecf91f286c504e3dfd675629af985b4b7e652608c10d1091701e895,0,1,sql/method,sql/method,OK,OK
+with,GOTO out of a loop,8ce4c3f809518dd2a03dd078bf96ce1313aff8fdbe9e22a39eef3e95b718adc0,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,GOTO back,e5c7a0a87bec676c5af67f6bcd3b651ef78056a1a20c8c5a0f128c5e89f8be12,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+with,GOTO back in a loop,a4326a7252acd492b1955ed442e32c6eb48f0f49e40f425ec275c29856190da5,0,1,sql/method -EQP_T -LOT_T -X,sql/method -EQP_T -LOT_T -X,OK,OK
+with,GOTO back to the beginning of an attempt,3766b757ce2758ef0967a06f853980ad2415acb51acd3e78021383b1bc66003a,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,label in front of a statement,9823f43031ad9a6a7225bc77c40d2b53c29ed2870e678feaff74bf4abd630d7b,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,method without a name,cf53f77c716f3b81136237321f3fdf1e52e5481c8567fed69ff0c79ac0ecb1bf,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,method without a name in a variable,30ed31be06a659b1a1be81896f2815881b15e6789fcf5a1a904280bcfe267cc4,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,function without a name,1140b6ad87efdb48511c5cada7ae870b4c1b39df815c7c6db7c47a5ac6f63880,0,1,OK,OK,OK,OK
+with,subject of a CASE,26e762ba231e3d95a7a85d5cfa94590098ff11d02469255e8416a5049a1af9a0,1,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,index of an array,7061df3ef51dcf2daa753f0b628e31ba8af1b75b7c33810ec40b3679e61ed714,1,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+with,loop adds conditions,73f15c880eabab492d2594d720a9dc89e6d443f7dfdf42cab1b226dac32eec48,0,1,sql/method,OK,OK,OK
+with,loop with a separator,dac2347177161d543f5f5ab14911446bdb93a5359c7efe96c227b815975e9372,0,1,sql/method,OK,OK,OK
+with,next round of a loop,3802bdf16f0b56882fa168485d8000c3e66a3f581d2e0fae9f06642c25280976,0,1,sql/method -EQP_T,OK,OK,OK
+with,REPEAT,32aefdc4ae8193df58d45978080ceaed760acc48cbc7530f931a0ae5bc42cd83,0,1,sql/method -EQP_T,OK,OK,OK
+with,text that is replaced after its use,c11650a52481a0be10382a7752947312eb9ef6ed90fc2daed68ac599a8e1aa4e,0,1,sql/method -LOT_T,OK,OK,OK
+with,unknown text after its use,aaa3962b38a9c5b2e31954b342fd6def78869f38f297387e8547f1595ed8bfa4,0,1,sql/method,OK,OK,OK
+with,longer name after its use,5d0ea2d5915a067024488c237fd1c6891ad73e424ab757de3dd1c816bce7398b,0,1,sql/method -LOT_T_HIST,OK,OK,OK
+with,condition that every round adds,e0f9bfb0d318e0c3a5e15bd532664868f5a3c4863e4762caebe0fc705503db8e,0,1,sql/method,OK,OK,OK
+with,text that comes through another name,f2dbf23e664bd61df9d7cd216e1f92c0cb8196a5f1bca07cf34d31dbbf74aca2,0,1,sql/method -LOT_T,OK,OK,OK
+with,"text that comes through another name, used behind the loop",d8915c1766491af9be892a8d773c2fa3a09b2179e621d60dfde7cc45549ab7a1,0,1,sql/method -LOT_T,OK,OK,OK
+with,part of a text that is in use,298b7ecb27a3170cda77a3e03d76a302b5d2b7246b1587aa2a238ceeab963018,0,1,sql/method -LOT_T,OK,OK,OK
+with,text that starts anew in every round,9b43372fa4a5b4cdd5b191d0a72f0a9dd1e1120f853174dccdacd267102d8a41,0,1,sql/method -LOT_T,OK,OK,OK
+with,"added to, used and then replaced",91ca44b2332ebf78ca4c2e008bc274b416b8d84f62e997bd8cfdc8fa11c24342,0,1,sql/method -EQP_T,OK,OK,OK
+with,empty text that a library fills,877571fa426645a1b137d711ac82ba512426373936fe99febb6ebd08351b8366,0,1,sql/method,OK,OK,OK
+with,empty text that a library fills in a loop,625b334a5ade0230c0c02f261c7ad44e1236a52031450ececdc4893054be4f24,0,1,sql/method,OK,OK,OK
+with,"list that is added to, used and then replaced",6b4e76dfbad2568eb13d1931559bb376c49d473831eb2948201f64025ab99d61,0,1,sql/method -EQP_T,OK,OK,OK
+with,list that is replaced after its use,c343f15684931d8e5b06a67dccf1a0f703f8e8ebe73bcfb2268007d50e7c07ab,0,1,sql/method,OK,OK,OK
+with,set in front of CONTINUE,25b96ab861ec1b5ed7d25580acba33bc4923b8f8689dea360f672dd8ddf966bd,0,1,sql/method -LOT_T,OK,OK,OK
+with,inner loop,e5d6c76ed63a2ab73a64d0f2a5534ab3de422bfd67a03edb745018772c8cfd99,0,1,sql/method -LOT_T,OK,OK,OK
+with,inner loop that collects,70729f65fa2b4169e1bdafc121f1e87f683a906db0f28d0e647323b1e15dcba5,0,1,sql/method -LOT_T,OK,OK,OK
+with,field that is set after its use,4aa11c7eb447c6669ab7204d5f0a7e576aa58b68a901004b10d395373d1a7681,0,1,sql/method,OK,OK,OK
+with,texts of two loops,7323dc4e2859b442198f591dbb9416cf4db5d71d250c890c49cd9eb396906a2d,0,1,sql/method -LOT_T,OK,OK,OK
+with,WHILE runs a statement,8fcef7393e9aadfe6b27fab11a96cc603d0a56921babbc27c2f2c9e5c113d09b,1,1,sql/method -LOT_T,OK,OK,OK
+with,text that a condition hands to a routine,84bd0cbb366d030b98b4a0b0b8244fa5e39d8fd18ad1cbec3947cac7bc46ea1e,1,1,sql/method -LOT_T,OK,OK,OK
+with,separator that starts empty,f5f674d262c0678e65f976b33ee8456cc4bd43ed2ec70944c59cf2bbe6d8e8d7,0,1,sql/method,OK,OK,OK
+with,separator of a list,304e2a8683c76fe3a908b94b3b6bfab97768c33a2305271c36b38efe2082b082,0,1,sql/method,OK,OK,OK
+with,the same loop twice,25b24a10ed1edca2abd847df1b47758df5dedd0f08a2ab02b6acf76eca147a7a,0,1,sql/method,OK,OK,OK
+with,list that a loop clears,c96cf332c357033a666322a98e7b5e8ac657c7f75652799d6eceb407128c0ed5,0,1,sql/method,OK,OK,OK
+with,text that only a condition reads,8df0467b022806860b267fbee677e15991ddfb17879facd191878a93960a6947,0,1,sql/method -LOT_T,OK,OK,OK
+with,separator with a table,1a8ef0e0cd0e32ed58a7c41b26b658528e57236ab80371fe5a0dbc2036178b25,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+with,unknown part of a later round,8e79c75a8156bdc271374b860fbd8da64d1ac8b9eadc8c5fde441f9fd8adadc3,0,1,sql/method -LOT_T,OK,OK,OK
+with,BREAK keeps the text,3ec8b27da90ce75830a27da7ec5f0ab504e270185f4ceada6babc965394c8c18,0,1,sql/method -LOT_T,OK,OK,OK
+with,CONTINUE,2c3db9ec727bc7a74d80335ce554631538ba986aa7853cbf2030070e3e748dea,0,1,OK,OK,OK,OK
+with,text of a list,b18aa6166d889c3e5ad513007c317cc0a1b66a65d9d96d0560ff93485b1034aa,0,1,sql/method -LOT_T +LOT_TWHERE,OK,OK,OK
+with,text of an edit,a74003728b2840c93d69e30a160b09207da6d4c986b88857576edb40f4217e1c,0,1,OK,OK,OK,OK
+with,list and string belong together,c8ef25adaa5e0bdc0a023d4e28ea81bd763e5929f4617bceafc7ad4dd9e78d40,0,1,sql/method,OK,OK,OK
+with,line breaks that become blanks,740713ba1f8ed5ca6f1419b4663cc8c07d9975eecf7932075adc5ce7900041f5,0,1,OK,OK,OK,OK
+with,line breaks that lose a half,f9f048d4f454b993eef2feb8d5cacd31eb4b43079f53940e2fab7aff995c1c56,0,1,sql/method -LOT_T +LOT_TWHERE,OK,OK,OK
+with,first line break,40e6a35a4cc1000f1371ac549e8fe65b1864c209e726f9b521a6a5cc7bb1ee15,0,1,sql/method,OK,OK,OK
+with,character codes,964cd2dc7426a5b89c10e073dde82b7226055effb2a51e69b0d871f0732bc864,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+with,Chr,f35d6279c08c39cf7c6770d063c3aef0965dd7054c89d8e266bf7bcacb7066ac,0,1,sql/method -LOT_T,OK,OK,OK
+with,Chr of a variable,8b29636ed65f8668188eb597be5c98265b52a3ec173ebbecb3288a7fc71ca8b9,0,1,OK,OK,OK,OK
+with,Chr above 127 depends on the code page,22a0b0533bcc77ae96b70126aa0f4ca638f2bf1575c045c402d5b5b9988f477c,0,1,sql/method +LOT,OK,OK,OK
+with,Trim joins the parts of a name,a82c0d1b8056f5d480b7b5786f07c7972fde412e004d32b1141cf39eab2c26b9,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+with,TrimLeft keeps the space behind,fd7fa58af051e053716a6d81b5f44b5b0c2f5a7bf8063958d3d41f35fa6e7486,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+with,UpperCase of a part,42c25a43099ec03d1c387bb5e49327394bb3aae1446b7efef86d05e94b5e51b7,0,1,sql/method,OK,OK,OK
+with,Format with a width,15343be2d4bb106ecb261a4290f4b373b5a4411c2e2c61c7f34bcdfe74650751,0,1,sql/method -LOT_007 +LOT_7,OK,OK,OK
+with,Format cuts a text,82daaea1b071975dff41491dd831b31af063ede4918558f61877e8e13dd93c9d,0,1,sql/method -LOT_T +LOT_TEMP,OK,OK,OK
+with,Format of an unknown value,d4f2f609c3bef0710428dd4955334cf27bf9036e36fab23ab0b6150640741059,0,1,OK,OK,OK,OK
+with,StringReplace changes the first match,350b6246f3f8d31e9c7201fbabd93b8c1a900d36e9302acf81e3895d6d8c9dca,0,1,sql/method,OK,OK,OK
+with,StringReplace of an unknown part,3e8a60a0cf6c32a634523dfa2d78d6249620dc4fa80d997787b26316bca663bb,0,1,sql/method +LOT_T,OK,OK,OK
+with,QuotedStr,f30739af64322eb08bd62d07f15b131f929a928694b6fbb2ec8bdbc456aa2b0d,0,1,sql/method,OK,OK,OK
+with,Delete at a known place,d12b3489ff2c0c8688ca1b8c5d8b77f8c60cbedfff8c5910d9863b9eff043385,0,1,sql/method -LOT_T +XLOT_T,OK,OK,OK
+with,Delete at an unknown place,d41b706d74c02a23f2af04a8c204a4f423eb680adf99e5bbb717466dbf87a6f5,0,1,sql/method +XLOT_T,OK,OK,OK
+with,Delete behind an unknown part,b660bcbb919804a7954fd08727769a01014e6a7ac230d26c5feda52b7662d9e4,0,1,sql/method,OK,OK,OK
+with,last word cut off,fa9381ad8bb8e3cddae0a9d38d45ced88ef43ccf9a1166c32e432ee6a1537f7a,0,1,sql/method,OK,OK,OK
+with,one character replaced,12af05b14a771265f253ec6755758f5b289aaec02d124f41fbcf1249381ae8cd,0,1,sql/method +XOT_T,OK,OK,OK
+with,string that nobody filled,e7786fc2b32052d59d4026cd0a0296fffd4022802ab0111a13808827e08aeb16,0,1,sql/method,OK,OK,OK
+with,condition that fills a string,0a5529ef98b3e7220906681a3e0338a1928d9826cbed3730a611689fe748ee1d,0,1,sql/method,OK,OK,OK
+with,condition that only reads a string,56582550f3290a08e8502eb71422e5df398eb5008f9ea0c5979100d5c36e8d44,0,1,sql/method,OK,OK,OK
+with,local string that is empty,c7f12b39e3179126bc0aeea09f17efc4837b587163ab516f58241e623448ccc5,0,1,sql/method -LOT_T,OK,OK,OK
+with,build setting,ea420aab707aa4cba1190e58b53e355e14aefc16551a2dc25eb85e884544f652,0,1,sql/method -LOT_T,OK,OK,OK
+with,build setting inside an expression,b40bc20722c6e41e2aeb54807c1a0ab9173d9e890080b9ac1e0ca6eb9b8ef3f4,0,1,sql/method -EQP_T -LOT_T +LOT_TEQP_T,OK,OK,OK
+with,build setting without ELSE,ed365bbe627f1b8d643b322635c081ab0b0f738597aff22df6472e0e7676b379,0,1,sql/method,OK,OK,OK
+with,build setting with an unknown part,b3e73795fd59fe86b8d29fb13a2e6f22d3b86796501b81615dca81cd088a3375,0,1,sql/method -LOT_T,OK,OK,OK
+with,build setting that is asked in three ways,91cb2fa45a0d79f89bdcf94ba459866c72ee9091a1971798fcc0406ee00164a6,0,1,sql/method -FABA.LOT_1 -FABB.WIP_2 +FABB.LOT_1,OK,OK,OK
+with,build settings inside each other,c527d75579c351024b411a003fb2bba693f6cd252144350d5526366d213ac04c,0,1,sql/method -LOT_T -LOT_T_TEST,OK,OK,OK
+with,build setting for a branch,ec209080e39b60ddbf77b1f525c213da5f90eac888f96cdf25ed8ec17a6ca5d3,0,1,OK,OK,OK,OK
+with,ELSEIF,fdd6b63e88e14694c8c6eae1d46ac2cc9e33bec334ac856cfa768b529d7d8284,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+with,a setting for each site,7a07e2f55d7540867952bfcd344e0acd31fabce320bbc45d2a5eb8fbea2dbb27,0,1,sql/method -T0 -T1 -T10 -T2 -T3 -T4 -T5 -T6 -T7 -T8 -T9,OK,OK,OK
+with,a text for each site,62842b875e96297439a87d2fb41d219a00a44574b57adf57ae8e2abb20cf59ae,0,1,sql/method -T0 -T1 -T2 -T3 -T4 +T0T1T2T3T4,OK,OK,OK
+with,a variable for each site,278e8e0ddeda78c8ff5d581da7917628aff56899420408ad0f8223aedf541e31,0,1,sql/method -EQP_T -LOT_T +LOT_TEQP_T,OK,OK,OK
+with,directive that is switched off,5fe1e51b1b168c96a929080db97588a399b169bd905500293b81906c34623342,0,1,OK,OK,OK,OK
+with,directive behind a dot,77551d830bd8b2418335c83f2b713a1f3383136456163bf9889be37fdecb961d,0,1,OK,OK,OK,OK
+with,names side by side,d552f520f9b126edbd40b0cc00da7f4d9b3a0465b7161e312cfe48b3a8718686,0,1,sql/method +LOT_T,OK,OK,OK
+with,texts side by side,32f63466f58990a9b437ac31186c45fe0a7ab12c9c46bc5c0d97d403a8a04386,0,1,sql/method +LOT_T,OK,OK,OK
+forms,"two texts, one table",12004ca04cf137bf338b9dd01c78d853d0bd88e67b5dd4a241640fab2dbc7bda,0,1,sql/method,OK,OK,OK
+forms,"one text, two places",b7e40d93f74086180e80718c69767b9b7444181aabc417af7c7621ca2c8a1b48,0,1,OK,OK,OK,OK
+forms,"one text, two places in WITH",fead62a30ea1e48b9ece2b99e210d0e2f42203feac84b55fc278bced3b9c6fcc,0,1,sql/method,OK,OK,OK
+forms,two components,066eb96597d7353d06b3595c2f97038e6f68fc6d9de6ff5a747908621cced3ae,0,1,sql/method,OK,OK,OK
+forms,lines that are only sometimes added,5132ffc484dcfa397c91fd81fbb453e3618fc2bb21c0ff2cc56e99672e0bdd2a,0,1,sql/method,OK,OK,OK
+forms,"set in one branch, unknown before",4e59b80a607bc20e4651c37ac42a301f9d72cd69424e4a2e2b6699af701741bf,0,1,sql/method,OK,OK,OK
+forms,statement that a called method begins,a6f6be0d09a96d1d00fc17f7dfa16c686cad1d40ca3376c7c938a98eecc2bb15,0,1,sql/method,OK,OK,OK
+forms,statement that one branch begins in a called method,438b88d43f34b0bcdeb3f057188ef02e0a157d0b8103b7b2d22c13a81888adfc,0,1,sql/method -LOT_T,OK,OK,OK
+forms,line of a statement that a called method begins,6a91ee5f689baf8d111e3f9a25ee81aabbc9672c5dca178e592bbc5cfb9a484e,0,1,sql/method -EQP_T +TOOL_T,OK,OK,OK
+forms,second half of a UNION,97e63069d27a1380f1e2685c00dc79da57d91eda4860f05f0587ad5992638001,0,1,sql/method -LOT_T,OK,OK,OK
+forms,called method adds the SELECT of an INSERT,0decc6af4fabf2eff705612dfea2dc13ddd1c1abf032c2e399efd8eaa2ce208b,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper adds the SELECT of an INSERT,cde816a4bed5a795bca3f9fbf52887858c1838414f9b6a32f6b5acbdf295cfbd,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper adds the SELECT of an INSERT to the lines,05e53e7ff80bba59ea1bc24e008ee8e3c39ce5658bb419619d04fb0375e446eb,0,1,sql/method,OK,OK,OK
+forms,method that removes its own line again,92a6625aae1ebc174fdb0bdf9a839cb736d0ae98933e6624528396bf164639b0,0,1,sql/method,OK,OK,OK
+forms,helper that runs what the caller begins,f802a68aaadf90a664e01c6d495ba97e4666fe2995de6ff00179265044cbd5aa,0,1,sql/method,OK,OK,OK
+forms,filter that a helper adds only sometimes,394c5a99939bf450e644d8ec74dc2981dea36e75d79b83cdc98621a739cc6da9,0,1,sql/method,OK,OK,OK
+forms,text that a helper replaces only sometimes,f12702437b0fa0b8c64e047d2fa256536bfc700d2e23fef351dd3448913113b2,0,1,sql/method,OK,OK,OK
+forms,text of another component,78c7b92daf415d814e872e3f702adf7d95d7a77209e4a10b18795b2510ccf1c9,0,1,sql/method,OK,OK,OK
+forms,text of the same component,504baee9f90855da842e10012660567996345935893c8b97a5e0ca728180f355,0,1,sql/method -LOT_T +LOT_TWHERE,OK,OK,OK
+forms,field that may not be set yet,bae207c73097556ab58380f92ce77acc8532fb1ba96152b933da7e1539122e5e,0,1,sql/method,OK,OK,OK
+forms,field that is always set,b880eac025bd0ecca81948acc08833e16b857630c1e6c9f7689c810f2964f4e2,0,1,OK,OK,OK,OK
+forms,field that gets another text before anybody sees it,c3af7ee2a23438728b42b260c06ecbd74a430c286ca7aba3f3450c6644a97ca7,0,1,sql/method +LOT_T,OK,OK,OK
+forms,field that a called method sees,e86b592fb61e63791ec7104cc13436dc6cc139d137d1848d69fab219aec3e501,0,1,OK,OK,OK,OK
+forms,field that a called method sets only sometimes,326d243fa2f47ef35dbdb53bdfbd53ffcfb9e80428ae5674b004bd83eb0a0f28,0,1,sql/method -EQP_T,OK,OK,OK
+forms,result that one branch sets,dcd42883e46e745263fa8cb348c5b8c95bf506c1f60c4300da37f05eb2ef7ac5,0,1,sql/method -LOT_T,OK,OK,OK
+forms,statement of a component that another method clears,8fe819506c000cfeaee40f2078277a4eefc8a83fa592ec830042cc4d118d55fa,0,1,sql/method,OK,OK,OK
+forms,unknown inside TRY,8b6d111c32286a4ec1cba2941eebb6f998559ac62e0c207d10c2fdce260c837c,0,1,sql/method,OK,OK,OK
+forms,unknown from a file,d7ff0eaa92b5e85ca43e0e691fc3b3aacefd815bb42cc4f67ec5360ad76caf15,0,1,sql/method,OK,OK,OK
+forms,text given to Open,b6db89cf41645aa5c62648a9083fdc3cf6bc5a51ed63bc899be21694f05591ba,0,1,OK,OK,OK,OK
+forms,statement without a query,6cafb18b71541ab2381d98513e33aa5822e47c22646556ab7bf20459c214a252,0,1,sql/method,OK,OK,OK
+forms,single word,a0444d90c125e9c23e9d152537fa10c14149ff42d634fff1a33f7cd0fde363fc,0,1,sql/method,sql/method,OK,OK
+forms,parameter of a method that swallows an exception,2057bb2a10be33ec481dcdb84219363913b76765832f7beb09290604c7481d0d,0,1,sql/method -EQP_T -LOT_T,sql/method -LOT_T,OK,OK
+forms,exception out of a nested routine,280791bf8e6bf14ef44b2e848f90a9db8e1ac4b69c1d3c2869c1b4b7f450e00c,0,1,sql/method -LOT_T,sql/method -LOT_T +EQP_T,OK,OK
+forms,Open that fails with a text of its own,a321695d7fa73ad001f79c5af2f407463b2db515074bf40ae319b742414d20af,0,1,sql/method,OK,OK,OK
+forms,variables of a method without a name,3369b3bf159eb36f90b13483303cdf71b1f047b6a8499a4c09c73af492d0f188,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+forms,method that fails after it has set a field,118a5e08f8ca215808eed1be394b51054f898ce4c8b4d3e8506276be4442b165,0,1,sql/method -LOT_T,OK,OK,OK
+forms,exception that a nested routine handles,2dcef1be16210edde86f4661dd3ccc05209ee7079d2fd80bb57722ff45011852,0,1,sql/method -LOT_T,sql/method -LOT_T +EQP_T,OK,OK
+forms,command that is added,b3827713dfc8abce90a576130b3cba7a9fd385125afb84a0cce7470970770007,0,1,sql/method,sql/method,OK,OK
+forms,command that only goes on,ac42900ad1db08f7fbe8d4f533f6371f0623796b8dda6da3aaaac63554c4c38a,0,1,sql/method,OK,OK,OK
+forms,command behind a method that only clears,3ac24168656753549391f7dbacbf3c51259e0e0a128bb8478ee14abcdaaaa695,0,1,sql/method,sql/method,OK,OK
+forms,command in front of a field,42c29f8b894fd586705934cbf5c3b610272d8a82c00466203017ba00a31eb1cd,0,1,sql/method,sql/method,OK,OK
+forms,command in front of a function of a field,ce4de9c9fefdeb7cd2179b2d470b6e1f9a30ecd86ab0373d6e0ef8adaf9fb970,0,1,sql/method,OK,OK,OK
+forms,word behind a comment,ab7f1c1cdbfbaaeb5a43425b131093ac8690ff4b6fbc53b97cfa17610a05700a,0,1,sql/method,sql/method,OK,OK
+forms,only a comment,a320be14cc7f077d99ba5775db49a81bab2d0c32c7ad7e951c5c31ab85f17246,0,1,OK,OK,OK,OK
+forms,word that a helper gets,9ba7859dc87a66df01bb19e36b5685d173010dcfb4a4d57c7e257db12d514854,0,1,OK,OK,OK,OK
+forms,field that two calls need,d59a1de844c9ce89b415af9c568b346a127c7136b6d104f2fc2ab90a0075fb15,0,1,OK,sql/method,OK,OK
+forms,two fields that can be empty,d693c39470ecc9cb61e17ad8a7c2f75133b0f6849c4725e123e35690a2c57353,0,1,sql/method,OK,OK,OK
+forms,field in front of another one,91c4d08f18f05d6fe788ff4b2e0827f35e85ad7d5b29d2f7ea8ebace5a2e7c57,0,1,sql/method,OK,OK,OK
+forms,last line removed,36d28e4cd5033c193754628c246588482f7618cc345f146643cc372913974766,0,1,sql/method,OK,OK,OK
+forms,line of a text with unknown line breaks,ceddf7a8165a4210715728137ce3cc5423a167d8580f78307d97d96e49b3c6a6,0,1,sql/method +EQP_T,OK,OK,OK
+forms,line of a list built line by line,57090690df67578aa91b0e9226ec25d4904e29060452a57da8895125450aaf2b,0,1,OK,OK,OK,OK
+forms,other statement with a parameter,538d809640cdb9a9468eb2f068492cc5a4e48474559fa88c6c39d632e62be1e4,0,1,sql/method,OK,OK,OK
+forms,result of a function that returns early,e1a4c2bf620ba6fe973bf879ff052e94c692bf9238069be1b23d74812bfccaf2,0,1,sql/method -LOT_T,OK,OK,OK
+forms,method returns early,75c1460ee8cfee1fa0e2c0830aaaa70db72216a96e461de1cd2483e6f87881fc,0,1,sql/method -LOT_T,OK,OK,OK
+forms,VAR parameter adds a table,339015e93c60a1f6cadd4758bc5aacfaa18a4487188c4a6544dfaee9fc9b2d0d,0,1,sql/method -EQP_T,OK,OK,OK
+forms,routine outside the project fills the text,af6d6b2b700d15420a7ddaabae3895491eeff32e5785e0565f9e1919d5072422,0,1,sql/method,OK,OK,OK
+forms,field that another method builds,485f5c84932ace2ca116e5cc39c7f421ca7e8ac73f49c5273257bfce110cb90c,0,1,sql/method,OK,OK,OK
+forms,helper with a known and an unknown text,ef2f4ead47db0b672d4a419b3286dd12d7a47e4b927ae5ed78cc0c82966cccbd,0,1,sql/method,OK,OK,OK
+forms,name that a helper changes,5ccd73c8a9b7912e775e1fa8fc1b2ff8ae80b455bf15a962060989e53f650718,0,1,sql/method,OK,OK,OK
+forms,helper that nobody calls,fcd1823198538dc3379a88536cffcf96eeead5fd83c1d3847c272a88bd04eb71,0,1,sql/method,OK,OK,OK
+forms,helper adds a filter and opens,e475722c63c0989e564f7784d34078cf642046b9eaa0e8890eb6cc77d27b71e8,0,1,sql/method,OK,OK,OK
+forms,value inside a statement is not an unknown statement,16a0e786718bdffd6455f8084f065ec0e0e65491271ad6bbbbddbf029a30d6b5,0,1,OK,OK,OK,OK
+forms,three methods share a component,a3493e3b4bc50178b8ead5c2fa7e2aa9ca41e4aa60959979e3e6c9acf4804e0b,0,1,sql/method -EQP_T,OK,OK,OK
+forms,method adds to a field,3058babb1cbf7989feeb5fa45583f91f237954c33bc7d28f3c92820d73ac904e,0,1,sql/method -EQP_T,OK,OK,OK
+forms,two callers of a method that adds to a field,4b40120d6dddf0fa96d4ee10d1c6f4e2f08be5f2904e4615a0712f0386d50716,0,1,sql/method,OK,OK,OK
+forms,field that is only sometimes set,e1da48247769723fd4ebd2394107519cf1a8efac0ab1edfd1c07dcd5c36b0b43,0,1,sql/method -EQP_T,OK,OK,OK
+forms,another method gives a field two statements,255deff03f5d01f5164048d1616a5b8cfa1ff6dbb8a354bcd456757db0b0b279,0,1,OK,OK,OK,OK
+forms,three methods share a field,775ce8772f64b9def5cffa752d93ca33b41fa8a3e1d21ca6d3f8335cbaaa99b2,0,1,sql/method,OK,OK,OK
+forms,array of statements,84f3085768a759046781ffb3a23a39788041d9bd81987ee6a46aa40998b96cf3,0,1,OK,OK,OK,OK
+forms,method adds to the component,9b89776e0a5fd4a0c4f404c4af0a3a64ee9a84bc0d4de626bbc346a4f7dc3d50,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper adds to the component,75ae806708dbd96b7b7bdc01cb98b03c6b9902292e2a4b2cfead186b6c6dc581,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper adds lines,8c57f512d99ee8e920003df00d3454ef6a37ff6ebc32f310a95e003c93468aba,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper adds lines and another method opens,ce50641a85c712bcbab4c832eca82ccd48b692c3ed3d774c097e6395c0813179,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper that adds one part at a time,b25375afd97e3943317eb16bc05918ae8d953a5fff5642116909218fbea9c3e2,0,1,sql/method,OK,OK,OK
+forms,text property of a component of the company,ca9bdd361d34ffb04cec6991f811df08b96fdab3df0204f3efdc4493ae80d790,0,1,OK,OK,OK,OK
+forms,list property that gets more lines,1e9f7327aec6443cc2481a0a48fbf2f080f0b77ff797466fa41d46a87128ad92,0,1,OK,OK,OK,OK
+forms,library adds lines,35d772ac51584324fcadc570769d59f34ed187c85564fb7931480ec1ce53fce7,0,1,sql/method,OK,OK,OK
+forms,reading a row adds nothing,df8629d38ce14d437368dddee673eaf2ee020af68bd6c8c9bc1ffa92501269cd,0,1,OK,OK,OK,OK
+forms,nested routine changes the text,41f976270d0816fa25a536fa8e1fd87614342e7d2e06ee3dc29cb0dbbe86565e,0,1,sql/method -EQP_T,OK,OK,OK
+forms,"nested routine changes the text, called without WITH",53d9ee09c25ed3af38ced21fa3a37ef2d2c1c92a42acf7d0d28fd71d1f7ceb01,0,1,sql/method -EQP_T,OK,OK,OK
+forms,nested routine runs what it gets,d77b1b04c1da1551490aa1df1795453b87793b5410c19f092fcf8a178ae7908b,0,1,sql/method,OK,OK,OK
+forms,constants that only join others,4eab6067f6faec3691ada91a19a7bdaa2472e42994527570c2fd67418a1a6a9e,0,1,sql/method -LOT_T,OK,OK,OK
+forms,build setting in constants,ab00432a7986bbe2dfee112d84f49f9d1ee628cfc6b99194f36c18e33d432d3e,0,1,sql/method -LOT_T,OK,OK,OK
+forms,build setting in one constant,445b7fb3f14d547def3defeb26744dd8204f75304d9c8773bef022d2090eec10,0,1,sql/method -EQP_T -LOT_T +LOT_TEQP_T,OK,OK,OK
+forms,constant for each site,44de633272abc96d845472156448093d3dce94bb3bae669ee4413e1287f767e3,0,1,sql/method -EQP_T -LOT_T +LOT_TEQP_T,OK,OK,OK
+forms,function of a unit that a build setting chooses,822b849be452d2d214301e600d8e3ba561052d1a7369eeadbf7df9022cecc87b,0,1,sql/method,OK,OK,OK
+forms,build setting that chooses a unit,7fc5db5b029af50dfa4af0a8c5cb8812dbfc4e917496f02b19888c5080bbd8cd,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+forms,last unit of USES,769e1f1e9fd5077923118cae56cefc1e3f0d63eb70bfb7b8179c5cc4e56c29d2,0,1,sql/method -LOT_T,OK,OK,OK
+forms,"last unit of USES, other order",2dc4816788145d86e9c659ae0ef709da37033b4345a984a361451088eead65a6,0,1,sql/method -EQP_T,OK,OK,OK
+forms,replacement in a field,f28f05af9a0ce4c52e4ff5e19d08b4e0c167bfb6c7f398978ff46abe82957e8e,0,1,OK,OK,OK,OK
+forms,line at an unknown place,1ae62b2a5d5b2217717ebd76c6cfbd6983c19db20d93361f05c2cf725c39e7a0,0,1,sql/method,OK,OK,OK
+forms,known line after a line at an unknown place,dafcf83573c4795320fe5e6d86b5e86f83a09865624c975f757001a9e72e50dc,0,1,sql/method,OK,OK,OK
+forms,table at an unknown place,b5ecfdd9211d8c76338ba5d8d14b4b6c85b98a3368f4a119862b2743458bf7a6,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,new line at an unknown place,1567bcdc2c1bd1494c55c8ccd81f521b29c8d4d6949e85a07bca71b48f461c0f,0,1,sql/method,OK,OK,OK
+forms,one of two tables may be gone,aa62258d6c7b02e9c0c92e53eea4d20724e140f6fc57e2dce624adc52af3ddce,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,other table after a line is gone,90cd1bcbb04ff51560882769ce5646528628b3a2ea1f2f5681243735ad2a7868,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,new line that names a table of its own,93f6684454dee9b6ff8ecc2e1c8b2ce7e0b663da1e624c7ec8f562bfb614690a,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,line number that is calculated,8f7e2e8f33393f4775e291583bbc3d3310da18142de3cdcd23b570dbac0ac6c5,0,1,sql/method +LOT_T,OK,OK,OK
+forms,line that is looked up,1c73ae48db2b6afbc38cd663bbff8e9f6304bedaf7c30bff89d62f25cf5bcda6,0,1,sql/method +LOT_T,OK,OK,OK
+forms,line of an earlier call that is looked up,5172e2d889f24bd3d845e1c8ce3aa9de06e1a316df63d20689ba0a88d873793a,0,1,OK,OK,OK,OK
+forms,line with an unknown end that is looked up,06e9a9108c9f6c60e5be4968e139f950d6551a51d02df59d53c2a3f32196f4b9,0,1,sql/method,OK,OK,OK
+forms,join that is looked up by its beginning,bbeac2ca7a623a792c4237b15568f0f1e1045b0aef643dbabee09d608f86c47b,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,line of another method that is looked up,7bd7466c7f8b5632239cd05cc9253259b2106ddb5623f59b7f1250c700e1a300,0,1,sql/method,OK,OK,OK
+forms,line that the same method adds,c64183cbf124c9572db655c6876002e84b4efe0fcd1617053b6659ec4fff3c56,0,1,sql/method,OK,OK,OK
+forms,first value of a variable,deaafb7ffc6aa65ece6d981a0c813a9664c693074df032e653a7cb40ff3766ab,0,1,sql/method -LOT_T,OK,OK,OK
+forms,parameter with the name of a variable,8c40f506c3beb89849e8070ed899ae0ae8e15143dda3e783692ffb0100cfef45,0,1,OK,OK,OK,OK
+forms,line that methods without any SQL name,7b813f870c1f0238fc4a4ad7f59b334f4a132bfede0390bee6780a50960a614a,0,1,sql/method,OK,OK,OK
+forms,line that a method without any SQL names,8a16cf1be7eec05dd5fdb72ca2f0f1ee19bd1258a44e0aac765b61bf3be7678c,0,1,sql/method,OK,OK,OK
+forms,line that is not found behind an unknown change,0093581537d119e56e0275596747b516d122a637128168e0843a1c8b42fbb9f9,0,1,sql/method,OK,OK,OK
+forms,line of a field that can be empty,4b5d654c04da87bacf7999eb8809c3ee75615214c90e373ce7979827f29a4f3f,0,1,sql/method +EQP_T,OK,OK,OK
+forms,line that a later method names,257df10a0de02cc6df003df454d53b1f9b3beaf28b521369c12ce72fb8ef7fc2,0,1,OK,OK,OK,OK
+forms,line of a list with two tables in one line,7a9b89e2c4c5e678f97ea5b7c7c064a5d073c9e7cbeb640f7b316e874dc98b0c,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,unknown line of another method that is looked up,18eabbfa9fafdba795f1e1c5309d22447e08ba253a097b2f68c2629bda464a87,0,1,sql/method,OK,OK,OK
+forms,"known and unknown table, one line is gone",f661508a56938ce8110ca43d58808b34721c9c38d728ae1e45c185086aa3cad8,0,1,sql/method +LOT_T,OK,OK,OK
+forms,unknown line that is looked up,16c448ea40afcec7a4bd3c50e3b76c41676c13fd179bcd4e1cc38bfc370e0c07,0,1,sql/method +EQP_T +LOT_T,OK,OK,OK
+forms,line of a text that another method sets,3158a290189ebd361b47469354f0fa822484ac40ac05ff82601f1079cc46648c,0,1,sql/method -EQP_T,OK,OK,OK
+forms,lines of a text that another method sets,129731415b69b180e37a893dcf7a28d77c8427901bc620a7b9c5cf9fd9d913e2,0,1,sql/method,OK,OK,OK
+forms,last line of a text that another method sets,e62601c9c6800bdfdd6f4d1a7970580dd9ef8c2db268ea61a8e96ca5a47f7165,0,1,sql/method -EQP_T,OK,OK,OK
+forms,text of three methods,b4dd03438cae9fff2c816867f68e5a16cced8d7aaf796197c0542bc2922ec9e8,0,1,sql/method -EQP_T,OK,OK,OK
+forms,line that counts after a method has added others,82219148638e25d45f8f0437f6e12bd7f0e23fa6708e5b69ca98bab8a87917a0,0,1,sql/method,OK,OK,OK
+forms,helper changes a line,16ef01ab3ad99ac6079e0895e0eb070a5de4c96818b2c601fdcfca1e10edcada,0,1,sql/method -EQP_T +LOT_T,OK,OK,OK
+forms,line that no longer counts in another method,6913c0cef751b9e52e3752c1ad1c08cb018978eae859dfaed0a9f4e5f8377c69,0,1,sql/method,OK,OK,OK
+forms,line that is looked up behind an earlier change,beda6ae8ad3be69ef68ec87836d13c4be49501b5a9be0cc8a040692820579670,0,1,sql/method -LOT_T,OK,OK,OK
+forms,line in front of an earlier change,c4fb79a4e98f421df18476a2981e0a5dd5f59cf0c990ae6bcc2c23a40fb2b83f,0,1,sql/method -LOT_T,OK,OK,OK
+forms,line that goes in front of an earlier change,ae79a3ae63723318c59d4442058e25e591fbd56f859be45600ddf3cd2c18b260,0,1,sql/method -LOT_T,OK,OK,OK
+forms,line that an earlier change has counted,5adf1082e8e9ac8609e83b9bb655d5afb67b8229adc425e9eb1d3288cb1509a9,0,1,sql/method -LOT_T,OK,OK,OK
+forms,helper replaces the line that began a statement,df43da68e3c188592a533dbfa443c092b748a6ae99178b93d66873ec41bf5fa6,0,1,sql/method -EQP_T,OK,OK,OK
+forms,schema and table that a method sets together,07738ef373264547cd4ae387a292ba7098ee9805395f76de792f8c6308506081,0,1,sql/method -FABA.LOT_T -FABB.WIP_T,OK,OK,OK
+forms,two calls that set schema and table,bd24a24e2995604a70b2e1855e88f1d519733086d1c70679fffb0a06cc94fb0f,0,1,sql/method -FABA.LOT_T -FABA.WIP_T -FABB.LOT_T -FABB.WIP_T,OK,OK,OK
+forms,method that hands on schema and table,5f26ad6a666600411489d7062d50ea04df036ecea3e194754b734475b2d2768c,0,1,sql/method -FABA.LOT_T -FABB.WIP_T -FABC.EQP_T,OK,OK,OK
+forms,method that adds to an empty field,985851c65b3dd7706c4e46679121b7d63fa49e56c56cd5ce2ad484eeab2fbf74,0,1,sql/method -LOT_T,OK,OK,OK
+forms,function of a field that can be empty,2680d3e7b81ad6e561080d5770d04bcd58581da6117db3cbc5ec33d4200358e2,0,1,sql/method,OK,OK,OK
+forms,blanks of a field,51449b2aa23b824c0a1ba46ad4571c33df7226bc2da0fbf8f3722496d3637f4d,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+forms,field that two functions read,143cd559bbc7be8968b70d24ea20e819fa1985cbf83654ae21314252cda1016a,0,1,sql/method,OK,OK,OK
+forms,part that is cut from a field that can be empty,e297a16d6035886d9ed1cd25af1dd15336f848d24b3539484fd447d7d69e4e3d,0,1,sql/method,OK,OK,OK
+forms,empty line that is looked up,d00ddc4e3de32497cdbce6755e12012cf5286f86f8e29550305d7929aa3e1ed4,0,1,sql/method,OK,OK,OK
+forms,method that adds to a field that is set first,70ddfeb880cf88e3f0fb16eb09fd258493bacc6a2b19041d6d192a7bbd62d54d,0,1,sql/method -LOT_T,OK,OK,OK
+forms,method that adds to a field that another one clears,843f6f1a8ae4d52f5373eaef347df194c37779659a0a42680b384d3686db5480,0,1,sql/method -LOT_T,OK,OK,OK
+forms,first line of a text that nobody sets,2ac88af9aa6612ff3d5e0d21614b6a8db0b070fd8a49ea063e8c2810ef3a8c2b,0,1,sql/method,OK,OK,OK
+forms,line of a text that nobody sets,d532da2d1062c833e963d32f3afb3999170628663d59f1dc9ccf2aaa440df3b4,0,1,sql/method,OK,OK,OK
+forms,helper that runs a command of its own,b4f1814a3b952108a145debc72e35b7d060db35a7de05a48a6361f4a1d962828,0,1,sql/method,OK,OK,OK
+forms,helper that goes on with a statement,bbc0b61c93ccd2b226d8015b974a1a699c439c97b0f52b407083b45b22718c28,0,1,sql/method -EQP_T,OK,OK,OK
+forms,helper that starts with a hint,bf302e9c26b8ec05eb4e9416e4baa90a664d0b1370c9f49b2b2019c5fc7b538c,0,1,sql/method -LOT_T,OK,OK,OK
+forms,helper that goes on only sometimes,0ba60e1f810fad7831117fc7b9c60d3195a179b2b608e180623f55c83cf056a7,0,1,sql/method,OK,OK,OK
+forms,two helpers that go on with a statement,8ed6f10fd7975735d7a59d555906f0dd1e5d5c82020d1ed5a17f8c6b4ed6760c,0,1,sql/method,OK,OK,OK
+forms,message that goes on with a text,c073eeec07071be449f95e0020996282a3c0b88eb0389193e26b99d6c8377d19,0,1,OK,OK,OK,OK
+forms,helper that only sometimes runs a command,ab31b1165d8dbd73e283e0b6c128b34a184c3b404e58dd5a28434554ed2d62e2,0,1,sql/method,OK,OK,OK
+forms,field that replaces a part of itself,643e463c27e694cd2e54e71ec3ded51f249e43eac31dfe1c44f5839f26557deb,0,1,OK,OK,OK,OK
+forms,field that is set when it is needed,70dc2ede07f1123673c1db412c82ec3eb25292ebef7c1eb7b1f982c4f8570af2,0,1,OK,OK,OK,OK
+forms,other text for a call that nobody knows,22686d75a533791db2ae6c87adc544601deb54dca5efaba5802c612d4df22d70,0,1,OK,OK,OK,OK
+forms,unknown text of a method that others call,5db96b686d8091bee7dced41ce60abbf35463d9f3f3532347d6f76bf00dcb797,0,1,sql/method,OK,OK,OK
+forms,nested routine that only shows a statement,a70032089d196eb4516d7c451c4d8dbd0b8a5103d945375eda1adcc3acb79732,0,1,sql/method +EQP_T,OK,OK,OK
+forms,statement that a nested routine cannot place,37f3733caafcaa700c8ab5abdce3bb3aaf9549be09e59a9c3cf8c6c13b1fb81f,0,1,OK,OK,OK,OK
+forms,function that returns a name,a1b292001f423524413d11a81772e763e505cdf11341c1712c3a704c7e5628fa,0,1,sql/method,OK,OK,OK
+forms,functions below the method that uses them,dd14760d1f613487bbf2945a372680e362d46f23e3c1df73e31e5acbb17fc2f0,0,1,sql/method -LOT_T,OK,OK,OK
+forms,array that another method fills,dac6446c198ef1e91eb7a44fb6b2f0f600770ea8bbf4f95e5ac23339298e3387,0,1,sql/method -LOT_T,OK,OK,OK
+forms,name from a function of another unit,ba862ec53c4532b29a1d2eb201e8140faf4684dbc53bc3f474bfda919be0c1dd,0,1,sql/method -LOT_T,OK,OK,OK
+forms,text of a function that is used twice,c10f8bccbb8b4f1a088f39efdef47878eaa29655ae7906fb7c8c8d1f47937735,0,1,sql/method,OK,OK,OK
+forms,statement for the constructor of an object,39eaba3a3f10cdcccf815630e6f005c5fe348f400557782f52baab7cadd574a2,0,1,-LOT_T,OK,OK,OK
+forms,helper that sends every text at once,023e24e81a181c4110e243f4f1a6052d80518d61456b7f5c9fc1af88a4d1ee5a,0,1,sql/method,sql/method,OK,OK
+forms,word that two helpers pass on,8fe0b6d036c4cc19b59be90a16cea49db3a4dec0f059887b6858639ae73a910e,0,1,sql/method,sql/method,OK,OK
+forms,method that runs its own SQL in the same component,008ddd08f7bbe9fc818713fec2070033d4f72c98f35b7e411ec13257c1ac6f15,0,1,OK,OK,OK,OK
+forms,function of a unit that is not used,d543dcab9e9c217f489a29968fc3d574056b20c0882428cc3bf043e3f2251ce0,0,1,OK,OK,OK,OK
+forms,helper with a build setting,a4de3d7bf7589edadc6d597a6536061f385f3b46b251095f454d45e7f01482f1,0,1,sql/method -LOT_T,OK,OK,OK
+forms,nested routine called many times,8e7ee62a4a3cbe3a0e6b6b31ed7804216f60a17cf42514ca30654e84dcf60e15,0,1,sql/method,OK,OK,OK
+plsql,"two texts, one table",693b583c15b835543af3f3fda8fd161fb740b67825593d877dbd5c321f86e7a0,0,1,OK,OK,OK,OK
+plsql,two static statements,e971b3a79bd551d2366e9420b8d8b97d37210fbc653e2679109016e298413763,0,1,OK,OK,OK,OK
+plsql,one branch is unknown,9fbab24af120b3b8a9a3c40e972ce3ca3fbfd6f397de80c96b1cadd99c9105bf,0,1,sql/method,OK,OK,OK
+plsql,no ELSE and no value before,baec279e9a4fe8ed0a902f15c235e26deebd7d6c63d19c7d8dd5a4a9b1de1e24,0,1,sql/method,OK,OK,OK
+plsql,unknown table name in one branch,e99a893b885ee76174287100178bf2b9a671ae3b7a7fc9beb50c81ed16872dd1,0,1,sql/method,OK,OK,OK
+plsql,optional filter,c5c07cff17c5602059ecbc063c22c8256370506e5cf6acf680ce1c9e076ea1e7,0,1,OK,OK,OK,OK
+plsql,schema and table belong together,a292a6e339d1f26deac975948c8437bc3f4687d83158f32ccf05152180b085b7,0,1,sql/method +FABA.WIP_T +FABB.LOT_T,OK,OK,OK
+plsql,arms that share some of their values,76794392e8d6d003bb20199e5a7210191a55b2e25e030cb887270d1000f02377,0,1,sql/method -FABB.WIP_3 +FABA.LOT_2 +FABA.LOT_3 +FABA.WIP_1 +FABA.WIP_3 +FABB.LOT_1,OK,OK,OK
+plsql,every branch of a long CASE,17a3453897c878d1beb121b58c54458eae392a417380c0d8ffdbeec16a9a8210,0,1,sql/method -T07 -T08 -T09 -T10 -T11 -T12 -T13 -T14 -T15 -T16 -T17 -T18 -T19 -T20 -T21 -T22 -T23 -T24 -T25 -T26 -T27 -T28 -T29 -T30 -T31 -T32 -T33 -T34 -T35 -T36 -T37 -T38 -T39 -T40 -T41 -T42 -T43 -T44 -T45 -T46 -T47 -T48 -T49 -T50 -T51 -T52 -T53 -T54 -T55 -T56 -T57 -T58 -T59 -T60 -T61 -T62 -T63 -T64 -T65 -T66 -T67 -T68 -T69,OK,OK,OK
+plsql,CASE after an optional filter,7febbce84c254e8a62fa710f962206b767747aa2f60eee3a0b68a5a33a55fe3b,0,1,-T04 -T05 -T06 -T07 -T08 -T09 -T10 -T11 -T12 -T13 -T14 -T15 -T16 -T17 -T18 -T19 -T20 -T21 -T22 -T23 -T24 -T25 -T26 -T27 -T28 -T29 -T30 -T31 -T32 -T33 -T34 -T35 -T36 -T37 -T38 -T39,OK,OK,OK
+plsql,value read from a table,9d91a24e89c3fee39115382caad13e2bbdca62d4ac93b489758155f410f8468a,0,1,sql/method +LOT_T,OK,OK,OK
+plsql,default when a table has no value,9d5a58339a7b855d27918a9f24fb34cd881148faeae0e19cdb3d34ecb912f779,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,text of a failed attempt,a06c4a1adbeb808328e8664519360bb9a1f4ed0dd53d1a9bd6c281a0c17d685f,0,1,OK,sql/method +LOT_T,OK,OK
+plsql,every text that an attempt can fail with,5462bac2cc93341bf8d8ce406de295fc615ca201f0887af36760407dac9c243b,0,1,sql/method -EQP_T -LOT_T,sql/method -EQP_T -LOT_T,OK,OK
+plsql,text after an attempt,cb1042a1dc63bf5be8eea12228e20522f758b7f5fc885abdd30b5839f36a1289,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,attempt that calls nothing,76149a0a9fb89908ff73c1690ba6a59381a90c7f8378d81272acb33d835e517a,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,schema and table of a failed attempt,a899239d010df428aedd954771856eeb39794e6fe85b788238778a9424472dce,0,1,sql/method -FABA.LOT_T,sql/method -FABA.LOT_T +X,OK,OK
+plsql,RAISE in one branch of an attempt,92f4d7d458993fb9562bf6fce9c8a30a0273021018283ca55096c1750b6dd94f,0,1,sql/method -EQP_T,sql/method -EQP_T,OK,OK
+plsql,RETURN does not reach the handler,ec4dd799e629017eb9b8022d377c58dafc458a9a71442bd26708ff6848cf3fef,0,1,sql/method +EQP_T,sql/method,OK,OK
+plsql,condition that fails,37a0847706fa38bf1e82ef19ce68691cd839c1951fe24aec231345fa5511e7b5,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+plsql,second condition that fails,b85d3aff412b80ffde64319719eb8e45cec248cfee3af6d44af7b5ae7cf38419,0,1,sql/method +EQP_T,sql/method +EQP_T,OK,OK
+plsql,function that fails,aa07f664c661a03f2b3b5ec0b46eed35d87e0d3cc8d765a377b536aaf7814279,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,function that cannot fail,84f11983cce8dba319677e73e5e3aaf0693cccee049c65d439375edab5cfbbc4,0,1,OK,sql/method,OK,OK
+plsql,loop that cannot fail,a71eac61b88af0611400c01c532d58135185dc6dcc5ebb18c7444b5c46b45d4b,0,1,OK,sql/method,OK,OK
+plsql,cursor that fails,24f94e48d27884e5051b16b4410437a18a5fbe6cf106689adc6a391957652905,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,failure while a text is put together,5142da1bc9430e752c8338dd7c62e520bb05c876002423d03a39f4c4704ea428,0,1,sql/method,sql/method,OK,OK
+plsql,CASE without ELSE,9feb2f611ab76fc13abc018fbffc98b54c260a92a81d1455c98d3c54fce3a660,0,1,sql/method +LOT_T,sql/method +LOT_T,OK,OK
+plsql,failure while a condition is added,7d5cf5c04372aeeaf909d04119f603710ef6c1d8599c0541fa6e2cdb200175ca,0,1,sql/method,sql/method,OK,OK
+plsql,function that gets the text and fails,90eda9c8f1b81a23bebf7eaa1784584de50290207a537a947de7296366fbe001,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,failure behind a function of the text,1ec6a185c8edf0c235039dc66935e07878699d462f22017dac23213f0ae109c5,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,only failure while a condition is added,ae5695d29dd9bfdd9d37abd2b061ebf615638668b192494bb676b86d54bf481b,0,1,sql/method,sql/method,OK,OK
+plsql,error of an inner loop,24bc2044e13d127b3138f4a36cc6fca3afcb271ae7c306e3c16552db6ad611d6,0,1,OK,OK,OK,OK
+plsql,"error in a later round, with nothing before",f1bbe18e8010453a89a3094fd303d40de5e1f50a47848d4845ea86ccef0ed226,0,1,sql/method,OK,OK,OK
+plsql,the same in an inner loop,bd2d876204cd0f2b2c04d591e779f86d2503aafc326f3da4633a6ec9eb72ead5,0,1,sql/method,OK,OK,OK
+plsql,block that ends before an error,f1fc5a3edea9151d85bd198a091f707c0a58e0e785c834ea4d9fbeb73de1e359,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,text that has grown when a later round fails,69627968896a10ddd79c1182e12e22392c2c83f66c3dd0be0ea7a871925b31b5,0,1,OK,OK,OK,OK
+plsql,routine that fails after it has set a text,185cc84dd8151a49458e63694640fb7d4ce0d646a2c79736215114ce08483925,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,CASE that finds nothing,705276041ce642bcd8b6face4368859750cebe42a9812688cf9603af1ed2e9f1,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,value that a query does not find,29dfa2bcbf5ceaab0555a197c8371a6412d8195ba168b5bc04a689a2b2af8dd9,0,1,OK,sql/method,OK,OK
+plsql,failure in a later round,a159b17e6ba6ce634bbf9195ac5c9b9a6e63dddc89f1f2c9af1f53027c4c11a9,0,1,OK,OK,OK,OK
+plsql,condition that fails after a round,1675fb1fc1fc987c1cca72aae40438a4d3eee94c0795942fd1f99aca99acf250,0,1,OK,OK,OK,OK
+plsql,next row that fails,1687db6bd80567521cf7784ac9f16db46d5b3322904e4f03b07dc31f59c5465c,0,1,OK,OK,OK,OK
+plsql,end of a loop that fails,cb32c5d1c54fdd412d51357f2e21a0087595db8b1d6f32892914d7dbad81d141,0,1,sql/method -LOT_T +EQP_T,sql/method +EQP_T,OK,OK
+plsql,variable of the package cannot fail,9c21f0c45119ec2990f3b6d1fffbb0c25a781e5ee36360e71d6ad0a097355c09,0,1,OK,sql/method,OK,OK
+plsql,one handler of several,ec613497e1b36b47e5f68d152c614587904d3264996472dd33e390dbd29d018e,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+plsql,error that nobody handles there,07b41e6d14b6d92b89e6bcdc720e8f0f353336e00bdf3259fdb1e8cc669eb50e,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,error that somebody handles there,caf46817f11555dcb15ce7d3d064cd4c5d23a2bc7f9ba3b776c65eaf218154ef,0,1,sql/method -LOT_T,sql/method,OK,OK
+plsql,error that a handler passes on,02fa3f7d39bbf249c7b3b598c8f4b801c05b2346c322f2416b4f3b178bf6286b,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,error in a block without a handler,37d7194f3be61e5b908c29951fcff8545dc1b0c727fe373af707957a298dbcf1,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,error in a declaration,5169a08d003e552c088ebfef6ea27485c7fa0d8be132ba52cbe61291e16d6436,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,EXIT from an outer loop,b04471d063db6eeadbd17518c285f0ebaded2226164b5bcd40af5c82817cb293,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,CONTINUE of an outer loop,61585d2185c9c1a09e50f0e4c55714c6ead0adca5abea875ce701c708f288414,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,EXIT from the inner loop,d79b4027964006200e7aea7c0eba9d0bd1879a6b056f4a12a4d423fd51d937c4,0,1,OK,OK,OK,OK
+plsql,GOTO,d9c6082d2f99673e463b193bba06815578510478cc88ffe5f4aafcdc41a12108,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,GOTO skips a text,5dd23104a932c037aee8919b4c188acdd536e0ba7c78a14775c162b450c72dd4,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,inner block with a variable of the same name,7402a620741af2d5bfa265f48d7a2e9015e0b2bb9b0e2cbc70832c65184df1c0,0,1,sql/method -LOT_T,sql/method -LOT_T,OK,OK
+plsql,inner block that is left early,04a0ba70d11932db5bfa9f05b4c5d62559de4a413588b28e6f8807826599da8b,0,1,sql/method +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,inner block that is left with GOTO,2ffd1469ca124baf4630cae7619e8e26dd1b6af1d07b2077bcbacce8e975f7d8,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,inner block that ends the routine,cdc973e85a5f2ee46798ecc0dc21b0ad658905f0e9f5f67e25289e8e08018bd6,0,1,sql/method -LOT_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,inner block that fails,a4cb804c47ef6ac718daf17a108d315e111ea6aec7eab918016d7860f5d95713,0,1,sql/method -LOT_T +EQP_T,sql/method -LOT_T +EQP_T,OK,OK
+plsql,inner block that sets the text around it,1c5f7b94d6f526a6d2ceaa357d6b16d42b5a6c0111e4e870965167be231e747c,0,1,OK,OK,OK,OK
+plsql,handler that ends the routine,9ec4fda67b79ad41e213b9798626776ace98bb05acf5f94974a429d110b7adee,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,RETURN ends a path,52b0737f13800480b9cce5128332d6ba41c0e7156ee50e93a79d8e494ce6b5a7,0,1,sql/method -LOT_T +ERR_T +LOT_TSELECT,OK,OK,OK
+plsql,RAISE_APPLICATION_ERROR ends a path,9f65939716e9cbf1ea52e6a5287b5dbe8a9d1f9af4cd14c1c42e6cf853f50053,0,1,sql/method,OK,OK,OK
+plsql,loop adds conditions,f53ffa45b487a59f57fab5bbd68a88766cd83d16c15d8036ad5a5db4a160d269,0,1,sql/method,OK,OK,OK
+plsql,next round of a loop,5f20b608ac8e2bf22f6d57bf38660b199b858af0dc4dc5969d2a5206d4b289ab,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,text that is replaced after its use,ad250c067b7b5817775f142bdaeeed0d3646a0a33b4c6b5ce3569cba1ca1bd2a,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,unknown text after its use,5170e49c981d219d59064f2b8b71559432c00edacbd6ea4fdc615bf97a721bb9,0,1,sql/method,OK,OK,OK
+plsql,longer name after its use,02af9ceacc57c655c0b0f4cb911a8a6c513b207b2888257c6af15d5c60e3ffda,0,1,sql/method -LOT_T_HIST,OK,OK,OK
+plsql,text that comes through another name,338f334fe42372a31278f5884af1dc2cdce9a540f014a48c4455637e0dac8e67,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,texts of two loops,06c591af02020dcbe1b4805ecf4d20e9eb9ad169865b0bbe45b97dc1e4ad8caf,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,"added to, used and then replaced",b0d88a16f37a997f560492f041008a0547a7adcd8e88b02d740dae01cd80e71b,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,"CLOB that is added to, used and then replaced",c3a1ab901e15dbef63511e8ecfc7354d1bb4008bde148bf9936cfc33b2715169,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,text that a loop adds to a CLOB,08f52e9c9e69e8993f6c89d8211b57aeff134537807ab273ed2a64c9839b9eb5,0,1,sql/method,OK,OK,OK
+plsql,text that a routine replaces in a loop,cb753c1c55aff1f63a96a890082e9c461f42bf2d9ca1ee92cf4423a4db774f2c,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,routine that adds to a text in a loop,2730881ec7def5d2baa83c157d79e87f8aba5b7459c9132e28c2da33e3003766,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+plsql,routine that adds to a package variable in a loop,3679fa623dedbf6f5a2c1682113b865b173037681aad7b2a8685a24bb8123f41,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+plsql,OUT parameter in a loop,560d41279f4eb18d7cda5863643567fcad5832fc8016f80b56c112216522a160,0,1,sql/method,OK,OK,OK
+plsql,separator that starts empty,0c213a0c93f7e53524ad22255430033d3447227cec29cedf7229bcc4c5436b17,0,1,sql/method,OK,OK,OK
+plsql,unknown part of a later round,da56a676993509b9fd7c67bc34c9f9fbb08266d0d4de880ea06947ab5b4eac33,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,EXIT WHEN keeps the text,f515c87753abdbf7fa7de8c3166338dfd3b1dca3f651c2cfd5f176d45191edf2,0,1,sql/method -LOT_T +EQP_T,OK,OK,OK
+plsql,IN OUT parameter,36dc065047e66d59a90e53198a8f3a2f15e754c70441daa39516667fdda43721,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,IN OUT parameter by name,6fefcbc5409c69db8dfdb7b8c6b46d733c2d5ab82b4ef0f1e791f820ea52626c,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,OUT parameter starts empty,efb4132ce8bb423a8f7e7168a10138f9bc84fb4582605e966378f601e3be3d1f,0,1,sql/method -EQP_T +LOT_T,OK,OK,OK
+plsql,routine that replaces a text,6cc7dc1b12259286f3d00368b4a07cb79db95d917b8532ed06c72702c5a55b9e,0,1,sql/method +LOT_T,OK,OK,OK
+plsql,schema and table that a routine sets together,2931dfa5a35e414c823797ad52548e653e8df889555e63f052461c7b90498671,0,1,sql/method -FABA.LOT_T -FABB.WIP_T,OK,OK,OK
+plsql,text of a routine that is used twice,eac2e79c886e6b1fc1c359b12ff3e3f7520617eabcf4e815309047b06b23105b,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+plsql,routine that trims a text,6d36ce780e820d51a7651180bd63aaa9fa67f1e6db8b688c4cda9c75b5224d76,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,routine that trims an empty text,823f0c0d5dc90a1dafe0bad3254d88ec311c30863ce7771dbbbbd450bdb3ca55,0,1,sql/method,OK,OK,OK
+plsql,routine that sometimes changes a text,c6df73c97017edab9e19214b5d757b881015758ff3719afb8e696a63f51531d1,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,routine that calls another one,ee73d0d94c9fa0f6feab513ca7ebdf5dcde974603186138ea72f302c1e1e3074,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,library fills a variable,44d85262b2ded3ceb4ca78aae05e1568e236642896c4a20d917793e29a44ae60,0,1,sql/method,OK,OK,OK
+plsql,condition that fills a variable,7609644943d5e29becbffc2232945114f2b6e394140a8c27f5cbd0968287a96f,0,1,sql/method,OK,OK,OK
+plsql,second condition that fills a variable,28cf9fb355a4112c1159ad3f306aff0d5111b45d5acb316b49d65eb71d0975c9,0,1,sql/method,OK,OK,OK
+plsql,condition that only reads a variable,ca9ce7e9510b4285bb296307463a1714289f38a57e8298f5507a088b1a77334e,0,1,sql/method,OK,OK,OK
+plsql,bind variable that comes back,37d21a796a5f35bf96242b06d8544494f7a9af15290010d70a07b784f3daee95,0,1,sql/method,OK,OK,OK
+plsql,IN parameter changes nothing,eb0922a2d96169128621819dbf107d4bacf8519fc891ecb877f4fa74123975b5,0,1,OK,OK,OK,OK
+plsql,nested routine changes the text,3517808074e19f4b7f9177353efff68a90dfe0fa38c536657183e02b9b6bb8f3,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,variable of the package,e1205e51d891adf7a496b25de6a6c3283fc0a1b60aed72cf3b3f79b269555936,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,CLOB built in parts,c04a5f4a18e91b259a171c19447ca44ef38a1377dc2ea800419a3872704f529a,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+plsql,nothing assigned,d0058855f9687a50f4ce216454d16be1cdbd3c8ab41a37b33750ace007075788,0,1,sql/method,OK,OK,OK
+plsql,CHR of a printed character,28ba861b79e373458c0b0332ee6886fa2d6f9522d18c8d015bb819c13ad429d3,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+plsql,CHR of a line break,231f7667e2f0ddb537a478143ab6b10a3ce0846b37f9da6e11350508d3585de2,0,1,OK,OK,OK,OK
+plsql,CHR of a quote,01cf1407dd7597fcd2db87825fd71061dbe438c58cb588a0dbd8c8dc2291ac99,0,1,sql/method,OK,OK,OK
+plsql,CHR of a variable,09f3c1ca8789d0e2bf9a097733ae408bcca102e99f0af4ee232bec79c7371736,0,1,sql/method +LOT,OK,OK,OK
+plsql,CHR above 127 depends on the character set,08250a8eaca1d0a8b0f6caee51d0bd13aa0c989d6483ce7310e60c932d1171ac,0,1,sql/method +LOT,OK,OK,OK
+plsql,TRIM joins the parts of a name,e8e2292cc196395f1fc5eac68f95f8931b95390e81fdf7ae6d815ffa285996c7,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+plsql,LTRIM in front of an unknown part,1ce0951f5513d63e4c4a93f25853ebba5d1107d82b70160e7a08518a6f674407,0,1,sql/method -LOT_T +LOT,OK,OK,OK
+plsql,RTRIM with a list of characters,aac081af401a3abb57b0304f822eb936c9c4032384531145984a026607ae196e,0,1,sql/method,OK,OK,OK
+plsql,conditional compilation,dbdefaf642d42dc03fd65b6cb4c36d508949785e945c7aeb84c8176e7a189e66,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,conditional compilation in an expression,c36931ce8b49ceee077ca9e5b2d02e29b238598dd6a11b9363b3f65fa0eeaf92,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+plsql,conditional compilation in a query,7ac5fd2ff921d5895a89bf9a224879240117d89c34e8c19260f43cf137cbe431,0,1,sql/method -EQP_T,OK,OK,OK
+plsql,conditional compilation beside a statement,32dfbab2782732dbea15e33251eefa38b9a4005e4073fb298e68d9d9d272f3fb,0,1,OK,OK,OK,OK
+plsql,conditional compilation for each site,490b193af4b84653a18c39e4fb1805ef3c54b93f1ab6bb7596a1c7dd6f67aafc,0,1,sql/method -T0 -T1 -T2,OK,OK,OK
+plsql,conditional compilation in declarations,6316bfc1bf8ae0446fa466c8938158668f73b57df495086ad25f29545377a101,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,conditional compilation without a match,65b9150d72780e26a0abc60baa852189211122bc7dfcd8b72d19bf8bf576a8e5,0,1,sql/method -LOT_T,OK,OK,OK
+plsql,function without a certain result,db94d24108acd09c02931f02997776bb43651db2efa2342e74ce05a306cbc8e6,0,1,sql/method,OK,OK,OK
+calls,form that is shown,dd6c477c4cfcd5e7fbc52773876ea2a9e588d581fc42b27f17bca99110a9cda0,0,1,sql/method,OK,OK,OK
+calls,form that is shown in a condition,200193b7d1c62d014ef1aa8cc8343e315db5119a26debb5df315e51135ba0e84,0,1,sql/method,OK,OK,OK
+calls,form that is shown in WITH,2a781ac3834cc9cce64eb6bc0ba64983a28f3d75a7209e585419146dadc7bc54,0,1,sql/method,OK,OK,OK
+calls,routine that shows a form,ceef5a1b35db53092ab38dc1a98d349ca1190369a6e6d55c70a30f60ee8ad290,0,1,sql/method,OK,OK,OK
+calls,routine of another unit,504e0afb7f62449c95cb67244f8950d1d48c82da83371b35e525f50fc11816df,0,1,sql/method,OK,OK,OK
+calls,method that calls a routine of another unit,a401ab0cee501c9f80d5d02b53dbaf2d38a28b9a0a6ff349b81b515c5026b0e4,0,1,sql/method,OK,OK,OK
+calls,method that calls overloaded methods,d760e2762e90e922f16d881bd4e534975236a90991dbd2bf1904646d1c40528d,0,1,sql/method,OK,OK,OK
+calls,component that another unit changes,f0201827fe7913746c7db41585c19051875c8233a83287d27bc6c9f14e04e59a,0,1,sql/method,OK,OK,OK
+calls,inherited method,d6963b2736fe26b62a33d59e2e8b5fd8391afb8317d5c825f50dbc527b5182ed,0,1,sql/method,OK,OK,OK
+calls,method of the parent class,f2d5725014d66e56ada25d2f36c270e4c6f0f7fad07c3e765574e394a036b1e4,0,1,sql/method,OK,OK,OK
+calls,component of the same name on another form,4bc07d6fead3a119421ee4022664eb6be425f61d6f70404c07f4cc17af0b8beb,0,1,OK,OK,OK,OK
+calls,routine with a variable of its own,314ec5bc27130deadd3cf894ab10a682f9cf61f81a5a07d132be23872623d922,0,1,OK,OK,OK,OK
+calls,routine that sets something else,fd00a40d47afdfc6e49fa3d023b3045ed6128c2b2c048e1b26a158a6e9f5ce0b,0,1,OK,OK,OK,OK
+calls,form with a field of the same name,b5ea296704ea0964088866f93fa67df6992ec9919caceb31fc536232cfe7a2da,0,1,sql/method,OK,OK,OK
+calls,overloaded methods set a field,aa8eb91175a12a4aaceedbf1ae5fb1891c3492f43074db19bcf90a89c094af76,0,1,sql/method +LOT_T,OK,OK,OK
+calls,"helper runs another statement, one level down",f7bc97423fc9c873b0e46c4894a5a498d94743e776a01681d2d6dd72e8a93920,0,1,sql/method +LOT_T,OK,OK,OK
+calls,"helper sets another statement, one level down",9f143c863d665d18be36582fbb968511b4756b78491e834d333b49a68bf92657,0,1,sql/method -EQP_T +LOT_T,OK,OK,OK
+calls,"helper of a helper, two levels down",077bb9e7cd57bd72e702cdbd492ba95341347b5b65b548d440e09debe5e9e6f4,0,1,sql/method -EQP_T +LOT_T,OK,OK,OK
+calls,helpers that call each other,e75c576e47af64d9e44ca5c175a9473fd3181cdd5661696694a10e7602526c99,0,1,sql/method -EQP_T,OK,OK,OK
+calls,overloaded helpers,85887b6657719c18075f41f8965897f1a83b77967d62bd7802cfbdcf3ef9a8bf,0,1,sql/method,OK,OK,OK
+calls,method that sets one component beside another,00f5cb2213a29f7e66691a8182d0f3791c3d888c0bd03eafc307507baa989a26,0,1,OK,OK,OK,OK
+calls,"VAR parameter, one level down",9f30d0fda2deadf12332709684f57182d5b6ed55900c780b44a0e110b9e36da0,0,1,sql/method -EQP_T,OK,OK,OK
+calls,"list, one level down",222b5b7ae2313483b357f73ee6146fb273e0d29cfc0f37cd1262f9107e0803b2,0,1,sql/method,OK,OK,OK
+calls,helper that gets another component of the same name,29a3c657b58094a902e93a10a5c5a622c3047e1a6c73f30e10897a7a15b0db07,0,1,OK,OK,OK,OK
+calls,VAR parameter in a loop,d88fb59d13c1a2cd8e8c8f65284203639490c2b960d6fd1eb49f7dcca7764700,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+calls,VAR parameter that grows in a loop,8ccb1042e674aaed2e2fb180d6595ba9c6741d22d603630f0c3569b5523249f9,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+calls,VAR parameter that is replaced in a loop,52910dc239c3acc877ef821200569e8875081b3d54e42ca18b9145d7ba70aaa6,0,1,sql/method -EQP_T,OK,OK,OK
+calls,field that a method replaces in a loop,b4a0b09ddedc4cb07b1ffae5cf5ec6330525deffda78d1dff9ee5ee93b1ec0a2,0,1,sql/method -EQP_T,OK,OK,OK
+calls,form that is shown in a loop,281c79a68b4459c22ac2091d9a06d619540e5a40613ce0654a582337b49ddffc,0,1,sql/method -LOT_AA,OK,OK,OK
+calls,nested routine in a loop,e437267af2810b7155be2e194f223101a496ad4e93c83d2af360bb3c636b3017,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+calls,nested function in a condition in a loop,46577a980a88b77c9038f69270ed25c25411bd37530e366064513fa331b71c2b,0,1,sql/method -EQP_T -LOT_T,OK,OK,OK
+calls,method that sets a field in a loop,d814014ab5b19223a57bf017d37ed277699f4f4f3a8da303a33d89c66531992a,0,1,sql/method -EQP_T,OK,OK,OK
+calls,function of a field in a loop,36044d9a2189e9c6f99062b620a37ec9a27b80ae0e0c4898c13f4447ef7f9350,0,1,sql/method -EQP_T -LOT_T +LOT_TSELECT +WIP_T,OK,OK,OK
+calls,field that is kept aside,34e7a1229f7461debc432eee0b0392473328962da4e67a4a250799cb94a547d9,0,1,OK,OK,OK,OK
+calls,"field that is kept aside, VAR parameter",29cc46c469756532995de4bc8af53808582e14685f37ac675e92fd7037b2c480,0,1,OK,OK,OK,OK
+calls,field that holds an earlier value of another field,8873c53f98365140507830a02148551209ed9ef5d81e7f7fa2319ce22675e4b1,0,1,sql/method,OK,OK,OK
+calls,"two VAR parameters, one is a field",2f18048c08e5cf45458d3846d7bf9963b3781fa0fc168bd539e102ccfa1f12e6,0,1,sql/method,OK,OK,OK
+calls,field that a helper uses and clears,0ed29c74af6fab7f80cc6494ea2a2a286e12f03b38e20e41e8bab5fcb4807c00,0,1,sql/method,OK,OK,OK
+calls,field that starts empty and grows,236a85f0a4f0d2f43af4969d0040c145e8ed1761b7702fae0b500039e5d3f418,0,1,sql/method,OK,OK,OK
+calls,overloaded methods clear a component,e7804597bc1727a5f07fd8b8a148e92ab82658faa74e0eed45e0ae4333831409,0,1,sql/method -EQP_T,OK,OK,OK
+helper,every match,6719a81c080c392f6b3c231aabf563bbbf2ca99a8f8af073ead9044ec654e0ee,0,1,sql/method -LOT_T,OK,OK,OK
+function,every match,fcd29d722bee6f32d972c5d7d523c42bafbbec473f71fce19a582dc74beba7b9,0,1,sql/method -LOT_T,OK,OK,OK
+var,every match,11f3e1a6894d97a809e5d6947af89a4dd27418ad2665fc1dfe3be9bb1c76c9f1,0,1,sql/method -LOT_T,OK,OK,OK
+helper,first match,4052de543f470f80be6ff6a4d353fe2e929da93e8f5e34e7917c98042001f2fd,0,1,sql/method -LOT_T +TABLE_,OK,OK,OK
+function,first match,b920199266b51edd9b4518da0f9e8924bf9ab8dc015c37911b26a2903586b797,0,1,sql/method -LOT_T +TABLE_,OK,OK,OK
+var,first match,63392d865c38b159cafb8f1ca9558eab57f9ab835fed54a87ebd14570eef50ee,0,1,sql/method -LOT_T +TABLE_,OK,OK,OK
+helper,two changes,cfd58afbdff70e3ea4bde05d8701222b4f1f3f1adc7e0d13022957dd621a98d4,0,1,sql/method -FABA.LOT_T,OK,OK,OK
+function,two changes,10c3b49d91bdafd28c5b365b9b479e5801737b3c199282d6cb6d78ff0d2fbd13,0,1,sql/method -FABA.LOT_T,OK,OK,OK
+var,two changes,7438064c5932261c9ee994799f3c12e560845a7996610ad68352975eca0434ed,0,1,sql/method -FABA.LOT_T,OK,OK,OK
+helper,any case,36a37c6712c279f0974dcf99a5d4726c1a6ee7935b1b81c2fc386b5348f72009,0,1,sql/method -LOT_T +TABLE_,OK,OK,OK
+function,any case,9ff5049791303094353554969edf957d1653ab9c026ae6c861ec73cd086a0a12,0,1,sql/method -LOT_T +TABLE_,OK,OK,OK
+var,any case,16c03d27c6fc096a0476b0ef420ef6087c629a2d89faa19818dd0697266e7023,0,1,sql/method -LOT_T +TABLE_,OK,OK,OK
+helper,values of a template,824a1561e46c5484921fa3254cd7fddd8398c42d465a536a32090b237275296c,0,1,sql/method -LOT_T,OK,OK,OK
+function,values of a template,5ebeffff5d1cfa16429b18dadedd845603c4f10ecd95c49f798fe6f0ef20d111,0,1,sql/method -LOT_T,OK,OK,OK
+var,values of a template,6d78f7e19f06c784a0ded4e6952da788dc43b784e281c8038222f543ac91f474,0,1,sql/method -LOT_T,OK,OK,OK
+helper,upper case,c0c35b3be49cebdfc2d081e836ad918cc13cbbb5902e2df4ec8cc6303fdfc668,0,1,sql/method,OK,OK,OK
+function,upper case,c1f90df6e70ed6cc03097c54271cfe6e42a07ec0d4448efbe52b5b96acf09897,0,1,sql/method,OK,OK,OK
+var,upper case,a7d2fb1a05ce9ccb2d961530380e517fcbcd42dded05ee0a5b3c761c3291fb84,0,1,sql/method,OK,OK,OK
+helper,nothing to change,561244d9894bbbd9b6f7f1041d1f8433d62f7672a434f51e3e1f2e41a04c6f16,0,1,OK,OK,OK,OK
+function,nothing to change,d57b416ad04edbde1f60bb15dd022e4240a280b1a010d3e0132ffdb532369698,0,1,OK,OK,OK,OK
+var,nothing to change,6a533ebce3e833d591328d98b3da31957ae4466da7b08e99fb96b75a067fa8d1,0,1,OK,OK,OK,OK
+helper,unknown match,211092e7f4de8cab93f80d13acbd44595b2c46a4f7048bfa80d22e037350bc8a,0,1,sql/method +TABLE_,OK,OK,OK
+function,unknown match,5fe54fa25daee0ebba190853162aa1396b09cfb4012e9442e5077220b3d06c1d,0,1,sql/method +TABLE_,OK,OK,OK
+var,unknown match,afd156513aad14c5d496274048128e6d16db10ccad0da9bbfb9a0bb8b661967c,0,1,sql/method +TABLE_,OK,OK,OK
+helper,unknown text instead,0af9d18b4a862083ff8bacc6667a8994a35c1de0319f306f1196a1d53a03dc7b,0,1,sql/method +TABLE_,OK,OK,OK
+function,unknown text instead,a9b3f52c8343063ee746ad292c11412d744f8141a078cf76d82e82a1a5d03f81,0,1,sql/method +TABLE_,OK,OK,OK
+var,unknown text instead,06bd1bf95f4562b9dd3e9028fbba4a395587751cbfbb59332f9dddd1bb756069,0,1,sql/method +TABLE_,OK,OK,OK
+helper,unknown text around,b475a9a07fe58e1e4ba89ef98cba50e9c7bc45148cb7f9a8edc8a74c0c5541aa,0,1,sql/method +TABLE_,OK,OK,OK
+function,unknown text around,239cbe028ae735303a319124b05b3114dadb76ca9e967c70cdb1905c5e628574,0,1,sql/method +TABLE_,OK,OK,OK
+var,unknown text around,9f903a20f5f1aace13a6f74fee5e733b8c97dd63a9d0efeeb6209eb115ba835d,0,1,sql/method +TABLE_,OK,OK,OK
+helper,part of the text,904d767028b7fef294777b114e97cfdf16d096b87c77be7cb8d789af73d296cc,0,1,sql/method,OK,OK,OK
+function,part of the text,145e02e7ff6ed8ad7943d7b28fb2007a003a5d05d766a6903c23e25a1a72b550,0,1,sql/method +LOT_TX,OK,OK,OK
+var,part of the text,7be6e921d1eb6c7ed1d1c29047a719829862c483cc3549d80979cc354ec44f00,0,1,sql/method +LOT_TX,OK,OK,OK
+helper,part of the text at the end,b31e222a7771c171ce9feec509f97eb9707231783e12c2c35f67f702c4fc718a,0,1,sql/method,OK,OK,OK
+function,part of the text at the end,4fad8e64af1143feb86829f3618498ea0f6f932857bb7b1301d804d5ae91338d,0,1,sql/method,OK,OK,OK
+var,part of the text at the end,00b69079bed97651ba0dfe600495b492faea7c047c41ba9814db15ea8bffdb11,0,1,sql/method,OK,OK,OK
+helper,member of a string,aad05ebb9c109e9b4cfc15de462920437b4c50fb66a6dc808a5cabb97b8efaaf,0,1,sql/method +TABLE_,OK,OK,OK
+function,member of a string,3d9dff29e91bf3c2a9ac9b45123fe4a3b4010882519ef8006a95dcedf1201d62,0,1,sql/method +TABLE_,OK,OK,OK
+var,member of a string,c4e494c4ec2db65989cccb562e0074e3737afd522abe7af0bee8204e2f50fa10,0,1,sql/method +TABLE_,OK,OK,OK
+helper,member of a string without arguments,bcc30dea63e876a74a2dcfb19f2441bffdacf1b315fb5d076a676b11904b62a6,0,1,sql/method +TABLE_,OK,OK,OK
+function,member of a string without arguments,c8116e295e04e4b07e531b70eeace25c72ea33c76d7ab976880edf9e0bba113e,0,1,sql/method +TABLE_,OK,OK,OK
+var,member of a string without arguments,6b8c29babd1fe37e641947b6275a8f22c852ae6ffdb429657c7447bc7f272ac0,0,1,sql/method +TABLE_,OK,OK,OK
+opened,"two statements, opened by a called method",7a55fc509655ad961274e81a4f8ef325917d2a597831adfb48a5d060628cbe9b,0,0,sql/method,OK,OK,OK
+opened,"two statements, opened by a helper with a parameter",1e76bfa986396789aca281b1f43a0fea2669ada090b823dc4951c55eb4a8c984,0,0,OK,OK,OK,OK
+opened,"two statements, opened by a library",fd85acbe58bc3dc2e3e873c50f643eaa40896c7ed2b351d7c3f1a27c491d566f,0,0,OK,OK,OK,OK
+opened,the second one is opened in another method,ba590e16474b639693ae78ccca8ec1b1f355c68f9581dff1ae8dcf8bd2b8df26,0,0,sql/method,OK,OK,OK
+opened,opened by a method that the called one calls,bb8adcd31615b4b86f33aee2a2a9c0085f827003a5153f8f9fb7b887e6c13064,0,0,sql/method,OK,OK,OK
+opened,opened in one branch,cb4ba71082b03f7d0fe3ea6115ff1e093416b0e8935fb986bc64c4138ab453e4,0,0,sql/method,OK,OK,OK
+opened,"set by a called method, opened elsewhere",81dceed399e67c02a8784100bfe02a688e5ec5f563d5d9d5bf17148978270c31,0,0,sql/method,OK,OK,OK
+opened,"set by a called method, then replaced",02d294c403b9441a202bb4e27be9681faed8537e6ced2963ebaab8c01aa96773,0,0,sql/method,OK,OK,OK
+opened,"set by a called method in one branch, here in the other",4b369398befd4393e266dbaca3b60592abbf255adb688a4aef6adc571b256282,0,0,sql/method,OK,OK,OK
+opened,"the same, never opened",aebda5425b031ed314e3aca5a00796051b51d888d3c91c5d0639bb0569b4e974,0,0,OK,OK,OK,OK
+opened,"the same, then replaced",15c4d133c4fc6a3cf80d7908c3797b90c294c1a75ab4d07ffe4b6d96bec0b0c7,0,0,sql/method,OK,OK,OK
+opened,"set by a called method twice, the second time in one branch",8fb7d713c991a6ed1f08654f6a48a6c8b2494566da8fabd07f80b86701274f6b,0,0,sql/method,OK,OK,OK
+opened,set by a called method in one branch,44cc8324469a4879ccd3433ecc361e5dbd78188d220a43799aa1c7ad66afe0a8,0,0,sql/method,OK,OK,OK
+opened,cleared and built line by line,91305a9735bd24980c52c3d0626aba71abfb6a17b76072146f800a2c88b6229b,0,0,sql/method,OK,OK,OK
+opened,"opened by several methods, then replaced",d56e72e9bdea045b10b522fbb5dc5313f5c8499ffef731e97ad8cbf20c31326a,0,0,sql/method,OK,OK,OK
+opened,the called method has a statement of its own,3ea86782a67779c38b507a3c1818370c79646fd4fc4ddf5d0265de29e9fc8452,0,0,OK,OK,OK,OK
+opened,"the called method has a statement of its own, in WITH",9d06dfc29d475f29ae8324aeb53c30297ea7c266e47565dd6e52eea6da1aafa7,0,0,sql/method,OK,OK,OK
+opened,the called method opens first and then has its own,828783dee25d2111d0c97fdf683193b41dd65c94e63843c3e95503ccc1f542a3,0,0,sql/method,OK,OK,OK
+opened,replaced by a method that the opener calls,7b8156a8618b116193e2674bce731b4dacd87f528376ec19e4544bb0db2c4024,0,0,sql/method,OK,OK,OK
+opened,replaced with an unknown text before it is opened,07bacd20b502da347645d961586744498ca5fe38487e6e503b0b4b9fcb3a77cc,0,0,sql/method,sql/method,OK,OK
+opened,"unknown text, opened in another event",08c83f15424cb9af12194c701d338792569950bf8187383614ccc1d290e61478,0,0,sql/method,sql/method,OK,OK
+opened,"unknown text on one path, opened by a called method",d020fde54e32b22a61d6d7ec6bc01ba3caf0312ea8d56cfe9c8f39ead49a6292,0,0,sql/method,sql/method,OK,OK
+opened,"command, run in another event",e8027a2e54585b2f9d7ce99aeba394214c2756a2f7bbce566d797b5c6fcbd0e9,0,0,sql/method,sql/method,OK,OK
+opened,"command on one path, run by a called method",17f7d76223fdd58e0274474664d69396536b88bc94f605b95c9db330023189ac,0,0,sql/method,sql/method,OK,OK
+opened,"command, run again by another event",671ca6a2d3882fa2cab12ae4b690ff5c6f49898a634d5bd71a9f76af362ac19a,0,0,sql/method,sql/method,OK,OK
+opened,command that is added to an empty list,170f4189bbca22203a3842aeb7bafd6f15e6967f36e23063ea500883be35c262,0,0,sql/method,sql/method,OK,OK
+opened,command that the next method adds to,22bc80bbd84e4d8f54f5c5e7d612bbef1613f91d220b0d918d783aa6707086aa,0,0,sql/method,sql/method,OK,OK
+opened,command that nobody runs,52a114e3e8c53db8fca15b8fcbf3914cc155098a55cebb1d807f9c0fd39ee5c4,0,0,OK,OK,OK,OK
+opened,command for a query of this method,390b746c901958e6a37e527dd98b505fffe2ecc478034077606091aa8c6bbcfe,0,0,sql/method,OK,OK,OK
+opened,command for a query that a provider opens,08547fb688abd4df0354baf28627c9f1ae79c6ec7a09124ffed6ed576897f968,0,0,sql/method,sql/method,OK,OK
+opened,replaced in one branch before it is opened,72b8465cc3cec905c95b832b232ff020af4de0da59e6abb4ffddc348c71ad63f,0,0,sql/method,OK,OK,OK
+opened,replaced in the opener,654a9aa5d97fa9d93f7d17898055cac12ab929138f031b9d7143d30dcbda3ce1,0,0,OK,OK,OK,OK
+opened,replaced in one branch of the opener,7ff36d820f7a2a89690ea6e70263884b828b6542ab742adc52e5e763030c6c77,0,0,sql/method,OK,OK,OK
+opened,the second one is replaced before it runs,7839f730e017cca162df3843889deb0746d8d24d3b60dfc8c7d0bf795776813d,0,0,sql/method,OK,OK,OK
+opened,replaced in the same method,38e2d864a7b005f9126b7bfaff5c891a5f30c07a14b5d2b23a7acb5686503590,0,0,OK,OK,OK,OK
+opened,replaced under the opposite condition,6eb063335ccacd846095ff9a014eb83932f5ecdc9443713b8ceb6f426d7629b4,0,0,sql/method,OK,OK,OK
+opened,made from the text before,528428e4ef1171252f94a97b07d6c0852c794b56fb6f66675f2a1e4e9029b5a3,0,0,OK,OK,OK,OK
+opened,"extended and opened, then opened elsewhere",bbd3ada8fe43e2619b000f476bbac82c2bc0b26450de000347b5003092e9eea7,0,0,sql/method,OK,OK,OK
+opened,"extended and opened by the called method, then replaced",cf02d5dd8c86697d11d25acbcb900e3ec50f67818d32df90d5689a19c2075d91,0,0,sql/method,OK,OK,OK
+opened,"extended here, opened by the called method, then replaced",301553e6318f8dd66ff388d2def2566196b38f0a443f133425b4e5d466f47e6a,0,0,sql/method,OK,OK,OK
+opened,extended twice on the way,339f2af83ca3c3ca40ae6a4970be9d9498fd1bd15c53f892404ef5261ff42b00,0,0,sql/method,OK,OK,OK
+opened,extended before another method opens it,5422459259ce7a5b826230a55ace7b2ad93ba64fde15b721ea9194e9c1eff640,0,0,sql/method,OK,OK,OK
+opened,extended by a helper,29fda18b8c22cd4b157af29413833b8cae97fe4815346ef3638f62fb1570d3a2,0,0,sql/method,OK,OK,OK
+opened,"extended by a helper and once more, never opened",015a6a4c9d5e29162583788078889c27d6d2eb1abb0181a6a43170190e43aa77,0,0,sql/method,OK,OK,OK
+opened,the helper never gets the second one,7e3e6bab094be1cea8d074c6ab8403d22c88a2bd38b1d4c49830c52ed7a7b472,0,0,sql/method,OK,OK,OK
+opened,"set by a helper, opened again elsewhere",d2bc5b3cc346493243a7d8382be420ce10b805edce368efbff52ec9aae926d0d,0,0,sql/method,OK,OK,OK
+opened,"set by a helper with branches, opened again elsewhere",6330e8ba05c0303ee3b2a5de000e222c3ab9a3887a626060e8dbdf9dc3c0046d,0,0,sql/method,OK,OK,OK
+opened,set by a helper with a statement of its own,c2456a457ccb3ebea938c70ff06435c15e7752706e83e0f2268a69f2cae29722,0,0,sql/method,OK,OK,OK
+opened,"set and opened, then opened again elsewhere",2d6aacc44a05d897fd1cbd3409bb267c7c1a4174392d56639fb40f913ec26f6c,0,0,sql/method,OK,OK,OK
+opened,opened before it is set,9764ac7b5e0e919911cac6b31f4e4829877efb2ff293bd9bd5534fa665a534c3,0,0,sql/method,OK,OK,OK
+opened,opened again by the method itself,4445c52af04f0c85ed4191a76f7000e4443af4764bb9c24dd839467110742018,0,0,sql/method,OK,OK,OK
+opened,"opened here and by the called method, then replaced",34cb8a3ac1266d72b986a02ef4fc781f147524976517de8db35aa7da33579bf8,0,0,sql/method,OK,OK,OK
+opened,"opened by two methods, one after the other",be655a287357a4c574191d0abc30fb53abf329065fdb55a7eff41a7e5502214a,0,0,sql/method,OK,OK,OK
+opened,the same helper twice,1e04ed0e4227450c4411a83435a9d42a5737758d049ceb8c08a04933131375b1,0,0,OK,OK,OK,OK
+opened,opened by a nested routine and by another method,efc35960ef70075257c15be3b670fad511f520fb685abfce4918f88552d99002,0,0,sql/method,OK,OK,OK
+opened,set by a nested routine that is only handed over,563c63c56583bc8aee7e467a316a06a1ba5ddcce9f41eef12be83040c5091f5d,0,0,sql/method,OK,OK,OK
+opened,in WITH of another component,9db46099e969e1614c63928ec3b9246a76903fc00e72daf800a8b065d83ca654,0,0,sql/method,OK,OK,OK
+opened,only refreshed elsewhere,54166d3ea135192a99452c4cee1223605c95a2df4c644f20297e330c6d07eaef,0,0,sql/method,OK,OK,OK
+opened,opened elsewhere by a helper,02ff57a9994b33781da497f2bc1ddb8c51636bb8ea3285ddcb7b45af4c78ec59,0,0,sql/method,OK,OK,OK
+opened,opened elsewhere by a helper of another unit,48de82fa1e2b25c9ea1cec8e0e62454b0715d85d1bacba4812b433aeb6d0af2a,0,0,sql/method,OK,OK,OK
+opened,opened elsewhere by a routine that is not here,6ea6344ea8284f3730445dfe89ab5ad4ce17687ceeff9032596ac5eb44c5537e,0,0,sql/method,OK,OK,OK
+opened,opened by a helper behind the method that sets it,7546584390fdb9bd6cbef29d8ad336c66a6adabaa3571c0a300b880a401b1543,0,0,sql/method,OK,OK,OK
+opened,opened elsewhere by a helper of a helper,c5f313a0927b7c6fb63710e77bb0f4658bcb32660c33c5ef4e45a86069232ad3,0,0,sql/method,OK,OK,OK
+opened,helper that keeps the SQL when it gets none,437c65931652ef1b750e0559daa0c3708f014d3a9a3b1e2a701536a21282fd53,0,0,sql/method,OK,OK,OK
+opened,helper that only sets it,8d8ea6ba7e62adae0f2fe3c00e674102b0e97f9c329f2f3203c7c900d1320674,0,0,sql/method,OK,OK,OK
+opened,"helper that only sets it, opened by the next call",46ee1c326bc5b707a02232e1158d30526e222808ac6648d76160af96d7f3e62a,0,0,sql/method,OK,OK,OK
+opened,text behind the one that a helper runs,a6b93825cf6675a7ec11743ca7636fd4b9265fde838ac5130a90106720178cf0,0,0,OK,OK,OK,OK
+opened,FINALLY after EXIT,8171afd40f89bd93595dde6b5dbaceaa250969bbc84f0653f9a37b4a8639f075,0,0,sql/method,OK,OK,OK
+opened,FINALLY that sets the SQL after EXIT,1fcc02d3606063ddeaf2849d19911d9da50818bc8a292a3fa72eab8f8a9f5669,0,0,sql/method,OK,OK,OK
+opened,FINALLY does not mix the ways,c3ae50dfab2f0ad35bc29c9a05ec80c28d7eec55957e09a533ff511130c11956,0,0,OK,OK,OK,OK
+opened,FINALLY after BREAK,b322114b5da89285783bc4cd383a6e6dd41d7b4a7a4617c120eda1ea037f3068,0,0,sql/method,OK,OK,OK
+opened,the next round opens what this one sets,1bf6dc03a57eae41c71c63d7529bc9d67b6c88352428afffbf2ebcb1343df103,0,0,sql/method,OK,OK,OK
+opened,the next round opens it in a called method,f9a5fb7f3ce3791b2988ecda99ba7087cec27d9348f057aa603a49db9ca768bb,0,0,sql/method,OK,OK,OK
+opened,the next round opens it after CLEAR,5efeac870ca83b4f23fd7dbc2d9d36ba830b175cea8ce974c9477ff9df1e272e,0,0,sql/method,OK,OK,OK
+opened,EXIT leaves the text of its own way,5c48433ccaf59032002f51305b44924ce4cb6c819658923a1f7b1e34cad024a3,0,0,sql/method,OK,OK,OK
+opened,EXIT through FINALLY leaves the text of its own way,042a9875339be8b156170a2c11b0baf8fd9d0321f23aa4544650eef17eaf7fb9,0,0,sql/method,OK,OK,OK
+opened,a loop inside a loop,3d540a97223863f456881b0f3a1ffae4b33b0d79e5b50fca612b0a08bbb58e8e,0,0,sql/method,OK,OK,OK
+opened,a loop that adds a line and opens it,716fc2d8be67224ad9c8af20f82254f7efb8437e8c60ab13e854769a6b726a22,0,0,sql/method,OK,OK,OK
+opened,a loop behind a method that sets it,6b26bc343aec0fd019a4f6d8393c0831c41a5d29c82ab77a4244e79bd5b32898,0,0,sql/method,OK,OK,OK
+opened,"a loop behind a method that sets it, and a branch",d8fb5ef1a59de8493f1d6ebe3e0faa879ee949366ad07c29f97646dc7fa8b32e,0,0,sql/method,OK,OK,OK
+opened,a loop with a helper that adds a line,75c2b790e27d30358f5add7b90b5d4c2fe769d162aa62ab0e05d4d138143a0ad,0,0,sql/method,OK,OK,OK
+opened,a loop with a helper that only sometimes sets it,d7e4b735d5dffda4d355d0193ddafdbd88ae1203da81af5f5fbd928d14977605,0,0,sql/method,OK,OK,OK
+opened,the next round returns with it,e716d1c0eff4442404e638b78bafbb4d59c6203e0e61d84d41ed428c4c45fefd,0,0,sql/method,OK,OK,OK
+language_pas,one branch is unknown,c04be62c981d4a241f58324f3489441b93f5e358c758f6d78cce9f93433280fd,1,0,sql/method,OK,OK,OK
+language_pls,one branch is unknown,9fbab24af120b3b8a9a3c40e972ce3ca3fbfd6f397de80c96b1cadd99c9105bf,1,0,sql/method,OK,OK,OK
+language_pas,optional filter,7e3363ccd384e076d331100e5b03dccdc26f0c3e88e91e716a2e14d07e5c024b,1,0,sql/method,OK,OK,OK
+language_pls,optional filter,696fb747516d0533278a63ccd3430d69605a4b4693cd40f2006d5c26d341cad5,0,0,OK,OK,OK,OK
+language_pas,schema and table belong together,e8a4607c2f59d376c6dfeaff535165b8e47951d88c93f177617468d7a0e332d6,0,0,sql/method,OK,OK,OK
+language_pls,schema and table belong together,d3c5ade27edf6e7708604137667428732544dbe3c69641225898e2a54ed8ff71,0,0,sql/method,OK,OK,OK

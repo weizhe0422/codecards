@@ -59,7 +59,8 @@ def build(doc,extra,files,sql,flows):
         if c['type']=='CODE':
             methods[p].append((n,ev['end_line'],key));lookup[p,c['name'].casefold()].append(key)
         elif c['type']=='DATA':
-            tables[p,c['name'].upper()].append(key)
+            # The text that names a table can stand in a form file. Its reader is still the unit.
+            for place in dict.fromkeys((p,c['fields']['reference_scope'])):tables[place,c['name'].upper()].append(key)
             paths,notes=dictionary.resolve(c['name'])
             if paths:graph[key]['dictionaryPaths']=paths
             if notes:graph[key]['resolutionNotes']=notes
@@ -96,6 +97,7 @@ def build(doc,extra,files,sql,flows):
         lines=files.get(p,'').splitlines()
         for start,end,key in items:
             c=cards[key];last_rule=None;transaction=None;writes=[]
+            if c['fields']['kind']=='component':continue        # SQL of a form, not a step or an entry
             for n in range(start,min(end,len(lines))+1):
                 raw=lines[n-1].strip()
                 if not raw or raw.startswith(('--','//','/*','*','(*')):continue
@@ -166,16 +168,16 @@ def build(doc,extra,files,sql,flows):
     for k,values in list(entries.items()):
         for title,p,n in dict.fromkeys(values):process(k,title,p,n)
     for k,c in cards.items():
-        if c['type']=='CODE' and k not in reached:
+        if c['type']=='CODE' and c['fields']['kind']!='component' and k not in reached:
             process(k,c['name'],graph[k]['file'],graph[k]['line'])
     statements=list(sql)
     for f in flows:
-        if not f.get('sql') or f.get('state')=='EXCLUDED':continue
+        if not f.get('sql') or f.get('state')=='EXCLUDED' or f.get('recovered'):continue
         try:_,refs,notes=oracle_sql.analyze(f['sql'])
         except (ValueError,RecursionError):refs=[];notes=['Unsupported SQL']
         statements.append(dict(file=f['path'],line=f['line'],method=f['src'],target=f['call'],sql=f['sql'],
             refs=refs,status='candidate' if refs else 'unresolved',reasons=notes+([f['reason']] if f['reason'] else []),
-            conditions=f['conditions'],audit_only=f['state']!='LINKED'))
+            conditions=f['conditions'],audit_only=f['state']!='LINKED',runs=f.get('runs',[])))
     def column(name,p,n):
         table,_,col=name.rpartition('.')
         cid=node('COLUMN',name,p,n,table,table=table,column=col)
@@ -185,15 +187,23 @@ def build(doc,extra,files,sql,flows):
     for e in edges.values():
         if e['kind']=='BOUNDARY':boundaries[e['src']].append((e['line'],e['dst']))
     locations=defaultdict(set);by_path=defaultdict(list)
-    uncertain_lines=set()
-    for i,r in enumerate(statements):
+    uncertain_lines=set();same=Counter()
+    call=lambda r:(r['file'],r['line'],r['method'],r['target'])
+    read={call(r) for r in statements if r['refs'] and not r.get('audit_only')}
+    for r in statements:
         p,n=r['file'],r['line'];k=owner(p,r['method'],n)
         by_path[p].append(r)
-        if r.get('audit_only') or not r['refs']:uncertain_lines.add((p,n))
-        if r['refs'] and not r.get('audit_only'):locations[p].add(n)
-        uid=node('QUERY',r['target']+' · '+r['method'],p,n,str(i),r['status'],sql=r['sql'][:131072],
+        # An unknown path has a gap of its own. It does not undo the text that another path of the same call confirms.
+        if (r.get('audit_only') or not r['refs']) and call(r) not in read:uncertain_lines.add((p,n))
+        if r['refs'] and not r.get('audit_only'):
+            locations[p].update([n]+r.get('lines',[]))
+            for place,row in r.get('form',[]):locations[place].add(row)
+        # A statement is known by its place and its text, a table link by method, operation and table.
+        which=(p,n,r['method'],r['target'],r['sql']);same[which]+=1
+        uid=node('QUERY',r['target']+' · '+r['method'],p,n,digest(r['sql'],same[which]),r['status'],sql=r['sql'][:131072].replace(oracle_sql.UNKNOWN,'⟨?⟩'),
                  conditions=r.get('conditions',[]),reasons=r['reasons'],references=r['refs'],trace=r.get('trace',[]))
         link(k,'CANDIDATE_SQL' if r.get('audit_only') else 'USES_SQL',uid,p,n)
+        for x in r.get('runs',[]):link(owner(x['file'],x['method'],x['line']),'USES_SQL',uid,x['file'],x['line'])
         for condition in r.get('conditions',[]):
             rid=node('RULE',condition,p,n,k)
             link(k,'CHECKS',rid,p,n);link(rid,'SELECTS_PATH',uid,p,n)
@@ -207,8 +217,9 @@ def build(doc,extra,files,sql,flows):
         for at,step in boundaries[k]:
             if at>=n:link(uid,'FOLLOWED_BY',step,p,n);break
         fields,notes=columns6.field_refs(r['sql'],r['refs'],dictionary)
-        for note in notes:gap(p,n,note,'column')
+        for note in notes:gap(p,n,note.replace(oracle_sql.UNKNOWN,'⟨?⟩'),'column')
         for field in fields:
+            field['expression']=field['expression'].replace(oracle_sql.UNKNOWN,'⟨?⟩')
             dst=column(field['table']+'.'+field['column'],p,n)
             link(uid,field['role'],dst,p,n,detail=field['expression'])
             for src in field['inputs']:
@@ -237,5 +248,5 @@ def build(doc,extra,files,sql,flows):
     if any(e['src'] not in graph or e['dst'] not in graph for e in links):raise ValueError('Dangling knowledge link')
     summary=dict(types=dict(Counter(n['kind'] for n in graph.values())),links=len(links),signals=len(signal),
         matched=len(matched),unmatched=len(signal-matched),problems=len(unique),statements=len(statements),
-        unregistered=sum(bool(r.get('audit_only')) for r in statements))
+        unregistered=sum(bool(r.get('audit_only')) for r in statements)+sum(f['state']=='PENDING' and bool(f.get('recovered')) for f in flows))
     return dict(version='6.0',scope=scope,nodes=list(graph.values()),edges=links,issues=unique,summary=summary)

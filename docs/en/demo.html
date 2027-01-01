@@ -100,7 +100,7 @@ const fixed=Boolean(bench && location.hash==='#fixed');
 const d=JSON.parse($(fixed?'fixedData':'data').textContent),s=d.scope;
 const types={CODE:'Code',DATA:'Data',ERROR:'Error',GAP:'Gaps'};
 const verbs={LOOKUP:'Read config',TRUNCATES:'Clear',READS:'Reads',UPDATES:'Updates',DELETES:'Delete',INSERTS:'Inserts',CALLS:'Calls',DB_CALL:'Call routine',RAISES:'Raise',BIND:'UI event'};
-const kinds={method:'Method',function:'Function',procedure:'Stored procedure'};
+const kinds={method:'Method',function:'Function',procedure:'Stored procedure',trigger:'Trigger',view:'View',component:'Form component'};
 const evidence=new Map(d.evidence.map(v=>[v.id,v])),sql=new Map(d.sql_calls.map(v=>[v.edge_id,v]));
 const gaps=d.gap.map((g,i)=>({...g,id:'G'+(i+1),name:g.reason,type:'GAP',fields:{}}));
 const all=[...d.cards,...gaps],catalog=new Map(all.map(c=>[c.id,c])),links=new Map(all.map(c=>[c.id,[]]));
@@ -223,12 +223,12 @@ function code(v,marks=[]){
  visibleCode=v.snippet;
  return `<div class="codebar">${icon('file',14)}${esc(v.path)}<span class="right">L${v.start_line}${v.end_line>v.start_line?'–'+v.end_line:''}</span></div><pre>${v.snippet.split('\n').map((l,i)=>'<span class="'+(marks.some(m=>m.path===v.path&&m.start_line<=v.start_line+i&&m.end_line>=v.start_line+i)?'mark':'')+'"><i>'+(v.start_line+i)+'</i>'+high(l)+'</span>').join('')}</pre>`
 }
-function errorLabel(f){return f.mechanism==='DELPHI_RAISE'?'Delphi · Runtime message':'Oracle '+f.error_number}
+function errorLabel(f){return f.mechanism==='DELPHI_RAISE'?'Delphi · '+(f.message_literal||'Runtime message'):'Oracle '+f.error_number}
 function fields(c,v){
  const f=c.fields;
  let arr=c.type==='CODE'?[['Qualified name',c.name],['Language',f.language],['Implementation',c.name.includes('.$')?'Lifecycle section':kinds[f.kind]],['Declaration',f.signature_raw]]:
  c.type==='DATA'?[['Object name',f.raw_name],['Reference scope',f.reference_scope],['Owner',f.owner],['Database object type',f.object_type],['Parse status',f.resolution]]:
- f.mechanism==='DELPHI_RAISE'?[['Exception and message origin',c.name],['Actual message','Runtime logs needed'],['Possible condition',f.guard_raw]]:[['Message',f.message_literal],['Oracle Error code',f.error_number],['Trigger',f.guard_raw],['Mechanism',f.mechanism],['Occurrence',f.site_no]];
+ f.mechanism==='DELPHI_RAISE'?[['Exception and message origin',c.name],['Actual message',f.message_literal||'Runtime logs needed'],['Possible condition',f.guard_raw]]:[['Message',f.message_literal],['Oracle Error code',f.error_number],['Trigger',f.guard_raw],['Mechanism',f.mechanism],['Occurrence',f.site_no]];
  const dl=a=>'<dl>'+a.map(([k,t])=>'<div><dt>'+k+'</dt><dd>'+esc(t??'Unconfirmed')+'</dd></div>').join('')+'</dl>';
  return '<div class="info">'+dl(arr)+'<details><summary>ID and source fingerprint</summary>'+dl([[' cards UID',c.uid],['Match key',c.match_key],['File SHA-256',v.sha256],['Version',s.revision],['Snapshot',s.snapshot],['Schema',d.schema_version]])+'</details></div>'
 }

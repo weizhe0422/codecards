@@ -16,7 +16,7 @@ def check():
         for archive in [mac,ubuntu]:
             assert len(set(archive.namelist()))==len(archive.namelist())
             assert archive.testzip() is None
-            for n in ['GUIDE.md','GUIDE.en.md','README.md','RELEASE.md','SQL-REGRESSION.md','THIRD_PARTY.md']:
+            for n in ['GUIDE.md','GUIDE.en.md','README.md','RELEASE.md','SQL-REGRESSION.md','SQL61-VALIDATION.md','THIRD_PARTY.md']:
                 assert archive.read(n)==(ROOT/n).read_bytes(),n
             assert archive.read('__main__.py')==(ROOT/'tools/installer.py').read_bytes()
             files=json.loads(archive.read('manifest.json'))['files']
