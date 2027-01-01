@@ -11,10 +11,13 @@ from typing import NamedTuple
 
 _EXT = {'.sql', '.pls', '.plb', '.pck', '.pkb', '.pks', '.prc', '.fnc',
         '.trg', '.spc', '.bdy', '.ddl', '.plsql'}
-_ID = re.compile(r'[^\W\d_][\w$#]*\Z')     # table and column names may be Chinese
+# Table and column names may be Chinese, also with user-defined characters, see source_bytes.py.
+FIRST, LATER = r'(?:[^\W\d_]|[\ue000-\uf848])', r'[\w$#\ue000-\uf848]'
+_ID = re.compile(FIRST+LATER+r'*\Z')
+# A word with an unreadable character stays one word, and is no name. What is left of it would be another table.
 _LEX = re.compile(
     r"""\s+|--[^\r\n]*|/\*.*?(?:\*/|\Z)|N?Q'[^\s]|N?'(?:''|[^'])*'|"""
-    r'''"(?:""|[^"])*"|[^\W\d_][\w$#]*|[0-9]+|:=|=>|<>|!=|>=|<=|\|\||.''',
+    r'''"(?:""|[^"])*"|(?:[^\W\d_]|[\ue000-\uf848\ufffd])[\w$#\ue000-\uf848\ufffd]*|[0-9]+|:=|=>|<>|!=|>=|<=|\|\||.''',
     re.I | re.S)
 _ROUTINE = {'PROCEDURE', 'FUNCTION'}
 _ROUTINE_KINDS = ('procedure', 'function')
@@ -63,7 +66,7 @@ def _part(key):
     """One identifier. Quoted names keep their quotes only when they need them."""
     if _ID.fullmatch(key):
         return key
-    if len(key) > 2 and key[0] == key[-1] == '"' and '"' not in key[1:-1] and not re.search(r'\s', key):
+    if len(key) > 2 and key[0] == key[-1] == '"' and '"' not in key[1:-1] and not re.search(r'[\s\ufffd]', key):
         return key[1:-1] if _ID.fullmatch(key[1:-1]) else key
     return ''
 

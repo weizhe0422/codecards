@@ -210,6 +210,8 @@ An import copies the full `layer1.json` into the shared database. All accounts c
 
 Branch analysis uses a temporary shallow clone, reads Git objects without checking out or executing the project, and cleans up on normal completion. Sync reuses results by blob, path, parser and rules, then rebuilds links. Failures preserve the last version. Limits are 8 MiB per file and 256 MiB to parse per run. Decoding tries UTF-8 then CP950.
 
+**Unreadable characters** A file with user-defined characters, a Chinese character cut in half or stray bytes still gets its cards, and a gap entry names the lines. User-defined characters keep the private code points of Windows, so they show as boxes on a computer without the matching font. An unreadable character shows as �, and a table name that contains one is listed as unresolved. Files in encodings other than UTF-8 and Big5, such as GBK, get their cards too, with their Chinese text shown as �.
+
 ### Trace E042 to a document
 
 1. In Issues and cards select the library system and version, then search for `E042`. Follow `PKG_BOOK.RESERVE` and inspect the stock check on `BOOK_INVENTORY`.

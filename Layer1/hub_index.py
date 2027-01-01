@@ -2,7 +2,7 @@
 import hashlib, json, os, re, subprocess, tempfile, time
 from pathlib import Path
 from collections import Counter, defaultdict
-import jobs, parser_port, polyglot, delphi, plsql, csharp_sql
+import jobs, parser_port, polyglot, delphi, plsql, csharp_sql, source_bytes
 
 ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
 PAS = {'.pas','.dpr','.dpk','.inc'}
@@ -267,7 +267,7 @@ def scan(system,rules,cache,canonical=None):
             mode,typ,oid,length=meta.split()
             if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
             if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['6.2.0/6',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+            key=digest(['6.2.0/7',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
             if key in cache:
                 parsed=cache[key]
                 reused+=1
@@ -277,8 +277,9 @@ def scan(system,rules,cache,canonical=None):
                 if size>256*1024*1024:raise ValueError('變更檔案超過 256 MiB，請拆分專案')
                 raw=subprocess.run(['git','cat-file','blob',oid],cwd=root,timeout=60,check=True,capture_output=True,
                     env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}).stdout
-                try:src=raw.decode('utf-8-sig')
-                except UnicodeError:src=raw.decode('cp950','replace')
+                # Read the bytes the way the cards do. A binary form is only told apart here.
+                try:src=source_bytes.read(raw,'cp950')[0]
+                except ValueError:src=raw.decode('cp950','replace')
                 if path.lower().endswith('.cs'):
                     pending[path]=(key,src)
                     continue
