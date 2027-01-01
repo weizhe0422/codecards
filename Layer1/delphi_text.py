@@ -1634,6 +1634,16 @@ class Walk:
             self.testing, self.mine = False, ''
         values = [self.value(a, env) for a in args]
         self.testing, self.mine, self.adding = state
+        # QuoteIdent is a wrapper, not an arbitrary expression evaluator.
+        # Prefer a local implementation. Only a single plain identifier is safe
+        # to propagate across dialects. SQL syntax and unknown values stay open.
+        if last == 'quoteident' and name not in self.nested and 1 <= len(values) <= 2:
+            target = self.reader.target(self.m, name, len(args))
+            if target is None:
+                self.risk(env)
+                def identifier(x):
+                    return x if re.fullmatch(r'[A-Za-z][A-Za-z0-9_$#]*', x) and x.upper() not in oracle_sql.STOP else HOLE
+                return tidy((query6.along(identifier(x), x), at) for x, at in values[0])
         if last in ('include', 'exclude') and base in ('', 'system') and len(args) == 2:
             key, flag = self.flat(args[0]), self.flat(args[1]).split('.')[-1]
             if key in env and any(_FLAG_SET.fullmatch(v) for v, _ in env[key]):
@@ -1902,14 +1912,19 @@ class Walk:
     def gather(self, base, last, shown, args, values, line, target, env):
         """AddSQL(Q, 'select ..'); AddSQL(Q, 'from ..'): one object receives a statement in parts."""
         texts = [n for n, value in enumerate(values) if any(lines for _, lines in value)]
+        # A query execution or a UI call does not append to a generic buffer.
+        # Flush fragments only within one receiver, method and argument slot.
+        if (last in {'execsql','execute','query','getresults','getvar','getcol','open','runsql','execquery'}
+                or display_use(shown) or any((receiver(shown), n+1) in self.reader.registered for n in texts)):
+            return
         if len(texts) != 1 or quiet(shown) or base and passive(last):       # Q.FieldByName('A') adds nothing
             return
         if target is not None and target.forwards(texts[0]+1):      # it is known what the helper does with each part
             return
         first = args[0]
         thing = base or (self.flat(first) if texts[0] and all(t.key == '.' or word(t) for t in first) else last)
-        key, piece = 'sum:'+thing, values[texts[0]]
-        if any(_VERB.match(text) for text, _ in piece):
+        key, piece = 'sum:'+thing+':'+last+':'+str(texts[0]), values[texts[0]]
+        if any(_VERB.match(text) or _COMMAND.match(text) for text, _ in piece):
             self.close_parts(key, env)
             env.pop(key, None)
         elif key not in env:
@@ -2375,7 +2390,8 @@ class Reader:
         alone = u['kind'] == 'component' or u['kind'] == 'call' and self.hands_on(u['target'], u['position'])
         other = [v for v in value if v not in texts and (unread(v[0]) or command(v[0], alone))]
         if u['kind'] != 'component':
-            other = other if named_ or texts or self.receives(u['via'], u['position'], u['target']) else []
+            if not (named_ or texts or self.receives(u['via'], u['position'], u['target'])):
+                other = [v for v in other if u['kind']=='call' and direct_command(u['via'],u['position'],v[0])]
         elif value and not texts and not other:
             other = [(HOLE, frozenset())]       # a component that runs nothing gets its SQL in a way not seen here
         u['texts'], u['other'] = texts, other
@@ -2774,6 +2790,26 @@ def alters(u):
     return u['kind'] in ('call', 'parts') and bool(u['target']) and received(u) in u['target'].changed
 
 
+def direct_command(via, position, text):
+    # A method name alone cannot prove database use. Restrict this fallback
+    # to explicit SQL commands in the first argument of a likely execution.
+    return (position == 1 and receiver(via).rpartition('.')[2] in
+            {'query','execsql','execute','runsql','getresults','getvar','getcol','execquery'}
+            and bool(_COMMAND.match(text) or re.match(r'\s*(?:SHOW|DESCRIBE)\s+', text, re.I)))
+
+
+def display_use(via):
+    name = receiver(via)
+    base, _, leaf = name.rpartition('.')
+    if leaf == 'writestring' and base:
+        return 'export'
+    if leaf in ('text', 'seltext') and re.search(r'(?:^|\.)(?:\w*memo\d*|editor\d*|richedit\d*)$', base):
+        return 'editor'
+    if leaf in ('exec', 'ismatch', 'match') and base.rpartition('.')[2] in ('rx','regex','regexp','tregex'):
+        return 'regex'
+    return ''
+
+
 def accepted(methods, cfg):
     """Decide which receivers may send SQL. Follow parameters through local helpers."""
     names = {r['call'].casefold(): r['sql_arg'] for r in cfg.get('patterns', [])}
@@ -3093,6 +3129,7 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
         names = dict.fromkeys(_PARAM.findall(text) or [base]*(BEFORE in text))
         return [p for p in names if p in m.params and p not in reader.fed[m]]
 
+    evidence = set()
     late, elsewhere = [], set()         # what nested routines get, and literals that only go to a message or a log
     for m in reader.methods:
         # Text that is stored first and run later in the same method is listed where it runs.
@@ -3102,6 +3139,21 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
                 both[u['line'], u['via']] += (text.lstrip() for text, _ in u['texts']+u['other'])
         ran = {text for u in m.uses if u['kind'] in ('component', 'supply') and not u.get('note') or u['kind'] == 'call' and sends(u) for text, _ in u['texts'] if check(u)}
         for u in m.uses:
+            origin = u.get('origin', u)
+            purpose = display_use(origin['via']) if origin['kind'] in ('call', 'property', 'parts') else ''
+            # Explicitly configured receivers and proven helpers take priority.
+            if purpose and not sends(u) and (check(u) or not declared):
+                for text, places in u['texts'] + u['other']:
+                    shown = visible(text).replace(HOLE, '⟨?⟩')[:MAX_TEXT]
+                    key = (m.path, m.name, u['line'], u['via'], shown)
+                    if key in evidence or not (readable(text) or _COMMAND.match(text) or _VERB.match(text)):
+                        continue
+                    evidence.add(key)
+                    elsewhere.update(places)
+                    out['queries'].append(dict(file=m.path, method=m.name, line=u['line'],
+                        target=u['via'], sql=shown, refs=[], status='text', reasons=[],
+                        conditions=u['guards'], text_role=purpose))
+                continue
             changed = alters(u)
             if changed and received(u) not in u['target'].back:         # the original tracer has only seen the text that goes in
                 out['recovered'].update(n for n in near.get((m.path, u['line']), ()) if proven[n][0]['state'] in ('PENDING', 'UNRESOLVED') and
@@ -3117,7 +3169,8 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
             sure = whole(u)
             read = any(readable(text) for text, _ in u['texts'])
             kept = query6.complete([text for text, _ in u['texts']])
-            others = [(text, places) for text, places in u.get('other', ()) if sure or (read or u['kind'] in NO_NAME) and unread(text)]
+            others = [(text, places) for text, places in u.get('other', ()) if sure or (read or u['kind'] in NO_NAME) and unread(text)
+                      or u['kind']=='call' and direct_command(u['via'],u['position'],text)]
             adds = both[u['line'], u['via']] if sure and received(u) and received(u) not in u['target'].bare else ()
             several = [query6.BRANCH]*(len(kept)+len(others) > 1)
             at = m.home(u['line'])

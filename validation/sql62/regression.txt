@@ -1,0 +1,208 @@
+test_commands_are_not_appended (test_sql62.SQL62.test_commands_are_not_appended) ... ok
+test_fragment_buffers (test_sql62.SQL62.test_fragment_buffers) ... ok
+test_later_execution (test_sql62.SQL62.test_later_execution) ... ok
+test_location_accounting (test_sql62.SQL62.test_location_accounting) ... ok
+test_mixed_dual (test_sql62.SQL62.test_mixed_dual) ... ok
+test_no_guessed_macro (test_sql62.SQL62.test_no_guessed_macro) ... ok
+test_purposes (test_sql62.SQL62.test_purposes) ... ok
+test_quote_identifier_choice (test_sql62.SQL62.test_quote_identifier_choice) ... ok
+test_quote_identifier_unknown (test_sql62.SQL62.test_quote_identifier_unknown) ... ok
+test_registered_override (test_sql62.SQL62.test_registered_override) ... ok
+test_symbolic_sources (test_sql62.SQL62.test_symbolic_sources) ... ok
+test_text_receivers (test_sql62.SQL62.test_text_receivers) ... ok
+test_constructor_header (test_sql_audit61.Audit61.test_constructor_header) ... ok
+test_default_inside_sql (test_sql_audit61.Audit61.test_default_inside_sql) ... ok
+test_first_local_result (test_sql_audit61.Audit61.test_first_local_result) ... ok
+test_timestamp_and_real_cte (test_sql_audit61.Audit61.test_timestamp_and_real_cte) ... ok
+test_export (test_sql61.Compatibility.test_export) ... ok
+test_dbms_mixed (test_sql61.SQL61.test_dbms_mixed) ... ok
+test_dbms_named (test_sql61.SQL61.test_dbms_named) ... ok
+test_dbms_named_reordered (test_sql61.SQL61.test_dbms_named_reordered) ... ok
+test_dbms_unknown_not_cursor (test_sql61.SQL61.test_dbms_unknown_not_cursor) ... ok
+test_delphi_division (test_sql61.SQL61.test_delphi_division) ... ok
+test_length_scope (test_sql61.SQL61.test_length_scope) ... ok
+test_plsql_value_error (test_sql61.SQL61.test_plsql_value_error) ... ok
+test_plsql_zero_divide (test_sql61.SQL61.test_plsql_zero_divide) ... ok
+test_replace_flags (test_sql61.SQL61.test_replace_flags) ... ok
+test_stringreplace_variable_empty (test_sql61.SQL61.test_stringreplace_variable_empty) ... ok
+test_uncertain_flags_never_invent_a_table (test_sql61.SQL61.test_uncertain_flags_never_invent_a_table) ... ok
+test_a_file_of_a_few_words (test_sql_paths.Damaged.test_a_file_of_a_few_words) ... ok
+test_an_empty_place_in_a_set (test_sql_paths.Damaged.test_an_empty_place_in_a_set) ... ok
+test_arguments_and_brackets_that_are_missing (test_sql_paths.Damaged.test_arguments_and_brackets_that_are_missing) ... ok
+test_code_in_a_constant (test_sql_paths.Damaged.test_code_in_a_constant)
+No compiler accepts it. The rest of the unit is read all the same. ... ok
+test_every_word (test_sql_paths.Damaged.test_every_word) ... ok
+test_a_call_that_both_readers_know (test_sql_paths.Identity.test_a_call_that_both_readers_know)
+The tracer proves a registered call with a literal. The reading of the text does not list it again. ... ok
+test_a_loop_reports_an_error_once (test_sql_paths.Identity.test_a_loop_reports_an_error_once) ... ok
+test_a_statement_keeps_its_id (test_sql_paths.Identity.test_a_statement_keeps_its_id)
+The id follows from place and text. Other statements in the project do not change it. ... ok
+test_a_text_from_another_unit_is_shown_where_it_is_set (test_sql_paths.Identity.test_a_text_from_another_unit_is_shown_where_it_is_set) ... ok
+test_a_text_that_another_method_sets_is_shown_at_the_call (test_sql_paths.Identity.test_a_text_that_another_method_sets_is_shown_at_the_call)
+An unknown text says nothing new there. The method that sets it lists it once. ... ok
+test_a_text_that_passes_through_several_units (test_sql_paths.Identity.test_a_text_that_passes_through_several_units)
+Nothing in these units looks like SQL. A statement is listed where it is given, and so is one that nobody can read. ... ok
+test_every_place_is_a_statement_of_its_own (test_sql_paths.Identity.test_every_place_is_a_statement_of_its_own) ... ok
+test_places_that_run_a_statement_of_another_method (test_sql_paths.Identity.test_places_that_run_a_statement_of_another_method) ... ok
+test_places_that_run_the_same_statement_again (test_sql_paths.Identity.test_places_that_run_the_same_statement_again) ... ok
+test_receivers_on_one_line (test_sql_paths.Identity.test_receivers_on_one_line)
+Two receivers of the same text on one line run two statements. ... ok
+test_registered_components (test_sql_paths.Identity.test_registered_components) ... ok
+test_spacing_makes_no_second_statement (test_sql_paths.Identity.test_spacing_makes_no_second_statement) ... ok
+test_the_order_of_files_and_methods_changes_nothing (test_sql_paths.Identity.test_the_order_of_files_and_methods_changes_nothing)
+A text can come from a method that is read later, in this unit or another one. ... ok
+test_a_statement_of_the_form_belongs_to_the_method_that_opens_it (test_sql_paths.Opened.test_a_statement_of_the_form_belongs_to_the_method_that_opens_it) ... ok
+test_statements_of_one_component (test_sql_paths.Opened.test_statements_of_one_component) ... ok
+test_the_last_change_gives_the_row (test_sql_paths.Opened.test_the_last_change_gives_the_row)
+The text stands in another method, and a third one adds to it. The card points at the call that did so last. ... ok
+test_the_same_text_in_two_components (test_sql_paths.Opened.test_the_same_text_in_two_components)
+Each one is opened somewhere else. The places do not mix. ... ok
+test_changes_of_a_text_that_callers_supply (test_sql_paths.Paths.test_changes_of_a_text_that_callers_supply) ... ok
+test_components_and_helpers (test_sql_paths.Paths.test_components_and_helpers) ... ok
+test_delphi (test_sql_paths.Paths.test_delphi) ... ok
+test_every_case_has_a_name_of_its_own (test_sql_paths.Paths.test_every_case_has_a_name_of_its_own)
+A name that stands twice would hide a case. ... ok
+test_other_parsers (test_sql_paths.Paths.test_other_parsers)
+They report nested routines on their own. The method around them still shows what they change. ... ok
+test_plsql (test_sql_paths.Paths.test_plsql) ... ok
+test_three_languages_agree (test_sql_paths.Paths.test_three_languages_agree) ... ok
+test_values_that_other_code_can_change (test_sql_paths.Paths.test_values_that_other_code_can_change) ... ok
+test_a_build_is_a_path (test_sql_paths.Unknown.test_a_build_is_a_path) ... ok
+test_a_directive_in_csharp_is_announced (test_sql_paths.Unknown.test_a_directive_in_csharp_is_announced) ... ok
+test_a_jump_that_nobody_follows_is_announced (test_sql_paths.Unknown.test_a_jump_that_nobody_follows_is_announced) ... ok
+test_a_limit_for_long_texts (test_sql_paths.Unknown.test_a_limit_for_long_texts)
+Many alternatives of a long statement. Some are left out, and the card says so. ... ok
+test_a_limit_for_nested_routines_is_announced (test_sql_paths.Unknown.test_a_limit_for_nested_routines_is_announced) ... ok
+test_a_limit_for_nesting_is_announced (test_sql_paths.Unknown.test_a_limit_for_nesting_is_announced) ... ok
+test_a_limit_for_one_place (test_sql_paths.Unknown.test_a_limit_for_one_place)
+Any number of statements can stand on one line of a generated file. ... ok
+test_a_limit_for_the_rounds_of_a_loop (test_sql_paths.Unknown.test_a_limit_for_the_rounds_of_a_loop)
+Every round passes a table on from one variable to the next. What only comes after the last round that is read is announced. ... ok
+test_a_limit_for_the_work_of_one_method (test_sql_paths.Unknown.test_a_limit_for_the_work_of_one_method)
+What was read until then stays, also for the method that opens the component. The next method is read as a whole. ... ok
+test_a_list_still_announces_too_many_paths (test_sql_paths.Unknown.test_a_list_still_announces_too_many_paths) ... ok
+test_a_loop_that_ends_with_an_unknown_statement (test_sql_paths.Unknown.test_a_loop_that_ends_with_an_unknown_statement)
+The first round is known, the next one is not. Both are said at the same call, also when the tracer has read the first one. ... ok
+test_a_part_that_a_reviewed_pattern_finds (test_sql_paths.Unknown.test_a_part_that_a_reviewed_pattern_finds)
+The initialization part of a unit has no head like a method. ... ok
+test_a_path_that_was_read_does_not_hide_an_unknown_one (test_sql_paths.Unknown.test_a_path_that_was_read_does_not_hide_an_unknown_one) ... ok
+test_a_reason_is_given_once (test_sql_paths.Unknown.test_a_reason_is_given_once)
+Every unknown path has a card. The list of gaps names the place and the reason once. ... ok
+test_a_statement_in_the_result (test_sql_paths.Unknown.test_a_statement_in_the_result)
+Nobody is seen to run what an object holds that is returned. It stays a candidate, and the gap stays as well. ... ok
+test_a_statement_of_a_failed_attempt_in_another_method (test_sql_paths.Unknown.test_a_statement_of_a_failed_attempt_in_another_method) ... ok
+test_an_error_keeps_the_text_that_can_be_read (test_sql_paths.Unknown.test_an_error_keeps_the_text_that_can_be_read)
+_('..') may also give a translation that nobody knows. ... ok
+test_an_unknown_path_says_so (test_sql_paths.Unknown.test_an_unknown_path_says_so) ... ok
+test_every_limit_for_the_work_is_announced (test_sql_paths.Unknown.test_every_limit_for_the_work_is_announced)
+The limit can be reached in any step, also where branches meet. The other method still finds what was set before. ... ok
+test_functions_that_call_each_other (test_sql_paths.Unknown.test_functions_that_call_each_other)
+Numbers are not joined like texts. A text that grows without end is announced. ... ok
+test_functions_that_learn_from_each_other (test_sql_paths.Unknown.test_functions_that_learn_from_each_other)
+Each one can return what its neighbours know. The last one hears of the first after several rounds, and nothing is missing. ... ok
+test_methods_that_add_to_each_other (test_sql_paths.Unknown.test_methods_that_add_to_each_other)
+Every round makes the statement longer. After some of them nobody reads on, and the card says so. ... ok
+test_methods_that_only_call_each_other (test_sql_paths.Unknown.test_methods_that_only_call_each_other)
+Their texts go round in a circle. The reading ends all the same, and shows what they start with and what they make of it. ... ok
+test_methods_that_share_a_name_and_call_back (test_sql_paths.Unknown.test_methods_that_share_a_name_and_call_back)
+A is read before those that it calls. It has to be read again when they are known. ... ok
+test_no_marker_reaches_the_reader (test_sql_paths.Unknown.test_no_marker_reaches_the_reader) ... ok
+test_sql_that_nobody_runs (test_sql_paths.Unknown.test_sql_that_nobody_runs) ... ok
+test_the_first_choice_of_a_process (test_sql_paths.Unknown.test_the_first_choice_of_a_process) ... ok
+test_the_known_path_still_covers_its_text (test_sql_paths.Unknown.test_the_known_path_still_covers_its_text) ... ok
+test_too_many_build_settings_are_announced (test_sql_paths.Unknown.test_too_many_build_settings_are_announced)
+Each site alone is listed. Two settings at once may be a build as well. ... ok
+test_too_many_paths_are_announced (test_sql_paths.Unknown.test_too_many_paths_are_announced)
+Every optional table appears, with and without the others. What does not fit is reported. ... ok
+test_unfinished_build_settings (test_sql_paths.Unknown.test_unfinished_build_settings)
+A directive that does not end hides nothing and stops nothing. ... ok
+test_unknown_paths_keep_a_reason_each (test_sql_paths.Unknown.test_unknown_paths_keep_a_reason_each)
+Paths that show the same text, which is none, share a card. Every reason stays on it and in the list of gaps. ... ok
+test_a_command_that_is_no_query (test_form_sql.FormFiles.test_a_command_that_is_no_query)
+CommandText can hold anything. What it means may only be known to the server, or to another program. ... ok
+test_a_method_that_only_names_the_component (test_form_sql.FormFiles.test_a_method_that_only_names_the_component) ... ok
+test_broken_and_binary_forms (test_form_sql.FormFiles.test_broken_and_binary_forms) ... ok
+test_component_card (test_form_sql.FormFiles.test_component_card)
+Nobody opens the query in code. The component is the source, not a step and not a call target. ... ok
+test_components (test_form_sql.FormFiles.test_components) ... ok
+test_damaged_text (test_form_sql.FormFiles.test_damaged_text)
+A quote that never ends hides the table. The method reports it. ... ok
+test_data_module (test_form_sql.FormFiles.test_data_module)
+DM.Q belongs to another unit. The variable, its type and WITH all lead there. ... ok
+test_evidence_shows_the_table (test_form_sql.FormFiles.test_evidence_shows_the_table)
+qryLot.Open does not prove which table is read. The rows of the form do. ... ok
+test_frame (test_form_sql.FormFiles.test_frame) ... ok
+test_login_is_never_quoted (test_form_sql.FormFiles.test_login_is_never_quoted) ... ok
+test_names_that_nobody_can_read (test_form_sql.FormFiles.test_names_that_nobody_can_read)
+A table or a routine that is only known at run time stays visible beside the one that is known. ... ok
+test_opened_by_a_helper (test_form_sql.FormFiles.test_opened_by_a_helper)
+The helper that opens its parameter is not the reader. The method that passes the component is. ... ok
+test_other_parser (test_form_sql.FormFiles.test_other_parser) ... ok
+test_parent_form (test_form_sql.FormFiles.test_parent_form) ... ok
+test_parent_form_that_handles_every_table (test_form_sql.FormFiles.test_parent_form_that_handles_every_table)
+The parent opens and saves through its data source. Each child only stores other SQL. ... ok
+test_reader (test_form_sql.FormFiles.test_reader) ... ok
+test_replaced_text_is_reported (test_form_sql.FormFiles.test_replaced_text_is_reported) ... ok
+test_rows_of_a_routine (test_form_sql.FormFiles.test_rows_of_a_routine)
+FROM ROUTINE(..) has no table. An unknown routine is reported by name. ... ok
+test_same_form_in_two_folders (test_form_sql.FormFiles.test_same_form_in_two_folders) ... ok
+test_set_in_one_method_and_opened_in_another (test_form_sql.FormFiles.test_set_in_one_method_and_opened_in_another)
+The text of the form is only one of the statements that the second method may run. ... ok
+test_stored_procedures (test_form_sql.FormFiles.test_stored_procedures) ... ok
+test_two_components_with_the_same_text (test_form_sql.FormFiles.test_two_components_with_the_same_text)
+One link is enough. Both statements still appear, so that no row of the form looks forgotten. ... ok
+test_unknown_table_is_reported (test_form_sql.FormFiles.test_unknown_table_is_reported) ... ok
+test_calls_through_another_unit (test_legacy_sql.Delphi.test_calls_through_another_unit) ... ok
+test_common_forms (test_legacy_sql.Delphi.test_common_forms) ... ok
+test_data_calls_are_not_mistaken_for_logs (test_legacy_sql.Delphi.test_data_calls_are_not_mistaken_for_logs) ... ok
+test_every_recovered_link_is_a_candidate (test_legacy_sql.Delphi.test_every_recovered_link_is_a_candidate) ... ok
+test_helpers (test_legacy_sql.Delphi.test_helpers) ... ok
+test_in_house_components (test_legacy_sql.Delphi.test_in_house_components) ... ok
+test_one_broken_string_does_not_hide_the_file (test_legacy_sql.Delphi.test_one_broken_string_does_not_hide_the_file) ... ok
+test_one_directive_does_not_hide_the_file (test_legacy_sql.Delphi.test_one_directive_does_not_hide_the_file) ... ok
+test_overloads (test_legacy_sql.Delphi.test_overloads) ... ok
+test_registered_components_limit_the_links (test_legacy_sql.Delphi.test_registered_components_limit_the_links)
+Once components are registered, an unknown receiver stays open for review. ... ok
+test_sql_server_scripts (test_legacy_sql.Delphi.test_sql_server_scripts)
+Scripts without semicolons, texts run by EXEC and brackets inside comments. ... ok
+test_stored_procedures (test_legacy_sql.Delphi.test_stored_procedures) ... ok
+test_text_that_is_not_a_link (test_legacy_sql.Delphi.test_text_that_is_not_a_link) ... ok
+test_unexecuted_sql_is_reported (test_legacy_sql.Delphi.test_unexecuted_sql_is_reported) ... ok
+test_unknown_table_is_reported (test_legacy_sql.Delphi.test_unknown_table_is_reported) ... ok
+test_calls_inside_expressions (test_legacy_sql.PlSql.test_calls_inside_expressions) ... ok
+test_data_links (test_legacy_sql.PlSql.test_data_links) ... ok
+test_inner_routine_wins_over_the_package (test_legacy_sql.PlSql.test_inner_routine_wins_over_the_package) ... ok
+test_one_broken_string_costs_one_block (test_legacy_sql.PlSql.test_one_broken_string_costs_one_block) ... ok
+test_routines_after_a_nested_one (test_legacy_sql.PlSql.test_routines_after_a_nested_one) ... ok
+test_unreadable_routine_leaves_a_gap (test_legacy_sql.PlSql.test_unreadable_routine_leaves_a_gap) ... ok
+test_wrapped_source_is_reported (test_legacy_sql.PlSql.test_wrapped_source_is_reported) ... ok
+test_delphi_tables_are_indexed (test_legacy_sql.TeamWorkspace.test_delphi_tables_are_indexed) ... ok
+test_failure_is_not_a_table (test_sql51.Oracle.test_failure_is_not_a_table) ... ok
+test_scope_dblink_alias_and_literals (test_sql51.Oracle.test_scope_dblink_alias_and_literals) ... ok
+test_search_pagination_and_isolation (test_sql51.Oracle.test_search_pagination_and_isolation) ... ok
+test_writes (test_sql51.Oracle.test_writes) ... ok
+test_cross_file_helpers_and_unresolved (test_sql51.SQL51.test_cross_file_helpers_and_unresolved) ... ok
+test_original_19_exact_card_sets (test_sql51.SQL51.test_original_19_exact_card_sets) ... ok
+test_real_git_and_import (test_sql51.SQL51.test_real_git_and_import) ... ok
+test_branches_and_audit (test_v6.Knowledge.test_branches_and_audit) ... ok
+test_catalog_and_columns (test_v6.Knowledge.test_catalog_and_columns) ... ok
+test_dataset_component_execution (test_v6.Knowledge.test_dataset_component_execution) ... ok
+test_git_studio_and_batch (test_v6.Knowledge.test_git_studio_and_batch) ... ok
+test_inherited_overloads_same_line_switch (test_v6.Knowledge.test_inherited_overloads_same_line_switch) ... ok
+test_returned_conditional_fragments (test_v6.Knowledge.test_returned_conditional_fragments) ... ok
+test_unknown_dynamic_and_settings (test_v6.Knowledge.test_unknown_dynamic_and_settings) ... ok
+test_csharp (test_v6.Matrix.test_csharp) ... ok
+test_delphi (test_v6.Matrix.test_delphi) ... ok
+test_plsql (test_v6.Matrix.test_plsql) ... ok
+test_random_components (test_sql_random.Components.test_random_components) ... ok
+test_random_circles (test_sql_random.Endless.test_random_circles)
+The reading comes to an end, and every statement that stands in the source is there. Otherwise a note says that some are missing. ... ok
+test_unknown_parts (test_sql_random.Functions.test_unknown_parts) ... ok
+test_random_programs (test_sql_random.Paths.test_random_programs) ... ok
+test_random_changes (test_sql_random.SingleLines.test_random_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 158 tests in 74.316s
+
+OK
+SQL-19 exact table reads/writes and lookup in both indexes PASS

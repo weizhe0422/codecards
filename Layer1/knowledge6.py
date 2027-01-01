@@ -3,7 +3,7 @@ import hashlib,json,re
 from collections import defaultdict,Counter,deque
 from pathlib import Path
 from xml.etree import ElementTree
-import columns6,oracle_sql
+import columns6,oracle_sql,sql_quality
 
 SQL=re.compile(r'\b(SELECT|MERGE\s+INTO|INSERT\s+INTO|UPDATE\s+["\w.]+(?:\s+\w+)?\s+SET|DELETE\s+FROM|EXECUTE\s+IMMEDIATE|DBMS_SQL\.PARSE)\b',re.I)
 RULE=re.compile(r'\b(if|else\s+if|elsif|when|case|switch)\b\s*([^{};]+)',re.I)
@@ -170,9 +170,20 @@ def build(doc,extra,files,sql,flows):
     for k,c in cards.items():
         if c['type']=='CODE' and c['fields']['kind']!='component' and k not in reached:
             process(k,c['name'],graph[k]['file'],graph[k]['line'])
-    statements=list(sql)
+    statements = [r for r in sql if not r.get('text_role')]
+    text_sites = set()
+    for row in sql:
+        if not row.get('text_role'):
+            continue
+        p,n = row['file'],row['line']
+        text_sites.add((p,n,row['target'].lower()))
+        uid=node('SQL_TEXT',row['target']+' · '+row['method'],p,n,digest(row['sql']),
+                 'text',sql=row['sql'],conditions=row['conditions'],purpose=row['text_role'],references=[])
+        link(owner(p,row['method'],n),'HAS_SQL_TEXT',uid,p,n)
+
     for f in flows:
         if not f.get('sql') or f.get('state')=='EXCLUDED' or f.get('recovered'):continue
+        if f['state']!='LINKED' and (f['path'],f['line'],f['call'].lower()) in text_sites:continue
         try:_,refs,notes=oracle_sql.analyze(f['sql'])
         except (ValueError,RecursionError):refs=[];notes=['Unsupported SQL']
         statements.append(dict(file=f['path'],line=f['line'],method=f['src'],target=f['call'],sql=f['sql'],
@@ -201,7 +212,7 @@ def build(doc,extra,files,sql,flows):
         # A statement is known by its place and its text, a table link by method, operation and table.
         which=(p,n,r['method'],r['target'],r['sql']);same[which]+=1
         uid=node('QUERY',r['target']+' · '+r['method'],p,n,digest(r['sql'],same[which]),r['status'],sql=r['sql'][:131072].replace(oracle_sql.UNKNOWN,'⟨?⟩'),
-                 conditions=r.get('conditions',[]),reasons=r['reasons'],references=r['refs'],trace=r.get('trace',[]))
+                 purpose=sql_quality.classify(r),conditions=r.get('conditions',[]),reasons=r['reasons'],references=r['refs'],trace=r.get('trace',[]))
         link(k,'CANDIDATE_SQL' if r.get('audit_only') else 'USES_SQL',uid,p,n)
         for x in r.get('runs',[]):link(owner(x['file'],x['method'],x['line']),'USES_SQL',uid,x['file'],x['line'])
         for condition in r.get('conditions',[]):
@@ -249,4 +260,5 @@ def build(doc,extra,files,sql,flows):
     summary=dict(types=dict(Counter(n['kind'] for n in graph.values())),links=len(links),signals=len(signal),
         matched=len(matched),unmatched=len(signal-matched),problems=len(unique),statements=len(statements),
         unregistered=sum(bool(r.get('audit_only')) for r in statements)+sum(f['state']=='PENDING' and bool(f.get('recovered')) for f in flows))
+    summary['sqlQuality']=sql_quality.summary(graph.values())
     return dict(version='6.0',scope=scope,nodes=list(graph.values()),edges=links,issues=unique,summary=summary)

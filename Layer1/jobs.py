@@ -295,6 +295,7 @@ class Manager:
             coverage=report['coverage']['totals']
             counts=dict(Counter(c['type'] for c in result['cards']))
             counts.update(conditional_flows=sum(bool(f['conditions']) for f in result['flows']),flows=len(result['flows']),edges=len(result['edge']),gaps=len(result['gap']),cards=len(result['cards']))
+            counts['sqlQuality']=result.get('knowledge_summary',{}).get('sqlQuality',{})
             summary={k:s[k] for k in ('system','fab','environment','branch','commit','started','demo')}
             summary.update(language_files=found,languages=s.get('languages'),detect=s.get('detect'),extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
             summary['knowledge_summary']=result['knowledge_summary']

@@ -6,7 +6,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 SLUGS = {
     '從程式碼追到欄位與規則': 'knowledge',
-    '6.1 功能速查': 'overview',
+    '6.2 功能速查': 'overview',
     'C# SQL 解析與原文搜尋': 'sql',
     '影響追蹤與審核': 'lineage',
     '批次管理系統': 'fleet',

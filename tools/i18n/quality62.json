@@ -1,0 +1,6 @@
+{
+  "未解析位置": "Unresolved sites",
+  "僅文字證據": "Text only",
+  "查看未解析 SQL 集中在哪些程式行": "Find lines with the most unresolved SQL paths",
+  "按位置展開查詢路徑，區分編輯器文字、物件異動與資料讀寫。": "Inspect paths by location and distinguish editor text, object changes and data access."
+}

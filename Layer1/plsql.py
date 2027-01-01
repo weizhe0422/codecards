@@ -151,7 +151,8 @@ def _header(k, i):
             depth -= 1
         elif not depth and k[i] == ';':
             return None, i
-        elif not depth and (k[i] == 'IS' or k[i] == 'AS' and k[i+1:i+2] != ['RESULT']):
+        elif not depth and (k[i] == 'IS' or k[i] == 'AS' and not (
+                k[i-2:i+2] == ['RETURN', 'SELF', 'AS', 'RESULT'])):
             return i, i
         i += 1
     return None, i

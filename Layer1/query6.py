@@ -678,6 +678,14 @@ def find(keys, i, stops):
     return i
 
 
+# A timestamp type qualifier cannot introduce a common table expression.
+def _timestamp_zone(keys, i):
+    return (keys[i] == 'WITH' and
+            (keys[i+1:i+3] == ['TIME', 'ZONE'] or keys[i+1:i+4] == ['LOCAL', 'TIME', 'ZONE']) and
+            (keys[i-1:i] == ['TIMESTAMP'] or
+             i >= 4 and keys[i-4:i-2] == ['TIMESTAMP', '('] and keys[i-1] == ')'))
+
+
 def split(tokens):
     """Yield (marker, tokens). A compound header never swallows the statement after it."""
     keys = [t.key for t in tokens]
@@ -1057,7 +1065,9 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
             continue
         if keys[0] == 'CURSOR':
             local.update(keys[1:2])
-        assign = next((i for i, k in enumerate(keys) if i and k in (':=', 'DEFAULT')), 0)
+        # DEFAULT is also valid inside SQL (XMLNAMESPACES, INSERT and UPDATE).
+        assign = 0 if keys[0] in oracle_sql.DML else next(
+            (i for i, k in enumerate(keys) if i and k in (':=', 'DEFAULT')), 0)
         if own is not None and keys[0] not in _NO_CALL:
             own.setdefault(keys[0], env.get(keys[0]))
         if len(keys) > 1 and (own is not None or not frames):
@@ -1124,7 +1134,7 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
         written(keys)
         if keys[0] not in _NO_CALL | _STATEMENT:        # a routine can fail after it has set something
             raises(env)
-        pos = next((i for i, k in enumerate(keys) if k in oracle_sql.DML and not (
+        pos = next((i for i, k in enumerate(keys) if k in oracle_sql.DML and not _timestamp_zone(keys, i) and not (
             i and (keys[i-1] in ('.', '%', ':') or k == 'UPDATE' and keys[i-1] == 'FOR'))), None)
         if pos is not None:
             site(text_of(ts[pos:]), ts[pos].line)
