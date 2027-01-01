@@ -1,0 +1,31 @@
+name: Confirm final pinned public SQL projects for CodeCards 6.1
+on:
+  push:
+    branches: [build/corpus-6.1.0]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch pinned public git blobs without a checkout
+        run: |
+          set -euo pipefail
+          lscpu | grep -E 'Model name|^CPU\(s\):'
+          head -1 /proc/meminfo
+          jq -r '.[] | [.repo,.sha] | @tsv' examples/sql-corpus.json | while read -r name ref; do
+            git init --bare -q "$RUNNER_TEMP/data/$name"
+            git -C "$RUNNER_TEMP/data/$name" fetch -q --depth=1 --no-tags "https://github.com/$name.git" "$ref"
+          done
+      - name: Measure each project in a fresh process
+        run: |
+          set -euo pipefail
+          for engine in .; do
+            python3 -IB tools/sql_corpus.py examples/sql-corpus.json "$RUNNER_TEMP/data" --engine "$engine" > "$RUNNER_TEMP/out.json"
+            echo "CORPUS$engine $(base64 -w0 "$RUNNER_TEMP/out.json")"
+            jq '.totals' "$RUNNER_TEMP/out.json"
+          done
