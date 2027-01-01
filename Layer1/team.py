@@ -1,12 +1,12 @@
 """Studio workspace service. Loopback only, single writer queue."""
-import csv, zlib, zipfile, card_contract, retrieve, io, json, re, secrets, sqlite3, threading, time
+import csv, zlib, zipfile, card_contract, retrieve, io, json, re, secrets, shutil, sqlite3, tempfile, threading, time
 from pathlib import Path
 from collections import Counter, defaultdict
 from contextlib import contextmanager
 from urllib.parse import urlsplit
 from http.cookies import SimpleCookie
 import team_guard, evidence_rank, lineage, portfolio, expert
-import gap_model, jobs, hub_index as ix, source_lookup
+import gap_model, jobs, hub_index as ix, hub_worker, source_lookup
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,role TEXT,secret TEXT UNIQUE);
@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS cases(sid INTEGER,q TEXT,uid TEXT,PRIMARY KEY(sid,q))
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,created TEXT,actor TEXT,action TEXT,sid INTEGER);
 CREATE INDEX IF NOT EXISTS history ON snapshots(sid,id);
 """
+INTERRUPTED='服務在索引期間中斷兩次，不再自動重跑，保留前次版本。請確認主機狀況後重新索引。'
 def rows(db,q,*p):return [dict(x) for x in db.execute(q,p)]
 def check(ok,msg='輸入無效'):
     if not ok:raise ValueError(msg)
@@ -145,6 +146,14 @@ def summarize(files,old,rev,reused,canonical=None):
     return cards,edges,dict(files=len(files),reused=reused,cards=len(cards),edges=len(edges),gaps=len(gaps),
         coverage=cov,parsers=parsers,suggestions=suggestions,changes=len(delta),delta=delta[:250],rev=rev,missing=gaps[:250])
 
+def take(db,after,step=4_000_000):
+    """Copy the next results of single files from the attached parcel. Return where to go on, or None at the end."""
+    size=0
+    for at,key,body in db.execute('select rowid,key,body from parcel.cache where rowid>? order by rowid',(after,)):
+        db.execute('insert or ignore into cache values(?,?)',(key,body))
+        size+=len(body)
+        if size>step:return at
+
 class Hub:
     def __init__(self,manager,desk):
         self.manager,self.desk=manager,desk
@@ -153,10 +162,19 @@ class Hub:
         self.sessions={}
         self.csrf=secrets.token_urlsafe(32)
         self.running=False
+        # What a stopped service left behind. Only this service uses the folder.
+        self.bench=manager.root/'team-work'
+        shutil.rmtree(self.bench,ignore_errors=True)
+        self.bench.mkdir(mode=0o700,exist_ok=True)
+        self.current,self.stop=0,threading.Event()
         with self.db() as db:
             db.executescript(SCHEMA+team_guard.SCHEMA+portfolio.SCHEMA+expert.SCHEMA+source_lookup.SCHEMA)
             self.guard=team_guard.Guard(self)
-            db.execute("update queue set status='queued' where status='running'")
+            if 'attempts' not in {r[1] for r in db.execute('pragma table_info(queue)')}:
+                db.execute('alter table queue add column attempts integer not null default 0')
+            # The service ended while these were running. Try once more, then leave it to a person.
+            db.execute("update queue set status='failed',detail=? where status='running' and attempts>1",(INTERRUPTED,))
+            db.execute("update queue set status='queued',detail='' where status='running'")
             if db.execute("select 1 from queue where status='queued'").fetchone():self.wake()
 
     @contextmanager
@@ -180,45 +198,73 @@ class Hub:
         self.wake()
 
     def work(self):
-        while True:
-            with self.db() as db:
-                item=db.execute("select * from queue where status='queued' order by id limit 1").fetchone()
-                if not item:
-                    self.running=False
-                    return
-                jid,sid=item['id'],item['sid']
-                db.execute("update queue set status='running' where id=?",(jid,))
-            try:
-                self.index(sid)
-                state,msg='done',''
-            except Exception as exc:
-                state='failed'
-                msg=str(exc) if isinstance(exc,jobs.InputError) or str(exc).startswith(('找不到支援','單檔超過','變更檔案超過')) else '索引失敗，保留前次版本。'+type(exc).__name__
-            with self.db() as db:db.execute('update queue set status=?,detail=? where id=?',(state,msg,jid))
+        try:
+            while self.next():pass
+        except BaseException:
+            self.running=False      # a full disk, for example. The next request starts the queue again
+            raise
+
+    def next(self):
+        """Index the system that waits longest. False when none is waiting."""
+        with self.db() as db:
+            item=db.execute("select id,sid from queue where status='queued' order by id limit 1").fetchone()
+            if not item:
+                self.running=False
+                return False
+            jid,sid=item
+            db.execute("update queue set status='running',detail='',attempts=attempts+1 where id=?",(jid,))
+            self.current,self.stop=jid,threading.Event()
+        try:
+            self.index(sid)
+            state,msg='done',''
+        except hub_worker.Cancelled:state,msg='cancelled','已取消，保留前次版本。'
+        except Exception as exc:
+            state,msg='failed',str(exc) if isinstance(exc,jobs.InputError) else '索引失敗，保留前次版本。'+type(exc).__name__
+        with self.db() as db:
+            db.execute('update queue set status=?,detail=? where id=?',(state,msg,jid))
+            self.current=0
+        return True
 
     def index(self,sid):
+        """A process of its own does the work, see hub_worker.py. However large a system is, the service stays up."""
         with self.db() as db:
-            system=db.execute('select * from systems where id=?',(sid,)).fetchone()
+            system=dict(db.execute('select id,name,site,repo,branch from systems where id=?',(sid,)).fetchone())
             rules=dict(db.execute('select name,kind from patterns'))
-            last=db.execute('select * from snapshots where sid=? order by id desc limit 1',(sid,)).fetchone()
-            cache,old={},{}
-            if last:
-                for key in json.loads(last['files']).values():
-                    cache[key]=json.loads(db.execute('select body from cache where key=?',(key,)).fetchone()[0])
-                old={k:json.loads(v) for k,v in db.execute('select uid,body from cards where snap=?',(last['id'],))}
-        canonical={}
-        rev,data,fresh,reused=ix.scan(system,rules,cache,canonical)
-        cards,edges,stats=summarize(data,old,rev,reused,canonical)
-        source=canonical['source']
-        stats['knowledge_summary']=source['knowledge']['summary']
-        stats['rules']=rules
+            last=db.execute('select max(id) from snapshots where sid=?',(sid,)).fetchone()[0] or 0
+        with tempfile.TemporaryDirectory(dir=self.bench) as work:
+            hub_worker.run(dict(system=system,rules=rules,db=str(self.path),last=last),work,self.stop,self.tell)
+            self.store(sid,Path(work)/'parcel.sqlite')
+
+    def tell(self,step):
+        with self.db() as db:db.execute('update queue set detail=? where id=?',(step,self.current))
+
+    def store(self,sid,parcel):
+        """Take over what the worker found. The texts come first and in small steps, so that nobody waits long for an answer.
+        They belong to no version until the last step adds it."""
+        for copy in (take,source_lookup.take):
+            at=0
+            while at is not None:
+                if self.stop.is_set():raise hub_worker.Cancelled
+                with self.db() as db:
+                    db.execute('attach ? as parcel',(str(parcel),))
+                    at=copy(db,at)
+                time.sleep(.005)
         with self.db() as db:
-            db.executemany('insert or ignore into cache values(?,?)',[(k,json.dumps(v)) for k,v in fresh.items()])
+            db.execute('attach ? as parcel',(str(parcel),))
+            part=dict(db.execute("select name,body from parcel.parts where name in ('rev','files','stats','edges')"))
             snap=db.execute('insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,?,?,?)',
-                (sid,rev,jobs.now(),json.dumps({p:k for p,(k,r) in data.items()}),json.dumps(stats),json.dumps(edges))).lastrowid
-            source_lookup.index(db,snap,source['files'],source['sql']['sites'],source['knowledge'])
-            db.execute('insert into originals values(?,?)',(snap,source_lookup.pack(canonical['doc'])))
-            db.executemany('insert into cards values(?,?,?,?)',[(snap,c['id'],c['fp'],json.dumps(c)) for c in cards])
+                (sid,part['rev'],jobs.now(),part['files'],part['stats'],part['edges'])).lastrowid
+            source_lookup.settle(db,snap)
+            db.execute("insert into originals select ?,body from parcel.parts where name='original'",(snap,))
+            db.execute('insert into cards select ?,uid,fp,body from parcel.cards',(snap,))
+
+    def cancel(self,db,jid):
+        """Take one index out of the queue, or stop it. Nothing of it is kept."""
+        row=db.execute('select status from queue where id=?',(jid,)).fetchone()
+        check(row and row['status'] in ('queued','running'),'這筆工作已經結束')
+        if row['status']=='running' and self.running and jid==self.current:self.stop.set()
+        else:db.execute("update queue set status='cancelled',detail='已取消，保留前次版本。' where id=?",(jid,))
+        return {}
 
     def import_job(self,db,j):
         with self.manager.lock:
@@ -227,6 +273,9 @@ class Hub:
             path=self.manager.folder(j)/'result.zip'
             check(path.is_file() and not path.is_symlink())
             with zipfile.ZipFile(path) as z:
+                # Read into objects it takes about ten times its size, here in the service.
+                need=sum(i.file_size for i in z.infolist() if i.filename in ('layer1.json','SourceIndex.json'))*10>>20
+                check(need<(hub_worker.allowance() or 1<<20)/2,f'匯入這份結果需要約 {need/1024:.1f} GB 記憶體，這台主機不足。請改在「登錄系統」填入 Git 分支，由團隊工作區建立索引。')
                 doc=json.loads(z.read('layer1.json'))
                 source=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None
         graph=source.get('knowledge') if source else None
@@ -269,7 +318,7 @@ class Hub:
             if user:return user['name'],user['role']
         return '', ''
 
-    def dispatch(self,o,owner=False,cookie=''):
+    def dispatch(self,o,owner=False,cookie='',packed=False):
         action=field(o,'action')
         if action in team_guard.ACTIONS:return self.guard.dispatch(o,owner,cookie)
         sid=int(o.get('sid') or 0)
@@ -285,13 +334,13 @@ class Hub:
                 snap=int(o.get('snap',0))
                 check(db.execute('SELECT 1 FROM snapshots WHERE sid=? AND id=?',(sid,snap)).fetchone(),'找不到指定版本')
                 offset=max(0,int(o.get('offset',0)))
-                if action=='knowledge':return source_lookup.knowledge(db,snap)
+                if action=='knowledge':return source_lookup.knowledge(db,snap,packed)
                 if action=='source_page':return source_lookup.search(db,snap,field(o,'q',500),offset)
                 return source_lookup.coverage(db,snap,o.get('group',''),offset) or {}
             if action=='trace':return lineage.explore(db,sid,int(o['snap']),o)
             if action=='fleet':return portfolio.listing(db,o)
             if action=='feedback':return portfolio.history(db,sid,int(o['snap']),field(o,'uid'))
-            allowed={'reader':set(),'reviewer':{'review','case'},'editor':{'review','case','docs','unlink','sync'}}
+            allowed={'reader':set(),'reviewer':{'review','case'},'editor':{'review','case','docs','unlink','sync','cancel'}}
             if role!='owner' and action not in allowed[role]:raise PermissionError
             db.execute('insert into audit(created,actor,action,sid) values(?,?,?,?)',(jobs.now(),actor,action,sid))
             if action in ('bulk_preview','bulk_register','schedule'):
@@ -307,6 +356,7 @@ class Hub:
                 db.execute('insert into users values(?,?,?)',(name,o['role'],ix.digest(secret)))
                 return dict(secret=secret)
             if action=='import':return self.import_job(db,field(o,'job'))
+            if action=='cancel':return self.cancel(db,int(o.get('id') or 0))
             if action=='register':
                 repo,local=jobs.source_info(field(o,'repo',1600))
                 branch=field(o,'branch')
@@ -460,7 +510,12 @@ def post(h):
         jar.load(h.headers.get('Cookie',''))
         name=s.cookie_name+'_team'
         key=jar.get(name)
-        res=hub.dispatch(o,h.signed_in(),key.value if key else '')
+        res=hub.dispatch(o,h.signed_in(),key.value if key else '',packed=True)
+        if isinstance(res,bytes):
+            # Stored the way a browser unpacks it. Nothing is read or built here.
+            plain='deflate' not in h.headers.get('Accept-Encoding','')
+            if not plain:h.encoding='deflate'
+            return h.send(zlib.decompress(res) if plain else res)
         if 'cookie' in res:
             value=res.pop('cookie')
             h.cookie_header=name+'='+value+'; HttpOnly; SameSite=Strict; Path=/api/hub; Max-Age='+('28800' if value else '0')

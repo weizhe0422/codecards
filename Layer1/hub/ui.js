@@ -184,7 +184,8 @@ function systems(){
  (admin()&&s.jobs.length?card('匯入既有 Studio 分析','<p>選擇已完成的工作，複製主解析器的卡片與關聯，5.1 起包括已索引檔案的完整原始碼。所有團隊帳號均可讀取。匯入的是固定快照，不重新同步或套用規則。</p>'+form('import','<select aria-label="分析工作" name="job">'+options(s.jobs.map(j=>[j.id,j.name+' · '+j.branch+' · '+j.rev.slice(0,10)+' · '+j.id]),'')+'</select>'+button('匯入團隊'))):'')+
  card('系統清單 · '+s.systems.length+'　'+(admin()&&sid?b('batch','全部排程'):'') ,row(b('tab','系統總覽與批次登錄','fleet'))+table(['編號','系統','站點','分支'],s.systems.slice(0,25).map(x=>[x.id,b('select',x.name,x.id),esc(x.site),esc(x.branch)])))+
  (admin()&&live()?card('GitLab Push Hook',row('<code>'+esc(location.origin)+'/api/gitlab/'+sid+'</code>'+b('hook','產生或輪替金鑰')+b('unhook','停用'))+'<small>僅限本機。遠端 GitLab 需另設受控轉送，僅允許這個路徑。</small>'):'')+
- card('近期工作　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],s.queue.map(x=>[x.id,x.sid,esc(x.created.slice(0,19)),({done:'完成',failed:'失敗',queued:'等候',running:'執行中'})[x.status],esc(x.detail)])))
+ card('近期工作　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],s.queue.map(x=>[x.id,x.sid,esc(x.created.slice(0,19)),({done:'完成',failed:'失敗',queued:'等候',running:'執行中',cancelled:'已取消'})[x.status]+
+  (edit()&&['queued','running'].includes(x.status)?' '+b('cancel','取消',x.id,'stop'):''),esc(x.detail)])))
 }
 function users(){
  return card('建立本機帳號',form('user',input('name','帳號')+'<select name="role" aria-label="角色">'+options([['reader','讀者'],['reviewer','審核者'],['editor','編輯者']],'reader')+'</select>'+button('建立並顯示金鑰'))+
@@ -240,6 +241,7 @@ async function click(a,k){
    if(!confirm('確認執行「'+({hook:'產生或輪替金鑰',unhook:'停用 Webhook',revoke:'撤銷帳號',disable:'停用規則並重建',unlink:'解除對應',batch:'全部排程'})[a]+'」？'))return;
    const d=await api(a==='unhook'?'hook':a,{name:k,id:k,disable:a==='unhook'});if(d.secret)secret(d);break}
  case 'sync':await api('sync');break;
+ case 'cancel':if(!confirm('取消這次索引？前次完成的版本會保留。'))return;await api(a,{id:+k});note('已取消索引');break;
  case 'evaluate':{
    const r=(await api('state',{snap,evaluate:true})).evaluation;
    show('<h2>工單回歸測試</h2><p>Top 1 命中 '+r.filter(x=>x.rank===1).length+' / '+r.length+'　Top 5 命中 '+r.filter(x=>x.rank).length+' / '+r.length+'</p>'+table(['工單查詢','預期卡片','排名'],r.map(x=>[esc(x.q),esc(x.uid),x.rank||'未命中'])));return}

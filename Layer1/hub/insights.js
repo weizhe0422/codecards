@@ -1,6 +1,6 @@
 'use strict';
 const feedbackNames={verified:'已核對',wrong_target:'關聯錯誤',missing:'缺少證據',stale:'內容過時',other:'其他'};
-const jobNames={import:'固定快照',new:'未排程',queued:'等候',running:'索引中',done:'完成',failed:'失敗',indexed:'有索引',gaps:'有缺口'};
+const jobNames={import:'固定快照',new:'未排程',queued:'等候',running:'索引中',done:'完成',failed:'失敗',cancelled:'已取消',indexed:'有索引',gaps:'有缺口'};
 const directionNames={up:'上游影響',down:'下游依賴',flow:'資料流'};
 const kinds={CODE:'程式卡',DATA:'資料卡',ERROR:'錯誤卡'};
 const fieldHidden=(name,value)=>'<input type="hidden" name="'+name+'" value="'+esc(value)+'">';

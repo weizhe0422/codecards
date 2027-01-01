@@ -3,7 +3,7 @@ from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import argparse,studio_config,team,expert
 from http.cookies import SimpleCookie
 import card_contract
-import ai_review, gap_review, pp_library, pilot
+import ai_review, gap_review, pp_library, pilot, source_view
 import impact
 from compare import Comparisons
 from discovery import ReviewError
@@ -26,8 +26,19 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type',kind)
         self.send_header('Content-Length',str(len(data)))
         if hasattr(self,'cookie_header'):self.send_header('Set-Cookie',self.cookie_header)
+        if hasattr(self,'encoding'):self.send_header('Content-Encoding',self.encoding)
         self.end_headers()
         self.wfile.write(data)
+    def send_page(self,z,prefix,html,download=''):
+        """Send a page whose JSON files go out as they are in the result, piece by piece.
+        To read a large one into objects first would take ten times its size in this process."""
+        parts=source_view.parts(lambda name:z.open(prefix+name),html)
+        self.send_response(200)
+        self.send_header('Content-Type','application/octet-stream' if download else 'text/html; charset=utf-8')
+        self.send_header('Content-Length',str(sum(map(len,parts()))))
+        if download:self.send_header('Content-Disposition','attachment; filename="'+download+'"')
+        self.end_headers()
+        for part in parts():self.wfile.write(part)
     def end_headers(self):
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
@@ -113,16 +124,9 @@ class Handler(BaseHTTPRequestHandler):
                 j,view,k=viz.groups()
                 data,primary=atlas.read(m,j,k)
                 standalone=view=='map-html'
-                content=atlas.page(data,standalone,j,primary).encode()
-                if standalone:
-                    self.send_response(200)
-                    self.send_header('Content-Disposition','attachment; filename="FlowMap-'+j[:8]+'-'+data['engine']+'.html"')
-                    self.send_header('Content-Type','application/octet-stream')
-                    self.send_header('Content-Length',str(len(content)))
-                    self.end_headers()
-                    self.wfile.write(content)
-                    return
-                return self.send(content,'text/html; charset=utf-8')
+                with zipfile.ZipFile(m.folder(j)/'result.zip') as z:
+                    return self.send_page(z,'' if primary else 'parsers/'+data['engine']+'/',atlas.page(data,standalone,j,primary),
+                        'FlowMap-'+j[:8]+'-'+data['engine']+'.html' if standalone else '')
             except (ValueError,KeyError,OSError,zipfile.BadZipFile,InputError):
                 return self.send({'error':'無法讀取此版本的流程圖。'},status=404)
         if self.path=='/api/parser-options':
@@ -162,10 +166,7 @@ class Handler(BaseHTTPRequestHandler):
                     job=m.items[j]
                     if job['state']!='done' or k not in job['parsers'][1:] or p.is_symlink():raise InputError()
                 with zipfile.ZipFile(p) as z:
-                    prefix='parsers/'+k+'/'
-                    doc=json.loads(z.read(prefix+'layer1.json'))
-                    search=json.loads(z.read(prefix+'SourceIndex.json')) if prefix+'SourceIndex.json' in z.namelist() else None
-                return self.send(card_contract.viewer(doc,False,search).encode(),'text/html; charset=utf-8')
+                    return self.send_page(z,'parsers/'+k+'/',card_contract.viewer(source_view.CARDS,False,source_view.search_in(z,'parsers/'+k+'/')))
             except (OSError,KeyError,ValueError,InputError,zipfile.BadZipFile):
                 return self.send({'error':'無法讀取快照。'},status=404)
         match=re.fullmatch(r'/api/([0-9a-f]{32})/(download|cards|layer1|viewer|parser|offline|study)',self.path)
@@ -177,15 +178,14 @@ class Handler(BaseHTTPRequestHandler):
                     if m.items[j]['state']!='done' or p.is_symlink():raise InputError()
                 if action=='study':
                     with zipfile.ZipFile(p) as z:
-                        doc=json.loads(z.read('layer1.json'))
-                        search=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None
-                    return self.send(card_contract.viewer(doc,False,search).encode(),'text/html; charset=utf-8')
+                        return self.send_page(z,'',card_contract.viewer(source_view.CARDS,False,source_view.search_in(z)))
                 if action=='parser':
                     with zipfile.ZipFile(p) as z:return self.send(z.read('Parser.json'))
                 if action in ('layer1','viewer','offline'):
-                    name='Parser.html' if action=='offline' else 'Cards.html' if action=='viewer' else 'layer1.json'
+                    name='Parser.html' if action=='offline' else 'layer1.json'
                     with zipfile.ZipFile(p) as z:
-                        content=card_contract.viewer(json.loads(z.read('layer1.json')),search=json.loads(z.read('SourceIndex.json')) if 'SourceIndex.json' in z.namelist() else None).encode() if action=='viewer' else z.read(name)
+                        if action=='viewer':return self.send_page(z,'',card_contract.viewer(source_view.CARDS,search=source_view.search_in(z)),'Cards.html')
+                        content=z.read(name)
                     self.send_response(200)
                     self.send_header('Content-Disposition','attachment; filename="'+name+'"')
                     self.send_header('Content-Type','application/octet-stream')
