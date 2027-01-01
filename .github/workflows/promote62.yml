@@ -1,0 +1,155 @@
+name: Publish verified CodeCards Studio v6.2.0
+on:
+  push:
+    branches: [build/ship-6.2.0]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: codecards-release-6-2-0
+jobs:
+  release:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPECTED: '41ad4399fb3a3d6ea80c408c67ab446bfc6b46a7'
+      RELEASE_SHA: 'd04d370b73dac857a2592511410c156aa06ca76c'
+      BUILD: '53132813667'
+      BUILD_SHA: '15ed0f75ca26824d6a31e42f1b72f9ec66a62baa'
+      TAG: v6.2.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'd04d370b73dac857a2592511410c156aa06ca76c'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-6.2.0
+          github-token: ${{ github.token }}
+          run-id: 53132813667
+          path: dist
+      - name: Verify approved commit, CI, release files, sources and offline parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$EXPECTED"
+          test "$(gh api "$api/commits/$RELEASE_SHA" --jq '.parents[0].sha' )" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "b43def29f6fddab22bacf686b8af3686dd498491"
+          test "$(git rev-parse HEAD:.github)" = "d08f7da12aaaed0d6add7a21ad24252b4c199d50"
+          test "$(git rev-parse HEAD:offline)" = "a9f07cae377337091a9e8b4023b8946f9f5403be"
+          gh api "$api/actions/runs/$BUILD" | jq -e --arg src "$BUILD_SHA" '.head_sha==$src and .conclusion=="success"'
+          gh api "$api/actions/runs/$BUILD/artifacts" | jq -e '.artifacts[] | select(.id==18397774309 and .name=="release-6.2.0" and .digest=="sha256:3c6b1ce217427f2d8f21a37583c4e2651895bee76cfc012f01173d515d65095d" and .expired==false) | .name'
+          echo "1cc2f1e1fd692effecb633b226d8ae97f9830ace5b860b0a9318e72ac3c53857  dist/CodeCards-6.2.0-Mac.zip" | sha256sum -c -
+          echo "1ddf989dec5b7cccbc8c29d73c2d292ae4efa01f8e6c41052b5390761eb7660b  dist/CodeCards-6.2.0-Ubuntu.zip" | sha256sum -c -
+          python3 -IB tools/check_packages6.py
+          node tools/test_knowledge_ui.js
+          cmp docs/SHA256SUMS.txt dist/SHA256SUMS.txt
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          (cd offline && sha256sum -c SHA256SUMS.txt && cat CodeCards-6.2.0-Ubuntu.zip.??? | cmp - ../dist/CodeCards-6.2.0-Ubuntu.zip)
+          echo '7cb228d0968cd78197c99bb894fa598e4002727838e5804952779822fb560860  dist/git-source.tar.gz' | sha256sum -c -
+          python3 -IB tools/check_release.py
+          test -z "$(git status --porcelain --untracked-files=no)"
+          echo 'Verified complete release payload'
+      - name: Stage assets in a draft and publish after matching every digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$EXPECTED"
+          draft_id () {
+            gh api "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v6.2.0") | .id'
+          }
+          id="$(draft_id)"
+          if [ -z "$id" ]; then
+            if gh api "$api/git/ref/tags/$TAG" >/dev/null 2>&1; then echo 'Tag already exists'; exit 1; fi
+            cp RELEASE.md "$RUNNER_TEMP/release.md"
+            echo >> "$RUNNER_TEMP/release.md"
+            echo '[試查 ZX_LOT_EVT](https://weizhe0422.github.io/codecards/lot-trace.html) · [建卡操作指南](https://weizhe0422.github.io/codecards/guide.html#knowledge) · [驗證紀錄](https://github.com/weizhe0422/codecards/tree/v6.2.0/validation/sql62) · [平台測試](https://github.com/weizhe0422/codecards/actions/runs/53132813667)' >> "$RUNNER_TEMP/release.md"
+            gh release create "$TAG" --draft --target "$RELEASE_SHA" --title 'CodeCards Studio v6.2.0' --notes-file "$RUNNER_TEMP/release.md" dist/CodeCards-6.2.0-{Mac,Ubuntu}.zip dist/SHA256SUMS.txt dist/git-source.tar.gz
+            id="$(draft_id)"
+          fi
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh api "$api/releases/$id" | jq -e --arg sha "$RELEASE_SHA" '.draft and .target_commitish==$sha and .tag_name=="v6.2.0"' >/dev/null
+          for f in dist/CodeCards-6.2.0-{Mac,Ubuntu}.zip dist/SHA256SUMS.txt dist/git-source.tar.gz; do
+            if ! gh api "$api/releases/$id" | jq -e --arg n "${f##*/}" '.assets[] | select(.name==$n)' >/dev/null; then
+              gh release upload "$TAG" "$f"
+            fi
+            gh api "$api/releases/$id" | jq -e --arg n "${f##*/}" --arg digest "sha256:$(sha256sum "$f" | cut -d' ' -f1)" '.assets[] | select(.name==$n and .state=="uploaded" and .digest==$digest) | [.name,.size,.digest]'
+          done
+          test "$(gh api "$api/releases/$id" --jq '.assets|length')" = 4
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$EXPECTED"
+          gh release edit "$TAG" --target "$RELEASE_SHA" --draft=false --latest
+          test "$(gh api "$api/commits/$TAG" --jq .sha)" = "$RELEASE_SHA"
+          test "$(gh api "$api/releases/latest" --jq .tag_name)" = "$TAG"
+          echo 'Published and verified release tag'
+      - name: Redownload both public archives and verify SHA-256
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/public"
+          cd "$RUNNER_TEMP/public"
+          for f in SHA256SUMS.txt CodeCards-6.2.0-Mac.zip CodeCards-6.2.0-Ubuntu.zip; do
+            curl -fsSL --retry 4 --retry-all-errors --max-time 180 -o "$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$f"
+          done
+          cmp SHA256SUMS.txt "$GITHUB_WORKSPACE/docs/SHA256SUMS.txt"
+          sha256sum -c SHA256SUMS.txt
+          echo "Public installers verified from GitHub Release downloads"
+      - name: Check deployed Pages after main advances
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..75}; do
+            head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+            if [ "$head" = "$RELEASE_SHA" ]; then break; fi
+            test "$head" = "$EXPECTED"
+            sleep 5
+          done
+          test "$head" = "$RELEASE_SHA"
+          python3 -I - <<'PY'
+          import concurrent.futures as cf
+          import os, time, urllib.request as req
+          from pathlib import Path
+          base='https://weizhe0422.github.io/codecards/'
+          paths=[p.relative_to('docs').as_posix() for p in Path('docs').rglob('*') if p.is_file() and not p.name.startswith('.')]
+          def check(path):
+              try:
+                  url=base+path+'?release='+os.environ['RELEASE_SHA'][:12]+'&verify='+str(attempt)
+                  with req.urlopen(url, timeout=12) as r: data=r.read()
+                  if data != (Path('docs')/path).read_bytes(): return path
+              except Exception as ex:
+                  print(path,str(ex),flush=True)
+                  return path
+          print('Checking',len(paths),'files')
+          for attempt in range(28):
+              with cf.ThreadPoolExecutor(5) as pool:
+                  paths=list(filter(None,pool.map(check,paths)))
+              if not paths: break
+              print('Awaiting Pages refresh on',paths,flush=True)
+              time.sleep(8)
+          assert not paths,paths
+          print('Public site matches verified HTML, scripts, samples and checksums')
+          PY
+      - name: Check offline mirroring against the public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in 1 2 3; do if python3 -IB tools/sync_ubuntu.py; then break; fi; test "$i" -lt 3; sleep 10; done
+          test -z "$(git status --porcelain -- offline)"
+          echo 'Public release matches the source tree offline installer'
+      - name: Install from the verified public installer script in a clean HOME
+        run: |
+          set -euo pipefail
+          export HOME="$(mktemp -d)"
+          curl -fsSL --retry 4 --retry-all-errors "https://weizhe0422.github.io/codecards/install.sh?release=$RELEASE_SHA" -o "$HOME/install.sh"
+          cmp docs/install.sh "$HOME/install.sh"
+          sh "$HOME/install.sh" </dev/null
+          "$HOME/.local/bin/codecards" --version | grep '6.2.0'
+          "$HOME/.local/bin/codecards" doctor
+          echo 'Online Ubuntu installation PASS'
+
