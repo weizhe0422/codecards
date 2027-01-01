@@ -719,6 +719,42 @@ def text_of(ts):
     return ''.join(chunks).strip()
 
 
+def parse_argument(args):
+    """Resolve DBMS_SQL.PARSE's STATEMENT formal, even in a mixed call.
+
+    A missing or duplicate binding never makes the cursor or language flag SQL.
+    """
+    found = []
+    named = False
+    for i, arg in enumerate(args):
+        if len(arg) >= 2 and arg[1].key == '=>':
+            named = True
+            if arg[0].key in ('STATEMENT', '"STATEMENT"'):
+                found.append(arg[2:])
+        elif named:
+            return None
+        elif i == 1:
+            found.append(arg)
+    return found[0] if len(found) == 1 else None
+
+
+def may_overflow(bound, values, catch_value):
+    """A bounded local can reject an input before overwriting its old value."""
+    if not bound:
+        return False
+    size, chars = bound
+    for value in values:
+        # Unknown holes have no intrinsic width. Only infer a failure from
+        # them in the presence of an explicit VALUE_ERROR handler. Otherwise
+        # only the known part of a value can prove that the bound is exceeded.
+        if catch_value and _OPEN.search(value):
+            return True
+        literal = _OPEN.sub('', value)
+        if (len(literal) if chars else len(literal.encode('utf8', 'surrogatepass'))) > size:
+            return True
+    return False
+
+
 def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, given=None, known=frozenset()):
     """Record table access. Return the aliases and table names seen in static SQL.
 
@@ -872,6 +908,8 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
 
     def fails(keys):
         """Can this expression raise an error? A call can, and so can a name that is no variable of this routine."""
+        if '/' in keys:
+            return True
         return any(re.fullmatch(r'"?[^\W\d][\w$#]*"?', k) and k not in _SURE and (not i or keys[i-1] not in ('.', '%', ':')) and (
             keys[i+1:i+2] == ['('] or k not in declared and k not in env) for i, k in enumerate(keys))
 
@@ -889,8 +927,11 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
 
     steps, i, dead = list(split(tokens)), 0, False      # DEAD: this path has ended with RETURN or RAISE
     handled = any(mark == 'EXCEPTION' for mark, _ in steps)
+    catch_value = handled and any(mark == 'WHEN' and any(t.key == 'VALUE_ERROR' for t in ts)
+                                  for mark, ts in steps)
     declared = known or plsql._declared([t.key for t in tokens])
     own, labels, passed, jumps = None, set(), {}, collections.defaultdict(list)     # names that a nested block declares, labels in front of a loop, those that were met, and GOTO
+    limits, enclosing_limits = {}, None
     rounds = short = 0
     risky = False       # the loop that comes next has a condition that can fail
     limit = WORK.done+MAX_WORK
@@ -915,11 +956,15 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
             starts = mark in ('LOOP', 'BEGIN')
             frames.append(dict(kind=mark, base=env, arms=[], exits=[], closed=mark == 'BEGIN' or endless, fresh=mark == 'CASE',
                                ended=dead, start=i, sizes=[len(x) for x in kept], opened=dict(opened), turns=1, around=turn, done=[],
-                               labels=labels if starts else set(), own=own or {} if mark == 'BEGIN' else {}, raised=[], others=False, fails=risky and mark == 'LOOP'))
+                               labels=labels if starts else set(), own=own or {} if mark == 'BEGIN' else {}, raised=[], others=False, fails=risky and mark == 'LOOP',
+                               outer_limits=enclosing_limits if mark == 'BEGIN' else None))
+            if mark == 'BEGIN':
+                enclosing_limits = None
             own, labels, risky = None if mark == 'BEGIN' else own, set() if starts else labels, False
             turn = Round(env) if mark == 'LOOP' else turn
             env = dict(env)
         elif mark == 'DECLARE':
+            enclosing_limits, limits = limits, dict(limits)
             own = {}
         elif mark == '<<':      # GOTO can lead here
             labels.add(keys[0])
@@ -950,6 +995,8 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
                     frames.pop()
             frame = frames[-1]
             if frame['kind'] == kind or kind == 'BEGIN' and frame['kind'] == 'EXCEPTION':
+                if frame['outer_limits'] is not None:
+                    limits = frame['outer_limits']
                 base, left = frame['base'], frame['arms']+[env]*(not dead)
                 if kind == 'LOOP':
                     frame['done'].append(turn)
@@ -1012,14 +1059,24 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
         assign = next((i for i, k in enumerate(keys) if i and k in (':=', 'DEFAULT')), 0)
         if own is not None and keys[0] not in _NO_CALL:
             own.setdefault(keys[0], env.get(keys[0]))
+        if len(keys) > 1 and (own is not None or not frames):
+            # Record declarations outside executable statements. Shadowed locals
+            # use their own bounds, which are discarded at the end of the block.
+            if keys[1] in _TEXT_TYPE or own is not None and not assign:
+                limits.pop(keys[0], None)
+            if (len(keys) >= 5 and keys[1] in _TEXT_TYPE and keys[2] == '(' and
+                    re.fullmatch(r'[0-9]{1,6}', keys[3]) and keys[4] in (')','BYTE','CHAR')):
+                limits[keys[0]] = int(keys[3]), keys[4] == 'CHAR' or keys[1].startswith('N')
         if assign:
             name = ''.join(keys[:assign]) if keys[1] in ('.', '(') else keys[0]
             grows = keys[0] in keys[assign+1:]      # S := S || ', ' || X
-            unsure = fails(keys[assign+1:])
-            late = unsure and adds(keys[0], keys[assign+1:])        # a text that is still being put together is no statement
+            value = text(ts[assign+1:], name if grows else '')
+            overflow = handled and may_overflow(limits.get(name), value, catch_value)
+            unsure = fails(keys[assign+1:]) or overflow
+            late = unsure and not overflow and adds(keys[0], keys[assign+1:])        # a text that is still being put together is no statement
             if unsure and not late:
                 raises(env)
-            env[name] = text(ts[assign+1:], name if grows else '')
+            env[name] = value
             if not grows:
                 turn.replaces(name, env[name])
             affected(ts[assign+1:], keys[assign+1:])
@@ -1038,7 +1095,8 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
         elif 'DBMS_SQL' in keys and 'PARSE' in keys:
             pos = keys.index('DBMS_SQL')
             args = list(pieces(ts[keys.index('PARSE')+2:-1], ','))
-            values = text(args[1]) if len(args) > 1 else [HOLE]
+            sql_arg = parse_argument(args)
+            values = text(sql_arg) if sql_arg else [HOLE]
         elif 'OPEN' in keys and 'FOR' in keys and not set(keys) & {'SELECT', 'WITH'}:
             pos = keys.index('OPEN')
             values = text(ts[keys.index('FOR')+1:])

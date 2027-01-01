@@ -134,6 +134,7 @@ _FILES = _LOADS | {'savetofile', 'savetostream'}
 _EVENT = re.compile(r'(?:before|after|on)(?:open|close|exec|run|query|send|call|fetch|submit|post|insert|edit|delete|cancel|update|apply|scroll|refresh)')
 # Members of the usual datasets that take arguments. WITH qryLot do SendMessage(Handle, ..) is no member.
 _OWN = _OPENS | _AGAIN | set(_SAVES) | set(_EDITS) | {'execdirect', 'executedirect', 'openorexecute', 'fetchall', 'executeall', 'executescript'}
+_FLAG_SET = re.compile(r'\[(?:(?:sysutils\.)?rf(?:replaceall|ignorecase)(?:,(?:sysutils\.)?rf(?:replaceall|ignorecase))*)?\]')
 _REPLACES = {'stringreplace', 'ansireplacestr', 'ansireplacetext', 'replacestr', 'replacetext'}
 # Functions that give a part of a text, or another order of it, and the same as members of a string.
 _PIECES = set('copy leftstr rightstr midstr leftbstr rightbstr midbstr ansileftstr ansirightstr ansimidstr reversestring ansireversestring stuffstring dupestring'.split())
@@ -1291,6 +1292,10 @@ class Walk:
         if (self.round.first is not None or self.raised is not None) and re.search(r'(?<![\w.])'+re.escape(self.flat(left))+r'(?!\w)', self.flat(right)):
             self.mine, self.adding = key*(self.round.first is not None), self.raised is not None and self.adds(left, right)        # S := S+', '+X
         value = self.value(right, env)
+        # Carry a definite local set through normal assignments and joins.
+        # An undecidable set must never imply rfReplaceAll.
+        if right and right[0].key == '[' and _FLAG_SET.fullmatch(self.flat(right)):
+            value = ((self.flat(right), frozenset()),)
         self.adding = False
         if not self.mine:
             self.round.replaces(key, [text for text, _ in value])
@@ -1406,6 +1411,8 @@ class Walk:
             if k in ('+', '@', 'not'):
                 i += 1
             elif k in _BINARY:
+                if k in ('div', 'mod', '/') and self.raised is not None:
+                    self.raises(env)  # failure occurs before the assignment
                 text = False
                 i += 1
             else:
@@ -1626,6 +1633,20 @@ class Walk:
             self.testing, self.mine = False, ''
         values = [self.value(a, env) for a in args]
         self.testing, self.mine, self.adding = state
+        if last in ('include', 'exclude') and base in ('', 'system') and len(args) == 2:
+            key, flag = self.flat(args[0]), self.flat(args[1]).split('.')[-1]
+            if key in env and any(_FLAG_SET.fullmatch(v) for v, _ in env[key]):
+                def amended(v):
+                    if not _FLAG_SET.fullmatch(v) or flag not in ('rfignorecase','rfreplaceall'):
+                        return HOLE
+                    bits = set(re.findall(r'rf(?:ignorecase|replaceall)', v))
+                    if last == 'include':
+                        bits.add(flag)
+                    else:
+                        bits.discard(flag)
+                    return '['+','.join(sorted(bits))+']'
+                env[key] = tidy((query6.along(amended(v),v), at) for v,at in env[key])
+                return UNKNOWN
         if last in _STRING_MEMBERS and self.is_text(base) and base in env:
             return self.lost(env[base])
         if base in ('', 'sysutils', 'strutils'):
@@ -1645,8 +1666,18 @@ class Walk:
             if last in ('ifthen', 'iif') and len(values) == 3:
                 return tidy(query6.apart(values[1]+values[2]))
             if last in _REPLACES and len(values) > 2:
-                flags = self.flat(args[3]) if len(args) > 3 else ''
-                once = last == 'stringreplace' and flags.startswith('[') and 'rfreplaceall' not in flags
+                flags = ''
+                if last == 'stringreplace':
+                    flags = self.flat(args[3]) if len(args) == 4 else ''
+                    if flags.startswith('[') and flags.endswith(']'):
+                        # Preserve recovery for damaged literal lists with empty slots.
+                        flags = '['+','.join(filter(None, flags[1:-1].split(',')))+']'
+                    if not _FLAG_SET.fullmatch(flags):
+                        options = {v for v, _ in values[3]} if len(values) == 4 else set()
+                        if len(options) != 1 or not _FLAG_SET.fullmatch(next(iter(options))):
+                            return self.lost(values[0])
+                        flags = next(iter(options))
+                once = last == 'stringreplace' and 'rfreplaceall' not in flags
                 return self.replaced(self.certain(values[0]), *values[1:3], once, 'rfignorecase' in flags or last.endswith('text'))
             if last in ('adjustlinebreaks', 'wraptext') and values:
                 return values[0]
