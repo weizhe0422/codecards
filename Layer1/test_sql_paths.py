@@ -5,6 +5,7 @@ and table. Each case lists all statements and all tables. A path that gets lost
 fails the test, and so does a table name that no path can produce. '? ' marks a
 statement whose tables nobody can read. Every source is synthetic.
 """
+import ast
 import itertools
 import os
 import re
@@ -102,6 +103,25 @@ def case_of(n, arm, start='case i of', end='end;'):
 DIRECT, WITH = 'Q.SQL.Text := {0}; Q.Open;', 'with Q do begin SQL.Text := {0}; Open; end;'
 LOT, EQP = 'SELECT * FROM LOT_T', 'SELECT * FROM EQP_T'
 
+NESTED = """  s := 'x';
+  <<outer_>>
+  FOR i IN 1..3 LOOP
+    <<inner_>>
+    LOOP
+      s := 'SELECT * FROM LOT_T';
+      {} WHEN flag = 1;
+      s := 'SELECT * FROM EQP_T';
+      EXIT;
+    END LOOP inner_;
+    s := 'SELECT * FROM EQP_T';
+  END LOOP outer_;
+"""
+
+
+def attempt(body, handler, after='', error='OTHERS', before="s := 'x';"):
+    return package(f'  {before}\n  BEGIN\n    {body}\n  EXCEPTION\n    WHEN {error} THEN {handler}\n  END;\n{after}')
+
+
 # body with <text> for "run this text" -> statements, tables
 SHARED = {'FABA.LOT_1', 'FABA.WIP_2', 'FABB.WIP_3'}
 DELPHI = {
@@ -138,7 +158,77 @@ DELPHI = {
     'EXIT ends a path': ("s := 'SELECT * FROM LOT_T'; if i = 1 then begin s := 'SELECT * FROM ERR_T'; Exit; end; <s>", [LOT], {'LOT_T'}),
     'RAISE ends a path': ("s := 'SELECT * FROM LOT_T'; if i = 1 then begin s := 'wrong'; raise Exception.Create(s); end; <s>", [LOT], {'LOT_T'}),
     'TRY .. EXCEPT': ("try s := 'SELECT * FROM LOT_T'; Check; except s := 'SELECT * FROM EQP_T'; end; <s>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
-    'text of a failed attempt': ("s := 'SELECT * FROM LOT_T'; try s := 'SELECT * FROM EQP_T'; Check; except <s> end;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    # An exception leaves the block at a statement that calls something. Setting a text cannot fail.
+    'text of a failed attempt': ("s := 'SELECT * FROM LOT_T'; try s := 'SELECT * FROM EQP_T'; Check; except <s> end;", [EQP], {'EQP_T'}),
+    'every text that an attempt can fail with': ("s := 'x'; try s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T'; Check; s := 'y'; except <s> end;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'text after an attempt': ("s := 'x'; try s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T'; except end; <s>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'attempt that calls nothing': ("try s := 'SELECT * FROM LOT_T'; except s := 'SELECT * FROM EQP_T'; end; <s>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'schema and table of a failed attempt': ("""try s := 'FABA.'; t := 'LOT_T'; Check; s := 'FABB.'; t := 'WIP_T'; Check; except <'SELECT * FROM ' + s + t> end;""",
+                                             ['SELECT * FROM FABA.LOT_T', 'SELECT * FROM FABB.WIP_T'], {'FABA.LOT_T', 'FABB.WIP_T'}),
+    'RAISE in one branch of an attempt': ("try s := 'SELECT * FROM LOT_T'; if i = 1 then begin s := 'SELECT * FROM EQP_T'; raise Exception.Create('x'); end; s := 'y'; except <s> end;", [EQP], {'EQP_T'}),
+    'Abort in one branch of an attempt': ("try s := 'SELECT * FROM LOT_T'; if i = 1 then begin s := 'SELECT * FROM EQP_T'; Abort; end; s := 'y'; except <s> end;", [EQP], {'EQP_T'}),
+    'Exit does not reach the handler': ("try s := 'SELECT * FROM LOT_T'; Check; if i = 1 then begin s := 'SELECT * FROM EQP_T'; Exit; end; except <s> end;", [LOT], {'LOT_T'}),
+    'condition that fails': ("try s := 'SELECT * FROM LOT_T'; if Check(1) then s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'function that fails': ("s := 'SELECT * FROM LOT_T'; try s := Load(1); s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'function that cannot fail': ("s := 'SELECT * FROM LOT_T'; try t := IntToStr(i); s := 'SELECT * FROM EQP_T'; Check; except <s> end;", [EQP], {'EQP_T'}),
+    'property that fails': ("try s := 'SELECT * FROM LOT_T'; t := Grid.Cells[1, 2]; s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'property that is set and fails': ("try s := 'SELECT * FROM LOT_T'; Obj.Mode := 1; s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'component that cannot be opened': ("try s := 'SELECT * FROM LOT_T'; Q2.Active := True; s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'failure in a loop': ("try for i := 1 to 3 do begin s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T'; end; except <s> end;", [LOT], {'LOT_T'}),
+    'failure in a later round': ("s := ''; try while Next do begin Check; s := 'SELECT * FROM LOT_T'; end; except <s> end;", [LOT], {'LOT_T'}),
+    'condition that fails after a round': ("s := 'SELECT * FROM EQP_T'; try while Next do s := 'SELECT * FROM LOT_T'; except <s> end;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'constant in a set': ("s := 'SELECT * FROM LOT_T'; try t := StringReplace(t, 'a', 'b', [rfReplaceAll]); s := 'SELECT * FROM EQP_T'; Check; except <s> end;", [EQP], {'EQP_T'}),
+    # A text that is still being put together is no statement of its own.
+    'failure while a text is put together': ("try s := 'SELECT * FROM '; s := s + 'LOT_T WHERE A = ' + Load(1); Check; except <s> end;", [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'failure while a condition is added': ("try s := 'SELECT * FROM LOT_T'; s := s + ' WHERE A = ' + Load(1); Check; except <s> end;", [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'exception that ON Exception handles': ("try try s := 'SELECT * FROM LOT_T'; Check; s := ''; except on E: Exception do s := 'SELECT * FROM EQP_T'; end; Check; except <s> end;", [EQP], {'EQP_T'}),
+    'exception of an inner loop': ("s := 'SELECT * FROM LOT_T'; try while Next do begin while i < 3 do Check; s := 'SELECT * FROM EQP_T'; end; except <s> end;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'exception in a later round, with nothing before': ("s := ''; try for i := 1 to 3 do begin Check; s := 'SELECT * FROM LOT_T'; end; except <s> end;", [LOT], {'LOT_T'}),
+    'the same in an inner loop': ("s := ''; try for i := 1 to 3 do begin while i < 2 do Check; s := 'SELECT * FROM LOT_T'; end; except <s> end;", [LOT], {'LOT_T'}),
+    'variable that cannot fail': ("try s := 'SELECT * FROM LOT_T'; if Q = nil then t := ''; s := 'SELECT * FROM EQP_T'; Check; except <s> end;", [EQP], {'EQP_T'}),
+    'attempt that ends before an exception': ("try s := 'SELECT * FROM LOT_T'; Check; Exit; s := 'SELECT * FROM EQP_T'; Check; except <s> end;", [LOT], {'LOT_T'}),
+    'text that has grown when a later round fails': ("s := 'SELECT * FROM LOT_T'; try for i := 1 to 3 do begin Check; s := s + ' UNION SELECT * FROM EQP_T'; end; except <s> end;",
+                                                     [LOT, LOT+' UNION '+EQP], {'LOT_T', 'EQP_T'}),
+    # MAKE(S) has not changed S when it fails.
+    'function that gets the text and fails': ("s := 'SELECT * FROM LOT_T'; try s := Decorate(s); s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT, LOT], {'LOT_T'}),
+    'function that gets its length and fails': ("s := 'SELECT * FROM LOT_T'; try s := Load(Length(s)); s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'failure behind a function of the text': ("s := 'SELECT * FROM LOT_T'; try s := UpperCase(s) + ' WHERE A = ' + Load(1); s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'failure in the method of the parent form': ("try s := 'SELECT * FROM LOT_T'; inherited; s := 'SELECT * FROM EQP_T'; except <s> end;", [LOT], {'LOT_T'}),
+    'failure while a list is put together': ("L := TStringList.Create; try L.Add('SELECT *'); L.Add('FROM LOT_T WHERE A = ' + Load(1)); except <L.Text> end;", [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'other text at that time': ("try t := 'LOT_T'; s := s + Load(1); t := 'EQP_T'; except <'SELECT * FROM ' + t> end;", [LOT], {'LOT_T'}),
+    'one handler of several': ("t := 'EQP_T'; try Check; except on E: EDatabaseError do t := 'LOT_T'; on E: Exception do t := 'WIP_T'; end; <'SELECT * FROM ' + t>",
+                               [EQP, LOT, 'SELECT * FROM WIP_T'], {'LOT_T', 'EQP_T', 'WIP_T'}),
+    'no handler follows another': ("t := 'EQP_T'; try Check; except on E: EDatabaseError do t := 'LOT_T'; on E: Exception do begin <'SELECT * FROM ' + t> end; end;", [EQP], {'EQP_T'}),
+    'handler that raises again': ("s := 'SELECT * FROM EQP_T'; try Check; except on E: EDatabaseError do raise; on E: Exception do s := 'SELECT * FROM LOT_T'; end; <s>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'handler for all other errors': ("t := 'EQP_T'; try Check; except on E: EDatabaseError do t := 'LOT_T' else t := 'WIP_T'; end; <'SELECT * FROM ' + t>",
+                                     [EQP, LOT, 'SELECT * FROM WIP_T'], {'LOT_T', 'EQP_T', 'WIP_T'}),
+    'error that nobody handles there': ("try try s := 'SELECT * FROM LOT_T'; Check; s := 'x'; except on E: EDatabaseError do s := 'y'; end; s := 'z'; except <s> end;", [LOT], {'LOT_T'}),
+    'error that somebody handles there': ("try try s := 'SELECT * FROM LOT_T'; Check; except on E: Exception do s := 'SELECT * FROM EQP_T'; end; Check; except <s> end;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'error that a handler passes on': ("try try Check; except s := 'SELECT * FROM LOT_T'; raise; end; s := 'x'; except <s> end;", [LOT], {'LOT_T'}),
+    'FINALLY after an error': ("try s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T'; finally <s> end;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'text behind FINALLY': ("try s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T'; finally Q2.ExecSQL; end; <s>", [EQP], {'EQP_T'}),
+    'error that passes FINALLY': ("try try s := 'SELECT * FROM LOT_T'; Check; s := 'x'; finally Q2.Free; end; except <s> end;", [LOT], {'LOT_T'}),
+    'error that FINALLY uses first': ("try try s := 'SELECT * FROM LOT_T'; Check; s := 'x'; finally Q2.SQL.Text := s; Q2.ExecSQL; end; except <s> end;", ['? x', '? x', LOT, LOT], {'LOT_T'}),
+    'FINALLY changes the text of a failed attempt': ("try try s := 'SELECT * FROM LOT_T'; Check; s := 'x'; finally s := s + ' WHERE A = 1'; end; except <s> end;", [LOT+' WHERE A = 1'], {'LOT_T'}),
+    'texts that belong together after FINALLY': ("""try if i = 1 then begin s := 'FABA.'; Check; t := 'LOT_T' end else begin s := 'FABB.'; Check; t := 'WIP_T' end; finally Q2.ExecSQL; end;
+  <'SELECT * FROM ' + s + t>""", ['SELECT * FROM FABA.LOT_T', 'SELECT * FROM FABB.WIP_T'], {'FABA.LOT_T', 'FABB.WIP_T'}),
+    # GOTO is a jump like any other.
+    'GOTO': ("s := 'SELECT * FROM LOT_T'; if i = 1 then goto done; s := 'SELECT * FROM EQP_T'; done: <s>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'GOTO skips a text': ("s := 'SELECT * FROM LOT_T'; goto 1; s := 'SELECT * FROM EQP_T'; 1: <s>", [LOT], {'LOT_T'}),
+    # Another reader may have proven the query already. That says nothing about the other paths.
+    'other command on one path': ("s := 'SELECT * FROM LOT_T'; if i = 1 then s := 'DROP TABLE EQP_T' else if i = 2 then s := 'COMMIT'; <s>", ['? COMMIT', '? DROP TABLE EQP_T', LOT], {'LOT_T'}),
+    'GOTO out of a loop': ("for i := 1 to 3 do begin s := 'SELECT * FROM LOT_T'; if Tag = 1 then goto done; s := 'SELECT * FROM EQP_T'; end; s := 'x'; done: <s>", ['? x', LOT], {'LOT_T'}),
+    'GOTO back': ("s := 'SELECT * FROM LOT_T'; again: <s> s := 'SELECT * FROM EQP_T'; if i = 1 then goto again;", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'GOTO back in a loop': ("while Next do begin t := 'LOT_T'; again: <'SELECT * FROM ' + t> if i = 1 then Continue; if Tag = 1 then begin t := 'EQP_T'; goto again; end; t := 'x'; end; <'SELECT * FROM ' + t>",
+                            [EQP, LOT, 'SELECT * FROM x'], {'LOT_T', 'EQP_T', 'X'}),
+    'GOTO back to the beginning of an attempt': ("again: s := 'SELECT * FROM LOT_T'; try <s> except t := 'x'; end; if t = 'x' then goto again;", [LOT], {'LOT_T'}),
+    'label in front of a statement': ("s := 'SELECT * FROM LOT_T'; again: <s>", [LOT], {'LOT_T'}),
+    # A method without a name can run here, later or never. What follows it is read in any case.
+    'method without a name': ("Each(procedure begin s := 'SELECT * FROM LOT_T'; <s> end); <'SELECT * FROM EQP_T'>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'method without a name in a variable': ("s := 'SELECT * FROM LOT_T'; Run := procedure(x: string) var a, b: Integer; begin s := 'SELECT * FROM EQP_T'; Exit; end; <s>", [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'function without a name': ("Result := 'LOT_T'; Each(function: string begin Result := 'EQP_T'; end, 1); <'SELECT * FROM ' + Result>", [LOT], {'LOT_T'}),
+    'subject of a CASE': ("case Fetch('SELECT * FROM LOT_T') of 1: Beep; end;", [LOT], {'LOT_T'}),
+    'index of an array': ("Grid.Cells[1, Fetch('SELECT * FROM LOT_T')] := 'x';", [LOT], {'LOT_T'}),
     # A loop: no round, one round, and the next one when a text was replaced.
     'loop adds conditions': ("s := 'SELECT * FROM LOT_T WHERE 1 = 0'; for i := 0 to 3 do s := s + ' OR A = ' + L[i]; <s>",
                              [LOT+' WHERE 1 = 0', LOT+' WHERE 1 = 0 OR A = ⟨?⟩'], {'LOT_T'}),
@@ -313,6 +403,35 @@ FORMS = {
     'unknown from a file': (delphi("  with Q do begin SQL.LoadFromFile('x.sql'); Open; end;"), ['? ⟨?⟩'], set()),
     'text given to Open': (delphi("  with Q do begin SQL.Text := 'SELECT * FROM LOT_T'; Open; end;\n  Q.Open('SELECT * FROM EQP_T');"), [EQP, LOT], {'LOT_T', 'EQP_T'}),
     'statement without a query': (delphi("  with Q do begin SQL.Text := 'DROP TABLE TMP_T'; ExecSQL; end;"), ['? DROP TABLE TMP_T'], set()),
+    'single word': (delphi("  if i = 1 then s := 'COMMIT;' else if i = 2 then s := 'GET_LOT(1, 2)' else s := 'SELECT * FROM LOT_T';\n  with Q do begin SQL.Text := s; ExecSQL; end;"),
+                    ['? COMMIT;', '? GET_LOT(1, 2)', LOT], {'LOT_T'}),
+    'parameter of a method that swallows an exception': (delphi("  Build(s);\n  with Q do begin SQL.Text := s; Open; end;",
+        method("  try x := 'SELECT * FROM LOT_T'; Check; x := 'SELECT * FROM EQP_T'; except end;", name='Build', args='(var x: string)'), methods='procedure Build(var x: string); procedure A;'), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'exception out of a nested routine': (delphi("  s := ''; try Near; except with Q do begin SQL.Text := s; Open; end; end;",
+                                                 var="s: string;\nprocedure Near;\nbegin\n  s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T';\nend;"), [LOT], {'LOT_T'}),
+    'Open that fails with a text of its own': (delphi("  try Q.Open('SELECT * FROM LOT_T'); except with Q do Open; end;"), ['? ⟨?⟩', LOT, LOT], {'LOT_T'}),
+    'variables of a method without a name': (delphi("  Each(procedure var z, u: string; begin z := 'LOT_T'; with Q do begin SQL.Text := 'SELECT * FROM ' + z; Open; end; end, 1);"), [LOT], {'LOT_T'}),
+    'method that fails after it has set a field': (delphi("  FSQL := 'SELECT * FROM EQP_T';\n  try B; except with Q do begin SQL.Text := FSQL; Open; end; end;", method("  FSQL := 'SELECT * FROM LOT_T';", name='B'),
+                                                          methods='procedure B; procedure A;'), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'exception that a nested routine handles': (delphi("  try s := 'SELECT * FROM LOT_T'; Check; s := 'SELECT * FROM EQP_T'; except Near; end;",
+                                                      var='s: string;\nprocedure Near;\nbegin\n  with Q do begin SQL.Text := s; Open; end;\nend;'), [LOT], {'LOT_T'}),
+    'command that is added': (delphi("  Q.SQL.Add('DROP TABLE TMP_T');\n  with Q do ExecSQL;"), ['? DROP TABLE TMP_T'], set()),
+    'command that only goes on': (delphi("  Q.SQL.Add('DROP COLUMN B');\n  with Q do ExecSQL;"), ['? ⟨?⟩ DROP COLUMN B'], set()),
+    'command behind a method that only clears': (delphi("  Q.SQL.Add('DROP');\n  Q.SQL.Add('TABLE TMP_T');\n  Q.ExecSQL;", method('  Q.SQL.Clear;', name='B'), methods='procedure B; procedure A;'), ['? DROP TABLE TMP_T'], set()),
+    'command in front of a field': (delphi("  with Q do begin SQL.Text := 'CREATE TABLE TMP_T' + FSQL; ExecSQL; end;", method("  FSQL := ' AS SELECT * FROM LOT_T';", name='B'), methods='procedure B; procedure A;'),
+                                    ['? CREATE TABLE TMP_T', '? CREATE TABLE TMP_T AS SELECT * FROM LOT_T'], set()),
+    'command in front of a function of a field': (delphi("  with Q do begin SQL.Text := 'CREATE TABLE TMP_T ' + Trim(FSQL); ExecSQL; end;", method("  FSQL := 'AS SELECT * FROM LOT_T';", name='B'), methods='procedure B; procedure A;'),
+                                                  ['? CREATE TABLE TMP_T', '? CREATE TABLE TMP_T AS SELECT * FROM LOT_T'], set()),
+    'word behind a comment': (delphi("  if i = 1 then s := '/* x */ COMMIT' else s := 'SELECT * FROM LOT_T';\n  with Q do begin SQL.Text := s; ExecSQL; end;"), ['? /* x */ COMMIT', LOT], {'LOT_T'}),
+    'only a comment': (delphi("  if i = 1 then s := '/* SELECT */ -- x' else s := 'SELECT * FROM LOT_T';\n  with Q do begin SQL.Text := s; ExecSQL; end;"), [LOT], {'LOT_T'}),
+    'word that a helper gets': (delphi("  Run('done'); Run('SELECT * FROM LOT_T');"), [LOT], {'LOT_T'}),
+    # Nobody may have set the field. Then only a statement that is complete without it counts.
+    'field that two calls need': (delphi("  with Q do begin SQL.Text := Trim(FSQL) + ' WHERE A = 1'; Open; end;", method("  FSQL := 'SELECT * FROM LOT_T';", name='B'),
+                                         methods='procedure B; procedure A;'), [LOT+' WHERE A = 1'], {'LOT_T'}),
+    'two fields that can be empty': (delphi("  with Q do begin SQL.Text := Trim(FTable) + ' ' + FSQL; Open; end;", method("  FSQL := 'SELECT * FROM LOT_T';", name='B'),
+                                            method("  FTable := 'SELECT * FROM EQP_T UNION';", name='C'), methods='procedure B; procedure C; procedure A;'), [LOT, EQP+' UNION', EQP+' UNION '+LOT], {'LOT_T', 'EQP_T'}),
+    'field in front of another one': (delphi("  with Q do begin SQL.Text := Trim(FTable) + ' ' + FSQL; Open; end;", method("  FSQL := 'SELECT * FROM LOT_T';", name='B'),
+                                             method("  FTable := '/* X */';", name='C'), methods='procedure B; procedure C; procedure A;'), ['? ⟨?⟩ SELECT * FROM LOT_T'], set()),
     'last line removed': (delphi('''  Q.SQL.Add('SELECT * FROM LOT_T'); Q.SQL.Add('WHERE A = ' + Edit1.Text); Q.SQL.Add('AND');
   Q.SQL.Delete(Q.SQL.Count - 1);
   with Q do Open;'''.replace('Q.SQL.Add', 'Q.SQL.Clear; Q.SQL.Add', 1)), [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
@@ -682,7 +801,9 @@ end.
 """, 'uLot.pas': unit(method("  with TSend.Create('DELETE FROM LOT_T WHERE A = 1') do Run;"), uses='Classes, uB')}, ['DELETE FROM LOT_T WHERE A = 1'], {'LOT_T'}),
     # Two calls send two statements. Together they are none.
     'helper that sends every text at once': (delphi("  Run('DELETE FROM LOT_T');\n  Run('COMMIT');", method("  with Q do begin SQL.Text := x; ExecSQL; end;", name='Run', args='(x: string)'), methods='procedure Run(x: string); procedure A;'),
-        ['DELETE FROM LOT_T'], {'LOT_T'}),
+        ['? COMMIT', 'DELETE FROM LOT_T'], {'LOT_T'}),
+    'word that two helpers pass on': (delphi("  Outer('COMMIT'); Name('COMMIT'); Outer('DELETE FROM LOT_T');", method('  Run(x);', name='Outer', args='(x: string)'), method("  with Q do begin SQL.Text := x; ExecSQL; end;", name='Run', args='(x: string)'),
+        method('  Caption := x;', name='Name', args='(x: string)'), methods='procedure Outer(x: string); procedure Run(x: string); procedure Name(x: string); procedure A;'), ['? COMMIT', 'DELETE FROM LOT_T'], {'LOT_T'}),
     'method that runs its own SQL in the same component': (delphi("  Q.SQL.Text := 'SELECT * FROM EQP_T';\n  Q.Open;\n  B;", method("  Q.SQL.Text := 'SELECT * FROM LOT_T';\n  Q.Open;", name='B'), methods='procedure B; procedure A;'), [EQP, LOT], {'LOT_T', 'EQP_T'}),
     'function of a unit that is not used': ({'uB.pas': "unit uB;\ninterface\nfunction TableOf: string;\nimplementation\nfunction TableOf: string;\nbegin\n  Result := 'EQP_T';\nend;\nend.\n",
         'uLot.pas': unit(method("  t := TableOf;\n  with Q do begin SQL.Text := 'SELECT * FROM ' + t; Open; end;"))}, ['? SELECT * FROM ⟨?⟩'], set()),
@@ -745,8 +866,67 @@ PLSQL = {
     WHEN TOO_MANY_ROWS THEN t := 'EQP_T';
   END;
   EXECUTE IMMEDIATE 'SELECT * FROM ' || t;'''), ['? SELECT * FROM ⟨?⟩', EQP, LOT, 'SELECT name INTO t FROM CFG_T WHERE id = flag'], {'CFG_T', 'LOT_T', 'EQP_T'}),
+    # An error leaves the block at a statement that can fail. Setting a text cannot.
     'text of a failed attempt': (package("  s := 'SELECT * FROM LOT_T';\n  BEGIN\n    s := 'SELECT * FROM EQP_T';\n    risky;\n  EXCEPTION\n    WHEN OTHERS THEN EXECUTE IMMEDIATE s;\n  END;"),
-                                 [EQP, LOT], {'LOT_T', 'EQP_T'}),
+                                 [EQP], {'EQP_T'}),
+    'every text that an attempt can fail with': (attempt("s := 'SELECT * FROM LOT_T'; risky; s := 'SELECT * FROM EQP_T'; risky; s := 'y';", 'EXECUTE IMMEDIATE s;'), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'text after an attempt': (attempt("s := 'SELECT * FROM LOT_T'; risky; s := 'SELECT * FROM EQP_T';", 'NULL;', EXEC), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'attempt that calls nothing': (attempt("s := 'SELECT * FROM LOT_T';", "s := 'SELECT * FROM EQP_T';", EXEC), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'schema and table of a failed attempt': (attempt("s := 'FABA.'; t := 'LOT_T'; risky; s := 'FABB.'; t := 'WIP_T'; risky;", "EXECUTE IMMEDIATE 'SELECT * FROM ' || s || t;"),
+                                             ['SELECT * FROM FABA.LOT_T', 'SELECT * FROM FABB.WIP_T'], {'FABA.LOT_T', 'FABB.WIP_T'}),
+    'RAISE in one branch of an attempt': (attempt("s := 'SELECT * FROM LOT_T'; IF flag = 1 THEN s := 'SELECT * FROM EQP_T'; RAISE NO_DATA_FOUND; END IF; s := 'y';", 'EXECUTE IMMEDIATE s;'), [EQP], {'EQP_T'}),
+    'RETURN does not reach the handler': (attempt("s := 'SELECT * FROM LOT_T'; risky; IF flag = 1 THEN s := 'SELECT * FROM EQP_T'; RETURN; END IF;", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'condition that fails': (attempt("s := 'SELECT * FROM LOT_T'; IF is_open(1) THEN s := 'SELECT * FROM EQP_T'; END IF;", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'second condition that fails': (attempt("s := 'SELECT * FROM LOT_T'; IF flag = 1 THEN NULL; ELSIF is_open(1) THEN s := 'SELECT * FROM EQP_T'; END IF;", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'function that fails': (attempt("s := 'SELECT * FROM LOT_T'; t := OTHER_PKG.LOAD; s := 'SELECT * FROM EQP_T';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'function that cannot fail': (attempt("s := 'SELECT * FROM LOT_T'; t := UPPER(input_sql) || flag; s := 'SELECT * FROM EQP_T'; risky;", 'EXECUTE IMMEDIATE s;'), [EQP], {'EQP_T'}),
+    'loop that cannot fail': (attempt("s := 'SELECT * FROM LOT_T'; FOR i IN 1..3 LOOP t := i; END LOOP; s := 'SELECT * FROM EQP_T'; risky;", 'EXECUTE IMMEDIATE s;'), [EQP], {'EQP_T'}),
+    'cursor that fails': (attempt("s := 'SELECT * FROM LOT_T'; FOR r IN c_tool LOOP t := r.a; END LOOP; s := 'SELECT * FROM EQP_T';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'failure while a text is put together': (attempt("s := 'SELECT * FROM '; s := s || 'LOT_T WHERE A = ' || OTHER_PKG.LOAD; s := s || ' '; risky;", 'EXECUTE IMMEDIATE s;'), [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'CASE without ELSE': (package("  s := 'SELECT * FROM LOT_T';\n  CASE flag WHEN 1 THEN s := 'SELECT * FROM EQP_T'; END CASE;\n"+EXEC), [EQP], {'EQP_T'}),
+    'failure while a condition is added': (attempt("s := 'SELECT * FROM LOT_T'; s := s || ' WHERE A = ' || OTHER_PKG.LOAD; risky;", 'EXECUTE IMMEDIATE s;'), [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'function that gets the text and fails': (attempt("s := 'SELECT * FROM LOT_T'; s := OTHER_PKG.MAKE(s); s := 'SELECT * FROM EQP_T';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'failure behind a function of the text': (attempt("s := 'SELECT * FROM LOT_T'; s := TRIM(s) || ' WHERE A = ' || OTHER_PKG.LOAD; s := 'SELECT * FROM EQP_T';", 'EXECUTE IMMEDIATE s;'), [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'only failure while a condition is added': (attempt("s := 'SELECT * FROM LOT_T'; s := s || ' WHERE A = ' || OTHER_PKG.LOAD;", 'EXECUTE IMMEDIATE s;'), [LOT+' WHERE A = ⟨?⟩'], {'LOT_T'}),
+    'error of an inner loop': (attempt("WHILE flag = 1 LOOP WHILE flag = 2 LOOP risky; END LOOP; s := 'SELECT * FROM EQP_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := 'SELECT * FROM LOT_T';"),
+                               [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'error in a later round, with nothing before': (attempt("FOR i IN 1..3 LOOP risky; s := 'SELECT * FROM LOT_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := '';"), [LOT], {'LOT_T'}),
+    'the same in an inner loop': (attempt("FOR i IN 1..3 LOOP FOR j IN 1..2 LOOP risky; END LOOP; s := 'SELECT * FROM LOT_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := '';"), [LOT], {'LOT_T'}),
+    'block that ends before an error': (attempt("s := 'SELECT * FROM LOT_T'; risky; RETURN; s := 'SELECT * FROM EQP_T'; risky;", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'text that has grown when a later round fails': (attempt("FOR i IN 1..3 LOOP risky; s := s || ' UNION SELECT * FROM EQP_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := 'SELECT * FROM LOT_T';"),
+                                                     [LOT, LOT+' UNION '+EQP], {'LOT_T', 'EQP_T'}),
+    'routine that fails after it has set a text': (package("  g_sql := 'SELECT * FROM EQP_T';\n  BEGIN\n    prepare;\n  EXCEPTION\n    WHEN OTHERS THEN EXECUTE IMMEDIATE g_sql;\n  END;",
+                                                           SETS.format('prepare', "g_sql := 'SELECT * FROM LOT_T';")), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'CASE that finds nothing': (attempt("s := 'SELECT * FROM LOT_T'; CASE flag WHEN 1 THEN s := 'x'; END CASE; s := 'y';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'value that a query does not find': (attempt("SELECT name INTO t FROM CFG_T;", "EXECUTE IMMEDIATE 'SELECT * FROM ' || t;", error='NO_DATA_FOUND', before="t := 'LOT_T';"),
+                                         [LOT, 'SELECT name INTO t FROM CFG_T'], {'LOT_T', 'CFG_T'}),
+    'failure in a later round': (attempt("WHILE flag = 1 LOOP risky; s := 'SELECT * FROM LOT_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := 'SELECT * FROM EQP_T';"), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'condition that fails after a round': (attempt("WHILE is_open(1) LOOP s := 'SELECT * FROM LOT_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := 'SELECT * FROM EQP_T';"), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'next row that fails': (attempt("FOR r IN c_tool LOOP s := 'SELECT * FROM LOT_T'; END LOOP;", 'EXECUTE IMMEDIATE s;', before="s := 'SELECT * FROM EQP_T';"), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'end of a loop that fails': (attempt("LOOP s := 'SELECT * FROM LOT_T'; EXIT WHEN is_open(1); s := 'SELECT * FROM EQP_T'; EXIT; END LOOP;", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'variable of the package cannot fail': (attempt("s := 'SELECT * FROM LOT_T'; t := g_sql; s := 'SELECT * FROM EQP_T'; risky;", 'EXECUTE IMMEDIATE s;'), [EQP], {'EQP_T'}),
+    'one handler of several': (attempt('risky;', "t := 'LOT_T';\n    WHEN OTHERS THEN t := 'WIP_T';", "  EXECUTE IMMEDIATE 'SELECT * FROM ' || t;", 'NO_DATA_FOUND', "t := 'EQP_T';"),
+                               [EQP, LOT, 'SELECT * FROM WIP_T'], {'LOT_T', 'EQP_T', 'WIP_T'}),
+    'error that nobody handles there': (attempt("BEGIN s := 'SELECT * FROM LOT_T'; risky; s := 'x'; EXCEPTION WHEN NO_DATA_FOUND THEN s := 'y'; END; s := 'z';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'error that somebody handles there': (attempt("BEGIN s := 'SELECT * FROM LOT_T'; risky; EXCEPTION WHEN OTHERS THEN s := 'SELECT * FROM EQP_T'; END; risky;", 'EXECUTE IMMEDIATE s;'), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'error that a handler passes on': (attempt("BEGIN risky; EXCEPTION WHEN OTHERS THEN s := 'SELECT * FROM LOT_T'; RAISE; END; s := 'x';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'error in a block without a handler': (attempt("BEGIN s := 'SELECT * FROM LOT_T'; risky; s := 'x'; END; s := 'y';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'error in a declaration': (attempt("s := 'SELECT * FROM LOT_T'; DECLARE s VARCHAR2(9) := 'x'; t VARCHAR2(9) := OTHER_PKG.LOAD; BEGIN NULL; END; s := 'y';", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    # A label names the loop that ends.
+    'EXIT from an outer loop': (package(NESTED.format('EXIT outer_')+EXEC), ['? x', EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'CONTINUE of an outer loop': (package(NESTED.format('CONTINUE outer_')+EXEC), ['? x', EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'EXIT from the inner loop': (package(NESTED.format('EXIT inner_')+EXEC), ['? x', EQP], {'EQP_T'}),
+    'GOTO': (package("  s := 'SELECT * FROM LOT_T';\n  IF flag = 1 THEN GOTO done; END IF;\n  s := 'SELECT * FROM EQP_T';\n  <<done>>\n"+EXEC), [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'GOTO skips a text': (package("  s := 'SELECT * FROM LOT_T';\n  GOTO done;\n  s := 'SELECT * FROM EQP_T';\n  <<done>>\n"+EXEC), [LOT], {'LOT_T'}),
+    # The variable of an inner block hides the one around it, and ends with the block.
+    'inner block with a variable of the same name': (package("  s := 'SELECT * FROM LOT_T';\n  DECLARE\n    s VARCHAR2(99) := 'SELECT * FROM EQP_T';\n  BEGIN\n    EXECUTE IMMEDIATE s;\n    s := 'x';\n  END;\n"+EXEC),
+                                                     [EQP, LOT], {'LOT_T', 'EQP_T'}),
+    'inner block that is left early': (package("  s := 'SELECT * FROM LOT_T';\n  LOOP\n    DECLARE\n      s VARCHAR2(99) := 'SELECT * FROM EQP_T';\n    BEGIN\n      EXIT WHEN flag = 1;\n    END;\n  END LOOP;\n"+EXEC), [LOT], {'LOT_T'}),
+    'inner block that is left with GOTO': (package("  s := 'SELECT * FROM LOT_T';\n  DECLARE\n    s VARCHAR2(99) := 'SELECT * FROM EQP_T';\n  BEGIN\n    GOTO done;\n  END;\n  <<done>>\n"+EXEC), [LOT], {'LOT_T'}),
+    'inner block that ends the routine': (package("  add_join(s);\n"+EXEC, SETS.format('add_join(p OUT VARCHAR2)',
+        "p := 'SELECT * FROM LOT_T'; DECLARE p VARCHAR2(99) := 'SELECT * FROM EQP_T'; BEGIN IF risky = 1 THEN RETURN; END IF; END;")), [LOT], {'LOT_T'}),
+    'inner block that fails': (attempt("s := 'SELECT * FROM LOT_T'; DECLARE s VARCHAR2(99) := 'SELECT * FROM EQP_T'; BEGIN risky; END;", 'EXECUTE IMMEDIATE s;'), [LOT], {'LOT_T'}),
+    'inner block that sets the text around it': (package("  DECLARE\n    t VARCHAR2(99) := 'LOT_T';\n  BEGIN\n    s := 'SELECT * FROM ' || t;\n  END;\n"+EXEC), [LOT], {'LOT_T'}),
     'handler that ends the routine': (package("  BEGIN\n    s := 'SELECT * FROM LOT_T';\n  EXCEPTION\n    WHEN OTHERS THEN s := 'x'; RAISE;\n  END;\n"+EXEC), [LOT], {'LOT_T'}),
     # Without this, LOT_T and SELECT would be joined to the name of a table that does not exist.
     'RETURN ends a path': (package("  IF flag = 1 THEN\n    s := 'SELECT * FROM ERR_T';\n    RETURN;\n  END IF;\n  s := 'SELECT * FROM LOT_T' || s;\n"+EXEC), [LOT], {'LOT_T'}),
@@ -1066,6 +1246,12 @@ class Paths(unittest.TestCase):
             self.assertEqual(listed(r), sorted(statements))
         self.assertEqual(tables(r), names)
 
+    def test_every_case_has_a_name_of_its_own(self):
+        """A name that stands twice would hide a case."""
+        with open(__file__, encoding='utf-8') as source:
+            tables = [[k.value for k in x.keys if isinstance(k, ast.Constant)] for x in ast.walk(ast.parse(source.read())) if isinstance(x, ast.Dict)]
+        self.assertEqual([name for names in tables for name in names if names.count(name) > 1], [])
+
     def test_delphi(self):
         for style in (DIRECT, WITH):
             for name, (body, statements, names) in DELPHI.items():
@@ -1218,7 +1404,18 @@ OPENED = {
     'the called method opens first and then has its own': (several(sets('EQP_T')+'  Load;', ('Load', '  Q.Open;\n'+sets('LOT_T')+'  Q.Open;')), {EQP: 'A Load', LOT: 'Load Load'}, 0),
     # What the opener runs is what the component holds at that moment.
     'replaced by a method that the opener calls': (several(sets('LOT_T')+'  Go;', ('Prepare', sets('EQP_T')), ('Go', '  Prepare;\n  Q.Open;')), {EQP: 'Go Prepare'}, 1),
-    'replaced with an unknown text before it is opened': (several(sets('LOT_T')+'  Go;', ('Prepare', "  Q.SQL.Text := LoadIt('X');"), ('Go', '  Prepare;\n  Q.Open;')), {'⟨?⟩': 'Prepare'}, 1),
+    'replaced with an unknown text before it is opened': (several(sets('LOT_T')+'  Go;', ('Prepare', "  Q.SQL.Text := LoadIt('X');"), ('Go', '  Prepare;\n  Q.Open;')), {'⟨?⟩': 'Go Prepare'}, 1),
+    # A command and a text that nobody can read have a place as well.
+    'unknown text, opened in another event': (several("  Q.SQL.Text := Edit1.Text;", ('B', OPEN)), {'⟨?⟩': 'A B'}, 0),
+    'unknown text on one path, opened by a called method': (several('  if i = 1 then Q.SQL.Text := Edit1.Text else\n'+sets('LOT_T')+'  Go;', ('Go', OPEN)), {'⟨?⟩': 'A Go', LOT: 'A Go'}, 0),
+    'command, run in another event': (several("  Q.SQL.Text := 'DROP TABLE TMP_T';", ('B', '  Q.ExecSQL;')), {'DROP TABLE TMP_T': 'A B'}, 0),
+    'command on one path, run by a called method': (several("  if i = 1 then Q.SQL.Text := 'COMMIT' else\n"+sets('LOT_T')+'  Go;', ('Go', '  Q.ExecSQL;')), {'COMMIT': 'A Go', LOT: 'A Go'}, 0),
+    'command, run again by another event': (several("  Q.SQL.Text := 'DROP TABLE TMP_T';\n  Q.ExecSQL;", ('B', '  Q.ExecSQL;')), {'DROP TABLE TMP_T': 'A B'}, 0),
+    'command that is added to an empty list': (several("  Q.SQL.Clear;\n  Q.SQL.Add('DROP TABLE TMP_T');\n  Go;", ('Go', '  Q.ExecSQL;')), {'DROP TABLE TMP_T': 'A Go'}, 0),
+    'command that the next method adds to': (several("  Q.SQL.Text := 'ALTER TABLE LOT_T';\n  Go;", ('Go', "  Q.SQL.Add('ADD B NUMBER');\n  Q.ExecSQL;")), {'ALTER TABLE LOT_T ADD B NUMBER': 'A Go', 'ALTER TABLE LOT_T ADD B NUMBER ADD B NUMBER': 'Go'}, 0),
+    'command that nobody runs': (several("  Q.SQL.Text := 'DROP TABLE TMP_T';"), {}, 1),
+    'command for a query of this method': (several("  R := TQuery.Create(nil);\n  R.SQL.Text := 'DROP TABLE TMP_T';\n  FLib.Reload(R);"), {'DROP TABLE TMP_T': 'A'}, 0),
+    'command for a query that a provider opens': (delphi("  R := TQuery.Create(nil);\n  R.SQL.Text := 'GET_LOT';\n  Provider1.DataSet := R;", var='R: TQuery;'), {'GET_LOT': 'A'}, 0),
     'replaced in one branch before it is opened': (several(sets('LOT_T')+'  Go;', ('Prepare', '  if Tag = 1 then\n'+sets('EQP_T')), ('Go', '  Prepare;\n  Q.Open;')), {LOT: 'A Go', EQP: 'Go Prepare'}, 0),
     'replaced in the opener': (several(sets('LOT_T')+'  Go;', ('Go', sets('EQP_T')+'  Q.Open;')), {EQP: 'Go'}, 1),
     'replaced in one branch of the opener': (several(sets('LOT_T')+'  Go;', ('Go', '  if Tag = 1 then\n'+sets('EQP_T')+'  Q.Open;')), {LOT: 'A Go', EQP: 'Go'}, 0),
@@ -1430,6 +1627,11 @@ class Identity(unittest.TestCase):
                 r = build(delphi('  '+call+"\n  with Q2 do begin SQL.Text := 'SELECT * FROM EQP_T'; Open; end;"), RULES)
                 self.assertEqual(listed(r), [EQP, LOT])
 
+        for first, unknown in (("'DROP TABLE EQP_T'", 'DROP TABLE EQP_T'), ("'COMMIT'", 'COMMIT'), ('Edit1.Text', '⟨?⟩')):
+            with self.subTest(first):       # the tracer lists this path itself
+                r = build(delphi(f"  if Tag = 1 then s := {first} else s := 'SELECT * FROM LOT_T';\n  FDb.Query(s);"), RULES)
+                self.assertEqual(listed(r), ['? '+unknown, LOT])
+
     def test_registered_components(self):
         body = '''  FDb.Query('SELECT * FROM LOT_T WHERE A = 1');
   if Tag = 1 then s := 'SELECT * FROM LOT_T' else s := Edit1.Text;
@@ -1580,6 +1782,33 @@ begin
             r = build(files)
             self.assertIn('未完整讀取', gaps(r))
             self.assertLessEqual({f'A{i}_T' for i in loops}, tables(r))
+
+    def test_a_jump_that_nobody_follows_is_announced(self):
+        # Back is a loop, which only the Delphi reader goes through again. A label can also be missing in what was read.
+        for files, found in ((delphi("  s := 'SELECT * FROM LOT_T';\n  if i = 1 then goto away;\n  Q.SQL.Text := s; Q.Open;"), [LOT]),
+                             (package("  s := 'SELECT * FROM LOT_T';\n  <<again>>\n  EXECUTE IMMEDIATE s;\n  s := 'SELECT * FROM EQP_T';\n  IF flag = 1 THEN GOTO again; END IF;"), [LOT]),
+                             (package("  s := 'SELECT * FROM LOT_T';\n  IF flag = 1 THEN GOTO away; END IF;\n  EXECUTE IMMEDIATE s;"), [LOT])):
+            with self.subTest(files):
+                r = build(files)
+                self.assertEqual(listed(r), found)
+                self.assertIn('未完整讀取', gaps(r))
+        # A round that leaves everything as it was needs no other one.
+        r = build(package("  <<again>>\n  EXECUTE IMMEDIATE 'SELECT * FROM LOT_T';\n  IF flag = 1 THEN GOTO again; END IF;"))
+        self.assertEqual((listed(r), '未完整讀取' in gaps(r)), ([LOT], False))
+        # In the next round of a loop the same label lies ahead once more.
+        r = build(delphi("  repeat\n    Q.SQL.Text := 'SELECT * FROM LOT_T' + s; Q.Open;\n    if i = 1 then goto next;\n    s := ' WHERE A = 1';\n  next:\n  until Tag = 1;"))
+        self.assertEqual((listed(r), '未完整讀取' in gaps(r)), ([LOT, LOT+' WHERE A = 1'], False))
+        r = build(package("  LOOP\n    EXECUTE IMMEDIATE 'SELECT * FROM LOT_T' || t;\n    IF flag = 1 THEN GOTO next; END IF;\n    t := ' WHERE A = 1';\n    <<next>>\n    NULL;\n  END LOOP;"))
+        self.assertEqual((listed(r), '未完整讀取' in gaps(r)), ([LOT, LOT+' WHERE A = 1'], False))
+
+    def test_the_first_choice_of_a_process(self):
+        with unittest.mock.patch.object(query6, '_CHOICES', itertools.count()):
+            r = build(delphi("  try\n    try s := 'SELECT * FROM LOT_T'; Check; s := 'x'; finally s := s + ' WHERE A = 1'; end;\n  except Q.SQL.Text := s; Q.Open; end;"))
+        self.assertEqual(listed(r), [LOT+' WHERE A = 1'])
+
+    def test_a_statement_of_a_failed_attempt_in_another_method(self):
+        body = "  try\n  Q.SQL.Text := 'SELECT * FROM LOT_T';\n  Check;\n  Q.SQL.Text := 'SELECT * FROM EQP_T';\n  except\n  end;"
+        self.assertEqual(runs(build(several(body, ('B', '  Q.Open;')))), {LOT: 'A B', EQP: 'A B'})
 
     def test_a_limit_for_the_rounds_of_a_loop(self):
         """Every round passes a table on from one variable to the next. What only comes after the last round that is read is announced."""
@@ -1751,8 +1980,10 @@ type
     Q: TQuery;
     procedure A(x: string = 'LOT_T'); overload;
     function B: string;
+    procedure Put(D: TQuery; var x: string);
   end;
 const T_LOT = 'LOT_T';
+  NAMES: array[0..1] of string = ('LOT_T', 'EQP_T');
 var
   F: TF;
   GName, GTable: string;
@@ -1774,15 +2005,31 @@ begin
       Send(Format('SELECT * FROM %s WHERE A = %d', [s, i]));
     end;
     repeat L.Add('SELECT * FROM ' + B); until i > 3;
-    while i < 3 do Q.SQL[i] := L[0];
+    while i < 3 do Q.SQL[i] := StringReplace(L[0], NAMES[i], s, [rfReplaceAll, rfIgnoreCase]);
     if x = '' then Exit else raise Exception.Create('no lot');
   finally
     L.Free;
   end;
+  again:
+  try
+    s := 'LOT_T'; Check;
+    Each(procedure(y: string) var z: string; begin z := y; Send(z); end, 1);
+    goto done;
+  except
+    on E: EDatabaseError do Send('SELECT * FROM ' + s);
+    on Exception do begin s := ''; goto again; end;
+    else raise;
+  end;
+  done: Q.Open;
+  Put(Q, s);
 end;
 function TF.B: string;
 begin
   Result := 'LOT_T';
+end;
+procedure TF.Put(D: TQuery; var x: string);
+begin
+  D.SQL.Text := x; x := '';
 end;
 end.
 '''
@@ -1802,6 +2049,11 @@ end.
       CASE x WHEN 1 THEN s := s || q'[x]'; ELSE EXIT; END CASE;
     END LOOP;
     IF x = 1 THEN Build(s); ELSIF x = 2 THEN RETURN s; END IF;
+    <<outer_>>
+    WHILE F(x) = 'A' LOOP
+      DECLARE s VARCHAR2(9) := 'X'; BEGIN EXIT outer_ WHEN x = 3; CONTINUE outer_ WHEN x = 4; GOTO done; EXCEPTION WHEN NO_DATA_FOUND THEN s := 'Y'; END;
+    END LOOP outer_;
+    <<done>>
     EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ' || s INTO g_sql USING x;
     OPEN c_lot; CLOSE c_lot;
     RETURN s;
@@ -1826,11 +2078,19 @@ END PKG;
     Data = {
       0102}
   end
+  object C: TADODataSet
+    CommandText = 'GET_LOT'
+    CommandType = cmdUnknown
+    TableName = 'LOT_T'
+  end
   inherited G: TGroupBox
     Caption = #39'x'#39
   end
 end
 '''
+
+    MORE = ('begin', 'end;', 'try', 'except', 'finally', 'goto done;', 'done:', 'procedure begin', 'procedure begin end', 'case x of', 'LOOP', 'EXCEPTION WHEN OTHERS THEN',
+            'END LOOP;', '<<done>>', 'DECLARE', 'EXIT done WHEN x;', '{$IFDEF Y}', '{$ENDIF}', '$IF y $THEN', '$END', '(', ')', '[', ']', "'", ',', '/*', '(*', '{')
 
     def test_every_word(self):
         for name, text in (('uFile.pas', self.UNIT), ('PKG.pkb', self.PACKAGE), ('uFile.dfm', self.FORM)):
@@ -1838,11 +2098,38 @@ end
             self.assertIn('LOT_T', tables(build(whole)))
             files = {}
             for n, m in enumerate(re.finditer(r"'(?:''|[^'\n])*'|\w+|:=|\S", text)):
-                a, b = m.span()
-                for kind, damaged in (('Cut', text[:a]), ('Gone', text[:a]+text[b:]), ('Twice', text[:b]+' '+text[a:])):
+                (a, b), word = m.span(), m[0][0].isalnum() or m[0][0] == "'"
+                more = ' '.join((text[:a], self.MORE[n % len(self.MORE)], text[a:]))
+                for kind, damaged in (('Cut', text[:a]), ('Gone', text[:a]+text[b:]), ('Twice', text[:b]+' '+text[a:]), ('More', more))[slice(n % 2, None, 2) if word else slice(None)]:
                     files[f'{kind}{n}'+name[-4:]] = damaged.replace('uFile', f'{kind}{n}', 1)
             with self.subTest(name):
                 build(files)
+
+    def test_a_file_of_a_few_words(self):
+        for name, text in (('uFile.pas', self.UNIT), ('PKG.pkb', self.PACKAGE), ('uFile.dfm', self.FORM)):
+            for _, m in zip(range(12), re.finditer(r'\w+|\S', text)):
+                with self.subTest(name, text=text[:m.end()]):
+                    build({name: text[:m.end()]})
+
+    def test_arguments_and_brackets_that_are_missing(self):
+        put = method("  D.SQL.Text := x; x := '';", name='Put', args='(D: TQuery; var x: string)')
+        for call in ('Put(, s);', 'Put(Q, , s);', 'Put(,);', 'Self.Put(, s);', "(s] := 'x';", "Q.SQL(1] := 'x';", "L(1] := 'x';", "s[1)] := 'x';", "s] := 'x';", "[s] := 'x';"):
+            with self.subTest(call):
+                r = build(delphi("  "+call+"\n  Q.SQL.Text := 'SELECT * FROM LOT_T'; Q.Open;", put, methods='procedure Put(D: TQuery; var x: string); procedure A;'))
+                self.assertIn(LOT, listed(r))
+
+    def test_code_in_a_constant(self):
+        """No compiler accepts it. The rest of the unit is read all the same."""
+        for value in ("('LOT_T', procedure begin end)", "['LOT_T', , x]", "('LOT_T' + [, procedure begin x; end])", 'procedure begin end', '[,]', '()'):
+            for name, use in (('NAMES: array[0..1] of string', 'NAMES[i]'), ('NAMES', 'NAMES')):
+                with self.subTest(value, name=name):
+                    body = method(f"  Q.SQL.Text := 'SELECT * FROM LOT_T'; Q.Open;\n  Q2.SQL.Text := 'SELECT * FROM ' + {use}; Q2.Open;")
+                    self.assertIn(LOT, listed(build({'uLot.pas': unit(body, 'procedure A; Q2: TQuery;', head=f'const {name} = {value};')})))
+
+    def test_an_empty_place_in_a_set(self):
+        for given in ('[, rfIgnoreCase]', '[rfReplaceAll, , rfIgnoreCase]', '[,]', '[]'):
+            with self.subTest(given):
+                self.assertEqual(listed(build(delphi(f"  s := StringReplace('SELECT * FROM LOT#T', '#', '_', {given});\n  Q.SQL.Text := s; Q.Open;"))), [LOT])
 
 
 if __name__ == '__main__':

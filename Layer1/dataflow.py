@@ -345,7 +345,7 @@ class Analysis:
         found=set()
         for x in (target,) if target else self.named(m,leaf) if any(len(a) in (1,3) for a in args) else ():
             for a,param in zip(args,x.args):
-                if word(a[-1]) and (len(a)==1 or len(a)==3 and a[1].key=='.'):
+                if a and word(a[-1]) and (len(a)==1 or len(a)==3 and a[1].key=='.'):
                     front=a[0].key if len(a)==3 and a[0].key!='self' else ''
                     found|={(a[-1].key+end,front) for end in self.fills(x).get(param,())}
         return found

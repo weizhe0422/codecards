@@ -34,6 +34,7 @@ MAX_GROWTH = 2048           # characters that a method may tell the others when 
 MAX_LISTED = 1000           # statements at one place. Methods that call each other can put together any number of them
 NOTE = '依字串內容還原，需核對實際執行路徑'
 NO_QUERY = '執行的語句不是可解析的查詢或增刪改'
+NO_NAME = {'table': '資料表名稱由執行期決定或無法解析', 'procedure': '程序名稱由執行期決定或無法解析'}
 
 # A value is a tuple of alternatives. Each one is (text, source lines of its literals).
 UNKNOWN = ((HOLE, frozenset()),)
@@ -60,7 +61,10 @@ _FORMAT = re.compile(r'%(?:(?:(\d+):)?(-?)(\d+|\*)?(?:\.(\d+|\*))?([sdufegnmxp])
 _BLANK = re.compile(r'(?:\s|--[^\n]*\n|/\*.*?\*/|'+HOLE+')*', re.S)       # what can stand in front of a statement
 _INSIDE = re.compile(r'(?:[(;]|\b(?:UNION(?:\s+ALL)?|MINUS|INTERSECT|EXCEPT|AS|BEGIN|INTO\s+[\w$#.]+))\s*\Z', re.I)
 _VERB = re.compile(r'[\s(]*(?:(?:--[^\n]*\n|/\*.*?\*/)\s*)*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|TRUNCATE|BEGIN|DECLARE|CALL|EXEC(?:UTE)?)\b', re.I | re.S)
-_BEGINS = re.compile(BEFORE+r'\n?(?='+_VERB.pattern+')', re.I | re.S)
+# Other statements. ALTER TABLE .. can go on with DROP COLUMN in a line of its own.
+_COMMAND = re.compile(r'\s*(?:(?:ALTER|DROP)\s+(?!COLUMN|CONSTRAINT|PRIMARY|UNIQUE|FOREIGN|PARTITION)|(?:CREATE|GRANT|REVOKE|RENAME|TRUNCATE|ANALYZE|COMMIT|ROLLBACK|'
+                      r'SAVEPOINT|PURGE|EXPLAIN|DBCC|COMMENT\s+ON|LOCK\s+TABLE)\b)', re.I)
+_BEGINS = re.compile(BEFORE+r'\n?(?='+_VERB.pattern+'|'+_COMMAND.pattern+')', re.I | re.S)
 _N = r'["\w$#.@]+'
 # A message can start with "Update" or "Select". Require the rest of a statement as well.
 _SHAPE = re.compile(rf'\bSELECT\b.+?\bFROM\b|\bINSERT\s+(?:ALL|FIRST|INTO)\b|\bUPDATE\s+{_N}(?:\s+\w+)?\s+SET\b|\bMERGE\s+INTO\b|'
@@ -143,6 +147,10 @@ _QUIET = set('''log logger logging trace tracer debug metrics print preview form
 _ACTIVE = {'sql', 'query', 'exec', 'execute', 'recordset'}
 _FETCH = {'get', 'open', 'load', 'fetch', 'find', 'read', 'select', 'query', 'exists'}
 _RUNTIME = delphi._STRINGS | set('write writeln savetofile outputdebugstring freeandnil assigned indexof'.split())
+# Functions that never fail.
+_SURE = delphi._STRINGS | set('''inttostr inttohex floattostr currtostr booltostr datetostr timetostr datetimetostr formatdatetime formatfloat now date time
+ ord chr high low inc dec odd round trunc abs min max string ansistring pchar assigned showmessage beep freeandnil free destroy release close
+ disablecontrols enablecontrols beginupdate endupdate'''.split())
 
 
 @functools.lru_cache(8192)
@@ -228,6 +236,11 @@ def unread(text):
     return MORE in text or text.lstrip().startswith((HOLE, BEFORE, '\x02#'))
 
 
+def command(text, component):
+    """Is this something to run, although it is no query? A component also takes a single word, such as COMMIT or the name of a routine."""
+    return bool(re.match(r'\s*(?!__CC_)(?:[^\W\d]|["[{])', query6._COMMENT.sub(lambda m: m[1] or ' ', text)) if component else _OTHER.match(text))
+
+
 def compose(value, before, free=False):
     """The SQL of a component after a routine that keeps, extends or replaces what was there."""
     kept = [v for v in value if BEFORE in v[0] or START in v[0]]
@@ -240,7 +253,7 @@ def begun(value):
     """What runs in this method. Nobody has seen anything in front of a statement that begins here, as long as its first line stays."""
     def whole(text):
         rest = text.replace(START, '')
-        return query6.along(rest if rest == text or _VERB.match(rest) or query6._OPEN.match(rest.lstrip()) else BEFORE+'\n'+rest, text)
+        return query6.along(rest if rest == text or _VERB.match(rest) or _COMMAND.match(rest) or query6._OPEN.match(rest.lstrip()) else BEFORE+'\n'+rest, text)
     return tidy((whole(text), lines) for text, lines in value) if any(START in text for text, _ in value) else value
 
 
@@ -335,11 +348,12 @@ def merge(envs, before, missing, choice=None):
     live = [e for e in envs if '!' not in e]
     if len(live) < 2:
         return dict(live[0] if live else envs[-1])
-    first, joined, choice = live[0], {}, choice or query6.choose()
+    first, joined, choice = live[0], {}, query6.choose() if choice is None else choice
     for k in dict.fromkeys(k for e in live for k in e):
         value = first.get(k)        # most names are not touched in any branch
         if value is None or not all(e.get(k) is value for e in live):
-            found = [e[k] if k in e else e['later:'+k] if 'later:'+k in e else missing(k) for e in live]
+            unset = missing(k)
+            found = [e[k] if k in e else e.get('later:'+k, unset) for e in live]
             value = tidy(query6.turns(found, choice, before.get(k, ())))
         joined[k] = value
     for k in [k for k in joined if k.startswith('later:') and k[6:] in joined]:     # one of the branches has gone on with it
@@ -351,8 +365,9 @@ def merge(envs, before, missing, choice=None):
 
 def share(env, choice, arms):
     """What a state holds on some branches of a choice."""
-    marks = [query6.branch(choice, arm) for arm in arms]
-    return {k: v if k == '!' else tuple(x for x in v if any(query6.agree(x[0], mark) for mark in marks)) or v for k, v in env.items()}
+    mark = query6.branch(choice, *arms)
+    return {k: tuple(query6.taken(x, mark) for x in v if query6.agree(x[0], mark)) or v if v is not True and any(isinstance(x[0], query6.Path) for x in v) else v
+            for k, v in env.items()}
 
 
 def close(ts, i):
@@ -365,9 +380,19 @@ def close(ts, i):
     return len(ts)-1
 
 
+def unnamed(keys, i):
+    """The END of a method without a name that begins at I, as in P := PROCEDURE BEGIN .. END, or I when there is none."""
+    begin = delphi._own_body(keys, i+1)[0] if keys[i] in ('procedure', 'function') and keys[i-1:i] not in ([':'], ['of'], ['to']) else None
+    return begin and delphi._block_end(keys, begin) or i
+
+
 def commas(ts):
-    parts, depth, start = [], 0, 0
+    parts, depth, start, end = [], 0, 0, -1
     for i, t in enumerate(ts):
+        if i <= end:
+            continue
+        if t.key in ('procedure', 'function'):
+            end = unnamed([t.key for t in ts], i)
         depth += (t.key in ('(', '[')) - (t.key in (')', ']'))
         if t.key == ',' and not depth:
             parts.append(ts[start:i])
@@ -404,9 +429,19 @@ def sent(text):
     return bool(_FIELD.search(text)) or is_sql(_PARAM.sub(HOLE, text))
 
 
+def acts(text):
+    """What a component can run."""
+    return sent(text) or command(text, True)
+
+
 def readable(text):
     """SQL, also when the statement that it continues is not known."""
     return is_sql(visible(text))
+
+
+def stands(text):
+    """A statement of its own: a query, a change, or a command such as DROP TABLE."""
+    return readable(text) or bool(_COMMAND.match(text))
 
 
 def dotted(tokens):
@@ -551,6 +586,7 @@ class Method:
 
 
 _NOTES = ('opens', 'opened', 'lent', 'reach', 'gone', 'ran', 'theirs')
+_OF_ROUTINE = ('own', 'locals', 'fresh', 'scopes', 'testing', 'mine', 'raised', 'trying', 'watch', 'adding', 'late', 'gotos', 'back')      # every nested routine has its own
 
 
 def turn(first=None):
@@ -576,6 +612,10 @@ class Walk:
         self.limit = query6.WORK.done+query6.MAX_WORK
         self.jumps = None                   # states in which the loop that is being read ends or starts again
         self.round = turn()                 # what this round of that loop has read and set
+        self.raised = None                  # states in which an exception can leave the block that is being read, None outside of TRY
+        self.trying, self.later, self.watch = False, frozenset(), {}        # is there a TRY in this routine, what its handler and everything behind it mention, see VISIBLE
+        self.adding = self.late = False     # something is added to a text, and that can fail
+        self.gotos, self.back = defaultdict(list), {}       # label -> states in which GOTO leaves for it, and those that return to a label in front of them
         self.testing, self.mine = False, ''         # a condition is being read, and the text that the expression is added to
         self.twice = False                  # the condition of a loop was read once more
         self.assigned, self.known = set(), {}       # fields and unit variables that this method sets, and their last values
@@ -616,6 +656,8 @@ class Walk:
             self.i = next(i for i, k in enumerate(self.k) if k in delphi._METHOD)
             self.designs = dict(self.reader.components(self.m))
             self.places, self.nested, self.waiting, self.called = {}, {}, {}, set()
+            self.gotos, self.back, self.raised, self.adding, self.late = defaultdict(list), {}, None, False, False
+            self.trying, self.later, self.watch = False, frozenset(), {}
             self.rounds = self.expanded = 0
             query6.WORK.limit = self.limit+query6.MAX_WORK
             ends.append(self.attempt(self.routine, dict(env), self.m.leaf) or env)
@@ -638,7 +680,7 @@ class Walk:
             self.together()
         for name, (via, line, some) in self.m.handed.items():       # a component of this method that somebody else opens
             value = goes_with(begun(env.get('sql:'+name, ())), some)
-            if name in self.locals and name not in self.m.params and any(sent(text) and text not in self.ran[name] for text, _ in value):
+            if name in self.locals and name not in self.m.params and any(acts(text) and text not in self.ran[name] for text, _ in value):
                 self.execute(name, via, line, dict(env, **{'sql:'+name: value}))
         env = self.settled(env)
         result = env.get('result', ())+env.get('result.text', ())
@@ -658,7 +700,7 @@ class Walk:
         self.m.fills = {p: (kind, env[key]) for p in self.m.params for kind, key in (('.text', p+'.text'), ('sql:', 'sql:'+p)) if key in env}
         own = lambda value: {text for text, _ in begun(value) if BEFORE not in text}
         self.m.runs = {p for p, (_, value) in self.m.fills.items() if own(value) and own(value) <= self.ran[p]}
-        given_here = lambda text: sent(text) or unread(text) and text.strip() != BEFORE
+        given_here = lambda text: acts(text) or unread(text) and text.strip() != BEFORE
         listed = lambda name: self.ran[name] | self.theirs[name]-self.m.told[name].keys()       # here, or by the method that has set it
         for key, value in env.items():
             name = key[4:]
@@ -718,7 +760,11 @@ class Walk:
 
     def routine(self, env, name):
         """Declarations, nested routines and the body share one scope."""
-        self.i = delphi._semicolon(self.k, self.i)+1
+        depth = 0
+        while self.i < len(self.k) and (depth or self.k[self.i] != ';' and self.k[self.i] not in _SECTION | {'begin', 'asm'}):     # PROCEDURE BEGIN .. END has no semicolon
+            depth += (self.k[self.i] == '(') - (self.k[self.i] == ')')
+            self.i += 1
+        self.skip(';')
         while self.i < len(self.k) and self.k[self.i] in delphi._DIRECTIVE:
             self.i = delphi._semicolon(self.k, self.i)+1
         section = ''
@@ -740,6 +786,8 @@ class Walk:
         outer, self.exits = self.exits, []
         env = self.statement(env, 0)
         ends, self.exits = self.exits+[env]*('!' not in env), outer     # EXIT returns with what was set so far
+        if self.gotos:          # a label that nobody has found
+            self.m.short = self.m.short or self.m.start
         return {k: v for k, v in (self.merge(ends, {}) if ends else env).items() if k != '!'}
 
     def inner(self, env):
@@ -761,16 +809,31 @@ class Walk:
     def enter(self, name, values, env):
         """Read a nested routine with these arguments. Return its result, its parameters and the state after it."""
         first, names = self.places[name]
-        keep = self.own, self.locals, self.fresh, self.scopes, self.testing, self.mine
+        keep = {x: getattr(self, x) for x in _OF_ROUTINE}
         self.i, self.locals, self.fresh, self.scopes, self.testing, self.mine = first, self.locals | set(names), set(names), [], False, ''
+        self.raised, self.trying, self.watch, self.adding, self.late, self.gotos, self.back = None if self.raised is None else [], False, {}, False, False, defaultdict(list), {}
         state = {k: v for k, v in env.items() if k not in ('result', 'result.text')}
         state.update(zip(names, [*values, *[UNKNOWN]*len(names)]))
         ended = self.routine(state, name)
-        mine = self.fresh | {'result'}      # names that end with the routine
-        after = {k: v for k, v in ended.items() if _HEAD.match(k)[1] not in mine}
-        after.update((k, v) for k, v in env.items() if _HEAD.match(k)[1] in mine)
-        self.own, self.locals, self.fresh, self.scopes, self.testing, self.mine = keep
-        return ended.get('result', ())+ended.get('result.text', ()) or UNKNOWN, ended, after
+        mine, raised = self.fresh | {'result'}, self.raised         # names that end with the routine
+        outside = lambda state: {**{k: v for k, v in state.items() if _HEAD.match(k)[1] not in mine}, **{k: v for k, v in env.items() if _HEAD.match(k)[1] in mine}}
+        self.__dict__.update(keep)
+        for x in raised or ():
+            self.raises(outside(x))
+        return ended.get('result', ())+ended.get('result.text', ()) or UNKNOWN, ended, outside(ended)
+
+    def unnamed(self, ts, env):
+        """A method without a name. It can run here, later or never."""
+        at, jumps = self.i, self.jumps
+        first = next((i for i, t in enumerate(self.t) if t is ts[0]), None)
+        if first is None:
+            return      # it stands in a constant, which no program does
+        self.places[''] = first, self.header(ts) if ts[1].key == '(' else {}
+        self.jumps = None
+        after = self.merge([env, self.enter('', [], env)[2]], env)
+        self.i, self.jumps = at, jumps
+        env.clear()
+        env.update(after)
 
     def expand(self, name, args, values, env):
         """Call a nested routine. It can change the variables and components of this method."""
@@ -844,7 +907,7 @@ class Walk:
             if not depth and k in stops:
                 break
             depth += (k in ('(', '[')) - (k in (')', ']'))
-            self.i += 1
+            self.i = (unnamed(self.k, self.i) if k in ('procedure', 'function') else self.i)+1
         return self.t[a:self.i]
 
     def skip(self, key):
@@ -853,11 +916,23 @@ class Walk:
 
     def block(self, env, stops, depth):
         while self.i < len(self.k) and self.k[self.i] not in stops:
-            before = self.i
-            env = self.statement(env, depth+1)
+            before, name = self.i, self.k[self.i] if self.labelled() else ''
+            if name and any(self.k[n:n+2] == ['goto', name] for n in range(self.i, len(self.k))):       # it leads back here. The rest of the block is a loop
+                env = self.loop(self.arrive(env), lambda e: self.block(e, stops, depth+1), [], label=name)
+            else:
+                env = self.statement(env, depth+1)
             if self.i == before:
                 self.i += 1
         return env
+
+    def labelled(self):
+        """DONE: a place where GOTO can lead to."""
+        return self.k[self.i+1:self.i+2] == [':'] and self.k[self.i] not in _RESERVED
+
+    def arrive(self, env):
+        """The state behind a label, with those that have jumped to it."""
+        name, self.i = self.k[self.i], self.i+2
+        return self.merge([env, *self.gotos.pop(name, ())], env)
 
     def branch(self, env, guard, depth):
         self.guards.append(guard)
@@ -884,6 +959,10 @@ class Walk:
             self.stop(depth <= MAX_NESTING)
         if self.i >= len(self.k):
             return env
+        if self.labelled():
+            env = self.arrive(env)
+            if self.i >= len(self.k):
+                return env
         k = self.k[self.i]
         if k == ';':
             self.i += 1
@@ -898,26 +977,7 @@ class Walk:
             self.skip('end')
             return env
         if k == 'try':
-            self.i += 1
-            ways = [(x, len(x)) for x in (self.exits, *(self.jumps or {}).values())]
-            tried = self.block(dict(env), ('except', 'finally', 'end'), depth)
-            handler = self.k[self.i:self.i+1] == ['except']
-            self.i += 1
-            if handler:
-                caught = self.block(self.merge([env, tried], env), ('end',), depth)
-                self.skip('end')
-                return self.merge([tried, caught], env)
-            # EXIT, BREAK and CONTINUE run the FINALLY part as well, on their way out.
-            dead, choice = '!' in tried, query6.choose()
-            ends = [tried]*(not dead)+[e for x, n in ways for e in x[n:]] or [{x: v for x, v in tried.items() if x != '!'}]
-            env, arm = self.block(merge(ends, env, self.missing, choice), ('end',), depth), int(not dead)
-            self.skip('end')
-            for x, n in ways:
-                size = len(x)-n
-                if size:
-                    x[n:] = [share(env, choice, range(arm, arm+size))]*('!' not in env)
-                arm += size
-            return dict(env, **{'!': True}) if dead else share(env, choice, (0,)) if arm > 1 else env
+            return self.guarded(env, depth)
         if k == 'if':
             ends = []
             while True:         # ELSE IF chains can be very long
@@ -934,7 +994,9 @@ class Walk:
                     return self.merge([*ends, self.branch(env, 'NOT ('+text+')', depth)], env)
         if k == 'case':
             self.i += 1
-            subject = self.source(self.until(('of', ';')))
+            head = self.until(('of', ';'))
+            self.test(head, env)
+            subject = self.source(head)
             self.skip('of')
             arms = []
             while self.i < len(self.k) and self.k[self.i] not in ('end', 'else'):
@@ -952,12 +1014,10 @@ class Walk:
                 self.guards.pop()
             self.skip('end')
             return self.merge([*arms, last], env)
-        if k in ('for', 'while', 'with', 'on'):
+        if k in ('for', 'while', 'with'):
             self.i += 1
             head = self.until(('do', ';'))
             self.skip('do')
-            if k == 'on':
-                return self.statement(env, depth+1)
             if k == 'with':
                 outer = len(self.scopes)
                 for part in commas(head):       # WITH A, B means WITH A do WITH B
@@ -971,7 +1031,7 @@ class Walk:
             self.test(head, env)
             if k == 'for' and len(head) > 2 and head[1].key == 'in':
                 env[head[0].key] = UNKNOWN
-            return self.loop(env, lambda e: self.statement(e, depth+1), [env], head if k == 'while' and any(t.key == '(' for t in head) else ())
+            return self.loop(env, lambda e: self.statement(e, depth+1), [env], head if k == 'while' and (self.raised is not None or any(t.key == '(' for t in head)) else ())
         if k == 'repeat':
             self.i += 1
             env = self.loop(env, lambda e: self.block(e, ('until', 'end'), depth), [])
@@ -985,23 +1045,125 @@ class Walk:
         self.attempt(self.simple, self.until((';', 'end', 'else', 'until', 'except', 'finally')), env)
         return env
 
-    def loop(self, env, body, skipped, test=()):
+    def raises(self, env):
+        """An exception can end the block here. Its handler sees these values."""
+        if self.raised is not None and '!' not in env:
+            state = self.visible(env)
+            fresh = not self.raised or not query6.unchanged(self.raised[-1], state)
+            if fresh:
+                self.raised.append(state)
+            if self.round.first is not None and (fresh or not self.round.failed):
+                self.round.failed.append(self.raised[-1])
+
+    def visible(self, env):
+        """What a handler, anything behind it or another method can use of a state. A local name that nobody mentions again only takes time."""
+        for name in env.keys()-self.watch.keys():
+            head = _HEAD.match(name)[1]
+            mine = head in self.fresh or head == 'result' and self.own != self.m.leaf       # it ends with the nested routine
+            told = head not in self.locals and (name.startswith(('sql:', 'later:', 'asks:', 'free:')) or not re.search(r'[.:\[]', name))       # other methods see fields and statements
+            self.watch[name] = (self.trying or not mine) and (told or head in self.later)
+        return {name: value for name, value in env.items() if self.watch[name]}
+
+    def risk(self, env):
+        """This part of a statement can fail. A text that it is added to is not complete before that."""
+        if self.adding:
+            self.late = True
+        else:
+            self.raises(env)
+
+    def done(self, env):
+        """A statement or a condition has ended."""
+        if self.late and not self.adding:
+            self.late = False
+            self.raises(env)
+
+    def guarded(self, env, depth):
+        """TRY .. EXCEPT and TRY .. FINALLY. An exception can leave the block at every statement that calls something."""
+        self.i += 1
+        ways, last = [(x, len(x)) for x in (self.exits, *(self.jumps or {}).values())], self.ending(self.i)
+        handler = self.k[last:last+1] == ['except']
+        uses = not handler and self.using(last+1)
+        outer, keep = self.raised, (self.trying, self.later, self.watch)
+        self.raised = [] if handler or uses or outer is not None else None      # else nobody sees these states
+        own = self.places.get(self.own, (0, ()))[1]
+        self.trying, self.later, self.watch = True, self.later.union(self.k[last:], self.m.params, own, ['result'], *self.nested.values()), {}
+        tried = self.block(dict(env), ('except', 'finally', 'end'), depth)
+        known = {**tried, **env}
+        used = self.visible(known) if handler else ()
+        raised, self.raised, (self.trying, self.later, self.watch) = self.raised, outer, keep
+        self.i += 1
+        if handler:
+            start, arms, every = self.merge(raised or [env, tried], env), [], False
+            start.update((k, v) for k, v in known.items() if k not in used and k != '!')
+            while self.k[self.i:self.i+1] == ['on']:        # ON E: EDatabaseError DO .. one of them runs, or none
+                self.i += 1
+                every = [t.key for t in self.until(('do', ';'))][-1:] == ['exception'] or every
+                self.skip('do')
+                arms.append(self.statement(dict(start), depth+1))
+                while self.k[self.i:self.i+1] == [';']:
+                    self.i += 1
+            if not arms or self.k[self.i:self.i+1] != ['end']:
+                arms.append(self.block(dict(start), ('end',), depth))
+            elif not every:
+                self.raises(start)
+            self.skip('end')
+            return self.merge([tried, *arms], env)
+        # EXIT, BREAK and CONTINUE run the FINALLY part as well, on their way out. So does an exception.
+        dead, choice, some = '!' in tried, query6.choose(), raised if uses else []
+        ends = [tried]*(not dead)+[e for x, n in ways for e in x[n:]]+some or [{x: v for x, v in tried.items() if x != '!'}]
+        env, arm = self.block(merge(ends, env, self.missing, choice), ('end',), depth), int(not dead)
+        self.skip('end')
+        for x, n in ways:
+            size = len(x)-n
+            if size:
+                x[n:] = [share(env, choice, range(arm, arm+size))]*('!' not in env)
+            arm += size
+        if some:
+            self.raises(share(env, choice, range(arm, arm+len(some))))
+            arm += len(some)
+        elif raised and outer is not None:
+            outer += raised
+        return dict(env, **{'!': True}) if dead else share(env, choice, (0,)) if arm > 1 else env
+
+    def ending(self, i):
+        """Where the block that begins at I ends: EXCEPT, FINALLY or END."""
+        depth = 0
+        while i < len(self.k) and (depth or self.k[i] not in ('except', 'finally', 'end')):
+            depth += (self.k[i] in ('begin', 'try', 'case', 'asm')) - (self.k[i] == 'end')
+            i += 1
+        return i
+
+    def using(self, i):
+        """Can the FINALLY part that begins at I send a text, or change one for a handler around it? Free and Close do neither."""
+        part = range(i, self.ending(i))
+        return any(word(self.t[n]) and self.k[n] not in _NEUTRAL and self.k[n+1:n+2] != ['.'] and (
+            self.k[n] in self.reader.leafs or self.k[n] in self.nested or self.k[n] == 'active' or _EXECUTES.search(self.k[n])) for n in part) or (
+            self.raised is not None and any(self.k[n] == ':=' or self.k[n] in _LISTS | {'delete'} for n in part))
+
+    def loop(self, env, body, skipped, test=(), label=''):
         """BREAK leaves a loop with what is set there. When a round replaces a text, the next one is read as well.
 
         TEST is the condition of WHILE, if it calls something. It is evaluated once more after every round.
+        With LABEL only a GOTO starts the next round.
         """
         first, jumps, outer = self.i, self.jumps, self.round
         found = [(x, len(x)) for x in (self.uses, self.errors, self.exits)]
         start, done = env, []
         for left in reversed(range(query6.MAX_TURNS)):
-            self.i, self.jumps, self.round = first, {'break': [], 'continue': []}, turn(start)
+            self.i, self.round = first, turn(start)
+            if label:
+                self.back[label] = []
+            else:
+                self.jumps = {'break': [], 'continue': []}
             done.append(self.round)
-            ends = [body(dict(start)), *self.jumps['continue']]
-            after = self.merge(ends, env)
+            ended = body(dict(start))
+            ends = self.back[label] if label else [ended, *self.jumps['continue']]
+            after = self.merge(ends, env) if ends else {'!': True}
             if test and '!' not in after:
                 self.twice = True
                 self.test(test, dict(after))
-            more = '!' not in after and (self.round.changes(after, start is not env) or start is env and (
+            other, longer = self.round.shows(self.visible(after), start is not env) if self.round.failed and '!' not in after else ((), ())
+            more = '!' not in after and (self.round.changes(after, start is not env) or other or start is env and (
                                          self.round.early & self.round.renewed.keys() or
                                          any(k in env and v is not env[k] and not k.startswith(('sum:', 'free:', 'asks:', 'sql:')) and
                                              query6.renewed([t for t, _ in env[k]], [t for t, _ in v]) for k, v in after.items()) or
@@ -1010,12 +1172,15 @@ class Walk:
                 self.m.short = self.m.short or self.t[min(first, len(self.t)-1)].line
                 break
             if not more:
+                for x in self.round.longer(after, longer) if longer else ():
+                    self.raises(x)
                 break
             self.rounds += 1
             for x, n in found:
                 del x[n:]
             start = self.merge([start, after], env)
-        ends += self.jumps['break']+skipped
+        ends = [ended] if label else ends+self.jumps['break']+skipped
+        self.back.pop(label, None)
         self.jumps, self.round = jumps, outer
         for x in done:
             outer.take(x, env)
@@ -1026,6 +1191,7 @@ class Walk:
         outer, self.testing = self.testing, True
         self.attempt(self.value, ts, env)
         self.testing = outer
+        self.done(env)
 
     # -------------------------------------------------------------- expressions
     @staticmethod
@@ -1071,8 +1237,13 @@ class Walk:
     def simple(self, ts, env):
         if not ts:
             return
-        keys = [t.key for t in ts]
+        self.perform(ts, [t.key for t in ts], env)
+        self.done(env)
+
+    def perform(self, ts, keys, env):
         if keys[0] in ('exit', 'abort', 'halt'):
+            if keys[0] == 'abort':
+                self.raises(env)
             if keys[0] == 'exit':
                 if len(ts) > 3:
                     env['result'] = self.value(ts[2:-1], env)
@@ -1085,6 +1256,12 @@ class Walk:
             return
         if keys[0] == 'raise':
             self.error(ts, env)
+            self.raises(env)
+            env['!'] = True
+            return
+        if keys[0] == 'goto' and len(ts) == 2:
+            if '!' not in env:
+                (self.back if keys[1] in self.back else self.gotos)[keys[1]].append(dict(env))
             env['!'] = True
             return
         above = keys[0] == 'inherited'      # the method of the parent form, which often stands in another unit
@@ -1098,18 +1275,23 @@ class Walk:
         if ts:
             self.value(ts, env, True)
         if above:
+            self.risk(env)
             self.unsure(keys[0] if keys else self.m.leaf, None, env, True)
+            self.risk(env)
 
     def assign(self, left, right, env):
         name = self.scoped(self.flat(left))
         line = left[0].line
         base, _, last = name.rpartition('.')
         prop, item = _PROPERTY.fullmatch(name), _LINE.fullmatch(name)
+        for i in (i for i, t in enumerate(left) if t.key in ('[', '(')):        # GRID.CELLS[1, COUNT('SELECT ..')] := '..'
+            self.test(left[i+1:close(left, i)], env)
         self.into, self.again = prop[1] if prop else '', ()
         key = 'sql:'+prop[1] if prop else name
-        if self.round.first is not None and re.search(r'(?<![\w.])'+re.escape(self.flat(left))+r'(?!\w)', self.flat(right)):
-            self.mine = key     # S := S+', '+X
+        if (self.round.first is not None or self.raised is not None) and re.search(r'(?<![\w.])'+re.escape(self.flat(left))+r'(?!\w)', self.flat(right)):
+            self.mine, self.adding = key*(self.round.first is not None), self.raised is not None and self.adds(left, right)        # S := S+', '+X
         value = self.value(right, env)
+        self.adding = False
         if not self.mine:
             self.round.replaces(key, [text for text, _ in value])
         self.into = self.mine = ''
@@ -1135,6 +1317,7 @@ class Walk:
             self.hand(other, self.source(left), line, ())       # a provider or data source opens it, also with another statement
         elif last == 'active':
             if base and right[:1] and right[0].key != 'false':
+                self.risk(env)
                 self.execute(base, self.source(left), line, env)
         else:
             if name == self.own:
@@ -1152,10 +1335,23 @@ class Walk:
                 self.designs[name] = self.designs[other]
                 env.update({k+name: env[k+other] for k in ('sql:', 'table:', 'procedure:') if k+other in env})
             if base and last not in _DISPLAY and last != 'text' or last == 'text' and self.owned(base):
+                self.risk(env)
                 self.use('property', self.source(left), 1, line, value)
                 self.ran[name].update(text for text, _ in value)
             elif not base and name != 'result' and name not in self.locals:
                 self.assigned.add(name)
+
+    def adds(self, left, ts):
+        """Does this expression go on with the text itself? MAKE(S) only gets it. When that call fails, S stays as it was."""
+        name, calls = self.flat(left), []
+        for i, t in enumerate(ts):
+            if t.key in ('(', '['):
+                calls.append(i > 0 and word(ts[i-1]) and ts[i-1].key not in _SURE)
+            elif t.key in (')', ']'):
+                del calls[-1:]
+            elif not any(calls) and (not i or ts[i-1].key != '.') and self.flat(ts[i:i+len(left)]) == name:
+                return True
+        return False
 
     def holds(self, base, env):
         """What this method, or one that was called from here, has given to a component."""
@@ -1190,7 +1386,7 @@ class Walk:
     @staticmethod
     def row(name):
         """L[2] and L.Strings[2] belong to L."""
-        return name[:name.rindex('[')].removesuffix('.strings')
+        return name.rpartition('[')[0].removesuffix('.strings')
 
     @staticmethod
     def between(left):
@@ -1233,6 +1429,9 @@ class Walk:
                     code, i = self.number(ts, i+1)
                     text += self.letter(code)
             return ((text, frozenset(lines)),), i
+        if t.key in ('procedure', 'function') and (end := unnamed([t.key for t in ts], i)) > i:
+            self.unnamed(ts[i:end+1], env)
+            return UNKNOWN, end+1
         if t.key == '$':
             code, i = self.number(ts, i)
             return ((str(code), frozenset()),) if code >= 0 else UNKNOWN, i
@@ -1241,7 +1440,8 @@ class Walk:
         if t.key == '[':
             j = close(ts, i)
             for part in commas(ts[i+1:j]):
-                self.value(part, env)
+                if len(part) > 1 or part and (part[0].key in env or self.variable(part[0].key)):       # an unknown name in a set, such as rfReplaceAll, is a constant
+                    self.value(part, env)
             return UNKNOWN, j+1
         if t.key == '(':
             j = close(ts, i)
@@ -1334,6 +1534,7 @@ class Walk:
             return env[base+'.text']
         if base in self.designs and last in _EDITS:
             self.edits[base].add(_EDITS[last])
+        sure = last in _SURE or name in self.nested         # what a nested routine does is read in its own statements
         if base in self.designs and last in _SAVES:
             self.save(base, last, shown, line)
         elif not passive(last) and (statement or _EXECUTES.search(last)):
@@ -1346,6 +1547,9 @@ class Walk:
         value = self.read(name, env)
         if value is None and name not in self.locals:
             target = self.reader.target(self.m, name, 0)
+            fails = not sure and (target or not self.variable(name))
+            if fails:
+                self.risk(env)
             self.supply(target, [], shown, line)
             if last in self.reader.leafs or last == 'showmodal':
                 self.remember(env)
@@ -1354,7 +1558,13 @@ class Walk:
             if target is not None:
                 self.affect(target, [], [], line, env, turn)
             self.unsure(name, target, env)
+            if fails:       # also after it has set something
+                self.risk(env)
         return value if value is not None else UNKNOWN
+
+    def variable(self, name):
+        """Reading a variable or a constant never fails. An unknown name can stand for a function, and a property has one behind it."""
+        return bool(self.m.info) and name in self.m.info.types or name in ('true', 'false', 'nil', 'self', 'result', 'sender')
 
     def returned(self, name, args, env, turn):
         """Text built by another routine, with this call's arguments in place."""
@@ -1399,7 +1609,7 @@ class Walk:
                 whole = True        # a statement inside another one
             elif not whole and u['kind'] != 'procedure' and not named(text):
                 continue
-            values = [v for v in self.fill(text, lines, given) if _PARAM.search(v[0]) or HOLE not in v[0] or u['kind'] != 'procedure']
+            values = self.fill(text, lines, given)
             if values:
                 self.uses.append(dict(u, kind='procedure' if u['kind'] == 'procedure' else 'supply', via=shown, line=line, whole=whole, turned=turned,
                                       texts=[v for v in values if not (whole and unread(v[0]))], other=[v for v in values if whole and unread(v[0])],
@@ -1409,13 +1619,13 @@ class Walk:
         base, _, last = name.rpartition('.')
         if last == 'format' and args and base in ('', 'sysutils'):
             return self.template(args, env)
-        state = self.testing, self.mine
+        state = self.testing, self.mine, self.adding
         if last in _LISTS and base:         # L.Add(X+', ')
-            self.testing, self.mine = False, 'sql:'+m[1] if (m := _PROPERTY.fullmatch(base)) else base+'.text'
+            self.testing, self.mine, self.adding = False, 'sql:'+m[1] if (m := _PROPERTY.fullmatch(base)) else base+'.text', self.raised is not None
         elif not quiet(shown):      # a text that this routine gets matters, also in a condition
             self.testing, self.mine = False, ''
         values = [self.value(a, env) for a in args]
-        self.testing, self.mine = state
+        self.testing, self.mine, self.adding = state
         if last in _STRING_MEMBERS and self.is_text(base) and base in env:
             return self.lost(env[base])
         if base in ('', 'sysutils', 'strutils'):
@@ -1452,6 +1662,8 @@ class Walk:
                 if any(_VERB.match(text) for text, _ in value):
                     self.use('call', shown, n+1, line, value, None, len(args), nested=True)
             return self.expand(name, args, values, env)
+        if last not in _SURE:
+            self.risk(env)
         lines = _PROPERTY.fullmatch(base)
         key = 'sql:'+lines[1] if lines else base+'.text'
         if last in _LOADS and (lines or key in env):
@@ -1468,6 +1680,7 @@ class Walk:
             if base in self.designs:        # Q.Open('select ..') replaces the statement of Q
                 self.replace(self.designs[base].sql)
             self.hold('sql:'+base, given or values[0], env)
+            self.risk(env)
             self.execute(base, shown, line, env)
             return UNKNOWN
         if target is not None:
@@ -1521,6 +1734,8 @@ class Walk:
         elif target is not None:
             self.affect(target, args, values, line, env, turn)
         self.unsure(name, target, env)
+        if last not in _SURE:       # also after it has set something
+            self.risk(env)
         return found if found is not None else UNKNOWN
 
     def unsure(self, name, target, env, above=False):
@@ -1739,8 +1954,15 @@ class Walk:
         return tidy(out)
 
     # -------------------------------------------------------------- observations
+    def early(self, text):
+        """A part of a statement that is left when nobody has set the field in front of it yet, see Reader.alone."""
+        ways = getattr(text, 'ways', ())
+        return bool(ways) and all(any(way.get(choice) == {None} for choice in self.begins.values()) for way in ways) and not (
+            unread(text) or stands(text) or _GIVEN.search(text))
+
     def use(self, kind, via, position, line, value, target=None, count=1, base='', nested=False):
         """A place that receives a text. Paths whose text cannot be read are kept beside the others."""
+        value = [v for v in value if not self.early(v[0])] or value
         u = dict(kind=kind, via=via, position=position, count=count, line=line, base=base, own=_HEAD.match(base)[1] in self.locals,
                  target=target, guards=list(self.guards), nested=nested)
         value = ((p[0].partition(':')[0]+'\x02' if (p := _PARAM.fullmatch(text.strip())) and ':' in p[0] and query6.trimmed_only(p[0]) else text, at) for text, at in bare(begun(value)))
@@ -1780,7 +2002,7 @@ class Walk:
         self.use('component', via, 1, line, value, base=base)
         self.ran[base].update(text for text, _ in value)
         # Its own statement, also ALTER TABLE .., or one that the callers pass on. They list it themselves.
-        own = any(sent(text) or _PARAM.search(text) or not unread(text) and _OTHER.match(text) for text, _ in value)
+        own = any(acts(text) or _PARAM.search(text) for text, _ in value)
         if not own or any(BEFORE in text for text, _ in value) or self.untouched(base, env) or 'asks:sql:'+base in env:
             self.opening(base, line, env)       # the statement, or a part of it, was set by another method
         for kind, given in direct:
@@ -1862,9 +2084,11 @@ class Walk:
         def find(name):
             path, source = self.m.path, (field(name)[0][0], 0)
             self.reader.asked[path].add(name)
-            empty = (('', frozenset()),)*(name in self.reader.held[path] and self.reader.blank(path, name))
             choice = self.begins.setdefault(name, query6.choose())      # two functions of the field see the same text
-            return tuple((query6.along(text, query6.branch(choice, text)), at | {source}) for text, at in (*self.reader.values(path, name, source=source), *empty))
+            found = [(query6.along(text, query6.branch(choice, text)), at) for text, at in self.reader.values(path, name, source=source)]
+            if name in self.reader.held[path] and self.reader.blank(path, name):
+                found.append((query6.along('', query6.branch(choice, None)), frozenset()))
+            return tuple((text, at | {source}) for text, at in found)
         return settle(value, find)
 
     def edited(self, key, env, ts, new, op='='):
@@ -2102,27 +2326,34 @@ class Reader:
     def alone(self, path, name, value):
         """The statements that are complete without this field."""
         mark = field(name)[0][0]
-        return tuple((rest, at) for text, at in value if readable(rest := text.replace(mark, ''))) if value and self.blank(path, name) else ()
+        return tuple((rest, at) for text, at in value if stands(rest := text.replace(mark, ''))) if value and self.blank(path, name) else ()
 
     def begins(self, path, name):
         """What methods have put into a field while it was still empty: the first condition of a filter. It is no statement of its own."""
         mark = field(name)[0][0]
         found = tidy((rest, at) for value in self.fields.get((path, name), {}).values() for text, at in value
-                     if mark in text and (rest := text.replace(mark, '')) and not readable(rest)) if self.blank(path, name) else ()
+                     if mark in text and (rest := text.replace(mark, '')) and not stands(rest)) if self.blank(path, name) else ()
         return settle(found, lambda other: self.values(path, other, (name,)))
 
     def sort(self, u, value):
         """Tell the texts of a use from those that cannot be read, and from what is no statement at all."""
-        named_ = u['kind'] in ('procedure', 'table')
+        named_ = u['kind'] in NO_NAME
         texts = [v for v in value if _GIVEN.search(v[0]) and not unread(v[0]) or readable(v[0]) or named_ and v[0] not in (HOLE, '')]
         # DROP TABLE and other statements without a query are kept beside the texts that nobody can read.
-        other = [v for v in value if v not in texts and (unread(v[0]) or _OTHER.match(v[0]))]
+        alone = u['kind'] == 'component' or u['kind'] == 'call' and self.hands_on(u['target'], u['position'])
+        other = [v for v in value if v not in texts and (unread(v[0]) or command(v[0], alone))]
         if u['kind'] != 'component':
-            other = other if not named_ and (texts or self.receives(u['via'], u['position'], u['target'])) else []
+            other = other if named_ or texts or self.receives(u['via'], u['position'], u['target']) else []
         elif value and not texts and not other:
             other = [(HOLE, frozenset())]       # a component that runs nothing gets its SQL in a way not seen here
         u['texts'], u['other'] = texts, other
         return texts or other
+
+    @staticmethod
+    def hands_on(target, position):
+        """Does this method run, or pass on, the whole text that it gets here?"""
+        name = target.params[position-1] if target and position <= len(target.params) else ''
+        return bool(name) and any((p := _PARAM.match(text.lstrip())) and p[1] == name for u in target.uses for text, _ in u['texts'])
 
     def receives(self, via, position, target):
         """Is SQL known to go to this argument? Then an unknown text is worth a note."""
@@ -2295,7 +2526,7 @@ class Reader:
                 mark, (whole, parts) = field(name)[0][0], ready[m.path, name]
                 there = [v for v in value if mark in v[0]]
                 fill = lambda some: pair(there, some, lambda a, b: a.replace(mark, b))
-                value = tidy([*(v for v in value if mark not in v[0]), *fill(whole), *self.alone(m.path, name, there), *(v for v in fill(parts) if readable(v[0]))])
+                value = tidy([*(v for v in value if mark not in v[0]), *fill(whole), *self.alone(m.path, name, there), *(v for v in fill(parts) if stands(v[0]))])
             return value
         for m in self.methods:
             for u in m.uses:
@@ -2364,9 +2595,9 @@ class Reader:
                 texts = [v for v in value if not unread(v[0])]+more
                 changed = () if found else self.places(ran[(*place, name)], name, m, True)
                 if found or texts and changed:
-                    m.uses.append(dict(kind='component', via=name+'.SQL', position=1, count=1, line=line, texts=texts, target=None, guards=[], base=name,
-                                       other=[v for v in value if unread(v[0]) and BEFORE not in v[0] and v[0] not in m.told[name]]+rest,
-                                       note='在 '+shown_at(found or changed)+('執行' if found else '接上其他文字後執行'), runs={text: found for text, _ in texts}))
+                    other = [v for v in value if unread(v[0]) and BEFORE not in v[0] and v[0] not in m.told[name]]+rest
+                    m.uses.append(dict(kind='component', via=name+'.SQL', position=1, count=1, line=line, texts=texts, other=other, target=None, guards=[], base=name,
+                                       note='在 '+shown_at(found or changed)+('執行' if found else '接上其他文字後執行'), runs={text: found for text, _ in texts+other}))
                 elif texts and name in m.handed and (given := goes_with(value, m.handed[name][2])):
                     via, line, _ = m.handed[name]
                     m.uses.append(dict(kind='component', via=via, position=1, count=1, line=line, texts=[v for v in given if not unread(v[0])]+goes_on(name, given)[0],
@@ -2389,11 +2620,11 @@ class Reader:
             return [], []
         some = [(HOLE if text == MORE else text, at) for text, at in given if text.strip()] or EMPTY[:name in self.components(m)]
         # A method that only clears it: what is added here has to be a statement of its own.
-        alone = [v for v in compose(value, EMPTY, free) if readable(v[0])] if len(some) < len(given) else []
+        alone = [v for v in compose(value, EMPTY, free) if stands(v[0])] if len(some) < len(given) else []
         # SQL[0] := 'SELECT ..' starts the statement, whatever the other lines are.
         value = compose(value, some, free) if some else [(_FIRST.sub(lambda m: m[2]+BEFORE+'\n', text), at) for text, at in value]
         value = tidy([v for v in value if v[0].strip()]+alone)
-        texts = [v for v in value if readable(v[0])]
+        texts = [v for v in value if stands(v[0])]
         return [(text.replace(BEFORE, HOLE), at) for text, at in texts], [v for v in value if v not in texts]
 
 
@@ -2611,7 +2842,7 @@ def receiver(call):
     return re.sub(r'\s', '', call).casefold().removeprefix('self.')
 
 
-def unopened(reader, lines, out, consumed, record, direct):
+def unopened(reader, lines, out, consumed, record, direct, blank):
     """SQL of components that no method was seen to run. The component itself becomes the source."""
     forms = reader.forms
     for form in forms.all:
@@ -2650,12 +2881,14 @@ def unopened(reader, lines, out, consumed, record, direct):
                     note = ('由父表單的 '+saver+' 儲存資料列時送出' if saving and saver else '儲存資料列時由元件送出' if saving else
                             '表單載入時自動開啟（Active = True）' if automatic else
                             '由父表單的 '+above+' 開啟' if above else '沒看到開啟這個元件的程式，可能由資料感知元件或共用程式開啟')
-                    if role == 'sql':
+                    if role == 'sql' and is_sql(t.value):
                         record(holder, t.first, t.property, t.value, t.places, [], ['表單元件 '+part.type+' 的 SQL', note])
                         continue
-                    found = object_name(forms.routine(part, t) if role == 'procedure' else t.value)
+                    found = '' if role == 'sql' else object_name(forms.routine(part, t) if role == 'procedure' else t.value)
                     if found:
                         direct(holder, t.first, role, found, t.places)
+                    else:
+                        blank(holder, t.first, t.property, t.value, [], NO_NAME.get(role, NO_QUERY))
                 if len(out['edges']) > before:
                     out['symbols'].append(dict(path=form.path, start=first, end=last, name=holder.name, kind='component', language='Delphi'))
                     out['forms'].add(form.path)
@@ -2799,23 +3032,29 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
             if not lost and f['state'] in ('PENDING', 'UNRESOLVED') and f['path'] == m.path and (at & literals or (f['path'], f['line']) in literals | {(m.path, line)}):
                 out['recovered'].add(n)
 
-    def blank(m, line, via, text, guards, note):
-        """A path that nobody can read is listed as well. Nothing in it is guessed."""
-        text, where = ' '.join(query6.single(visible(text)).replace(HOLE, '⟨?⟩').split())[:MAX_TEXT], (m.path, m.name, line, receiver(via))
+    def blank(m, line, via, text, guards, note, literals=frozenset(), runs=(), more=''):
+        """A path that nobody can read is listed as well. Nothing in it is guessed. RUNS and MORE: the places where other methods run it."""
+        known, where = query6.spaced(visible(text)), (m.path, m.name, line, receiver(via))
+        text = ' '.join(query6.single(visible(text)).replace(HOLE, '⟨?⟩').split())[:MAX_TEXT]
         if (where, text) not in blanks and crowd[where] >= MAX_LISTED:
             text, note = '⟨?⟩', note if text == '⟨?⟩' else query6.TOO_MANY
-        states = {f['state'] for f, *_ in proven if (f['path'], f['line'], receiver(f['call'])) == (m.path, line, receiver(via))}
+        seen = [f for f, *_ in (proven[n] for n in sorted(near.get((m.path, line), ()))) if (f['path'], f['line'], receiver(f['call'])) == (m.path, line, receiver(via))]
         row = blanks.get((where, text))
-        if row and note in row['reasons'] or states and states <= {'LINKED', 'EXCLUDED'}:
-            return      # the original tracer has read everything that this call runs
-        if row:         # two paths of one call, each unknown for a reason of its own
-            row['reasons'].append(note)
-        else:
+        if seen and all(f['state'] in ('LINKED', 'EXCLUDED') for f in seen) and (note != NO_QUERY or seen[0]['state'] == 'EXCLUDED'):
+            return      # the original tracer has read everything that this call runs. It only leaves out what is no query
+        if note == NO_QUERY and any(f['sql'] and ' '.join(f['sql'].split()) == text for f in seen):
+            return      # it lists the same text
+        if row is None:
             crowd[where] += 1
             row = blanks[where, text] = dict(
-                file=m.path, line=line, lines=[], form=[], method=m.name, target=via, sql=text, refs=[], status='unresolved', reasons=[note], conditions=guards)
+                file=m.path, line=line, lines=[], form=[], method=m.name, target=via, sql=text, refs=[], status='unresolved', reasons=[], conditions=guards, runs=[])
             out['queries'].append(row)
-        out['gaps'].append(dict(src=m.name, path=m.path, start=line, end=line, reason=m.name+' · '+via+' · '+note+'。'))
+        once_more(row['runs'], runs)
+        if HOLE not in known:
+            told[known].append((m, literals, row['runs']))
+        if note not in row['reasons']:      # two paths of one call can each be unknown for a reason of its own
+            out['gaps'].append(dict(src=m.name, path=m.path, start=line, end=line, reason=m.name+' · '+via+' · '+note+'。'))
+        row['reasons'] += [x for x in (note, more) if x and x not in row['reasons']]
 
     def unfed(m, text, base):
         """The text comes in through a parameter, and nothing in this project passes one."""
@@ -2846,17 +3085,20 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
             sure = whole(u)
             read = any(readable(text) for text, _ in u['texts'])
             kept = query6.complete([text for text, _ in u['texts']])
-            others = [text for text, _ in u.get('other', ()) if sure or read and unread(text)]
+            others = [(text, places) for text, places in u.get('other', ()) if sure or (read or u['kind'] in NO_NAME) and unread(text)]
             adds = both[u['line'], u['via']] if sure and received(u) and received(u) not in u['target'].bare else ()
             several = [query6.BRANCH]*(len(kept)+len(others) > 1)
             at = m.home(u['line'])
             for text, literals in u['texts']:
                 if text not in kept:
                     continue
-                if u['kind'] in ('procedure', 'table'):
+                if u['kind'] in NO_NAME:
                     name = object_name(text)
                     if name:
                         direct(at, u['line'], u['kind'], name, literals)
+                    elif u['kind'] == 'table' or not _PARAM.search(text) or unfed(m, text, ''):     # else the callers show the name
+                        consumed.update(literals)
+                        blank(at, u['line'], u['via'], text, u['guards'], NO_NAME[u['kind']])
                 elif readable(text):
                     if passed or stores and text in ran or any(x.startswith(text.lstrip()) for x in adds):
                         consumed.update(literals)
@@ -2872,15 +3114,16 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
                 elif sure and _PARAM.match(text.lstrip()):
                     if unfed(m, text, ''):
                         blank(at, u['line'], u['via'], text, u['guards'], '由參數 '+'、'.join(unfed(m, text, ''))+' 傳入的 SQL，專案內沒看到傳入的內容')
-                elif sure and _OTHER.match(text):
-                    blank(at, u['line'], u['via'], text, u['guards'], NO_QUERY)
-            for text in others if not passed and not adds else ():
+                elif sure and command(text, True):
+                    blank(at, u['line'], u['via'], text, u['guards'], NO_QUERY, literals, u.get('runs', {}).get(text, ()), u.get('note', ''))
+            for text, literals in others if not passed and not adds else ():
+                consumed.update(x for x in literals if x[0].lower().endswith('.dfm'))
                 if BEFORE in text and _HEAD.match(u.get('base', ''))[1] in m.params and not unfed(m, text, u['base']):
                     continue        # the callers show what the component holds
                 blank(at, u['line'], u['via'], text, u['guards'],
-                      query6.TOO_MANY if MORE in text else NO_QUERY if not unread(text) else
+                      query6.TOO_MANY if MORE in text else NO_NAME.get(u['kind']) or NO_QUERY if not unread(text) or u['kind'] in NO_NAME else
                       '這條路徑沿用元件原有的 SQL，沒看到設定它的程式' if BEFORE in text else
-                      query6.OTHER_PATH if read else 'SQL 由執行期決定，資料表未知')
+                      query6.OTHER_PATH if read else 'SQL 由執行期決定，資料表未知', literals, u.get('runs', {}).get(text, ()), u.get('note', ''))
         if not m.whole and any(readable(text) for u in m.uses for text, _ in u['texts']):
             out['gaps'].append(dict(src=m.name, path=m.path, start=m.start, end=m.start, reason=m.name+' · '+query6.TOO_MANY+'。'))
         if m.short:
@@ -2895,7 +3138,7 @@ def recover(lines, symbols, engine, flows, cfg, resolve, linked):
         found = [x for x in told[query6.spaced(visible(text))] if x[1] & literals or not literals]
         for _, _, runs in [x for x in found if x[0] is m] or found:
             once_more(runs, places)
-    unopened(reader, lines, out, consumed, record, direct)
+    unopened(reader, lines, out, consumed, record, direct, blank)
     for path, name in reader.crowded:
         out['gaps'].append(dict(src='', path=path, start=name.line, end=name.line, reason='常數 '+name.text+' · '+query6.TOO_MANY+'。'))
     for m, name, line, gone in reader.idle:

@@ -2,6 +2,7 @@
 import collections
 import hashlib
 import itertools
+import operator
 import os.path
 import re
 import threading
@@ -15,7 +16,7 @@ HOLE = oracle_sql.UNKNOWN
 MAX_ROUNDS = 256            # loops of one routine that are read again
 MAX_TURNS = 4               # rounds of one loop. The second one shows what the first has replaced, more only follow a text from name to name
 MAX_BUILDS = 32             # combinations of build settings, each one read as a path of its own
-TOO_DEEP = '巢狀或互相呼叫過深，第 {} 行起未完整讀取，SQL 可能不完整'
+TOO_DEEP = '巢狀、迴圈、跳躍或互相呼叫超出讀取範圍，第 {} 行起未完整讀取，SQL 可能不完整'
 MAX_WAYS = 6                # different ways to the same text
 MAX_CHOICES = 24            # branches that a text remembers. Forgetting one only allows more combinations
 MAX_WORK = 3000000          # what the reading of one method may take: pairs of alternatives and of branches, and 500 characters of a text count as one
@@ -28,6 +29,11 @@ _SAME_TEXT = {'UPPER', 'LOWER', 'TRIM', 'LTRIM', 'RTRIM', 'TO_CLOB', 'TO_CHAR'}
 # Functions that only read what they get. Any other one can fill a variable that is still empty.
 _READS = _SAME_TEXT | set('''NVL NVL2 COALESCE DECODE GREATEST LEAST LENGTH LENGTHB INSTR SUBSTR REPLACE REGEXP_LIKE REGEXP_REPLACE
  REGEXP_INSTR REGEXP_SUBSTR REGEXP_COUNT LPAD RPAD TRANSLATE INITCAP ASCII TO_NUMBER TO_DATE TO_TIMESTAMP IF ELSIF WHILE CASE AND OR NOT IN'''.split())
+# Functions and words that raise no error.
+_SURE = _SAME_TEXT | set('''CHR NCHR NVL NVL2 COALESCE DECODE LENGTH LENGTHB INSTR SUBSTR REPLACE LPAD RPAD TRANSLATE INITCAP ASCII GREATEST LEAST
+ SYSDATE SYSTIMESTAMP USER SQL SQLERRM SQLCODE NULL TRUE FALSE IF ELSIF WHILE CASE FOR REVERSE WHEN THEN ELSE END AND OR NOT IN IS LIKE BETWEEN'''.split())
+_STATEMENT = oracle_sql.DML | {'EXECUTE', 'OPEN', 'FETCH', 'CLOSE', 'COMMIT', 'ROLLBACK', 'SAVEPOINT', 'LOCK', 'SET'}
+_NO_CALL = {'NULL', 'EXIT', 'CONTINUE', 'RETURN', 'GOTO', 'PRAGMA', 'TYPE', 'SUBTYPE', 'CURSOR', 'DBMS_LOB'}
 _TEXT_TYPE = {'VARCHAR2', 'VARCHAR', 'NVARCHAR2', 'CHAR', 'NCHAR', 'CLOB', 'NCLOB', 'LONG', 'STRING'}
 _COMMENT = re.compile(r"('(?:[^']|'')*')|--[^\n]*|/\*.*?(?:\*/|\Z)", re.S)
 _BRINGS = re.compile(r'[\x02\x03]|__CC_|\b(?:FROM|JOIN|INTO|UPDATE|USING|TABLE)\b', re.I)
@@ -115,6 +121,8 @@ def fewer(ways):
                 break
         else:
             found.append(way)
+    if len(ways) > MAX_WAYS:
+        work(len(ways)*len(found)//4)
     if len(found) > MAX_WAYS:
         rest = found[MAX_WAYS-1:]
         found[MAX_WAYS-1:] = [{c: frozenset().union(*(way[c] for way in rest)) for c in rest[0] if all(c in way for way in rest)}]
@@ -216,11 +224,14 @@ def turns(lists, choice, before=()):
     Branches that extend the same alternatives multiply them. Beyond the limit every branch and
     everything that was there before still appears, but not every combination of the two.
     """
-    size = len(before)
+    size, same = len(before), {}
+    for arm, x in enumerate(lists):         # branches that leave the value alone share it
+        same.setdefault(id(x), (x, []))[1].append(arm)
+    lists, arms = zip(*same.values())
     work(sum(map(len, lists)))
     many = size > 1 and size*len(lists) > MAX_PAIRS and all(
         len(x) == size and all(wording(v).startswith(wording(b)) for v, b in zip(x, before)) for x in lists)
-    marked = [[taken(v, mark) for v in x] for x, mark in zip(lists, (branch(choice, i) for i in itertools.count()))]
+    marked = [[taken(v, branch(choice, *some)) for v in x] for x, some in zip(lists, arms)]
     if many:
         picked = [marked[i % len(lists)][i % size] for i in range(max(size, len(lists)))]
         return picked+[MORE if isinstance(picked[0], str) else (MORE, frozenset())]
@@ -231,8 +242,8 @@ def choose():
     return next(_CHOICES)
 
 
-def branch(choice, arm):
-    return marked('', ({choice: frozenset((arm,))},))
+def branch(choice, *arms):
+    return marked('', ({choice: frozenset(arms)},))
 
 
 def taken(value, mark):
@@ -257,13 +268,18 @@ def apart(values):
     return [taken(v, branch(choice, i)) for i, v in enumerate(values)] if len(values) > 1 else list(values)
 
 
+def unchanged(a, b):
+    """Has nothing been set between these two states?"""
+    return a.keys() == b.keys() and all(map(operator.is_, a.values(), b.values()))
+
+
 def merge(envs, before):
     """State after a choice that started from BEFORE. A variable that nobody set can hold anything."""
     if len(envs) == 1:
         return dict(envs[0])
-    result, choice = {}, choose()
+    result, choice, unset = {}, choose(), [HOLE]
     for name in dict.fromkeys(name for env in envs for name in env):
-        lists = [env.get(name, [HOLE]) for env in envs]
+        lists = [env.get(name, unset) for env in envs]
         result[name] = lists[0] if all(x is lists[0] for x in lists) else unique(turns(lists, choice, before.get(name, ())))
     return result
 
@@ -282,6 +298,27 @@ class Round:
         self.same, self.grown = set(), set()        # names that held what the loop has begun with when they were read, or when something was added
         self.renewed = {}                           # what got a text of its own -> can it hold something?
         self.parts = collections.defaultdict(set)   # a text that grows, such as a list of columns -> names that were added to it
+        self.failed = []                            # states in which an error can leave the loop
+
+    def shows(self, after, again):
+        """What an error can show in the next round: names with another text, and those that this round has only added to."""
+        other, longer = set(), set()
+        for name, value in after.items():
+            first = self.first.get(name)
+            if value is not first and value is not True and not name.startswith(('free:', 'asks:', 'sum:')) and any(self.left(state, name) for state in self.failed):
+                old, new = self.news(name, after, again)
+                if new:
+                    (other if not any(old) or renewed(old, new) else longer).add(name)
+        return other, longer
+
+    def left(self, state, name):
+        """Does a state still hold what the round has begun with?"""
+        now, first = state.get(name), self.first.get(name)
+        return now is first or bool(now and first) and len(now) > 1 and self.kept(now, first)
+
+    def longer(self, after, names):
+        """The same errors one round later, for texts that only get longer. The loop is not read again for them."""
+        return [{**state, **{name: after[name] for name in names if self.left(state, name)}} for state in self.failed if any(self.left(state, name) for name in names)]
 
     def reads(self, name, env, into=''):
         """A name is read here, for the text INTO that it is added to, or for anything else."""
@@ -335,6 +372,7 @@ class Round:
         for name, more in inner.parts.items():
             self.parts[name] |= more
         if self.first is not None:
+            self.failed += inner.failed
             for mine, theirs in ((self.same, inner.same), (self.grown, inner.grown)):
                 mine |= {name for name in theirs if self.kept(env.get(name), self.first.get(name))}
 
@@ -646,15 +684,16 @@ def split(tokens):
     i = 0
     while i < len(tokens):
         k = keys[i]
-        if k in (';', 'IS', 'AS', 'DECLARE', 'THEN') or k == 'EXCEPTION' and keys[i+1:i+2] != ['WHEN']:
+        if k in (';', 'IS', 'AS', 'THEN') or k == 'EXCEPTION' and keys[i+1:i+2] != ['WHEN']:
             i += 1
-        elif k in ('LOOP', 'ELSE', 'BEGIN', 'EXCEPTION'):
+        elif k in ('LOOP', 'ELSE', 'BEGIN', 'EXCEPTION', 'DECLARE'):
             yield k, []
             i += 1
         elif k == 'END':
             yield 'END '+''.join(keys[i+1:i+2]), []
             i = find(keys, i+1, ()) + 1
         elif keys[i:i+2] == ['<', '<']:
+            yield '<<', tokens[i+2:i+3]
             i = next((j for j in range(i+2, len(keys)) if keys[j-1:j+1] == ['>', '>']), len(keys)) + 1
         elif k in ('IF', 'ELSIF', 'WHEN', 'WHILE', 'FOR', 'CASE'):
             j = find(keys, i+1, {'WHILE': ('LOOP',), 'FOR': ('LOOP',), 'CASE': ('WHEN',)}.get(k, ('THEN',)))
@@ -680,12 +719,13 @@ def text_of(ts):
     return ''.join(chunks).strip()
 
 
-def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, given=None):
+def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, given=None, known=frozenset()):
     """Record table access. Return the aliases and table names seen in static SQL.
 
     WRITERS names the routines of this file that can change a text: {routine: (parameters, other variables, what they make of them)}.
-    With GIVEN, the texts at the beginning, only return what the variables hold in the end.
+    With GIVEN, the texts at the beginning, only return what the variables hold in the end. KNOWN: the names that the whole file declares.
     """
+    import plsql
     env, frames, names, rows = dict(given or {}), [], set(), []
     ends = []       # states in which the routine returns
     local, opened = set(), {}       # cursors of this routine, and the statement that each one runs
@@ -694,7 +734,6 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
 
     def block(sql, line):
         """An anonymous block held in a string. Its calls and tables are candidates."""
-        import plsql
         try:
             body = list(plsql._tokens(sql))
         except ValueError:
@@ -814,8 +853,46 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
                         turn.replaces(name, anew)
                 env.update((name, made(env[name], makes.get(its), its, same)) for name, its in changes.items())
 
+    def leaving(env, inner):
+        """A state that leaves these blocks. The names that they declare end there."""
+        env = dict(env)
+        for name, value in ((name, value) for frame in reversed(inner) for name, value in frame['own'].items()):
+            env.pop(name, None) if value is None else env.update({name: value})
+        return env
+
+    def raises(env):
+        """An error can end the block here, with these values."""
+        at = next((n for n in reversed(range(len(frames))) if frames[n]['kind'] == 'BEGIN'), None)
+        if handled and at is not None and not dead:
+            found, state = frames[at]['raised'], leaving(env, frames[at+1:]+[dict(own=own or {})])
+            fresh = not found or not unchanged(found[-1], state)
+            found += [state]*fresh
+            if turn.first is not None and (fresh or not turn.failed):
+                turn.failed.append(dict(env))
+
+    def fails(keys):
+        """Can this expression raise an error? A call can, and so can a name that is no variable of this routine."""
+        return any(re.fullmatch(r'"?[^\W\d][\w$#]*"?', k) and k not in _SURE and (not i or keys[i-1] not in ('.', '%', ':')) and (
+            keys[i+1:i+2] == ['('] or k not in declared and k not in env) for i, k in enumerate(keys))
+
+    def adds(name, keys):
+        """Does this expression go on with the text itself? MAKE(S) only gets it. When that call fails, S stays as it was."""
+        calls = []
+        for i, k in enumerate(keys):
+            if k == '(':
+                calls.append(i > 0 and keys[i-1] not in _SURE and re.fullmatch(r'"?[^\W\d][\w$#]*"?', keys[i-1]))
+            elif k == ')':
+                del calls[-1:]
+            elif k == name and not any(calls):
+                return True
+        return False
+
     steps, i, dead = list(split(tokens)), 0, False      # DEAD: this path has ended with RETURN or RAISE
+    handled = any(mark == 'EXCEPTION' for mark, _ in steps)
+    declared = known or plsql._declared([t.key for t in tokens])
+    own, labels, passed, jumps = None, set(), {}, collections.defaultdict(list)     # names that a nested block declares, labels in front of a loop, those that were met, and GOTO
     rounds = short = 0
+    risky = False       # the loop that comes next has a condition that can fail
     limit = WORK.done+MAX_WORK
     turn = Round()      # what this round of the loop has read and set
     while i < len(steps):
@@ -827,27 +904,43 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
             short = short or ts[0].line
             break
         if keys and mark in ('IF', 'CASE', 'WHILE', 'FOR'):     # IF BUILD(S) THEN
+            if fails(keys) or keys[2:3] == ['IN'] and len(keys) == 4:       # FOR R IN CURSOR
+                raises(env)
+                risky = mark in ('WHILE', 'FOR')
             affected(ts, keys)
             written(keys)
         # Each branch starts from the state before the choice. They join at its end.
         if mark in ('IF', 'CASE', 'LOOP', 'BEGIN'):
             endless = mark == 'LOOP' and (i < 2 or steps[i-2][0] not in ('FOR', 'WHILE'))       # only EXIT leaves it
+            starts = mark in ('LOOP', 'BEGIN')
             frames.append(dict(kind=mark, base=env, arms=[], exits=[], closed=mark == 'BEGIN' or endless, fresh=mark == 'CASE',
-                               ended=dead, start=i, sizes=[len(x) for x in kept], opened=dict(opened), turns=1, around=turn, done=[]))
+                               ended=dead, start=i, sizes=[len(x) for x in kept], opened=dict(opened), turns=1, around=turn, done=[],
+                               labels=labels if starts else set(), own=own or {} if mark == 'BEGIN' else {}, raised=[], others=False, fails=risky and mark == 'LOOP'))
+            own, labels, risky = None if mark == 'BEGIN' else own, set() if starts else labels, False
             turn = Round(env) if mark == 'LOOP' else turn
             env = dict(env)
+        elif mark == 'DECLARE':
+            own = {}
+        elif mark == '<<':      # GOTO can lead here
+            labels.add(keys[0])
+            if keys[0] in jumps:
+                env, dead = merge([env]*(not dead)+[leaving(x, inner[len(frames):]) for x, inner in jumps.pop(keys[0])], env), False
+            passed[keys[0]] = i, dict(env)
         elif frame and (mark in ('ELSIF', 'ELSE') or mark == 'WHEN' and frame['kind'] in ('CASE', 'EXCEPTION')):
             if not frame['fresh'] and not dead:
                 frame['arms'].append(env)
             frame.update(fresh=False, closed=frame['closed'] or mark == 'ELSE')
             env, dead = dict(frame['base']), frame['ended']
+            frame['others'] = frame['others'] or frame['kind'] == 'EXCEPTION' and 'OTHERS' in keys
             if keys:        # the arms below come after this condition as well
+                if frame['kind'] != 'EXCEPTION' and fails(keys):
+                    raises(env)
                 affected(ts, keys)
                 written(keys)
                 frame['base'] = dict(env)
         elif frame and mark == 'EXCEPTION' and frame['kind'] == 'BEGIN':
-            # An error leaves the block with the values before it or after it.
-            before = merge([frame['base'], env], frame['base'])
+            # An error leaves the block with the values that it had at a statement that can fail.
+            before = merge(frame['raised'] or [frame['base'], env], frame['base'])
             frame.update(kind=mark, base=before, arms=[] if dead else [env], fresh=True)
             env, dead = dict(before), frame['ended']
         elif frame and mark[:4] == 'END ':
@@ -860,10 +953,14 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
                 base, left = frame['base'], frame['arms']+[env]*(not dead)
                 if kind == 'LOOP':
                     frame['done'].append(turn)
+                    if left and frame['fails']:         # the condition, or the next row of a cursor
+                        dead = False
+                        raises(merge(left, base))
                     if left:
                         again = frame['turns'] > 1
                         after = merge([turn.first, *left], base)
-                        more = turn.changes(after, again) or not again and any(
+                        other, longer = turn.shows(after, again) if turn.failed else ((), ())
+                        more = turn.changes(after, again) or other or not again and any(
                             after[n] is not old and renewed(old, [v for x in left for v in x.get(n, [HOLE])]) for n, old in base.items())
                         last = rounds >= MAX_ROUNDS or frame['turns'] >= MAX_TURNS
                         short = short or more and last and tokens[0].line
@@ -872,16 +969,26 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
                             # This round replaces a text. The next one starts with what it has left.
                             for x, size in zip(kept, frame['sizes']):
                                 del x[size:]
-                            opened = dict(frame['opened'])
+                            opened, passed = dict(frame['opened']), {name: at for name, at in passed.items() if at[0] <= frame['start']}
                             env, dead, i, turn = dict(after), frame['ended'], frame['start'], Round(after)
                             frame.update(arms=[], exits=[], turns=frame['turns']+1)
                             continue
+                        for x in turn.longer(after, longer) if longer else ():
+                            dead = False
+                            raises(x)
                     turn = frame['around']
                     for x in frame['done']:
                         turn.take(x, base)
+                if kind == 'CASE' and not frame['closed']:      # CASE_NOT_FOUND
+                    dead, frame['closed'] = frame['ended'], True
+                    raises(base)
                 frames.pop()
                 left = frame['exits']+left*(not frame['exits'] or not frame['closed'])+[base]*(not frame['closed'] and not frame['ended'])
-                env, dead = (merge(left, base), False) if left else (env, True)
+                if not frame['others']:         # an error that nobody handles here goes on
+                    dead = False
+                    for x in frame['raised']:
+                        raises(leaving(x, [frame]))
+                env, dead = (leaving(merge(left, base), [frame]), False) if left else (env, True)
         if not keys:
             continue
         if mark == 'FOR' and keys[2:4] == ['IN', '(']:
@@ -903,17 +1010,27 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
         if keys[0] == 'CURSOR':
             local.update(keys[1:2])
         assign = next((i for i, k in enumerate(keys) if i and k in (':=', 'DEFAULT')), 0)
+        if own is not None and keys[0] not in _NO_CALL:
+            own.setdefault(keys[0], env.get(keys[0]))
         if assign:
             name = ''.join(keys[:assign]) if keys[1] in ('.', '(') else keys[0]
             grows = keys[0] in keys[assign+1:]      # S := S || ', ' || X
+            unsure = fails(keys[assign+1:])
+            late = unsure and adds(keys[0], keys[assign+1:])        # a text that is still being put together is no statement
+            if unsure and not late:
+                raises(env)
             env[name] = text(ts[assign+1:], name if grows else '')
             if not grows:
                 turn.replaces(name, env[name])
             affected(ts[assign+1:], keys[assign+1:])
+            if late:
+                raises(env)
             continue
         if keys[1:2] and (keys[1] in _TEXT_TYPE or keys[-2:] == ['%', 'TYPE']):
             env[keys[0]] = ['']         # declared without a value
             continue
+        if keys[0] not in _NO_CALL or fails(keys[1:] if keys[0] == 'RETURN' else keys[keys.index('WHEN'):] if 'WHEN' in keys else []):
+            raises(env)
         values = None
         if 'EXECUTE' in keys and keys[keys.index('EXECUTE')+1:][:1] == ['IMMEDIATE']:
             pos = keys.index('EXECUTE')
@@ -930,21 +1047,31 @@ def statements(tokens, src, path, out, calls=None, cursors=None, writers=None, g
             written(keys)
             continue
         if keys[0] in ('RETURN', 'RAISE', 'RAISE_APPLICATION_ERROR'):
-            ends += [dict(env)]*(keys[0] == 'RETURN' and not dead)
+            ends += [leaving(env, frames)]*(keys[0] == 'RETURN' and not dead)
             dead = True
         elif keys[0] in ('EXIT', 'CONTINUE'):       # the loop ends, or starts again, with what is set here
-            loop = next((f for f in reversed(frames) if f['kind'] == 'LOOP'), None)
-            if loop and not dead:
-                loop['exits' if keys[0] == 'EXIT' else 'arms'].append(env)
+            loops = [n for n, f in enumerate(frames) if f['kind'] == 'LOOP']
+            loops = [n for n in loops if frames[n]['labels'].intersection(keys[1:2])] or loops
+            if loops and not dead:
+                frames[loops[-1]]['exits' if keys[0] == 'EXIT' else 'arms'].append(leaving(env, frames[loops[-1]+1:]))
                 env, dead = dict(env), 'WHEN' not in keys
+        elif keys[0] == 'GOTO' and len(keys) > 1:
+            if keys[1] in passed:       # a loop without LOOP. The next round is only read there when this one has set something
+                short = short or not unchanged(env, passed[keys[1]][1]) and ts[0].line
+            elif not dead:
+                jumps[keys[1]].append((dict(env), list(frames)))
+            dead = True
         affected(ts, keys)
         written(keys)
+        if keys[0] not in _NO_CALL | _STATEMENT:        # a routine can fail after it has set something
+            raises(env)
         pos = next((i for i, k in enumerate(keys) if k in oracle_sql.DML and not (
             i and (keys[i-1] in ('.', '%', ':') or k == 'UPDATE' and keys[i-1] == 'FOR'))), None)
         if pos is not None:
             site(text_of(ts[pos:]), ts[pos].line)
             if keys[0] == 'CURSOR':
                 opened[keys[1]] = rows[-1]
+    short = short or jumps and tokens[0].line       # a label that nobody has found
     if short:
         out['gaps'].append(dict(path=path, src=src, start=short, end=short, reason=TOO_DEEP.format(short)))
     if given is not None:

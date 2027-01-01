@@ -244,7 +244,7 @@ def _writers(bodies):
     return {name: value for name, value in found.items() if value[0] or value[1]}
 
 
-def _makes(bodies, writers, cursors):
+def _makes(bodies, writers, cursors, known):
     """Read what these routines leave in the variables of their caller. Those that call another one are read again after it."""
     import query6
     keys = [{t.key for t in tokens} for tokens, _ in bodies]
@@ -259,7 +259,7 @@ def _makes(bodies, writers, cursors):
                 k = [t.key for t in tokens]
                 fresh = {k[i] for i in range(1, len(k)-1) if k[i+1] == 'OUT' and k[i-1] in ('(', ',')}      # OUT starts without a value, IN OUT with one
                 given = {x: [''] if x in fresh and x in takes else [query6.held(x)] for x in {*others, *takes.values()}}
-                left = query6.statements(tokens, src, '', dict(edges=[], gaps=[], queries=[]), None, cursors, writers, given)
+                left = query6.statements(tokens, src, '', dict(edges=[], gaps=[], queries=[]), None, cursors, writers, given, known)
                 ends[n] = {x: left[x] for x in given if x in left}
         made = {name: {} for name in writers}
         for n, found in ends.items():       # several routines can share a name
@@ -272,7 +272,7 @@ def _makes(bodies, writers, cursors):
     return writers
 
 
-def _effects(tokens, src, path, out, calls, cursors=None, writers=None):
+def _effects(tokens, src, path, out, calls, cursors=None, writers=None, known=frozenset()):
     k = [t.key for t in tokens]
 
     def at(a, b):
@@ -282,7 +282,7 @@ def _effects(tokens, src, path, out, calls, cursors=None, writers=None):
         out['gaps'].append(dict(**at(a, b), reason=reason))
 
     import query6
-    aliases = query6.statements(tokens,src,path,out,calls,cursors,writers) | _declared(k)
+    aliases = query6.statements(tokens,src,path,out,calls,cursors,writers,known=known) | _declared(k)
     first=guards=0
     handled_errors=set()
     seen=set()
@@ -388,16 +388,17 @@ def _unit(tokens, path, out, calls):
         return end + 1
 
     def read():
-        writers = _makes(bodies, _writers(bodies), cursors)
+        known = frozenset(_declared(k))
+        writers = _makes(bodies, _writers(bodies), cursors, known)
         for own, src in bodies:
             inside = [(i, *mark) for i, t in enumerate(own) for mark in marks.get(id(t), ()) if i] if marks else ()
             if not inside:
-                _effects(own, src, path, out, calls, cursors, writers)
+                _effects(own, src, path, out, calls, cursors, writers, known)
                 continue
 
             def once(version):
                 found = dict(edges=[], gaps=[], rules=[], queries=[], calls=[])
-                _effects(version, src, path, found, found['calls'], cursors, writers)
+                _effects(version, src, path, found, found['calls'], cursors, writers, known)
                 return found
             for key, rows in _versions(own, inside, once).items():
                 (calls if key == 'calls' else out[key]).extend(rows)

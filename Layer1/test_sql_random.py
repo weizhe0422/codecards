@@ -4,7 +4,10 @@ Every text that a run sends has to be listed where it is sent, with an unknown m
 knows. A text that is listed without such a mark has to come from a run. The seeds are fixed, so that a
 failure can be repeated: python3 -m unittest test_sql_random
 """
+import collections
+import contextlib
 import itertools
+import math
 import os
 import random
 import re
@@ -34,7 +37,7 @@ class Dice:
 
 
 class Leave(Exception):
-    """EXIT, RETURN and BREAK."""
+    """EXIT, RETURN, BREAK, CONTINUE, GOTO and an error: anything that skips the statements behind it."""
 
 
 class Text(str):
@@ -66,9 +69,9 @@ def earlier(text):
     return text
 
 
-def uses(x, name):
-    """Does this expression read the variable?"""
-    return x[0] == 'get' and x[1] == name or any(isinstance(part, tuple) and uses(part, name) for part in x)
+def reads(x, *what):
+    """Does this expression read the variable (GET, NAME), or something that is TYPED?"""
+    return x[:len(what)] == what or any(isinstance(part, tuple) and reads(part, *what) for part in x)
 
 
 def flat(text):
@@ -82,9 +85,9 @@ def matches(row, text):
 
 # ---------------------------------------------------------------- texts that go through branches and helpers
 PIECES = ['SELECT * FROM LOT_T', 'SELECT * FROM EQP_T', 'SELECT A FROM ', ' JOIN TOOL_T ON 1 = 1', ' WHERE A = 1', ' WHERE B = 2', ' ORDER BY A',
-          'STEP_T', 'LOT_T', ' UNION SELECT * FROM TOOL_T', '']
+          'STEP_T', 'LOT_T', ' UNION SELECT * FROM TOOL_T', '', 'COMMIT', 'DROP TABLE TOOL_T']
 SWAPS = [('LOT_T', 'WIP_T'), ('_T', '_X'), (' WHERE ', ' WHERE 1 = 1 AND '), ('A', 'C'), ('SELECT * FROM EQP_T', 'SELECT * FROM LOT_T')]
-COMPLETE = re.compile(r'\s*SELECT\b(?!.*\bFROM\s*(?:\Z|WHERE|UNION|ORDER|JOIN)).*\bFROM\s+\w', re.S | re.I)      # a table after every FROM
+COMPLETE = re.compile(r'\s*(?:SELECT\b(?!.*\bFROM\s*(?:\Z|WHERE|UNION|ORDER|JOIN)).*\bFROM\s+\w|(?:COMMIT|DROP TABLE \w+)\s*\Z)', re.S | re.I)      # a table after every FROM, or a command
 HELPERS = {'pas': {'AddTo': ('procedure TF.AddTo(var x: string; y: string);', '', ['x', 'y']),
                    'Make': ('function TF.Make(y: string): string;', "Result := '';", ['y', 'Result']),
                    'Pick': ('procedure TF.Pick(var x, y: string);', '', ['x', 'y']),
@@ -101,19 +104,19 @@ class Program:
     def __init__(self, dice, language):
         self.dice, self.pas, self.lines = dice, language == 'pas', []
         self.tests = self.loops = self.cases = self.tries = self.typed = self.sends = self.calls = 0
-        self.mixed, self.left, self.final = set(), {''}, False
+        self.mixed, self.left, self.final, self.inside, self.hidden, self.handlers = set(), {''}, False, 0, set(), []
         self.bodies, self.helpers = {}, [x for x in HELPERS[language] if dice.chance(.4)]
         texts = {}
         for name in self.helpers:
-            texts[name], self.bodies[name] = self.block(HELPERS[language][name][2], 1, False, name)
-        text, body = self.block(['s', 't', 'w', 'FSQL'], 0, False, 'A')
+            texts[name], self.bodies[name] = self.block(HELPERS[language][name][2], 1, (), name)
+        text, body = self.block(['s', 't', 'w', 'FSQL'], 0, (), 'A')
         for _ in dice.many(0, 2):
-            more = self.block(['s', 't', 'w', 'FSQL'], 0, False, 'A')
+            more = self.block(['s', 't', 'w', 'FSQL'], 0, (), 'A')
             text, body = text+' '+more[0], body+more[1]
         if 'Near' in texts and 'Near(' not in text:
             del texts['Near'], self.bodies['Near']      # nobody would run it
         last = self.send(('s', ('get', 's')))
-        texts['A'], self.bodies['A'] = text+last[0], body+[last[1]]
+        texts['A'], self.bodies['A'] = text+(' done: ' if self.pas else ' <<done>> ')+last[0], [('goto', body), last[1]]
         self.kept = dice.chance(.3)         # A goes on with what an earlier call has left in the field
         reset = '' if self.kept else "FSQL := '';"
         heads = dict(HELPERS[language], A=('procedure TF.A;', 'L := TStringList.Create; '+reset, []) if self.pas else (
@@ -122,15 +125,15 @@ class Program:
         own = 'var s, t, w: string; i1, i2: Integer; L: TStringList;' if self.pas else ''
         whole = lambda x, inner='': f'{heads[x][0]}{own*(x != "Near")}\n{inner}{"begin" if self.pas else "BEGIN"}\n{heads[x][1]}\n{texts[x]}\n{"end" if self.pas else "END"};'
         code = '\n'.join(whole(x, whole('Near')+'\n' if x == 'A' and 'Near' in texts else '') for x in order)
-        self.code = unit(code, ' '.join(heads[x][0].replace('TF.', '') for x in order)+' FSQL: string;') if self.pas else \
+        self.code = unit(code, ' '.join(heads[x][0].replace('TF.', '') for x in order)+' FSQL: string; '+', '.join(f'Q{n+1}' for n in range(self.sends))+': TQuery;') if self.pas else \
             f'CREATE OR REPLACE PACKAGE BODY PKG IS\n  FSQL VARCHAR2(4000);\n{code}\nEND;\n/\n'
         rows = self.code.split('\n')
-        self.place = {int(m[1]): i for i, row in enumerate(rows, 1) for m in re.finditer(r'(?:with Q|/\*)(\d+)', row)}
+        self.place = {int(m[1]): i for i, row in enumerate(rows, 1) for m in re.finditer(r'(?:{|/\*)(\d+)', row)}
         first = next(i for i, row in enumerate(rows, 1) if row.startswith(heads['A'][0]))
         stop = next((i for i, row in enumerate(rows, 1) if i > first and row.startswith(('procedure TF', 'function TF') if self.pas else 'END;\n/')), len(rows))
         self.own = range(first, stop+(not self.pas))          # the rows of A
 
-    # source text and tree of one part
+    # source text and tree of one part. LOOP: the loops around it
     def block(self, names, depth, loop, where):
         parts = [self.statement(names, depth, loop, where) for _ in self.dice.many(1, 3)]
         return ' '.join(x for x, _ in parts), [x for _, x in parts]
@@ -171,51 +174,87 @@ class Program:
     def send(self, value):
         self.sends += 1
         n = self.sends
-        text = f'\nwith Q{n} do begin SQL.Text := {value[0]}; Open; end;\n' if self.pas else f'\n/*{n}*/ EXECUTE IMMEDIATE {value[0]};\n'
-        return text, ('send', n, value[1])
+        text = f'/*{n}*/ EXECUTE IMMEDIATE {value[0]};' if not self.pas else f'{{{n}}} Q{n}.SQL.Text := {value[0]}; Q{n}.Open;' if self.dice.chance(.4) else (      # the other reader knows some of these
+            f'{{{n}}} with Q{n} do begin SQL.Text := {value[0]}; Open; end;')
+        return f'\n{text}\n', ('send', n, value[1])
 
     def statement(self, names, depth, loop, where):
         part, dice, self.where = self.dice.next(), self.dice, where
         inner = lambda loop=loop: self.block(names, depth+1, loop, where)
+        if self.inside and dice.chance(.12):
+            if dice.chance(.6) or self.tests > 3:
+                return ('Check;' if self.pas else 'check_it;'), ('call', '', '', ('text', ''))
+            test, n = self.test()
+            return (f"if {test} then raise Exception.Create('x');" if self.pas else f"IF {test} THEN RAISE NO_DATA_FOUND; END IF;"), ('if', n, [('error',)], [])
         if part < .18 and depth < 3 or .90 < part < .95 and self.calls > 3:
             return self.send(self.expression(names))
-        if part < .42 and depth < 3 and self.tests < 6:
+        if part < .40 and depth < 3 and self.tests < 6:
             (test, n), (a, x) = self.test(), inner()
             b, y = inner() if dice.chance(.5) else ('', [])
             text = f'if {test} then begin {a} end'+f' else begin {b} end'*bool(y)+';' if self.pas else f'IF {test} THEN {a} '+f'ELSE {b} '*bool(y)+'END IF;'
             return text, ('if', n, x, y)
-        if part < .47 and depth < 3 and not self.cases:
+        if part < .44 and depth < 3 and not self.cases:
             self.cases = 1
-            (a, x), (b, y), (c, z) = inner(), inner(), inner()
-            return (f'case k1 of 0: begin {a} end; 1: begin {b} end; else {c} end;' if self.pas else f'CASE k1 WHEN 0 THEN {a} WHEN 1 THEN {b} ELSE {c} END CASE;'), ('case', [x, y, z])
-        if part < .51 and depth < 3 and not self.tries:
-            self.tries = 1
+            (a, x), (b, y), (c, z) = inner(), inner(), inner() if dice.chance(.7) else ('', None)
+            c = '' if z is None else ('else ' if self.pas else 'ELSE ')+c
+            return (f'case k1 of 0: begin {a} end; 1: begin {b} end; {c} end;' if self.pas else f'CASE k1 WHEN 0 THEN {a} WHEN 1 THEN {b} {c} END CASE;'), ('case', [x, y, z])
+        if part < .54 and depth < 3 and self.tries < 2:
+            self.tries += 1
+            self.inside += 1
             a, x = inner()
-            self.final = self.pas and dice.chance(.5)       # nothing leaves a FINALLY part early
-            (b, y), final = inner(), self.final
-            self.final = False
-            if final:
+            self.inside -= 1
+            n = dice.one(range(len(x)+1))       # something in it can fail
+            a, x = (f'Check; {a}' if n else f'{a} Check;') if self.pas else (f'check_it; {a}' if n else f'{a} check_it;'), [('call', '', '', ('text', ''))]*bool(n)+x+[('call', '', '', ('text', ''))]*(not n)
+            if self.pas and dice.chance(.4):        # nothing leaves a FINALLY part early
+                outer, self.final = self.final, True
+                b, y = inner()
+                self.final = outer
                 return f'try {a} finally {b} end;', ('finally', x, y)
-            return (f'try {a} except {b} end;' if self.pas else f'BEGIN {a} EXCEPTION WHEN OTHERS THEN {b} END;'), ('try', x, y)
-        if part < .58 and depth < 3 and self.loops < 2:
+            (b, y), n = inner(), len(self.handlers)
+            if dice.chance(.5):
+                return (f'try {a} except {b} end;' if self.pas else f'BEGIN {a} EXCEPTION WHEN OTHERS THEN {b} END;'), ('try', n, x, y, y)
+            self.handlers.append(n)         # one for some errors, and perhaps one for the others
+            c, z = inner() if dice.chance(.7) else ('', None)
+            others = ('' if z is None else f'on E: Exception do begin {c} end;' if dice.chance(.5) else f'else {c}') if self.pas else '' if z is None else f'WHEN OTHERS THEN {c}'
+            return (f'try {a} except on E: EDatabaseError do begin {b} end; {others} end;' if self.pas else f'BEGIN {a} EXCEPTION WHEN NO_DATA_FOUND THEN {b} {others} END;'), ('try', n, x, y, z)
+        if part < .60 and depth < 3 and self.loops < 2:
             self.loops += 1
-            n, (a, x) = self.loops, inner(True)
+            n, (a, x) = self.loops, inner((*loop, self.loops))
             if dice.chance(.5):         # what is sent in front is another text in the next round
                 name = dice.one(names)
                 (b, y), (c, z) = self.send(self.mention(names, name)), self.expression(names)
                 a, x = f'{b} {a} {name} := {c};', [y, *x, ('set', name, z)]
-            return (f'for i{n} := 0 to n do begin {a} end;' if self.pas else f'FOR i{n} IN 0..n LOOP {a} END LOOP;'), ('loop', n, x)
+            return (f'for i{n} := 0 to n do begin {a} end;' if self.pas else f'<<l{n}>> FOR i{n} IN 0..n LOOP {a} END LOOP;'), ('loop', n, x)
         if part < .66 and self.tests < 6 and (loop or where != 'Make') and not self.final:
             test, n = self.test()
+            if where == 'A' and dice.chance(.2) and not (self.pas and self.inside):
+                return (f'if {test} then goto done;' if self.pas else f'IF {test} THEN GOTO done; END IF;'), ('if', n, [('goto',)], [])
             if loop:
-                return (f'if {test} then Break;' if self.pas else f'EXIT WHEN {test};'), ('if', n, [('break',)], [])
+                word, to = dice.one(['Break', 'Break', 'Continue']), loop[-1] if self.pas else dice.one(loop)
+                label = f' l{to}'*(to != loop[-1] or dice.chance(.3))
+                return (f'if {test} then {word};' if self.pas else f'{"EXIT" if word == "Break" else word}{label} WHEN {test};'), ('if', n, [(word.lower(), to)], [])
             return (f'if {test} then Exit;' if self.pas else f'IF {test} THEN RETURN; END IF;'), ('if', n, [('exit',)], [])
-        if part < .72 and self.pas and where == 'A':
+        if part < .70 and depth < 3 and self.tests < 5 and where == 'A' and not self.final:
+            if self.pas:            # a method without a name, which runs or not
+                self.tests += 1
+                n, outer, self.inside = self.tests, self.inside, 0
+                a, x = inner(())
+                self.inside = outer
+                return f'Each(procedure begin {a} end);', ('each', n, x)
+            name = dice.one([x for x in names if x != 'FSQL' and x not in self.hidden] or ['s'])
+            (a, x), outer = self.expression([x for x in names if x != name]), self.hidden
+            self.hidden = outer | {name}
+            b, y = inner()
+            self.hidden = outer
+            return f'DECLARE {name} VARCHAR2(4000) := {a}; BEGIN {b} END;', ('own', name, x, y)
+        if part < .74 and self.pas and where == 'A':
             (a, x), name = self.expression(names), dice.one(names)
             return dice.one([(f'L.Add({a});', ('add', x)), (f'L.Text := {a};', ('fill', x)), ('L.Clear;', ('fill', ('text', ''))), (f'{name} := L.Text;', ('set', name, ('get', 'L')))])
         if part > .82 and where == 'A' and self.helpers and self.calls < 4:
             self.calls += 1
-            helper, name, (a, x) = dice.one(self.helpers), dice.one(names), self.expression(names)
+            helper, name, (a, x) = dice.one([x for x in self.helpers if x != 'Near' or not self.hidden] or ['']), dice.one(names), self.expression(names)
+            if not helper:
+                return ('Check;' if self.pas else 'check_it;'), ('call', '', '', ('text', ''))
             if helper == 'Pick':        # sets two variables together
                 other = dice.one([x for x in names if x != name])
                 return f'Pick({name}, {other});', ('call', helper, name, ('get', other))
@@ -240,82 +279,260 @@ class Program:
         text.grown += (*self.path, id(step)),
         return text
 
+    def fails(self, choice, sure=True):
+        """An error can come up here, if anybody would notice. SURE: the statement calls something, so that every card has to know it."""
+        if self.watched:
+            self.chances += 1
+            if choice('error' if sure else 'property', self.chances, 6) == 1:
+                raise Leave('error')
+
     def run(self, body, held, choice, sent):
         for step in body:
             kind, *x = step
             if kind == 'set':
-                text = self.value(x[1], held)
-                held[x[0]] = self.grow(text, step) if uses(x[1], x[0]) else text
+                text, more, typed = self.value(x[1], held), reads(x[1], 'get', x[0]), self.pas and reads(x[1], 'typed')
+                if typed and not more:
+                    self.fails(choice, False)
+                held[x[0]] = self.grow(text, step) if more else text
+                if typed and more:      # a text that is still being put together is not listed
+                    self.fails(choice, False)
             elif kind == 'send':
                 sent.add((x[0], self.value(x[1], held)))
-            elif kind == 'if':
-                self.run(x[1] if choice('if', x[0], 2) else x[2], held, choice, sent)
-            elif kind == 'case':
-                self.run(x[0][choice('case', 0, 3)], held, choice, sent)
-            elif kind == 'try':
-                error = choice('try', 0, 3)         # none, before the block, or behind it
-                for part in [x[0], x[1]] if error == 2 else [x[error]]:
-                    self.run(part, held, choice, sent)
-            elif kind == 'finally':
+                self.fails(choice)
+            elif kind in ('if', 'each'):
+                self.fails(choice)      # the test is a function, and so is what gets a method without a name
+                if kind == 'if':
+                    self.run(x[1] if choice('if', x[0], 2) else x[2], held, choice, sent)
+                    continue
                 try:
-                    self.run(x[0], held, choice, sent)
-                finally:
+                    self.run(x[1] if choice('if', x[0], 2) else [], held, choice, sent)
+                except Leave as leave:
+                    if leave.args != ('exit',):
+                        raise
+                self.fails(choice)
+            elif kind == 'case':
+                if self.pas:
+                    self.fails(choice)
+                part = x[0][choice('case', 0, 3)]
+                if part is None and not self.pas:       # CASE_NOT_FOUND
+                    raise Leave('error')
+                self.run(part or [], held, choice, sent)
+            elif kind in ('try', 'finally'):
+                self.watched += 1
+                left = ()
+                try:
+                    self.run(x[kind == 'try'], held, choice, sent)
+                except Leave as leave:
+                    left = leave.args
+                self.watched -= 1
+                if kind == 'finally' and left != ('halt',):
                     self.run(x[1], held, choice, sent)
+                elif left == ('error',):
+                    handler = x[2+choice('handler', x[0], 2)] if x[0] in self.handlers else x[2]
+                    if handler is not None:
+                        left = ()
+                        self.run(handler, held, choice, sent)
+                if left:
+                    raise Leave(*left)
             elif kind == 'loop':
+                if self.pas:
+                    self.fails(choice)
                 for _ in range(choice('loop', x[0], 3)):
                     try:
                         self.run(x[1], held, choice, sent)
                     except Leave as leave:
-                        if leave.args != ('break',):
+                        if leave.args == ('break', x[0]):
+                            break
+                        if leave.args != ('continue', x[0]):
                             raise
-                        break
-            elif kind in ('break', 'exit'):
-                raise Leave(kind)
+            elif kind == 'own':
+                name, value, inner = x
+                saved, value = held[name], self.value(value, held)
+                try:
+                    held[name] = value
+                    self.run(inner, held, choice, sent)
+                finally:
+                    held[name] = saved
+            elif kind == 'goto' and x:          # what stands in front of the label
+                try:
+                    self.run(x[0], held, choice, sent)
+                except Leave as leave:
+                    if leave.args != ('goto',):
+                        raise
+            elif kind in ('break', 'continue', 'exit', 'goto', 'error'):
+                raise Leave(*step)
             elif kind in ('add', 'fill'):
                 text = self.value(x[0], held)
                 line = made(text+'\n', text) if text or kind == 'add' else Text()
                 held['L'] = self.grow(held['L']+line, step) if kind == 'add' else line
+                if self.pas and reads(x[0], 'typed'):
+                    self.fails(choice, False)
+            elif kind == 'call' and not x[0]:       # a routine of somebody else
+                self.fails(choice)
             elif kind == 'call':
                 helper, name, value = x
+                near = helper == 'Near' and self.pas        # it is read as a part of the method around it
                 if helper != 'Near':
                     self.left.add(held['FSQL'])     # other methods can see the field from here on
                 inside = held if helper == 'Near' else dict(dict.fromkeys(['s', 't', 'w', 'Result', 'L'], Text()), x=held[name], FSQL=held['FSQL'])
                 inside['y'] = self.value(value, held)
+                if not near:
+                    self.fails(choice)
+                watched, self.watched = self.watched, self.watched if near else 0       # what another method has set before it fails is not known
                 self.path.append(id(step))
                 try:
                     self.run(self.bodies[helper], inside, choice, sent)
-                except Leave:
-                    pass
-                self.path.pop()
+                except Leave as leave:
+                    if leave.args != ('exit',):
+                        raise Leave(*(leave.args if near else ('halt',)))
+                finally:
+                    self.watched = watched
+                    self.path.pop()
                 held['FSQL'] = inside['FSQL']
+                if helper == 'Make':        # the call can fail after it has set the field. What it returns is only stored later
+                    self.fails(choice)
                 if helper not in ('Fill', 'Near'):
                     text = inside['Result' if helper == 'Make' else 'x']
-                    held[name] = self.grow(text, step) if helper == 'Make' and uses(value, name) else text
+                    held[name] = self.grow(text, step) if helper == 'Make' and reads(value, 'get', name) else text
                 if helper == 'Pick':
                     held[value[1]] = inside['y']
+                if not near and helper != 'Make':
+                    self.fails(choice)
 
     def sent(self, choice, before=''):
         """What one run sends, and where. The field keeps its text for the next one."""
         found = set()
         for name in ['Fill']*('Fill' in self.helpers)+['A']:        # an event can call Fill as well
-            self.path = ['event']*(name == 'Fill')
+            self.path, self.watched, self.chances = ['event']*(name == 'Fill'), 0, 0
             held = dict(dict.fromkeys(['s', 't', 'w', 'L'], Text()), FSQL=earlier(before))
+            left = ()
             try:
                 self.run(self.bodies[name], held, choice, found)
-            except Leave:
-                pass
-            self.left.add(held['FSQL'])
+            except Leave as leave:
+                left = leave.args
+            self.left |= {held['FSQL']} if left in ((), ('exit',)) else set()       # what an error leaves in the field is not known
         return found
 
     def runs(self):
-        """Every combination of choices, with at most one round of a loop. A second one adds to a text what a card does not repeat."""
-        names = [*(('if', n) for n in range(1, self.tests+1)), *(('loop', n) for n in range(1, self.loops+1)), *[('case', 0)]*self.cases, *[('try', 0)]*self.tries]
-        self.left = {''}
+        """Combinations of choices, with at most one round of a loop. A second one adds to a text what a card does not repeat."""
+        names = [*(('if', n) for n in range(1, self.tests+1)), *(('loop', n) for n in range(1, self.loops+1)), *[('case', 0)]*self.cases, *(('handler', n) for n in self.handlers), *[('error', 0)]*bool(self.tries)]
+        sizes = [{'case': 3, 'error': 9}.get(kind, 2) for kind, _ in names]
+        many, dice, self.left = math.prod(sizes) > 600, Dice(1), {''}
         for before in ('',)*(1+self.kept):
             for before in sorted(self.left, key=len)[:4]:
-                for made in itertools.product(*(range(2 if kind in ('if', 'loop') else 3) for kind, _ in names)):
+                for made in ((int(dice.next()*size) for size in sizes) for _ in range(600)) if many else itertools.product(*map(range, sizes)):
                     chosen = dict(zip(names, made))
-                    yield from self.sent(lambda kind, n, size: chosen[kind, n], before)
+                    # At most one error, at one of the first statements that can bring it up.
+                    yield from self.sent(lambda kind, n, size: chosen[kind, n] if kind not in ('error', 'property') else kind == 'error' and chosen['error', 0] == n, before)
+
+
+    # the same for all runs at once: every state that a part can leave behind, when each test comes out in every way at any time
+    NAMES = 's', 't', 'w', 'FSQL', 'L', 'x', 'y', 'Result'
+
+    def reach(self, body, states, out):
+        """OUT holds the states that skip the rest of the part, by the reason."""
+        value = lambda x, state: str(self.value(x, dict(zip(self.NAMES, state))))
+        put = lambda state, **new: tuple(new.get(name, old) for name, old in zip(self.NAMES, state))
+        get = lambda state, name: state[self.NAMES.index(name)]
+        for step in body:
+            kind, *x = step
+            if sum(len(text) for state in states for text in state) > 2000000:
+                raise OverflowError
+            before, near, after = states, kind == 'call' and x[0] == 'Near', set()
+            if kind in ('set', 'add', 'fill'):
+                line = lambda state: value(x[0], state)+'\n'*(kind == 'add' or value(x[0], state) != '')
+                states = {put(state, **{x[0]: value(x[1], state)} if kind == 'set' else dict(L=get(state, 'L')*(kind == 'add')+line(state))) for state in states}
+                if self.pas and reads(x[-1], 'typed'):
+                    out['error', ] |= before
+                continue
+            if kind in ('send', 'if', 'each') or kind in ('case', 'loop') and self.pas or kind == 'call' and not (near and self.pas):
+                out['error', ] |= states
+            if kind == 'send':
+                self.found |= {(x[0], value(x[1], state)) for state in states}
+            elif kind == 'if':
+                states = self.reach(x[1], states, out) | self.reach(x[2], states, out)
+            elif kind == 'case':
+                if None in x[0] and not self.pas:
+                    out['error', ] |= states
+                states = set().union(*(self.reach(part or [], states, out) for part in x[0] if part is not None or self.pas))
+            elif kind == 'each' or near:
+                inner = collections.defaultdict(set)
+                start = states if kind == 'each' else {put(state, y=value(x[2], state)) for state in states}
+                after = self.reach(x[1] if kind == 'each' else self.bodies['Near'], start, inner) | inner.pop(('exit', ), set())
+                states = after | (states if kind == 'each' else set())
+                for reason, some in inner.items():
+                    out[reason] |= some if kind == 'each' or self.pas else set()
+            elif kind == 'call' and x[0]:
+                helper, name, more = x
+                self.fields |= {get(state, 'FSQL') for state in states}
+                for state in states:
+                    key = helper, get(state, name), value(more, state), get(state, 'FSQL')
+                    if key not in self.known:
+                        inner = collections.defaultdict(set)
+                        given = ('',)*3+(key[3], '', key[1], key[2], '')
+                        self.known[key] = self.reach(self.bodies[helper], {given}, inner) | inner['exit', ]
+                    for end in self.known[key]:
+                        new = dict(FSQL=get(end, 'FSQL'))
+                        out['error', ] |= {put(state, **new)} if helper == 'Make' else set()
+                        if helper != 'Fill':
+                            new[name] = get(end, 'Result' if helper == 'Make' else 'x')
+                        if helper == 'Pick':
+                            new[more[1]] = get(end, 'y')
+                        after.add(put(state, **new))
+                states = after
+            elif kind == 'loop':
+                start = states
+                for _ in range(self.rounds):
+                    inner = collections.defaultdict(set)
+                    more = self.reach(x[1], start, inner) | inner.pop(('continue', x[0]), set())
+                    after |= more | inner.pop(('break', x[0]), set())
+                    for reason, some in inner.items():
+                        out[reason] |= some
+                    start = more-states
+                    states = states | more
+                states = states | after
+            elif kind in ('try', 'finally'):
+                inner = collections.defaultdict(set)
+                after = self.reach(x[kind == 'try'], states, inner)
+                if kind == 'finally':
+                    states = self.reach(x[1], after, out)
+                    for reason, some in inner.items():
+                        out[reason] |= self.reach(x[1], some, out)
+                    continue
+                failed, states = inner.pop(('error', ), set()), after
+                for handler in x[2:] if x[0] in self.handlers else x[2:3]:
+                    if handler is None:
+                        out['error', ] |= failed
+                    else:
+                        states = states | self.reach(handler, failed, out)
+                for reason, some in inner.items():
+                    out[reason] |= some
+            elif kind == 'own':
+                name, first, inside = x
+                for saved in {get(state, name) for state in states}:
+                    inner = collections.defaultdict(set)
+                    after |= {put(state, **{name: saved}) for state in self.reach(inside, {put(state, **{name: value(first, state)}) for state in states if get(state, name) == saved}, inner)}
+                    for reason, some in inner.items():
+                        out[reason] |= {put(state, **{name: saved}) for state in some}
+                states = after
+            elif kind == 'goto' and x:
+                states = self.reach(x[0], states, out) | out.pop(('goto', ), set())
+            elif kind != 'call':
+                out[step] |= states
+                states = set()
+            if kind == 'each' or kind == 'call' and x[0] != 'Make' and not (near and self.pas):
+                out['error', ] |= states
+        return states
+
+    def reached(self, rounds=query6.MAX_TURNS):
+        """Everything that any run can send, and where. ROUNDS: how often it goes through a loop."""
+        self.found, self.known, self.fields, self.rounds = set(), {}, {''}, rounds
+        for _ in range(1+2*self.kept):
+            start, self.known = {('', '', '', text, '', '', '', '') for text in sorted(self.fields, key=lambda x: (len(x), x))[:40]}, {}
+            for name in ['Fill']*('Fill' in self.helpers)+['A']:
+                out = collections.defaultdict(set)
+                self.fields |= {state[3] for state in self.reach(self.bodies[name], start, out) | out['exit', ]}
+        return self.found
 
 
 class Paths(unittest.TestCase):
@@ -328,7 +545,7 @@ class Paths(unittest.TestCase):
     def claims(self, program, cards):
         """What the cards list in A without an unknown mark."""
         return {(n['line'], flat(n['sql']).upper()) for n in cards if n['line'] in program.own and UNKNOWN not in n['sql'] and COMPLETE.match(n['sql']) and
-                (not program.pas or n['name'].startswith('Open'))}
+                (not program.pas or re.match(r'(?:Q\d+\.)?Open', n['name']))}
 
     def check(self, language, seed):
         program = Program(Dice(seed), language)
@@ -342,24 +559,28 @@ class Paths(unittest.TestCase):
         runs = set(program.runs())
         # In a second round, a statement can use what the first one has left. What a loop only repeats is listed once.
         dice = Dice(seed+2)
-        for _ in range(40*bool(program.loops)):
-            runs |= program.sent(lambda kind, n, size: int(dice.next()*size))
+        for _ in range(40*bool(program.loops or program.tries)):
+            runs |= program.sent(lambda kind, n, size: kind != 'property' and int(dice.next()*size))
+        if not program.kept and 'Fill' not in program.mixed:
+            with contextlib.suppress(OverflowError):        # too many states, so that single runs have to do
+                runs = {(n, Text(text)) for n, text in program.reached(1)} | runs
         for n, text in sorted(runs):        # what a helper sends is listed there or at the call
             if COMPLETE.match(text) and not repeats(text, 'Fill' in program.mixed):
                 self.assertTrue(any(matches(x, text) for x in (rows.get(program.place[n], ()) if program.place[n] in program.own else everywhere)), ('missing', program.place[n], text))
         if program.kept and program.mixed or 'Fill' in program.mixed:
             return True         # a function is applied to everything that the field can ever hold, not only to what it holds in this run
-        real = {(program.place[n], flat(text).upper()) for n, text in runs}
-        claims = self.claims(program, cards)
-        dice = Dice(seed+1)
+        real, claims, dice = {(program.place[n], flat(text).upper()) for n, text in runs}, self.claims(program, cards), Dice(seed+1)
+        if claims-real:
+            with contextlib.suppress(OverflowError):
+                real |= {(program.place[n], flat(text).upper()) for n, text in program.reached()}
         for turn in range(100000 if claims-real else 0):    # a test can change from one round to the next
             if turn % 100 == 0:
                 fields = sorted(program.left, key=lambda x: (len(x), x))[:200] if program.kept else ['']
-            before, always = dice.one(fields), {}
+            before, always, seldom = dice.one(fields), {}, dice.one([2, 3, 8])
 
             def choice(kind, n, size):
                 """Many of the tests give the same answer every time."""
-                size += 3*(kind == 'loop')
+                size = seldom if kind in ('error', 'property') else size+3*(kind == 'loop')
                 if (kind, n) not in always:
                     always[kind, n] = int(dice.next()*size) if dice.chance(.6) else None
                 return int(dice.next()*size) if always[kind, n] is None else always[kind, n]
@@ -368,7 +589,7 @@ class Paths(unittest.TestCase):
                 break
         else:
             if claims-real:     # a text that remembers all of its ways takes part in no other combination
-                with unittest.mock.patch.multiple(query6, MAX_WAYS=5000, MAX_CHOICES=5000):
+                with unittest.mock.patch.multiple(query6, MAX_WAYS=1000, MAX_CHOICES=500):
                     claims &= self.claims(program, self.cards(program) or [])
         self.assertLessEqual(claims, real, 'no run sends this')
         return True
@@ -597,7 +818,7 @@ class Openers:
     def __init__(self, dice):
         self.dice, self.marks, self.tests, self.loops, self.tries = dice, 0, 0, 0, 0
         self.tools = {x: dice.one(['TF.', '']) for x in TOOLS if dice.chance(.3)}
-        self.two, near, texts = dice.chance(.3), dice.chance(.25), {}
+        self.two, near, texts, self.foreign = dice.chance(.3), dice.chance(.25), {}, set()      # statements that are calls of a helper
         self.bodies, self.methods, self.usable = {}, ['P1', 'P2', 'P3', 'A'][dice.one(range(4)):], []
         for name in self.methods[:-1]+['Near']*near+['A']:
             texts[name], self.bodies[name], _ = self.block((1, 6 if name == 'A' else 4), 0, frozenset(), '')
@@ -635,15 +856,18 @@ class Openers:
 
     def stops(self, x, words=('exit', 'break', 'continue')):
         last = lambda body, words=words: bool(body) and self.stops(body[-1], words)
-        return x[0] in words or x[0] == 'if' and last(x[1]) and last(x[2]) or x[0] == 'try' and last(x[1]) or x[0] == 'repeat' and last(x[1], ('exit',))
+        return x[0] in words or x[0] in ('if', 'except') and last(x[1]) and last(x[2]) or x[0] == 'finally' and last(x[1]) or x[0] == 'repeat' and last(x[1], ('exit',))
 
     def statement(self, depth, known, inside):
         part, dice, q = self.dice.next(), self.dice, self.dice.one(COMPONENTS) if self.two else 'Q'
         self.marks += 1
         n = self.marks
-        text = f'SELECT * FROM T{n}_T'
+        first, last = ('DROP TABLE', f'T{n}_T') if n % 7 == 0 else ('SELECT *', f'FROM T{n}_T')       # a command is known by its place as well
+        text = first+' '+last
         row = lambda *rows: [*rows[:-1], f'{rows[-1]} {{{n}}}']
         tools = [x for x in self.tools if x != 'Extend']
+        if 'try' in inside and dice.chance(.15):
+            return (['  Check;'], ('check',)), known
         if part < .1:
             return (row(f"  {q}.SQL.Text := '{text}';"), ('set', n, q, text)), known | {q}
         if part < .15:
@@ -651,11 +875,12 @@ class Openers:
         if part < .19:
             return (row(f"  s := '{text}';", f'  {q}.SQL.Text := s;'), ('set', n, q, text)), known | {q}
         if part < .25:
-            return (row(f'  {q}.SQL.Clear;', f"  {q}.SQL.Add('SELECT *');", f"  {q}.SQL.Add('FROM T{n}_T');"), ('set', n, q, text)), known | {q}
+            return (row(f'  {q}.SQL.Clear;', f"  {q}.SQL.Add('{first}');", f"  {q}.SQL.Add('{last}');"), ('set', n, q, text)), known | {q}
         if part < .33 and q in known:
             more = f"'AND A = {n}'"
-            return (row(f'  Extend({q}, {more});' if 'Extend' in self.tools and dice.chance(.5) else f'  {q}.SQL.Add({more});'), ('add', n, q, more[1:-1])), known
-        if .25 < part < .33 and dice.chance(.7):       # goes on with what is there, whoever has set it, runs it and replaces it
+            self.foreign |= {n} if 'Extend' in self.tools and dice.chance(.5) else set()
+            return (row(f'  Extend({q}, {more});' if n in self.foreign else f'  {q}.SQL.Add({more});'), ('add', n, q, more[1:-1])), known
+        if .25 < part < .33 and dice.chance(.7) and 'try' not in inside:       # goes on with what is there, whoever has set it, runs it and replaces it
             name = dice.one(self.usable) if self.usable and dice.chance(.4) else ''
             self.marks += 2
             text = f'SELECT * FROM T{n+2}_T'
@@ -670,6 +895,7 @@ class Openers:
             return (row(f'  {name};'), ('call', n, name)), known-clears
         if .69 < part < .81 and tools:
             name = dice.one(tools)
+            self.foreign.add(n)
             if name == 'Run':
                 return (row(f'  Run({q});'), ('open', n, q)), known
             return (row(f"  {name}({q}, '{text}');"), ({'Fetch': 'fetch', 'Put': 'set', 'Maybe': 'maybe'}[name], n, q, text)), known if name == 'Maybe' else known | {q}
@@ -684,45 +910,66 @@ class Openers:
             a, x, _ = self.block((1, 3), depth+1, frozenset(), inside+' loop')
             again = dice.chance(.3)
             return (['  repeat', *a, '  until Done;'] if again else ['  while Busy do begin', *a, '  end;'], ('repeat' if again else 'loop', x)), frozenset()
-        if .93 < part < .96 and depth < 2 and not self.tries:
-            self.tries = 1
-            (a, x, _), (b, y, last) = self.block((1, 2), depth+1, known, inside), self.block((1, 2), depth+1, frozenset(), 'finally')
-            return (['  try', *a, '  finally', *b, '  end;'], ('try', x, y)), last
-        if .96 < part < .98 and depth and 'finally' not in inside:
+        if .93 < part < .97 and depth < 2 and not self.tries:
+            self.tries, kind = 1, dice.one(['finally', 'except', 'except'])
+            (a, x, _), (b, y, last) = self.block((1, 3), depth+1, known, inside+' try'), self.block((1, 2), depth+1, frozenset(), kind if kind == 'finally' else inside)
+            a, x = (['  Check;', *a], [('check',), *x]) if self.stops(x[-1]) else ([*a, '  Check;'], [*x, ('check',)])
+            return (['  try', *a, f'  {kind}', *b, '  end;'], (kind, x, y)), last if kind == 'finally' else frozenset()
+        if .97 < part < .98 and depth and 'finally' not in inside:
             word = dice.one(['Break', 'Continue', 'Exit']) if 'loop' in inside else 'Exit'
             return ([f'  {word};'], (word.lower(),)), known
         return (row(dice.one([f'  {q}.Open;', f'  with {q} do Open;', f'  {q}.Active := True;'])), ('open', n, q)), known
 
-    # every state that the components can be in, taken together. OUT holds those behind EXIT, BREAK and CONTINUE
+    # every state that the components can be in, taken together. OUT holds those behind EXIT, BREAK and CONTINUE, and those in which something fails
     def run(self, body, states, out):
         for kind, *x in body:
             if kind in ('set', 'add', 'open', 'fetch', 'maybe'):
                 n, i, text = x[0], COMPONENTS.index(x[1]), x[2] if len(x) > 2 else ''
                 put = lambda state, new: tuple(new if j == i else old for j, old in enumerate(state))
+                if n in self.foreign:
+                    out['error'] |= states
+                if kind == 'add' and any(text in (state[i] or '') for state in states):     # every call adds the same line once more
+                    self.endless, states = True, {state for state in states if text not in (state[i] or '')}
                 kept = states if kind in ('open', 'maybe') else set()
                 states = kept | (set() if kind == 'open' else {put(state, (state[i] or '')+' '+text if kind == 'add' else text) for state in states})
                 if kind in ('open', 'fetch', 'maybe'):
                     self.sent |= {(n, state[i]) for state in states if state[i]}
-            elif kind == 'call':
+                if n in self.foreign or kind in ('open', 'fetch'):
+                    out['error'] |= states
+            elif kind == 'check':
+                out['error'] |= states
+            elif kind == 'call' and x[1] == 'Near':         # it is read as a part of the method around it
+                inner = dict(out, exit=set())
+                states = self.run(self.bodies['Near'], states, inner) | inner['exit']
+            elif kind == 'call':        # what another method has set before it fails is not known
+                out['error'] |= states
                 states = self.whole(x[1], states)
+                out['error'] |= states
             elif kind == 'steps':
                 states = self.run(x[0], states, out)
             elif kind == 'if':
+                out['error'] |= states          # the test is a function
                 states = self.run(x[0], states, out) | self.run(x[1], states, out)
             elif kind in ('loop', 'repeat'):
                 start, ends, more = set(states), set() if kind == 'repeat' else set(states), states
                 while more:
+                    out['error'] |= start if kind == 'loop' else set()
                     inner = dict(out, **{'break': set(), 'continue': set()})
                     more = self.run(x[0], start, inner) | inner['continue']
+                    out['error'] |= more
                     ends |= inner['break'] | more
                     more = more-start
                     start |= more
                 states = ends
-            elif kind == 'try':
+            elif kind == 'finally':
                 inner = {word: set() for word in out}
                 states = self.run(x[1], self.run(x[0], states, inner), out)     # FINALLY runs in any case
                 for word, some in inner.items():
                     out[word] |= self.run(x[1], some, out)
+            elif kind == 'except':
+                inner = dict(out, error=set())
+                states = self.run(x[0], states, inner)
+                states = states | self.run(x[1], inner['error'], out)
             else:
                 out[kind] |= states
                 states = set()
@@ -731,12 +978,12 @@ class Openers:
         return states
 
     def whole(self, name, states):
-        out = {'exit': set(), 'break': set(), 'continue': set()}
+        out = {'exit': set(), 'break': set(), 'continue': set(), 'error': set()}
         return self.run(self.bodies[name], states, out) | out['exit']
 
     def runs(self):
         """The place and the text of every statement, when events call the methods in any order."""
-        self.sent, states, more = set(), {(None, None)}, True
+        self.sent, self.endless, states, more = set(), False, {(None, None)}, True
         while more:
             more = set().union(*(self.whole(name, states) for name in self.methods))-states
             states |= more
@@ -750,10 +997,12 @@ class Components(unittest.TestCase):
         cards = {n['id']: n for n in r['knowledge']['nodes'] if n['kind'] == 'QUERY'}
         if any('未全部' in x or '未完整' in x for x in [*(x for n in cards.values() for x in n['reasons']), *(g['reason'] for g in r['gap'])]):
             return False
-        real, places = {(n, flat(text)) for n, text in program.runs() if flat(text).startswith('SELECT')}, {}
+        real, places = {(n, flat(text)) for n, text in program.runs() if flat(text).startswith(('SELECT', 'DROP'))}, {}
+        if program.endless:
+            return False
         for e in (e for e in r['knowledge']['edges'] if e['kind'] == 'USES_SQL'):
             card, text = cards[e['dst']], flat(cards[e['dst']]['sql'])
-            if UNKNOWN not in text and text.startswith('SELECT') and not any('沒看到開啟它的程式' in x or '接上其他文字後執行' in x for x in card['reasons']):
+            if UNKNOWN not in text and text.startswith(('SELECT', 'DROP')) and not any('沒看到開啟它的程式' in x or '接上其他文字後執行' in x for x in card['reasons']):
                 some = places.setdefault(text, set())
                 if card['line'] != e['line'] or '.SQL · ' not in card['name']:      # q.SQL stands at the row that sets it
                     some.add((e['file'], e['line']))

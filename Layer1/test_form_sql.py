@@ -251,6 +251,50 @@ class FormFiles(unittest.TestCase):
         self.assertEqual(data(r), set())
         self.assertTrue([x for x in self.reasons(r) if '資料表由執行期決定' in x])
 
+    @staticmethod
+    def unknown(r):
+        return sorted((n['name'], n['sql'], *n['reasons']) for n in r['knowledge']['nodes'] if n['kind'] == 'QUERY' and n['status'] == 'unresolved')
+
+    def test_a_command_that_is_no_query(self):
+        """CommandText can hold anything. What it means may only be known to the server, or to another program."""
+        told = '執行的語句不是可解析的查詢或增刪改'
+        for kind in ('', 'cmdUnknown', 'cmdText', 'cmdFile'):
+            parts = "  object Q: TADODataSet\n    CommandText = 'GET_LOT'\n"+f'    CommandType = {kind}\n'*bool(kind)+'  end'
+            for body, name in (('Beep;', 'CommandText · TfrmLot.Q'), ('Q.Open;', 'Q.Open · TfrmLot.A')):
+                with self.subTest(kind, body=body):
+                    r = build({'uLot.pas': pas(a(body)), 'uLot.dfm': form(parts)})
+                    self.assertEqual((data(r), self.unknown(r)), (set(), [(name, 'GET_LOT', told)]))
+        # One path replaces it, and the other one still sends it.
+        r = build({'uLot.pas': pas(a("if Tag = 1 then Q.CommandText := 'select 1 from LOT_T'; Q.Open;")), 'uLot.dfm': form(parts)})
+        self.assertEqual((data(r), self.unknown(r)), (READS, [('Q.Open · TfrmLot.A', 'GET_LOT', told)]))
+
+    def test_names_that_nobody_can_read(self):
+        """A table or a routine that is only known at run time stays visible beside the one that is known."""
+        parts = "  object T: TTable\n    TableName = 'LOT_T'\n  end\n  object P: TStoredProc\n    StoredProcName = 'GET_LOT'\n  end"
+        table, routine = ('T.Open · TfrmLot.A', '資料表名稱由執行期決定或無法解析'), ('P.StoredProcName · TfrmLot.A', '程序名稱由執行期決定或無法解析')
+        for body, found, unknown in (
+                ('if Tag = 1 then T.TableName := Edit1.Text; T.Open;', READS, [(table, '⟨?⟩')]),
+                ('T.TableName := Edit1.Text; T.Open;', set(), [(table, '⟨?⟩')]),
+                ("T.TableName := 'LOT_' + Edit1.Text; T.Open;", set(), [(table, 'LOT_⟨?⟩')]),
+                ("if Tag = 1 then T.TableName := 'Lot Details'; T.Open;", READS, [(table, 'Lot Details')]),
+                ("T.TableName := ''; T.Open;", set(), []),
+                ('T.Open;', READS, []),
+                ('P.StoredProcName := Edit1.Text; P.ExecProc;', set(), [(routine, '⟨?⟩')]),
+                ("if Tag = 1 then P.StoredProcName := 'GET_' + Edit1.Text else P.StoredProcName := 'GET_LOT'; P.ExecProc;", {('TFRMLOT.A', 'DB_CALL', 'GET_LOT')}, [(routine, 'GET_⟨?⟩')])):
+            with self.subTest(body):
+                r = build({'uLot.pas': pas(a(body)), 'uLot.dfm': form(parts), 'p.sql': 'CREATE OR REPLACE PROCEDURE GET_LOT IS\nBEGIN\nNULL;\nEND;\n/\n'})
+                linked = {x for x in data(r) if x[0] == 'TFRMLOT.A'}
+                self.assertEqual((linked, self.unknown(r)), (found, [(who, text, why) for (who, why), text in unknown]))
+        # The caller knows the name, and lists what it does not know.
+        run = 'procedure TfrmLot.Run(const AName: string);\nbegin\n  P.StoredProcName := AName;\n  P.ExecProc;\nend;\n'
+        for call, unknown in (("Run('GET_LOT');", []), ('Run(Edit1.Text);', [('Run · TfrmLot.A', '⟨?⟩', routine[1])]), ('Beep;', [('P.StoredProcName · TfrmLot.Run', '⟨?⟩', routine[1])])):
+            with self.subTest(call):
+                r = build({'uLot.pas': pas(run+a(call), methods='procedure Run(const AName: string); procedure A;'), 'uLot.dfm': form(parts)})
+                self.assertEqual(self.unknown(r), unknown)
+        # Nobody opens them, and the form itself holds no usable name.
+        r = build({'uLot.pas': pas(a('Beep;')), 'uLot.dfm': form(parts.replace('LOT_T', 'Lot Details').replace('GET_LOT', 'dbo."Get Lot"'))})
+        self.assertEqual(self.unknown(r), [('StoredProcName · TfrmLot.P', 'dbo."Get Lot"', routine[1]), ('TableName · TfrmLot.T', 'Lot Details', table[1])])
+
     def test_rows_of_a_routine(self):
         """FROM ROUTINE(..) has no table. An unknown routine is reported by name."""
         files = {'uLot.pas': pas(a('Q.Open;')), 'uLot.dfm': form(query('Q', "select trim(both ' ' from upper(P.A)) from GET_LOTS(:ID) P"))}
@@ -390,6 +434,9 @@ end;
         r = build({**good, 'uLot.dfm': form(LOT)[:-6]})
         self.assertEqual(data(r), set())
         self.assertTrue([x for x in self.reasons(r) if '文字 DFM 結構不完整' in x])
+        for text in ('item\n  Active = True\nend\n', 'item\n  DataSet = Q\n'+form(LOT), form(LOT).split('\n', 1)[1]):     # the first rows are gone
+            with self.subTest(text):
+                self.assertEqual(data(build({**good, 'uLot.dfm': text})), set())
 
     def test_damaged_text(self):
         """A quote that never ends hides the table. The method reports it."""

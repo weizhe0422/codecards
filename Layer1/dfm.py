@@ -176,7 +176,7 @@ def read(path, lines, is_sql):
             elif leaf == 'commandtext' or _WANTED.search(value) and is_sql(value):
                 owner.texts[plain.lower()] = Text(name, value+'\n', path, first+1, i+1)
                 form.parts[owner.name] = owner
-        elif leaf in _REFS and stack[-1] is owner and owner.name and _IDENT.fullmatch(rest):
+        elif leaf in _REFS and owner and stack[-1] is owner and owner.name and _IDENT.fullmatch(rest):
             owner.refs[leaf] = rest
             form.parts[owner.name] = owner
     return form if form and not stack else None
