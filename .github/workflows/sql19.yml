@@ -15,6 +15,7 @@ on:
       - 'tools/count_random.py'
       - 'examples/sql-corpus.json'
       - 'tools/test_sql_browser.py'
+      - 'tools/test_quality62.py'
       - 'tools/test_knowledge_ui.js'
       - 'tools/test_portable.sh'
       - 'tools/build.py'
@@ -43,7 +44,7 @@ jobs:
         working-directory: Layer1
         run: |
           python3 -EsB -c 'import polyglot; assert polyglot.ready()'
-          python3 -EsB -m unittest -v test_sql51 test_v6 test_legacy_sql test_form_sql test_sql_paths test_sql_random test_sql61
+          python3 -EsB -m unittest -v test_sql51 test_v6 test_legacy_sql test_form_sql test_sql_paths test_sql_random test_sql61 test_sql_audit61 test_sql62
       - name: Require the six PR counterexamples and the full fixed comparison
         run: |
           python3 -IB tools/check_paths61.py . > "$RUNNER_TEMP/paths.json"
@@ -59,3 +60,4 @@ jobs:
           "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
           cd Layer1
           PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_sql_browser.py
+          "$RUNNER_TEMP/qa/bin/python" -IB ../tools/test_quality62.py

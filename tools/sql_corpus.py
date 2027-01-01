@@ -55,6 +55,7 @@ def measure(entry, mirrors, engine):
         return dict(**entry,files=len(files),unreadable=sum(not r[2] for r in files),inputs=digest([tuple(row) for row in files]),
                     extensions=sorted(polyglot.LANG[lang]),locations=len(sites),histogram=by_site,
                     max_per_location=max(sites.values(),default=0),queries=len(queries),status=states,
+                    sqlQuality=graph.get('summary',{}).get('sqlQuality'),
                     edges=len(edges),ops=Counter(e['kind'] for e in edges),distinct_data_links=len(links),
                     gaps=len(result['gap']),seconds=elapsed,peak_mib=round(peak/(1048576 if sys.platform=='darwin' else 1024),2),
                     output_bytes=sum(p.stat().st_size for p in out.rglob('*') if p.is_file()))

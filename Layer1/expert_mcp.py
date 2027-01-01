@@ -62,7 +62,7 @@ def serve():
                 if method=='initialize':
                     version=p.get('protocolVersion')
                     response['result']=dict(protocolVersion=version if version in PROTOCOLS else PROTOCOLS[0],
-                        capabilities=dict(tools={}),serverInfo=dict(name='codecards',version='6.1.0'))
+                        capabilities=dict(tools={}),serverInfo=dict(name='codecards',version='6.2.0'))
                     initialized=True
                 elif method=='ping':response['result']={}
                 elif not initialized:response['error']=dict(code=-32002,message='Initialize first')

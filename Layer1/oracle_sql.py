@@ -87,7 +87,20 @@ class Parser:
             if not body.children:self.notes.append('行內檢視缺少可解析的來源')
             return i
         start=i
-        name,i=self.dotted(i)
+        # SQL*Plus consumes the first dot. The second one qualifies the table.
+        # Accept a substitution only in relation position, never inside a literal.
+        symbolic = self.key(i)=='&'
+        if symbolic:
+            j=i+1+int(self.key(i+1)=='&')
+            variable=self.key(j)
+            if (re.fullmatch(r'[A-Z][A-Z0-9_$#]*',variable) and
+                    self.k[j+1:j+3]==['.','.'] and self.ident(j+3)):
+                name='&'*(j-i)+self.t[j].raw+'..'+self.ident(j+3)
+                i=j+4
+            else:
+                name=''
+        else:
+            name,i=self.dotted(i)
         if self.key(i)=='@':
             link,i=self.dotted(i+1)
             name=name+'@'+link if name and link else ''
@@ -101,6 +114,8 @@ class Parser:
         if self.key(i) in ('PARTITION','SUBPARTITION') and self.key(i+1)=='(':
             i=self.mates[i+1]+1
         label,i=self.alias(i)
+        if symbolic:
+            self.notes.append('SQL*Plus 擁有者變數尚未代入，僅列為候選')
         if name in scope and role=='READS':role='CTE_REF'
         if name=='DUAL' and role=='READS':role='BUILTIN'
         parent.children.append(Node(role,name,label,line))

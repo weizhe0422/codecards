@@ -1,0 +1,467 @@
+[
+  {
+    "repo": "HeidiSQL/HeidiSQL",
+    "countsByQueryId": {
+      "unresolved -> absent": 622,
+      "unresolved -> unresolved": 1164,
+      "absent -> unresolved": 532,
+      "candidate -> candidate": 126,
+      "absent -> candidate": 13,
+      "candidate -> absent": 6,
+      "unresolved -> candidate": 1
+    },
+    "addedAtNewLocations": {
+      "ddl": 338,
+      "command": 16,
+      "privilege": 57
+    },
+    "newLocations": 45,
+    "removedLocations": [
+      [
+        "source/exportgrid.pas",
+        1200
+      ],
+      [
+        "source/exportgrid.pas",
+        1237
+      ],
+      [
+        "source/main.pas",
+        4811
+      ],
+      [
+        "source/main.pas",
+        5220
+      ],
+      [
+        "source/main.pas",
+        7186
+      ],
+      [
+        "source/main.pas",
+        14194
+      ]
+    ],
+    "addedReferences": [
+      [
+        "source/dbconnection.pas",
+        3080,
+        "READS",
+        "MASTER.DBO.SYSPROCESSES"
+      ],
+      [
+        "source/dbconnection.pas",
+        3085,
+        "READS",
+        "SYS.DM_EXEC_CONNECTIONS"
+      ],
+      [
+        "source/dbconnection.pas",
+        4474,
+        "READS",
+        "PG_VIEWS"
+      ],
+      [
+        "source/dbconnection.pas",
+        4481,
+        "READS",
+        "PG_MATVIEWS"
+      ],
+      [
+        "source/dbconnection.pas",
+        4491,
+        "READS",
+        "PG_CATALOG.PG_NAMESPACE"
+      ],
+      [
+        "source/dbconnection.pas",
+        4491,
+        "READS",
+        "PG_CATALOG.PG_PROC"
+      ],
+      [
+        "source/dbconnection.pas",
+        5875,
+        "READS",
+        "PG_CATALOG.PG_NAMESPACE"
+      ],
+      [
+        "source/dbconnection.pas",
+        7286,
+        "READS",
+        "PG_ATTRIBUTE"
+      ],
+      [
+        "source/dbconnection.pas",
+        7286,
+        "READS",
+        "PG_CLASS"
+      ],
+      [
+        "source/dbconnection.pas",
+        7286,
+        "READS",
+        "PG_CONSTRAINT"
+      ],
+      [
+        "source/dbconnection.pas",
+        7286,
+        "READS",
+        "PG_NAMESPACE"
+      ],
+      [
+        "source/dbstructures.mysql.pas",
+        1303,
+        "READS",
+        "INFORMATION_SCHEMA.COLLATION_CHARACTER_SET_APPLICABILITY"
+      ]
+    ],
+    "removedReferences": [
+      [
+        "source/dbconnection.pas",
+        8408,
+        "READS",
+        "SYSTEM.TABLES"
+      ]
+    ]
+  },
+  {
+    "repo": "OraOpenSource/Logger",
+    "countsByQueryId": {
+      "unresolved -> unresolved": 12,
+      "parsed -> parsed": 42,
+      "candidate -> candidate": 3
+    },
+    "addedAtNewLocations": {},
+    "newLocations": 0,
+    "removedLocations": [],
+    "addedReferences": [],
+    "removedReferences": []
+  },
+  {
+    "repo": "mortenbra/alexandria-plsql-utils",
+    "countsByQueryId": {
+      "unresolved -> unresolved": 29,
+      "parsed -> parsed": 24,
+      "candidate -> candidate": 2,
+      "absent -> unresolved": 1
+    },
+    "addedAtNewLocations": {
+      "table_function": 1
+    },
+    "newLocations": 1,
+    "removedLocations": [],
+    "addedReferences": [],
+    "removedReferences": []
+  },
+  {
+    "repo": "utPLSQL/utPLSQL",
+    "countsByQueryId": {
+      "unresolved -> unresolved": 1222,
+      "unresolved -> candidate": 36,
+      "parsed -> parsed": 103,
+      "candidate -> candidate": 32,
+      "unresolved -> absent": 6
+    },
+    "addedAtNewLocations": {},
+    "newLocations": 0,
+    "removedLocations": [
+      [
+        "examples/demo_expectations.pck",
+        337
+      ],
+      [
+        "examples/demo_expectations.pck",
+        338
+      ],
+      [
+        "examples/demo_expectations.pck",
+        339
+      ],
+      [
+        "examples/demo_expectations.pck",
+        386
+      ],
+      [
+        "examples/demo_expectations.pck",
+        387
+      ],
+      [
+        "examples/demo_expectations.pck",
+        388
+      ]
+    ],
+    "addedReferences": [
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        24,
+        "UPDATES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        29,
+        "INSERTS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        37,
+        "UPDATES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        45,
+        "INSERTS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        51,
+        "DELETES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        53,
+        "INSERTS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        73,
+        "DELETES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        73,
+        "READS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        84,
+        "UPDATES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        94,
+        "INSERTS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        101,
+        "INSERTS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        101,
+        "UPDATES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        124,
+        "READS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        138,
+        "UPDATES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        149,
+        "DELETES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        165,
+        "READS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        165,
+        "READS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        198,
+        "DELETES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        198,
+        "READS",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        201,
+        "DELETES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_INFO"
+      ],
+      [
+        "source/core/annotations/ut_annotation_cache_manager.pkb",
+        204,
+        "DELETES",
+        "&&ut3_owner..UT_ANNOTATION_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        66,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        83,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        145,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        153,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        203,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        375,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        396,
+        "DELETES",
+        "&&ut3_owner..UT_SUITE_CACHE_PACKAGE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        402,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE_PACKAGE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        410,
+        "UPDATES",
+        "&&ut3_owner..UT_SUITE_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        415,
+        "INSERTS",
+        "&&ut3_owner..UT_SUITE_CACHE_SCHEMA"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        420,
+        "UPDATES",
+        "&&ut3_owner..UT_SUITE_CACHE_PACKAGE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        426,
+        "INSERTS",
+        "&&ut3_owner..UT_SUITE_CACHE_PACKAGE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        431,
+        "DELETES",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        435,
+        "INSERTS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        461,
+        "INSERTS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        496,
+        "DELETES",
+        "&&ut3_owner..UT_SUITE_CACHE_PACKAGE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        512,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE_PACKAGE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        528,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        537,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ],
+      [
+        "source/core/ut_suite_cache_manager.pkb",
+        545,
+        "READS",
+        "&&ut3_owner..UT_SUITE_CACHE"
+      ]
+    ],
+    "removedReferences": []
+  },
+  {
+    "repo": "oracle-samples/db-sample-schemas",
+    "countsByQueryId": {
+      "parsed -> parsed": 38,
+      "unresolved -> unresolved": 8,
+      "candidate -> candidate": 1,
+      "absent -> parsed": 1
+    },
+    "addedAtNewLocations": {
+      "dml": 1
+    },
+    "newLocations": 1,
+    "removedLocations": [],
+    "addedReferences": [
+      [
+        "order_entry/xdbConfiguration.sql",
+        155,
+        "READS",
+        "DATABASE_SUMMARY"
+      ]
+    ],
+    "removedReferences": []
+  }
+]

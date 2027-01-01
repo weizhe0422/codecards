@@ -1,0 +1,182 @@
+name: Verify CodeCards 6.2.0 installers and public site
+on:
+  push:
+    branches: [build/verify-6.2.0]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.repository == 'weizhe0422/codecards'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Reassemble the reviewed release, using matching 6.0.0 entries
+        run: |
+          set -euo pipefail
+          mkdir prev dist
+          base=https://github.com/weizhe0422/codecards/releases/download/v6.0.0
+          curl -fLsS --retry 4 --retry-all-errors "$base/CodeCards-6.0.0-Ubuntu.zip" -o prev/CodeCards-6.0.0-Ubuntu.zip
+          curl -fLsS --retry 4 --retry-all-errors "$base/CodeCards-6.0.0-Mac.zip" -o prev/CodeCards-6.0.0-Mac.zip
+          curl -fLsS --retry 4 --retry-all-errors "$base/git-source.tar.gz" -o dist/git-source.tar.gz
+          echo '7cb228d0968cd78197c99bb894fa598e4002727838e5804952779822fb560860  dist/git-source.tar.gz' | sha256sum -c -
+          gzip --version | head -1
+          python3 -IB tools/prepare_vendor61.py prev
+          mkdir "$RUNNER_TEMP/build-rt"
+          tar -xzf vendor/runtime.tar.gz -C "$RUNNER_TEMP/build-rt"
+          "$RUNNER_TEMP/build-rt/bin/python3" -IB tools/build.py
+          unzip -q prev/CodeCards-6.0.0-Ubuntu.zip Layer1/card_contract.py -d "$RUNNER_TEMP/old"
+          python3 -IB tools/check_paths61.py . --old-reader "$RUNNER_TEMP/old" > "$RUNNER_TEMP/compat.json"
+          python3 -IB tools/check_paths61.py . | cmp - validation/sql62/paths.json
+          python3 -IB tools/test_sql_corpus.py
+          echo '1cc2f1e1fd692effecb633b226d8ae97f9830ace5b860b0a9318e72ac3c53857  dist/CodeCards-6.2.0-Mac.zip' | sha256sum -c -
+          echo '1ddf989dec5b7cccbc8c29d73c2d292ae4efa01f8e6c41052b5390761eb7660b  dist/CodeCards-6.2.0-Ubuntu.zip' | sha256sum -c -
+          python3 -IB tools/sync_ubuntu.py dist/CodeCards-6.2.0-Ubuntu.zip
+          python3 -IB tools/check_packages6.py
+          python3 -IB tools/check_release.py
+          node tools/test_knowledge_ui.js
+          git diff --exit-code -- Layer1 docs tools
+      - name: Prepare offline files on an isolated validation branch
+        run: |
+          set -euo pipefail
+          git add -A -- offline/
+          test "$(git write-tree | wc -c)" = 41
+          test "$(git write-tree --prefix=offline/)" = "a9f07cae377337091a9e8b4023b8946f9f5403be"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Verify and assemble the v6.2.0 Ubuntu offline parts'
+          git push origin "HEAD:refs/heads/build/verified-6.2.0-$GITHUB_RUN_ID"
+          test "$(git rev-parse HEAD:offline)" = "a9f07cae377337091a9e8b4023b8946f9f5403be"
+          echo "OFFLINE=$(git rev-parse HEAD:offline)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-6.2.0
+          path: dist/*
+          retention-days: 3
+          compression-level: 0
+  ubuntu:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['22.04', '24.04']
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-6.2.0
+          path: dist
+      - name: Install and test without networking, sudo, host Python or Git
+        run: |
+          set -euo pipefail
+          python3 -IB tools/sync_ubuntu.py dist/CodeCards-6.2.0-Ubuntu.zip
+          unzip -q dist/CodeCards-6.2.0-Ubuntu.zip -d unpacked
+          docker run --rm --user 65534:65534 --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD/offline:/src/offline:ro" -v "$PWD/unpacked:/src/unpacked:ro" -v "$PWD/tools/test_portable.sh:/src/test.sh:ro" ubuntu:${{ matrix.version }} bash /src/test.sh
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test the bilingual Pages site in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          "$RUNNER_TEMP/qa/bin/python" -B tools/test_public_pages.py
+  mac:
+    needs: prepare
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-6.2.0
+      - name: Verify installers and both Roslyn targets
+        run: |
+          set -euo pipefail
+          sw_vers
+          test "$(uname -m)" = "arm64"
+          curl -fsSL --retry 4 --retry-all-errors -o prev.zip https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip
+          echo '2098818463228de7854ecc95486fe0f4c575d65086dfca6c19d372ec41f4a7c5  prev.zip' | shasum -a 256 -c -
+          echo '1cc2f1e1fd692effecb633b226d8ae97f9830ace5b860b0a9318e72ac3c53857  CodeCards-6.2.0-Mac.zip' | shasum -a 256 -c -
+          unzip -q CodeCards-6.2.0-Mac.zip 'Layer1/.bundled/*' -d "$RUNNER_TEMP/probe"
+          for rid in osx-arm64 osx-x64; do
+            file="$RUNNER_TEMP/probe/Layer1/.bundled/$rid/CodeCards.Roslyn"
+            chmod 700 "$file"
+            file "$file"
+            if [ "$rid" = osx-x64 ] && ! arch -x86_64 /usr/bin/true; then echo "Rosetta unavailable"; continue; fi
+            printf 'class Probe {void Run(){ Db.Call("PKG.PING"); }}' | "$file" | grep PKG.PING
+            echo "$rid Roslyn PASS"
+          done
+          if ! command -v fpc; then HOMEBREW_NO_AUTO_UPDATE=1 brew install fpc; fi
+      - name: Preserve settings and compiled parsers while upgrading from 6.1.0 and switching back
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/Upgrade Home"
+          mkdir -p "$HOME"
+          cli="$HOME/.local/bin/codecards"
+          python3 -I prev.zip --no-setup --require-all
+          "$cli" setup --defaults
+          "$cli" --version | grep '6.1.0'
+          config="$HOME/.codecards-layer1/workspace.json"
+          cp "$config" "$RUNNER_TEMP/config"
+          python3 -I CodeCards-6.2.0-Mac.zip --no-setup --require-all
+          "$cli" doctor
+          "$cli" --version | grep '6.2.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          for f in astcli tscli; do
+            cmp "$HOME"/.local/share/codecards/releases/6.1.0-*/native/darwin-arm64/"$f" "$HOME"/.local/share/codecards/releases/6.2.0-*/native/darwin-arm64/"$f"
+          done
+          python3 -I CodeCards-6.2.0-Mac.zip --undo
+          "$cli" --version | grep '6.1.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          python3 -I CodeCards-6.2.0-Mac.zip --no-setup --require-all
+          "$cli" --version | grep '6.2.0'
+          cmp "$config" "$RUNNER_TEMP/config"
+          echo "macOS upgrade, parser reuse, rollback and reinstall PASS"
+          cd "$HOME"/.local/share/codecards/releases/6.2.0-*
+          test -x .runtime/roslyn/CodeCards.Roslyn
+          python3 -EsB -m unittest -v test_polyglot test_studio5 test_v6 test_sql61 test_sql_audit61 test_sql62
+
+  sql57:
+    name: Verify Oracle references, both card indexes, literal search and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build the C# parser from the checked-out source
+        run: |
+          dotnet publish tools/roslyn -c Release -r linux-x64 --self-contained true -o "$RUNNER_TEMP/roslyn"
+          echo "CODECARDS_ROSLYN=$RUNNER_TEMP/roslyn/CodeCards.Roslyn" >> "$GITHUB_ENV"
+      - name: Check the 57 fixtures and both indexing paths
+        working-directory: Layer1
+        run: |
+          python3 -EsB -c 'import polyglot; assert polyglot.ready()'
+          python3 -EsB -m unittest -v test_sql51 test_v6 test_legacy_sql test_form_sql test_sql_paths test_sql_random test_sql61 test_sql_audit61 test_sql62
+      - name: Require the six PR counterexamples and the full fixed comparison
+        run: |
+          python3 -IB tools/check_paths61.py . > "$RUNNER_TEMP/paths.json"
+          python3 -IB tools/count_fixed.py . . --gate > "$RUNNER_TEMP/fixed.json"
+          python3 -IB tools/test_sql_corpus.py
+      - name: Compare all interactive examples against the parser
+        run: |
+          python3 -IB tools/sql_tour.py
+          node tools/test_knowledge_ui.js
+      - name: Exercise Studio, offline HTML and the authenticated workspace
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
+          cd Layer1
+          PYTHONPATH=. "$RUNNER_TEMP/qa/bin/python" -B ../tools/test_sql_browser.py
+          "$RUNNER_TEMP/qa/bin/python" -IB ../tools/test_quality62.py

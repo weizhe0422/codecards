@@ -1,14 +1,20 @@
-# CodeCards Studio v6.1.0
+# CodeCards Studio v6.2.0
 
-[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=6.1.0)　私人與團隊介面採用相同的視覺設計。升級前請停止服務並備份工作區，既有帳號與快照可沿用。請重新索引或重新分析舊專案以啟用 6.1 功能。
+[預覽新版工作台](https://weizhe0422.github.io/codecards/studio.html?v=6.2.0)　私人與團隊介面採用相同的視覺設計。升級前請停止服務並備份工作區，既有帳號與快照可沿用。請重新索引或重新分析舊專案以啟用 6.2 功能。
 
-[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v6.1.0) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
+[安裝首頁](https://weizhe0422.github.io/codecards/) · [團隊工作區示範](https://weizhe0422.github.io/codecards/team.html) · [互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [Release](https://github.com/weizhe0422/codecards/releases/tag/v6.2.0) · [線上操作指南](https://weizhe0422.github.io/codecards/guide.html) · [離線文字版](GUIDE.md)
 
 將 Delphi / Pascal、Oracle PL/SQL 與 C# 轉成程式卡、資料卡及錯誤卡。從 E042 等錯誤訊息反查呼叫方法與資料表，點選節點或連線可核對 Git 版本、檔案與原始碼行號。候選關聯以虛線呈現，無法據此判定執行時行為。
 
 示範專案以虛構的圖書館為背景。讀者申請的冊數超過可用庫存時，預約程序會回報 E042。
 
-## 6.1 從程式碼建卡
+## 6.2 SQL 稽核
+
+**SQL 解析品質**　開啟卡片關聯的「知識卡與建卡稽核」，或團隊工作區的 Code → Card。選擇「未解析位置」，按檔案與行號看哪些位置分支最多。點選一個位置展開各條路徑。上方指標顯示整份快照的資料，下方依用途和關鍵字篩選。要檢查編輯器、輸出或正規表示式的字串，選「僅文字證據」。這類 SQL_TEXT 不建立讀寫關聯，若後續執行，另在執行點建立 QUERY。
+
+**候選判讀**　SQL*Plus 的 `&&owner..LOT_T` 和 `&owner..LOT_T` 會保留擁有者變數，不能據此判斷廠區。Delphi 的 `QuoteIdent` 僅在能辨識單一簡單名稱時還原為候選。查詢內的 DUAL、表函式與物件異動各有用途標示，仍保留原解析狀態。`Knowledge.json` 的 `summary.sqlQuality` 提供相同統計。重新建卡或重新索引後才有大盤。
+
+## 6.2 從程式碼建卡
 
 搜尋資料表時，查看每個執行位置的 QUERY。Delphi 表單、跨方法組字串及 PL/SQL 例外處理可有多個候選。相同資料表的關聯會合併，已知與未解析的 SQL 路徑會分開保留。具名 DBMS_SQL.PARSE 依 statement 取值，Delphi StringReplace 依旗標值決定替換次數。
 
@@ -89,7 +95,7 @@
 
 ### Ubuntu 從原始碼目錄安裝
 
-取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v6.1.0 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
+取得 [main ZIP](https://github.com/weizhe0422/codecards/archive/refs/heads/main.zip) 後解壓縮，在 codecards-main 目錄執行。v6.2.0 有四個分卷（.001 至 .004），全部留在同一個 offline 目錄。也可用 Git 取得 main。保留 [offline](offline/) 內所有檔案，不需逐一解壓分檔。升級前先停止服務、備份工作區。
 
 ~~~sh
 sh offline/install.sh
@@ -107,13 +113,13 @@ sh offline/install.sh
 
 ### 從 Release 下載
 
-[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.1.0/CodeCards-6.1.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
+[Mac ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.2.0/CodeCards-6.2.0-Mac.zip) · [Ubuntu ZIP](https://github.com/weizhe0422/codecards/releases/download/v6.2.0/CodeCards-6.2.0-Ubuntu.zip) · [SHA-256](https://weizhe0422.github.io/codecards/SHA256SUMS.txt)
 
 將對應的安裝 ZIP 和檢查碼下載後移入目標環境。SHA256SUMS.txt 對應 Release 安裝包。offline/SHA256SUMS.txt 對應分檔，offline/Ubuntu.sha256 對應合併後的完整原檔。
 
 ### macOS
 
-    python3 -I CodeCards-6.1.0-Mac.zip
+    python3 -I CodeCards-6.2.0-Mac.zip
 
 Apple Silicon 自動沿用已通過校驗的舊版 ARM64 解析器，或使用事先備妥的 Xcode Command Line Tools 與 ARM64 Free Pascal 編譯隨附的源碼。安裝器不會代裝系統工具。沒有 FPC 時仍可使用內建解析器，有可用 Apple 工具鏈時另可使用 Tree-sitter。Intel Mac 的 Delphi 分析僅提供內建解析器。macOS 隨附兩種架構的 [Roslyn](GUIDE.md#roslyn)，安裝時啟用相符版本。請用原生終端機執行。指定 --rebuild 可重新編譯，--require-all 僅在三套解析器可用時切換版本。
 

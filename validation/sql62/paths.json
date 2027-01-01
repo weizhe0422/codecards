@@ -1,0 +1,341 @@
+{
+  "passed": 12,
+  "total": 12,
+  "cases": [
+    {
+      "case": "Repeated read, distinct locations",
+      "passed": true,
+      "policy": "sites",
+      "expected": [
+        "READS LOT_T"
+      ],
+      "actual": [
+        "READS LOT_T"
+      ],
+      "raw_edges": [
+        "READS LOT_T",
+        "READS LOT_T"
+      ],
+      "queries": [
+        {
+          "file": "uTest.pas",
+          "line": 17,
+          "sql": "SELECT * FROM LOT_T",
+          "status": "candidate",
+          "reasons": []
+        },
+        {
+          "file": "uTest.pas",
+          "line": 20,
+          "sql": "SELECT * FROM LOT_T WHERE k=1",
+          "status": "candidate",
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "case": "Known and unknown SQL",
+      "passed": true,
+      "policy": "unknown",
+      "expected": [
+        "DELETES EQP_T"
+      ],
+      "actual": [
+        "DELETES EQP_T"
+      ],
+      "raw_edges": [
+        "DELETES EQP_T"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 10,
+          "sql": "DELETE FROM EQP_T",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數",
+            "依分支而不同，需核對實際路徑"
+          ]
+        },
+        {
+          "file": "demo.sql",
+          "line": 10,
+          "sql": "⟨?⟩",
+          "status": "unresolved",
+          "reasons": [
+            "動態 SQL，需核對執行期參數",
+            "另有路徑的 SQL 由執行期決定，資料表可能不完整"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "Nested query, joined tables",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "INSERTS FINAL_T",
+        "READS A_T",
+        "READS B_T",
+        "READS C_T"
+      ],
+      "actual": [
+        "INSERTS FINAL_T",
+        "READS A_T",
+        "READS B_T",
+        "READS C_T"
+      ],
+      "raw_edges": [
+        "INSERTS FINAL_T",
+        "READS A_T",
+        "READS B_T",
+        "READS C_T"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 8,
+          "sql": "INSERT INTO FINAL_T SELECT * FROM A_T WHERE EXISTS (SELECT 1 FROM B_T, C_T WHERE B_T.a=C_T.a)",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "StringReplace literal []",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS LOT_B",
+        "READS WIP_A"
+      ],
+      "actual": [
+        "READS LOT_B",
+        "READS WIP_A"
+      ],
+      "raw_edges": [
+        "READS LOT_B",
+        "READS WIP_A"
+      ],
+      "queries": [
+        {
+          "file": "uTest.pas",
+          "line": 20,
+          "sql": "SELECT a.id FROM WIP_A a JOIN LOT_B b ON a.id=b.id",
+          "status": "candidate",
+          "reasons": [
+            "依字串內容還原，需核對實際執行路徑"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "StringReplace literal [rfReplaceAll]",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS WIP_A",
+        "READS WIP_B"
+      ],
+      "actual": [
+        "READS WIP_A",
+        "READS WIP_B"
+      ],
+      "raw_edges": [
+        "READS WIP_A",
+        "READS WIP_B"
+      ],
+      "queries": [
+        {
+          "file": "uTest.pas",
+          "line": 20,
+          "sql": "SELECT a.id FROM WIP_A a JOIN WIP_B b ON a.id=b.id",
+          "status": "candidate",
+          "reasons": [
+            "依字串內容還原，需核對實際執行路徑"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "StringReplace variable assigned []",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS LOT_B",
+        "READS WIP_A"
+      ],
+      "actual": [
+        "READS LOT_B",
+        "READS WIP_A"
+      ],
+      "raw_edges": [
+        "READS LOT_B",
+        "READS WIP_A"
+      ],
+      "queries": [
+        {
+          "file": "uTest.pas",
+          "line": 20,
+          "sql": "SELECT a.id FROM WIP_A a JOIN LOT_B b ON a.id=b.id",
+          "status": "candidate",
+          "reasons": [
+            "依字串內容還原，需核對實際執行路徑"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "PL/SQL ZERO_DIVIDE",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "DELETES AUDIT_ZERO"
+      ],
+      "actual": [
+        "DELETES AUDIT_ZERO"
+      ],
+      "raw_edges": [
+        "DELETES AUDIT_ZERO"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 15,
+          "sql": "DELETE FROM AUDIT_ZERO",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "PL/SQL VALUE_ERROR",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "DELETES AUDIT_LEN"
+      ],
+      "actual": [
+        "DELETES AUDIT_LEN"
+      ],
+      "raw_edges": [
+        "DELETES AUDIT_LEN"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 15,
+          "sql": "DELETE FROM AUDIT_LEN",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "Delphi div by zero",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS AUDIT_ZERO"
+      ],
+      "actual": [
+        "READS AUDIT_ZERO"
+      ],
+      "raw_edges": [
+        "READS AUDIT_ZERO"
+      ],
+      "queries": [
+        {
+          "file": "uTest.pas",
+          "line": 23,
+          "sql": "SELECT * FROM AUDIT_ZERO",
+          "status": "candidate",
+          "reasons": [
+            "依字串內容還原，需核對實際執行路徑"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "DBMS_SQL positional",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS EQP_X"
+      ],
+      "actual": [
+        "READS EQP_X"
+      ],
+      "raw_edges": [
+        "READS EQP_X"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 10,
+          "sql": "SELECT * FROM EQP_X",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "DBMS_SQL named",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS EQP_X"
+      ],
+      "actual": [
+        "READS EQP_X"
+      ],
+      "raw_edges": [
+        "READS EQP_X"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 10,
+          "sql": "SELECT * FROM EQP_X",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "DBMS_SQL named reordered",
+      "passed": true,
+      "policy": "exact",
+      "expected": [
+        "READS EQP_X"
+      ],
+      "actual": [
+        "READS EQP_X"
+      ],
+      "raw_edges": [
+        "READS EQP_X"
+      ],
+      "queries": [
+        {
+          "file": "demo.sql",
+          "line": 10,
+          "sql": "SELECT * FROM EQP_X",
+          "status": "candidate",
+          "reasons": [
+            "動態 SQL，需核對執行期參數"
+          ]
+        }
+      ]
+    }
+  ]
+}

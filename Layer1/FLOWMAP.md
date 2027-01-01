@@ -1,6 +1,6 @@
-# CodeCards Studio 6.1.0 互動流程圖
+# CodeCards Studio 6.2.0 互動流程圖
 
-**6.1 升級**　先備份並停止舊版。重新分析並匯入固定快照，或對 Git 分支重新索引，才能使用知識卡、稽核、C# SQL 報告及全文搜尋。自訂 CODECARDS_ROSLYN 請改用 6.0 執行檔。結果 ZIP、離線 HTML、團隊索引保留完整已索引原始碼。請依權限分享。
+**6.2 升級**　先備份並停止舊版。重新分析並匯入固定快照，或對 Git 分支重新索引，才能使用知識卡、稽核、C# SQL 報告及全文搜尋。自訂 CODECARDS_ROSLYN 請改用 6.0 執行檔。結果 ZIP、離線 HTML、團隊索引保留完整已索引原始碼。請依權限分享。
 
 [體驗互動流程圖](https://weizhe0422.github.io/codecards/flow.html) · [體驗團隊文件對應](https://weizhe0422.github.io/codecards/team.html)
 
