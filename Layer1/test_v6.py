@@ -1,5 +1,5 @@
 """Portable release checks. A fixture must produce exactly the listed physical dependencies."""
-import json, sqlite3, tempfile, unittest, zipfile
+import json, sqlite3, tempfile, unittest, zipfile, zlib
 from pathlib import Path
 import build_cards, columns6, jobs, polyglot, team
 
@@ -182,6 +182,33 @@ end;""", 'client.ini':'[Main]\nMode=NEVER_EXPORT\n','App.config':'<appSettings><
             with zipfile.ZipFile(mgr.folder(job)/'result.zip') as z:
                 self.assertEqual(json.loads(z.read('Knowledge.json')),reports[1])
                 self.assertNotIn(b'PRIVATE_VALUE',z.read('SourceIndex.json'))
+
+    def test_every_gap_counts(self):
+        """A version lists 250 gaps. Its number and the overview count all of them, and each one once."""
+        import time,app
+        repo=self.root/'repo';repo.mkdir()
+        # One gap for each method, known only when the whole system is read.
+        (repo/'U.pas').write_text('unit U;\ninterface\ntype T = class\n  Q: TQuery;\n'+''.join(f'  procedure A{i}(const S: string);\n' for i in range(300))
+            +'end;\nimplementation\n'+''.join(f'procedure T.A{i}(const S: string);\nbegin\n  Q.SQL.Text := S;\n  Q.Open;\nend;\n' for i in range(300))+'end.\n')
+        # Two gaps of the file alone. The whole system shows one of them again.
+        (repo/'P.sql').write_text('create or replace procedure P(S varchar2) is\nbegin\n  execute immediate S;\nend;\n')
+        jobs.git(repo,'init','-q','-b','main')
+        jobs.git(repo,'add','.')
+        jobs.git(repo,'-c','user.name=Test','-c','user.email=test@example.org','commit','-qm','synthetic')
+        with app.start_server(self.root/'runs',private=True) as srv:
+            def act(a,**kwargs):return srv.hub.dispatch(dict(action=a,**kwargs),True)
+            sid=act('register',name='Demo',site='F1',repo=str(repo),branch='main')['sid']
+            for _ in range(1200):
+                if not srv.hub.running:break
+                time.sleep(.05)
+            state=act('state',sid=sid)
+            self.assertEqual((state['queue'][0]['status'],state['gaps'],len(state['missing'])),('done',302,250))
+            self.assertEqual(state['history'][0]['gaps'],302)
+            self.assertEqual(act('fleet')['items'][0]['gaps'],302)
+            # A result of the Studio that the workspace takes over.
+            with srv.hub.db() as db:doc=json.loads(zlib.decompress(db.execute('select compressed from originals').fetchone()[0]))
+            stats=team.frozen(doc)[2]
+            self.assertEqual((stats['gaps'],len(stats['missing'])),(301,250))
 
     @unittest.skipUnless(ROSLYN,'Install Roslyn')
     def test_returned_conditional_fragments(self):
