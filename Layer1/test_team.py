@@ -1,4 +1,4 @@
-import json, tempfile, time, unittest, threading, http.client
+import json, tempfile, time, unittest, threading, http.client, zlib
 from pathlib import Path
 from unittest.mock import patch
 import app, jobs, team, hub_index as ix
@@ -101,6 +101,41 @@ class Workspace(unittest.TestCase):
         self.do('disable',name='NotifyFail');self.wait()
         self.assertEqual(self.do('state')['gaps'],before['gaps'])
         with self.assertRaises(ValueError):self.do('rule',name='.*',kind='ERROR')
+    def test_gap_count(self):
+        """A version lists 250 gaps. The number beside the list and in the overview counts all of them, and each one once."""
+        self.repo=self.root/'gaps'
+        self.repo.mkdir()
+        jobs.git(self.repo,'init','-q')
+        jobs.git(self.repo,'symbolic-ref','HEAD','refs/heads/main')
+        counts=[]
+        def version(expected,commit=True):
+            if commit:self.commit()
+            if counts:self.do('sync')
+            else:self.sid=self.do('register',name='Gaps',site='Demo',branch='main',repo=str(self.repo))['sid']
+            self.wait()
+            counts.insert(0,expected)
+            state=self.do('state')
+            self.assertEqual((state['gaps'],len(state['missing'])),(expected,min(expected,250)))
+            self.assertEqual([x['gaps'] for x in state['history']],counts)
+            self.assertEqual({x['name']:x['gaps'] for x in self.do('fleet')['items']}['Gaps'],expected)
+        # One gap for each method. Only the analysis of the whole system finds it.
+        for n in (249,250,251,300):
+            (self.repo/'U.pas').write_text('unit U;\ninterface\ntype T = class\n  Q: TQuery;\n'
+                +''.join(f'  procedure A{i}(const S: string);\n' for i in range(n))+'end;\nimplementation\n'
+                +''.join(f'procedure T.A{i}(const S: string);\nbegin\n  Q.SQL.Text := S;\n  Q.Open;\nend;\n' for i in range(n))+'end.\n')
+            version(n)
+        # Two gaps that the file shows by itself. The whole system shows one of them again.
+        (self.repo/'P.sql').write_text('create or replace procedure P(S varchar2) is\nbegin\n  execute immediate S;\nend;\n')
+        version(302)
+        with self.h.db() as db:
+            doc=json.loads(zlib.decompress(db.execute('select compressed from originals order by snap desc').fetchone()[0]))
+            # As an older release left it. Such a version keeps its number. The next sync counts again, also without a new commit.
+            db.execute("update snapshots set stats=json_set(stats,'$.gaps',251) where id=(select max(id) from snapshots)")
+        counts[0]=251
+        version(302,commit=False)
+        stats=team.frozen(doc)[2]       # a result of the Studio that the workspace takes over
+        self.assertEqual((stats['gaps'],len(stats['missing'])),(301,250))
+
     def test_links(self):
         c=self.do('state',q='BOOKS')['cards'][0]
         self.do('docs',csv='title,url,card_id\nGuide,https://example.org/guide,\nDetail,http://example.org/item,'+c['id'])
