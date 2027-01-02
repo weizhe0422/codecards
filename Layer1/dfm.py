@@ -82,12 +82,17 @@ def _decode(row):
         found = True
         if m[2]:
             code = int(m[2][1:], 16) if m[2][0] == '$' else int(m[2])
-            text += '\n' if code == 10 else '' if code == 13 else chr(code) if code < 0x110000 else '?'
+            text += chr(code) if 5 < code < 0x110000 else '\ufffd'       # \x01 to \x05 are marks of the analysis itself
         else:
             text += m[1].replace("''", "'")
-    if found and any('\ud800' <= c <= '\udfff' for c in text):
-        text = text.encode('utf-16', 'surrogatepass').decode('utf-16', 'replace')
     return text, found
+
+
+def _joined(text):
+    """One item, when all its rows are there. Delphi breaks a long text anywhere, also between #13 and #10."""
+    if any('\ud800' <= c <= '\udfff' for c in text):
+        text = text.encode('utf-16', 'surrogatepass').decode('utf-16', 'replace')
+    return text.replace('\r\n', '\n').replace('\r', '\n')        # #13 alone ends a line as well
 
 
 def _strings(lines, i, rest):
@@ -110,7 +115,7 @@ def _strings(lines, i, rest):
             break
         i += 1
         row = lines[i]
-    return items, i
+    return [_joined(x) for x in items], i
 
 
 def read(path, lines, is_sql):
