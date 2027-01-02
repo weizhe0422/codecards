@@ -462,10 +462,9 @@ class Workspace(unittest.TestCase):
 
     @unittest.skipUnless(CHECK.is_file(), 'tools/check_captions.py is not part of an installation')
     def test_the_counts_of_a_project(self):
-        """Thirty buttons say the same, two differ in a number, and the class of one form is there twice."""
+        """Thirty buttons say the same, two differ in a number, and the last unit has the method of its button twice."""
         files = self.screens(*['查詢']*30, '機台(1)', '機台(2)', '出貨')
-        files['copy/U32.pas'] = files['U32.pas']
-        (self.repo/'copy').mkdir()
+        files['U32.pas'] = files['U32.pas'].replace('TScreen32.Three(', 'TScreen32.One(')
         self.index(files)
         counts = checker().measure(self.repo, CHECK.parents[1])
         self.assertEqual((counts['forms'], counts['unread'], counts['links'], counts['wrong']), (33, [], 32, []))
