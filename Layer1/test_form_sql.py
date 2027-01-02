@@ -4,6 +4,7 @@ Every source is synthetic. Each case lists the complete set of data links, so a
 wrong extra table fails the test as well as a missing one.
 """
 import json
+import random
 import unittest
 
 import dfm
@@ -471,6 +472,54 @@ end'''.split('\n')
         self.assertEqual((text.value, text.first, text.last), ("select 'a+b', x +\n  y from LOT_T\n)\n", 11, 15))
         self.assertEqual(set(found.parts), {'q'})
         self.assertIsNone(dfm.read('f.dfm', rows[:-1], delphi_text.is_sql))
+
+    def stored(self, value):
+        """What the reader takes from CommandText, written as in the file."""
+        rows = form(f'  object Q: TADOQuery\n    CommandText = {value}\n  end').split('\n')
+        return dfm.read('f.dfm', rows, delphi_text.is_sql).parts['q'].texts['commandtext'].value[:-1]
+
+    def reads(self, value):
+        return data(build({'uLot.pas': pas(a('Q.Open;')), 'uLot.dfm': form(f'  object Q: TADOQuery\n    CommandText = {value}\n  end')}))
+
+    def test_line_breaks(self):
+        """#13 alone separates two words like #13#10. Without it LOT_T and the word behind it were one name."""
+        for code in ('#13#10', '#13', '#10', '#$D', '#$0D#$0A', '#13 +\n      #10', '#13 +\n      '):
+            with self.subTest(code):
+                self.assertEqual(self.stored(f"'from LOT_T'{code}'where A = 1'"), 'from LOT_T\nwhere A = 1')
+                self.assertEqual(self.reads(f"'select LOT_ID from LOT_T'{code}'where A = 1'"), READS)
+                self.assertEqual(self.reads(f"'select LOT_ID -- the lot'{code}'from LOT_T'"), READS)
+        self.assertEqual(self.stored("'A'#13#13#10#10'B'#9'C'#13"), 'A\n\n\nB\tC\n')
+        r = build({'uLot.pas': pas(a('Q.Open;')), 'uLot.dfm': form(query('Q', "select LOT_ID from LOT_T'#13'where A = 1", 'and B = 2').replace("''", "'"))})
+        self.assertEqual(data(r), READS)
+        for prop in ('TableName', 'CommandType = cmdTable\n    CommandText'):
+            r = build({'uLot.pas': pas(a('Q.Open;')), 'uLot.dfm': form(f"  object Q: TADODataSet\n    {prop} = 'LOT_T'#13\n  end")})
+            self.assertEqual(data(r), READS, prop)
+
+    def test_codes_of_the_analysis(self):
+        """The analysis marks its own places with \\x01 to \\x05. A form cannot write them, and nothing disappears between two words."""
+        for n in range(6):
+            self.assertEqual(self.stored(f"'LOT'#{n}'_T'"), 'LOT\ufffd_T')
+            self.assertNotIn('LOT_T', {x[2] for x in self.reads(f"'select LOT_ID from LOT'#{n}'_T'")})
+        self.assertEqual(self.stored("'LOT'#1114112'_T'"), 'LOT\ufffd_T')
+
+    def test_what_delphi_writes(self):
+        """Delphi breaks a long text after a number of characters, wherever that is. Reading gives the same text again."""
+        def written(text, width):
+            units = text.encode('utf-16-le', 'surrogatepass')
+            units = [units[i]+256*units[i+1] for i in range(0, len(units), 2)]
+            rows = []
+            for at in range(0, len(units), width):
+                row, inside = '', False
+                for c in units[at:at+width]:
+                    plain = 32 <= c < 127 and c != 39
+                    row += "'"*(plain != inside)+(chr(c) if plain else f'#{c}')
+                    inside = plain
+                rows.append(row+"'"*inside)
+            return '\n      '+' +\n      '.join(rows)
+        rnd = random.Random(13)
+        for _ in range(400):
+            text = ''.join(rnd.choice(['\r\n', '\r', '\n', '\t', "'", ' ', '+', ')', 'A', 'LOT_T', '批號', '\U00020BB7', 'é']) for _ in range(rnd.randint(1, 30)))
+            self.assertEqual(ascii(self.stored(written(text, rnd.randint(1, 9)))), ascii(text.replace('\r\n', '\n').replace('\r', '\n')))
 
 
 if __name__ == '__main__':
