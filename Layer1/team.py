@@ -1,4 +1,5 @@
 """Studio workspace service. Loopback only, single writer queue."""
+import logging
 import csv, zlib, zipfile, card_contract, retrieve, io, json, re, secrets, shutil, sqlite3, tempfile, threading, time
 from pathlib import Path
 from collections import Counter, defaultdict
@@ -154,6 +155,12 @@ def take(db,after,step=4_000_000):
         size+=len(body)
         if size>step:return at
 
+def queue(db):
+    """What runs is always shown, then the next 30 that wait, then the last 30 that ended."""
+    pick='select q.id,q.sid,q.status,q.detail,q.created,s.name from queue q left join systems s on s.id=q.sid where q.status'
+    return (rows(db,pick+"='running' order by q.id")+rows(db,pick+"='queued' order by q.id limit 30")
+        +rows(db,pick+" not in ('queued','running') order by q.id desc limit 30"))
+
 class Hub:
     def __init__(self,manager,desk):
         self.manager,self.desk=manager,desk
@@ -173,6 +180,10 @@ class Hub:
             if 'attempts' not in {r[1] for r in db.execute('pragma table_info(queue)')}:
                 db.execute('alter table queue add column attempts integer not null default 0')
             # The service ended while these were running. Try once more, then leave it to a person.
+            if 'cancel' not in [r[1] for r in db.execute('pragma table_info(queue)')]:
+                db.execute('alter table queue add column cancel integer not null default 0')
+            # A cancelled index must not start again after the service was stopped.
+            db.execute("update queue set status='cancelled',detail='已取消，保留前次版本。' where status='running' and cancel=1")
             db.execute("update queue set status='failed',detail=? where status='running' and attempts>1",(INTERRUPTED,))
             db.execute("update queue set status='queued',detail='' where status='running'")
             if db.execute("select 1 from queue where status='queued'").fetchone():self.wake()
@@ -221,7 +232,10 @@ class Hub:
         except Exception as exc:
             state,msg='failed',str(exc) if isinstance(exc,jobs.InputError) else '索引失敗，保留前次版本。'+type(exc).__name__
         with self.db() as db:
-            db.execute('update queue set status=?,detail=? where id=?',(state,msg,jid))
+            # A finished index is already marked, together with its snapshot. Nothing after that can undo it.
+            if state!='done':
+                if db.execute('select cancel from queue where id=?',(jid,)).fetchone()[0]:state,msg='cancelled','已取消，保留前次版本。'
+                db.execute("update queue set status=?,detail=? where id=? and status='running'",(state,msg,jid))
             self.current=0
         return True
 
@@ -231,16 +245,24 @@ class Hub:
             system=dict(db.execute('select id,name,site,repo,branch from systems where id=?',(sid,)).fetchone())
             rules=dict(db.execute('select name,kind from patterns'))
             last=db.execute('select max(id) from snapshots where sid=?',(sid,)).fetchone()[0] or 0
-        with tempfile.TemporaryDirectory(dir=self.bench) as work:
+        scratch=tempfile.TemporaryDirectory(dir=self.bench)
+        try:
+            work=scratch.name
             hub_worker.run(dict(system=system,rules=rules,db=str(self.path),last=last),work,self.stop,self.tell)
             self.store(sid,Path(work)/'parcel.sqlite')
+        finally:
+            try:scratch.cleanup()
+            except OSError as exc:
+                # Only a warning. The result of the index stands as it is.
+                logging.warning('Index %s: cannot remove %s (%s)',self.current,scratch.name,type(exc).__name__)
 
     def tell(self,step):
-        with self.db() as db:db.execute('update queue set detail=? where id=?',(step,self.current))
+        with self.db() as db:db.execute('update queue set detail=? where id=? and cancel=0',(step,self.current))
 
     def store(self,sid,parcel):
+        jid=self.current
         """Take over what the worker found. The texts come first and in small steps, so that nobody waits long for an answer.
-        They belong to no version until the last step adds it."""
+        They belong to no version until the last step adds it, and marks the job as done in the same transaction."""
         for copy in (take,source_lookup.take):
             at=0
             while at is not None:
@@ -251,18 +273,22 @@ class Hub:
                 time.sleep(.005)
         with self.db() as db:
             db.execute('attach ? as parcel',(str(parcel),))
+            if self.stop.is_set() or db.execute('select cancel from queue where id=?',(jid,)).fetchone()[0]:raise hub_worker.Cancelled
             part=dict(db.execute("select name,body from parcel.parts where name in ('rev','files','stats','edges')"))
             snap=db.execute('insert into snapshots(sid,rev,created,files,stats,edges) values(?,?,?,?,?,?)',
                 (sid,part['rev'],jobs.now(),part['files'],part['stats'],part['edges'])).lastrowid
             source_lookup.settle(db,snap)
             db.execute("insert into originals select ?,body from parcel.parts where name='original'",(snap,))
             db.execute('insert into cards select ?,uid,fp,body from parcel.cards',(snap,))
+            db.execute("update queue set status='done',detail='' where id=?",(jid,))
 
     def cancel(self,db,jid):
         """Take one index out of the queue, or stop it. Nothing of it is kept."""
         row=db.execute('select status from queue where id=?',(jid,)).fetchone()
         check(row and row['status'] in ('queued','running'),'這筆工作已經結束')
-        if row['status']=='running' and self.running and jid==self.current:self.stop.set()
+        if row['status']=='running' and self.running and jid==self.current:
+            db.execute("update queue set cancel=1,detail='取消中' where id=?",(jid,))
+            self.stop.set()
         else:db.execute("update queue set status='cancelled',detail='已取消，保留前次版本。' where id=?",(jid,))
         return {}
 
@@ -342,7 +368,13 @@ class Hub:
             if action=='feedback':return portfolio.history(db,sid,int(o['snap']),field(o,'uid'))
             allowed={'reader':set(),'reviewer':{'review','case'},'editor':{'review','case','docs','unlink','sync','cancel'}}
             if role!='owner' and action not in allowed[role]:raise PermissionError
-            db.execute('insert into audit(created,actor,action,sid) values(?,?,?,?)',(jobs.now(),actor,action,sid))
+            noted,about=action,sid
+            if action=='cancel':
+                # The page sends the system that is selected. The record names the one whose index was stopped.
+                jid=int(o.get('id') or 0)
+                found=db.execute('select sid from queue where id=?',(jid,)).fetchone()
+                noted,about=f'cancel #{jid}',found['sid'] if found else None
+            db.execute('insert into audit(created,actor,action,sid) values(?,?,?,?)',(jobs.now(),actor,noted,about))
             if action in ('bulk_preview','bulk_register','schedule'):
                 return portfolio.manage(self,db,o)
             if action in ('user','revoke'):
@@ -427,7 +459,7 @@ class Hub:
         if not sid and systems:sid=systems[0]['id']
         owner=role=='owner'
         result=dict(sid=sid,actor=actor,role=role,systems=systems,docs=rows(db,'select * from docs where sid=?',sid),
-            queue=rows(db,'select id,sid,status,detail,created from queue order by id desc limit 30'),
+            queue=queue(db),waiting=db.execute("select count(*) from queue where status='queued'").fetchone()[0],
             busy=bool(db.execute("select 1 from queue where status in ('queued','running')").fetchone()),
             patterns=rows(db,'select * from patterns'),suggestions=[],history=[],cards=[],total=0,
             users=rows(db,'select name,role from users') if owner else [],audit=rows(db,'select * from audit order by id desc limit 25') if owner else [])

@@ -11,7 +11,10 @@ import re
 BAD = '\ufffd'
 _MARK = re.compile('[\ufffd\ue000-\uf848]')
 # Python ends a line at these as well. Git, editors and the parsers do not, and every line number behind one would be wrong.
-_NO_BREAK = re.compile('[\v\f\x1c-\x1e\x85\u2028\u2029]')
+_NO_BREAK = re.compile('[\v\f\x85\u2028\u2029]')
+# NUL and other stray controls. Next to a word such a character may stand for a lost one, so the word is no name any more.
+# Elsewhere it is a blank, as compilers read it. \x1c-\x1e also end a line for Python alone.
+_STRAY = re.compile(r'[\x00-\x07\x0e-\x19\x1c-\x1f]+')
 _FEEDS = bytes.maketrans(b'\v\f', b'\n\n')
 _CONTROL = bytes(set(range(32)) - set(b'\b\t\n\v\f\r\x1a\x1b'))
 _BREAK = re.compile(rb'(\r\n|\r|\n)')
@@ -105,6 +108,19 @@ def _repair(lines, encoding, marked):
     return [decode(line) for line in lines], known
 
 
+def _clear(line):
+    """The line without stray controls, and how many of them the report has to name."""
+    count = 0
+    def swap(found):
+        nonlocal count
+        a, b = found.span()
+        beside = line[max(a-1, 0):a]+line[b:b+1]
+        damaged = any(c.isalnum() or c in '_$#"' or _MARK.match(c) for c in beside)
+        count += b-a if damaged else found[0].count('\0')
+        return (BAD if damaged else ' ')*(b-a)
+    return _STRAY.sub(swap, line), count
+
+
 def read(raw, encoding):
     """Return the text, and None or (first line, what was not readable). ValueError when it is no text at all."""
     codecs.lookup(encoding)
@@ -114,7 +130,7 @@ def read(raw, encoding):
     feeds = 0 if wide else raw.count(b'\v')+raw.count(b'\f')
     if feeds and feeds > len(_BREAK.findall(raw)):
         raw = raw.translate(_FEEDS)         # some tool made them the line ends of this file
-    body = raw if wide else raw.replace(b'\0', b' ')         # compilers read it as a blank
+    body = raw
     marked = raw.startswith(codecs.BOM_UTF8)
     text, known, lost = None, True, {}
     for name in ('utf-16',) if wide else ('utf-8-sig',) if marked else ('utf-8', encoding):
@@ -134,10 +150,14 @@ def read(raw, encoding):
             parts = [x.decode('ascii') if n % 2 else lines[n//2] for n, x in enumerate(parts)]
         text = ''.join(parts)
         lost = {n: len(_MARK.findall(x)) for n, x in enumerate(parts[::2], 1)}
-    if not wide and b'\0' in raw:
-        for n, line in enumerate(_BREAK.split(raw)[::2], 1):
-            lost[n] = lost.get(n, 0)+line.count(0)
     text = _NO_BREAK.sub(' ', text)
+    if _STRAY.search(text):
+        parts = re.split('(\r\n|\r|\n)', text)
+        for i in range(0, len(parts), 2):
+            parts[i], count = _clear(parts[i])
+            if count:
+                lost[i//2+1] = lost.get(i//2+1, 0)+count
+        text = ''.join(parts)
     rows = [n for n, count in lost.items() if count]
     if not rows:
         return text, None

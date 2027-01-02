@@ -181,12 +181,20 @@ class Worker(unittest.TestCase):
         self.assertEqual(self.last()['status'], 'cancelled')
 
     def test_a_system_that_needs_too_much_memory(self):
-        with patch.object(hub_worker, 'allowance', return_value=150):
-            pids = self.stub('hold = bytearray(b"x")*(260 << 20)')
+        with patch.object(hub_worker, 'allowance', return_value=300):
+            pids = self.stub('hold = bytearray(b"x")*(420 << 20)')
             self.wait()
         until(lambda: not any(map(alive, pids)))
         self.assertEqual(self.last()['status'], 'failed')
-        self.assertIn('記憶體超過上限 0.1 GB', self.last()['detail'])
+        self.assertIn('記憶體超過上限 0.3 GB', self.last()['detail'])
+
+    def test_a_host_with_too_little_memory_does_not_start(self):
+        self.commit((SQL % 'second').encode())
+        with patch.object(hub_worker, 'allowance', return_value=192):
+            self.go('sync')
+            self.wait()
+        self.assertEqual(self.last()['status'], 'failed')
+        self.assertIn('至少需要 256 MB', self.last()['detail'])
         self.unharmed()
 
     def test_an_index_that_never_ends(self):
@@ -248,6 +256,72 @@ class Worker(unittest.TestCase):
         self.go('cancel', id=job['id'])
         self.assertEqual(self.last()['status'], 'cancelled')
         self.unharmed()
+
+    def late(self, does):
+        """Do something at the moment when everything is copied and no version has been added yet."""
+        real = source_lookup.take
+        def take(db, at):
+            after = real(db, at)
+            if after is None:
+                does(db)
+            return after
+        self.commit((SQL % 'second').encode())
+        with patch.object(source_lookup, 'take', take):
+            self.go('sync')
+            self.wait()
+
+    def versions(self):
+        with self.hub.db() as db:
+            return db.execute('select count(*) from snapshots').fetchone()[0]
+
+    def test_cancel_just_before_the_version_is_added(self):
+        def cancel(db):
+            db.commit()
+            self.go('cancel', id=self.hub.current)
+        self.late(cancel)
+        self.assertEqual((self.last()['status'], self.versions()), ('cancelled', 1))
+
+    def test_a_cancelled_index_never_starts_again(self):
+        with self.hub.db() as db:
+            db.execute("insert into queue(sid,status,created,attempts,cancel) values(?,'running',?,1,1)", (self.sid, jobs.now()))
+        again = team.Hub(self.hub.manager, self.hub.desk)
+        self.assertFalse(again.running)
+        self.assertEqual((self.last(again)['status'], self.versions()), ('cancelled', 1))
+
+    def test_a_scratch_folder_that_stays_is_only_a_warning(self):
+        class Stays(tempfile.TemporaryDirectory):
+            def cleanup(self):
+                super().cleanup()
+                raise OSError('busy')
+        self.commit((SQL % 'second').encode())
+        with patch.object(team.tempfile, 'TemporaryDirectory', Stays), self.assertLogs(level='WARNING'):
+            self.go('sync')
+            self.wait()
+        self.assertEqual((self.last()['status'], self.versions()), ('done', 2))
+
+    def test_a_version_and_its_job_are_written_together(self):
+        """Neither is there without the other, wherever the service stops."""
+        self.commit((SQL % 'second').encode())
+        with patch.object(source_lookup, 'settle', side_effect=OSError('disk')):
+            self.go('sync')
+            self.wait()
+        self.assertEqual((self.last()['status'], self.versions()), ('failed', 1))
+
+    def test_what_runs_is_always_listed(self):
+        self.stub()
+        running = self.last()['id']
+        with self.hub.db() as db:
+            for n in range(40):
+                sid = db.execute("insert into systems(name,site,repo,branch) values(?,'Demo',?,'main')", (f'S{n}', str(self.repo))).lastrowid
+                self.hub.enqueue(db, sid)
+        state = self.go('state')
+        self.assertEqual((state['queue'][0]['id'], state['queue'][0]['status'], state['waiting']), (running, 'running', 40))
+        self.assertEqual(self.go('fleet', status='running')['items'][0]['job'], running)
+        self.go('cancel', id=running)
+        with self.hub.db() as db:
+            noted = dict(db.execute('select action,sid from audit order by id desc limit 1').fetchone())
+            db.execute("update queue set status='cancelled' where status='queued'")
+        self.assertEqual(noted, {'action': f'cancel #{running}', 'sid': 1})
 
     def test_restart_tries_once_more_and_then_gives_up(self):
         with self.hub.db() as db:
@@ -358,7 +432,7 @@ class Worker(unittest.TestCase):
             self.assertEqual(json.loads(zlib.decompress(body) if packed else body), want)
 
     def test_allowance(self):
-        for mb, want in ((65536, 49152), (8192, 6144), (4096, 2560), (1024, 512)):
+        for mb, want in ((65536, 49152), (8192, 6144), (4096, 2560), (2048, 512), (1024, 512), (640, 480), (512, 384), (256, 192)):
             with patch.object(os, 'sysconf', side_effect=lambda name: 1 << 20 if name == 'SC_PAGE_SIZE' else mb), patch.object(Path, 'read_text', side_effect=OSError):
                 self.assertEqual(hub_worker.allowance(), want)
         with patch.dict(os.environ, CODECARDS_INDEX_MEMORY_MB='3000'):

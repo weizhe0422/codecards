@@ -23,6 +23,8 @@ EXPECTED=('找不到支援','單檔超過','變更檔案超過')
 
 class Cancelled(Exception):pass
 
+LEAST=256
+
 def allowance():
     """Memory that one index may use, in MB. The rest of the host belongs to the service. None: not known, no limit."""
     try:return max(256,int(os.environ['CODECARDS_INDEX_MEMORY_MB']))
@@ -37,7 +39,8 @@ def allowance():
         except (OSError,ValueError):pass
     if found:
         total=min(found)>>20
-        return max(512,min(total*3//4,total-1536))
+        # Keep 1.5 GB for the rest of a large host. A small one gives up to 512 MB, never more than three quarters of it.
+        return max(min(total*3//4,total-1536),min(512,total*3//4))
 
 def used(group):
     """Memory of the worker and of everything it started, in MB. None when the host does not tell."""
@@ -67,6 +70,7 @@ def end(proc):
 def run(job,work,stop,tell):
     """Start the worker, watch it, and return when the result is complete. STOP is an event that cancels it."""
     limit=allowance()
+    if limit and limit<LEAST:raise jobs.InputError(f'可用記憶體只有 {limit} MB，索引至少需要 {LEAST} MB。請改用記憶體較大的主機。')
     proc=subprocess.Popen([sys.executable,'-IB','-X','utf8','-c','import sys; sys.path.insert(0,sys.argv[1]); import hub_worker; hub_worker.main()',str(HOME)],
         cwd=work,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,
         env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')})

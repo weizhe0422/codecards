@@ -179,13 +179,18 @@ function patterns(){
  table(['方法','呼叫數',''],s.suggestions.map(([name,n])=>[esc(name),n,admin()?b('fill','填入',name):''])))+
  card('已啟用規則',table(['方法','類別','審核者',''],s.patterns.map(p=>[esc(p.name),p.kind,esc(p.actor),admin()?b('disable','停用',p.name):''])))
 }
+function jobCard(title,group,more=''){
+ const names={done:'完成',failed:'失敗',queued:'等候',running:'執行中',cancelled:'已取消'};
+ const list=s.queue.filter(x=>group==='ended'?!['queued','running'].includes(x.status):x.status===group);
+ return card(title+'　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],list.map(x=>[x.id,esc(x.name||x.sid),esc(x.created.slice(0,19)),names[x.status]+
+  (edit()&&group!=='ended'?' '+b('cancel','取消',x.id,'stop'):''),esc(x.detail)]))+more)
+}
 function systems(){
  return (admin()?card('登錄系統','<p>所有團隊帳號均可查詢此系統已索引的完整原始碼。</p>'+form('register',input('name','系統名稱')+input('site','站點或環境')+input('repo','Git HTTPS、SSH 或絕對路徑')+input('branch','Branch','required value="main"')+button('加入並索引'))+'<small>只讀取指定分支。每次在暫存目錄淺層複製，結束後清除。請勿在網址中加入密碼。</small>'):'')+
  (admin()&&s.jobs.length?card('匯入既有 Studio 分析','<p>選擇已完成的工作，複製主解析器的卡片與關聯，5.1 起包括已索引檔案的完整原始碼。所有團隊帳號均可讀取。匯入的是固定快照，不重新同步或套用規則。</p>'+form('import','<select aria-label="分析工作" name="job">'+options(s.jobs.map(j=>[j.id,j.name+' · '+j.branch+' · '+j.rev.slice(0,10)+' · '+j.id]),'')+'</select>'+button('匯入團隊'))):'')+
  card('系統清單 · '+s.systems.length+'　'+(admin()&&sid?b('batch','全部排程'):'') ,row(b('tab','系統總覽與批次登錄','fleet'))+table(['編號','系統','站點','分支'],s.systems.slice(0,25).map(x=>[x.id,b('select',x.name,x.id),esc(x.site),esc(x.branch)])))+
  (admin()&&live()?card('GitLab Push Hook',row('<code>'+esc(location.origin)+'/api/gitlab/'+sid+'</code>'+b('hook','產生或輪替金鑰')+b('unhook','停用'))+'<small>僅限本機。遠端 GitLab 需另設受控轉送，僅允許這個路徑。</small>'):'')+
- card('近期工作　'+b('refresh','更新'),table(['序號','系統','排入時間','狀態','訊息'],s.queue.map(x=>[x.id,x.sid,esc(x.created.slice(0,19)),({done:'完成',failed:'失敗',queued:'等候',running:'執行中',cancelled:'已取消'})[x.status]+
-  (edit()&&['queued','running'].includes(x.status)?' '+b('cancel','取消',x.id,'stop'):''),esc(x.detail)])))
+ jobCard('執行中','running')+jobCard('等候中 · '+s.waiting,'queued',s.waiting>30?row('<span class="grow">僅列出前 30 筆。其餘請到系統總覽搜尋、翻頁與取消。</span>'+b('tab','系統總覽','fleet')):'')+jobCard('近期完成與失敗','ended')
 }
 function users(){
  return card('建立本機帳號',form('user',input('name','帳號')+'<select name="role" aria-label="角色">'+options([['reader','讀者'],['reviewer','審核者'],['editor','編輯者']],'reader')+'</select>'+button('建立並顯示金鑰'))+

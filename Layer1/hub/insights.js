@@ -15,7 +15,7 @@ function fleet(){
   const busy=['running','queued'].includes(item.status);
   const line=[b('select',item.name,item.id)+'<br><small>'+esc(item.site)+' · #'+item.id+'</small>',
    esc(item.branch)+'<br><code>'+esc(item.rev?.slice(0,10)||'—')+'</code>',
-   badge(jobNames[item.status],item.status==='failed'?'fail':'')+
+   badge(jobNames[item.status],item.status==='failed'?'fail':'')+(busy&&edit()?' '+b('cancel','取消',item.job,'stop'):'')+
    '<br><small>'+esc(item.detail||item.created?.slice(0,16).replace('T',' '))+'</small>',
    item.cards??'—',item.gaps?badge(item.gaps,'ERROR'):item.gaps??'—',item.changes??'—'];
   if(admin())line.unshift(item.live&&!busy?'<input class="check" type="checkbox" aria-label="排程 '+esc(item.name)+'" value="'+item.id+'">':'—');

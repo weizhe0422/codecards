@@ -96,8 +96,13 @@ class Text(unittest.TestCase):
     def test_a_stray_control_character_is_a_blank(self):
         # Delphi itself writes one into the units that it makes from a type library.
         text, line, note = self.read(b'unit ADODB_TLB;\r\n// C:\\WINDOWS\\HELP\\ado270.chm\0\r\n'+BIG5('// 說明')+b'\r\ninterface')
-        self.assertEqual((text, line), ('unit ADODB_TLB;\r\n// C:\\WINDOWS\\HELP\\ado270.chm \r\n// 說明\r\ninterface', 2))
+        self.assertEqual((text, line), ('unit ADODB_TLB;\r\n// C:\\WINDOWS\\HELP\\ado270.chm\ufffd\r\n// 說明\r\ninterface', 2))
         self.assertIn('第 2 行有 1 個', note)
+
+    def test_a_control_character_never_makes_another_name(self):
+        for mark in ('\0', '\x01', '\x1c', '\x1f'):
+            self.assertEqual(self.read(f'FROM LOT{mark}HIST'.encode())[:2], ('FROM LOT\ufffdHIST', 1), mark)
+            self.assertEqual(self.read(f'FROM LOT {mark} HIST'.encode())[0], 'FROM LOT   HIST', mark)
 
     def test_utf8_stays_utf8_when_one_character_is_broken(self):
         for raw, text in (('// 查詢批號'.encode()+b'\xe5\x8f\n// '+'狀態'.encode(), '// 查詢批號\ufffd\n// 狀態'),
@@ -152,7 +157,7 @@ class Text(unittest.TestCase):
             self.assertEqual(self.read(raw[:-len(end+EUDC)])[1:], (3, '第 3、5、6 行有 3 個造字或無法辨識的字元，其餘內容照常建卡。'))
         # Python alone ends a line at these. Every line number behind them was one too high.
         text = self.read('a\fb\vc\x1cd\x1de\x1ef\x85g\u2028h\u2029i\nj\n'.encode())[0]
-        self.assertEqual(text.splitlines(), ['a b c d e f g h i', 'j'])
+        self.assertEqual(text.splitlines(), ['a b c\ufffdd\ufffde\ufffdf g h i', 'j'])
 
     def test_a_file_whose_lines_end_with_form_feeds(self):
         form = "object frmLot: TfrmLot\n  object Q: TQuery\n    SQL.Strings = (\n      'SELECT * FROM FORM_T')\n  end\nend\n"
@@ -206,6 +211,13 @@ class Cards(unittest.TestCase):
         for name, want in ((b'T_A', ['T_A']), (b'T_'+EUDC, ['T_\ue000']), (b'T_\xa3\xc0', []), (b'"T_\xa3\xc0"', [])):
             raw = BIG5('-- 客戶名稱\n')+trigger.encode().replace(b'%s', name)
             self.check('T.sql', raw, sorted(('TRG_A', x) for x in ['NEXT_T', *want]))
+
+    def test_a_control_character_inside_a_table_name(self):
+        for mark in (b'\0', b'\x01', b'\x1c'):
+            for name, raw in self.both(BIG5('客戶名稱'), b'SELECT X FROM MES.LOT'+mark+b'HIST'):
+                a, b = ('P_A', 'P_B') if name == 'P.sql' else ('A', 'B')
+                gaps = self.check(name, raw, [(b, 'NEXT_T')])
+                self.assertTrue([g for g in gaps if '建卡' in g[1]], (name, mark))
 
     def test_forms_and_settings(self):
         form = BIG5("object frmLot: TfrmLot\n  Caption = '客戶")+EUDC+b"'\n  object Q: TQuery\n    SQL.Strings = (\n      'SELECT * FROM FORM_T')\n  end\nend\n"

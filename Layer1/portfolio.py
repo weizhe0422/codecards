@@ -62,7 +62,7 @@ def listing(db,o):
     items=[]
     # One latest queue item and one latest snapshot per system; no card bodies.
     for r in db.execute("""select s.id,s.name,s.site,s.branch,length(s.repo)>0 live,
-            q.status,q.detail,t.id snap,t.rev,t.created,
+            q.id job,q.status,q.detail,t.id snap,t.rev,t.created,
             json_extract(t.stats,'$.cards') cards,json_extract(t.stats,'$.gaps') gaps,
             json_extract(t.stats,'$.changes') changes
         from systems s
