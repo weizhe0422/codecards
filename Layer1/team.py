@@ -88,6 +88,9 @@ def rank(cards,edges,docs,q,original=None,why=None,limit=20):
     for key in weights:why.setdefault(key,['相鄰卡片的關聯'])
     return [uid for uid,_ in weights.most_common(limit)]
 
+def gaps_of(doc):
+    return [dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]
+
 def frozen(doc,augment=False):
     card_contract.validate(doc)
     ev={x['id']:x for x in doc['evidence']}
@@ -113,7 +116,7 @@ def frozen(doc,augment=False):
                 seen.add(key)
             edges.append((key,'BINDS',ids[b['target']]))
     linked={i for a,k,b in edges for i in (a,b)}
-    missing=[dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]
+    missing=gaps_of(doc)
     rev=doc['scope']['revision']
     stats=dict(files=len({v['path'] for v in ev.values()}),reused=0,cards=len(cards),edges=len(edges),rev=rev,
                gaps=len(missing),missing=missing[:250],changes=0,delta=[],rules={},parsers={},suggestions={},
@@ -132,8 +135,8 @@ def summarize(files,old,rev,reused,canonical=None):
             else:parsers[k]=[x+y for x,y in zip(parsers.get(k) or [0,0,0],v)]
     if canonical is None:edges=ix.link(cards,gaps)
     else:
-        cards,edges,measured=frozen(canonical['doc'],True)
-        gaps.extend(measured['missing'])
+        cards,edges,_=frozen(canonical['doc'],True)
+        gaps.extend(gaps_of(canonical['doc']))      # all of them. A version lists 250 gaps and counts every one
         gaps=list({(x['file'],x['line'],x['reason']):x for x in gaps}.values())
     linked={i for a,k,b in edges for i in (a,b)}
     cov['LINK']=[len(linked),len(cards)]
