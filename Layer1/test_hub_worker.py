@@ -153,18 +153,96 @@ class Worker(unittest.TestCase):
             self.go('cancel', id=job['id'])
         self.unharmed()
 
-    def test_cancel_one_that_waits(self):
+    def overview(self, hub=None, **filters):
+        """What the overview tells about the system: a job, its state, and the job that waits behind it."""
+        page = (hub or self.hub).dispatch(dict(action='fleet', **filters), True)
+        return [(x['job'], x['status'], x['waiting']) for x in page['items'] if x['id'] == self.sid]
+
+    def test_the_same_system_twice(self):
+        """The overview shows what runs and names what waits, whichever was asked for last. From the second review of PR #2."""
         self.stub()
         running = self.last()['id']
-        self.go('sync')
-        waiting = self.last()
-        self.assertEqual(waiting['status'], 'queued')
-        self.go('cancel', id=waiting['id'])
+        self.assertEqual(self.overview(), [(running, 'running', None)])
+        waiting = self.go('sync')
+        self.assertEqual(waiting, dict(job=running+1, added=True))
+        self.assertEqual(self.go('sync'), dict(waiting, added=False))       # it has not started, so it serves both
+        for status in ('', 'running', 'queued'):
+            self.assertEqual(self.overview(status=status), [(running, 'running', waiting['job'])], status)
+        self.go('cancel', id=waiting['job'])
         self.assertEqual(self.last()['status'], 'cancelled')
-        self.assertEqual(self.go('fleet', status='cancelled')['total'], 1)
+        self.assertEqual(self.overview(status='running'), [(running, 'running', None)])
+        self.assertEqual(self.go('fleet')['counts']['running'], 1)
+        self.assertEqual((self.hub.current, self.hub.stop.is_set()), (running, False))
         self.go('cancel', id=running)
         self.wait()
+        self.assertEqual(self.overview(status='cancelled'), [(running, 'cancelled', None)])
         self.unharmed()
+        self.assertEqual(self.overview(), [(self.last()['id'], 'done', None)])
+
+    def test_a_request_withdrawn_before_it_started(self):
+        """It says nothing about the system. The overview keeps what the last index came to."""
+        done = self.last()['id']
+        with patch.object(self.hub, 'wake'):
+            job = self.go('sync')['job']
+            self.assertEqual(self.overview(), [(job, 'queued', None)])
+            self.go('cancel', id=job)
+        self.assertEqual(self.overview(), [(done, 'done', None)])
+
+    def test_the_overview_prefers_what_is_going_on(self):
+        for states, shown, waiting in ((('running', 'queued', 'failed'), 0, 1), (('queued', 'failed', 'cancelled'), 0, None), (('failed', 'done'), 1, None), (('failed', 'cancelled'), 0, None)):
+            with self.hub.db() as db:
+                ids = [db.execute('insert into queue(sid,status,created) values(?,?,?)', (self.sid, x, jobs.now())).lastrowid for x in states]
+            self.assertEqual(self.overview(), [(ids[shown], states[shown], waiting and ids[waiting])], states)
+            with self.hub.db() as db:
+                db.execute('delete from queue where id>=?', (ids[0],))
+
+    def test_a_commit_that_arrives_during_an_index(self):
+        """The index that runs has read the commit before. Every push from then on is served by one more index."""
+        token = self.go('hook')['secret']
+        def push(delivery):
+            self.hub.webhook(self.sid, token, 'Push Hook', delivery, dict(ref='refs/heads/main', checkout_sha='1'*40))
+        entered, release, store = threading.Event(), threading.Event(), self.hub.store
+        self.addCleanup(release.set)
+        def slow(*args):
+            entered.set()
+            release.wait(60)
+            store(*args)
+        with patch.object(self.hub, 'store', slow):
+            self.go('sync')
+            self.assertTrue(entered.wait(60))
+            self.commit((SQL.replace('BOOKS', 'SHELVES') % 'second').encode())
+            for delivery in ('first', 'second', 'second'):
+                push(delivery)
+            self.assertEqual(self.go('state')['waiting'], 1)
+            release.set()
+            self.wait()
+        self.assertEqual((self.last()['status'], self.versions()), ('done', 3))
+        self.assertEqual([c['name'] for c in self.go('state', kind='DATA')['cards']], ['SHELVES'])
+        for delivery in ('first', 'second'):        # GitLab sends one again
+            push(delivery)
+        self.assertEqual((self.hub.running, self.versions()), (False, 3))
+
+    def test_a_rule_that_changes_during_an_index(self):
+        self.stub()
+        running = self.last()['id']
+        for kind in ('ERROR', 'DATA'):
+            self.go('rule', name='NotifyFail', kind=kind)
+        self.assertEqual(self.overview(), [(running, 'running', running+1)])
+        self.go('cancel', id=running)
+        self.wait()
+        self.assertEqual(self.overview(), [(running+1, 'done', None)])
+
+    def test_a_restart_with_several_requests_of_one_system(self):
+        with self.hub.db() as db:
+            other = db.execute("insert into systems(name,site,repo,branch) values('Other','Demo',?,'main')", (str(self.repo),)).lastrowid
+            for sid, status, attempts in ((self.sid, 'running', 1), (self.sid, 'queued', 0), (self.sid, 'queued', 0), (other, 'queued', 0)):
+                job = db.execute('insert into queue(sid,status,created,attempts) values(?,?,?,?)', (sid, status, jobs.now(), attempts)).lastrowid
+        again = team.Hub(self.hub.manager, self.hub.desk)
+        until(lambda: not again.running, 60)
+        with again.db() as db:
+            self.assertEqual([tuple(x) for x in db.execute('select id,status,attempts from queue where id>? order by id', (job-4,))],
+                             [(job-3, 'done', 2), (job-2, 'cancelled', 0), (job-1, 'cancelled', 0), (job, 'done', 1)])
+        self.assertEqual((self.versions(), self.overview(again)), (3, [(job-3, 'done', None)]))
 
     def test_who_may_cancel(self):
         self.stub()
@@ -257,6 +335,15 @@ class Worker(unittest.TestCase):
         self.assertEqual(self.last()['status'], 'cancelled')
         self.unharmed()
 
+    def test_what_is_left_of_a_full_disk_does_not_look_busy(self):
+        with self.hub.db() as db:
+            db.execute("insert into queue(sid,status,created,attempts) values(?,'running',?,1)", (self.sid, jobs.now()))
+        left = self.last()['id']
+        self.unharmed()
+        self.assertEqual(self.overview(), [(left+1, 'done', None)])
+        with self.hub.db() as db:
+            self.assertEqual(db.execute('select status from queue where id=?', (left,)).fetchone()[0], 'failed')
+
     def late(self, does):
         """Do something at the moment when everything is copied and no version has been added yet."""
         real = source_lookup.take
@@ -306,6 +393,20 @@ class Worker(unittest.TestCase):
             self.go('sync')
             self.wait()
         self.assertEqual((self.last()['status'], self.versions()), ('failed', 1))
+
+    def test_a_service_that_ends_right_after_a_version_was_added(self):
+        """The version is there, so a restart must not index the same commit again."""
+        class Ends(tempfile.TemporaryDirectory):
+            def cleanup(self):
+                super().cleanup()
+                raise SystemExit
+        self.commit((SQL % 'second').encode())
+        with patch.object(team.tempfile, 'TemporaryDirectory', Ends):
+            self.go('sync')
+            self.wait()
+        again = team.Hub(self.hub.manager, self.hub.desk)
+        self.assertFalse(again.running)
+        self.assertEqual((self.last(again)['status'], self.versions()), ('done', 2))
 
     def test_what_runs_is_always_listed(self):
         self.stub()

@@ -13,10 +13,12 @@ function fleet(){
  if(admin())columns.unshift('排程');
  const items=page.items.map(item=>{
   const busy=['running','queued'].includes(item.status);
+  const job=id=>' 工作 #'+id+(edit()?' '+b('cancel','取消',id,'stop'):'');
   const line=[b('select',item.name,item.id)+'<br><small>'+esc(item.site)+' · #'+item.id+'</small>',
    esc(item.branch)+'<br><code>'+esc(item.rev?.slice(0,10)||'—')+'</code>',
-   badge(jobNames[item.status],item.status==='failed'?'fail':'')+(busy&&edit()?' '+b('cancel','取消',item.job,'stop'):'')+
-   '<br><small>'+esc(item.detail||item.created?.slice(0,16).replace('T',' '))+'</small>',
+   badge(jobNames[item.status],item.status==='failed'?'fail':'')+(busy?job(item.job):'')+
+   '<br><small>'+esc(item.detail||item.created?.slice(0,16).replace('T',' '))+'</small>'+
+   (item.waiting?'<br>'+badge(jobNames.queued)+job(item.waiting):''),
    item.cards??'—',item.gaps?badge(item.gaps,'ERROR'):item.gaps??'—',item.changes??'—'];
   if(admin())line.unshift(item.live&&!busy?'<input class="check" type="checkbox" aria-label="排程 '+esc(item.name)+'" value="'+item.id+'">':'—');
   return line

@@ -60,13 +60,16 @@ def listing(db,o):
     start=max(0,int(o.get('offset',0)))
     counts=Counter()
     items=[]
-    # One latest queue item and one latest snapshot per system; no card bodies.
+    # One row and one latest snapshot per system; no card bodies. The row tells of the job that runs, else of the one
+    # that waits, else of the last one. A request withdrawn before it started says nothing about the system.
     for r in db.execute("""select s.id,s.name,s.site,s.branch,length(s.repo)>0 live,
             q.id job,q.status,q.detail,t.id snap,t.rev,t.created,
+            (select min(id) from queue where sid=s.id and status='queued' and id<>q.id) waiting,
             json_extract(t.stats,'$.cards') cards,json_extract(t.stats,'$.gaps') gaps,
             json_extract(t.stats,'$.changes') changes
         from systems s
-        left join queue q on q.id=(select max(id) from queue where sid=s.id)
+        left join queue q on q.id=(select id from queue where sid=s.id
+            order by status='running' desc,status='queued' desc,status='cancelled' and attempts=0,id desc limit 1)
         left join snapshots t on t.id=(select max(id) from snapshots where sid=s.id)
         order by s.name,s.site,s.branch,s.id"""):
         if site and site!=r['site'].casefold():continue
@@ -77,7 +80,7 @@ def listing(db,o):
         counts[state]+=1
         if item['snap']:counts['indexed']+=1
         if item['gaps']:counts['gaps']+=1
-        if status and not (state==status or status=='gaps' and item['gaps'] or status=='indexed' and item['snap']):continue
+        if status and not (state==status or status=='queued' and item['waiting'] or status=='gaps' and item['gaps'] or status=='indexed' and item['snap']):continue
         item['status']=state
         items.append(item)
     return dict(counts=counts,total=len(items),offset=start,items=items[start:start+25])

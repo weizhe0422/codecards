@@ -245,7 +245,7 @@ async function click(a,k){
  case 'hook':case 'unhook':case 'revoke':case 'disable':case 'unlink':case 'batch':{
    if(!confirm('確認執行「'+({hook:'產生或輪替金鑰',unhook:'停用 Webhook',revoke:'撤銷帳號',disable:'停用規則並重建',unlink:'解除對應',batch:'全部排程'})[a]+'」？'))return;
    const d=await api(a==='unhook'?'hook':a,{name:k,id:k,disable:a==='unhook'});if(d.secret)secret(d);break}
- case 'sync':await api('sync');break;
+ case 'sync':{const r=await api('sync');note(r.added?'已排入工作 #'+r.job:'工作 #'+r.job+' 尚未開始，會一併處理');break}
  case 'cancel':if(!confirm('取消這次索引？前次完成的版本會保留。'))return;await api(a,{id:+k});note('已取消索引');break;
  case 'evaluate':{
    const r=(await api('state',{snap,evaluate:true})).evaluation;

@@ -12,6 +12,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,role TEXT,secret TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS systems(id INTEGER PRIMARY KEY,name TEXT,site TEXT,repo TEXT,branch TEXT,hook TEXT,UNIQUE(name,site,branch));
 CREATE TABLE IF NOT EXISTS queue(id INTEGER PRIMARY KEY,sid INTEGER,status TEXT,detail TEXT,created TEXT,delivery TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS joined(delivery TEXT PRIMARY KEY,job INTEGER);
 CREATE TABLE IF NOT EXISTS snapshots(id INTEGER PRIMARY KEY,sid INTEGER,rev TEXT,created TEXT,files TEXT,stats TEXT,edges TEXT);
 CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT);
 CREATE TABLE IF NOT EXISTS cards(snap INTEGER,uid TEXT,fp TEXT,body TEXT,PRIMARY KEY(snap,uid));
@@ -185,6 +186,9 @@ class Hub:
             # The service ended while these were running. Try once more, then leave it to a person.
             db.execute("update queue set status='failed',detail=? where status='running' and attempts>1",(INTERRUPTED,))
             db.execute("update queue set status='queued',detail='' where status='running'")
+            # One waiting index is enough for a system, see enqueue. The first may be the one that was interrupted.
+            db.execute("""update queue set status='cancelled',detail='已併入同一系統較早的工作。' where status='queued'
+                and id>(select min(id) from queue q where q.sid=queue.sid and q.status='queued')""")
             if db.execute("select 1 from queue where status='queued'").fetchone():self.wake()
 
     @contextmanager
@@ -202,10 +206,20 @@ class Hub:
         threading.Thread(target=self.work,daemon=True).start()
 
     def enqueue(self,db,sid,delivery=None):
-        if delivery and db.execute('select 1 from queue where delivery=?',(delivery,)).fetchone():return
-        check(db.execute('select count(*) from queue where status="queued"').fetchone()[0]<1000,'佇列已滿')
-        db.execute("insert into queue(sid,status,created,delivery) values(?,'queued',?,?)",(sid,jobs.now(),delivery))
+        """Ask for an index of the newest commit. Return its job, and whether the job is new.
+        A job reads the commit and the rules when it starts. Until then it serves every further request for its system.
+        Once it runs, the next request gets a job of its own, because the branch may have moved on."""
+        known=db.execute('select id from queue where delivery=? union select job from joined where delivery=?',(delivery,delivery)).fetchone()
+        if known:return known[0],False
+        waiting=db.execute("select id from queue where sid=? and status='queued'",(sid,)).fetchone()
+        if waiting:
+            job=waiting[0]
+            if delivery:db.execute('insert into joined values(?,?)',(delivery,job))
+        else:
+            check(db.execute('select count(*) from queue where status="queued"').fetchone()[0]<1000,'佇列已滿')
+            job=db.execute("insert into queue(sid,status,created,delivery) values(?,'queued',?,?)",(sid,jobs.now(),delivery)).lastrowid
         self.wake()
+        return job,not waiting
 
     def work(self):
         try:
@@ -217,6 +231,8 @@ class Hub:
     def next(self):
         """Index the system that waits longest. False when none is waiting."""
         with self.db() as db:
+            # One index runs at a time. A row that still says so here is left from one whose end could not be written.
+            db.execute("update queue set status='failed',detail='索引結果無法記錄，保留前次版本。' where status='running'")
             item=db.execute("select id,sid from queue where status='queued' order by id limit 1").fetchone()
             if not item:
                 self.running=False
@@ -413,7 +429,9 @@ class Hub:
                 return expert.manage(db,sid,o)
             if action in ('sync','hook'):check(db.execute("select 1 from systems where id=? and repo<>''",(sid,)).fetchone(),'匯入快照不可同步')
             if action in ('case','docs','unlink','review'):self.guard.invalidate(sid)
-            if action=='sync':self.enqueue(db,sid);return {}
+            if action=='sync':
+                job,added=self.enqueue(db,sid)
+                return dict(job=job,added=added)
             if action=='hook':
                 secret=secrets.token_urlsafe(32)
                 db.execute('update systems set hook=? where id=?',(ix.digest(secret) if not o.get('disable') else None,sid))
