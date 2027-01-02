@@ -1,0 +1,62 @@
+test_named_control (__main__.Ownership.test_named_control) ... named  [('TfrmLot.B1.OnClick', 'TfrmLot.One'), ('TfrmLot.B2.OnClick', 'TfrmLot.Two')] {'查詢批號': 'TfrmLot.One', '設備確認': 'TfrmLot.Two'} []
+ok
+test_same_method_name_on_component (__main__.Ownership.test_same_method_name_on_component) ... first collision [('TfrmLot.OnClick', 'TfrmLot.One'), ('TDeviceButton.OnClick', 'TDeviceButton.Two')] {'設備確認': 'TDeviceButton.Two'} []
+FAIL
+test_unnamed_first (__main__.Ownership.test_unnamed_first) ... first  [('TfrmLot.OnClick', 'TfrmLot.One')] {} ['BINDS 找不到唯一目標 TButton.Two']
+FAIL
+test_unnamed_last (__main__.Ownership.test_unnamed_last) ... last  [('TfrmLot.B2.OnClick', 'TfrmLot.Two'), ('TfrmLot.OnClick', 'TfrmLot.One')] {'設備確認': 'TfrmLot.Two'} []
+FAIL
+test_unnamed_nested (__main__.Ownership.test_unnamed_nested) ... nested  [('TfrmLot.P.OnClick', 'TfrmLot.One')] {} ['BINDS 找不到唯一目標 TButton.Two']
+FAIL
+
+======================================================================
+FAIL: test_same_method_name_on_component (__main__.Ownership.test_same_method_name_on_component)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_unnamed.py", line 63, in test_same_method_name_on_component
+    def test_same_method_name_on_component(self): self.check('first',True)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "test_dfm_unnamed.py", line 52, in check
+    self.assertEqual(captions.get('設備確認'),'TfrmLot.Two')
+AssertionError: 'TDeviceButton.Two' != 'TfrmLot.Two'
+- TDeviceButton.Two
++ TfrmLot.Two
+
+
+======================================================================
+FAIL: test_unnamed_first (__main__.Ownership.test_unnamed_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_unnamed.py", line 60, in test_unnamed_first
+    def test_unnamed_first(self): self.check('first')
+                                  ^^^^^^^^^^^^^^^^^^^
+  File "test_dfm_unnamed.py", line 52, in check
+    self.assertEqual(captions.get('設備確認'),'TfrmLot.Two')
+AssertionError: None != 'TfrmLot.Two'
+
+======================================================================
+FAIL: test_unnamed_last (__main__.Ownership.test_unnamed_last)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_unnamed.py", line 62, in test_unnamed_last
+    def test_unnamed_last(self): self.check('last')
+                                 ^^^^^^^^^^^^^^^^^^
+  File "test_dfm_unnamed.py", line 54, in check
+    self.assertEqual(captions.get('查詢批號'),'TfrmLot.One')
+AssertionError: None != 'TfrmLot.One'
+
+======================================================================
+FAIL: test_unnamed_nested (__main__.Ownership.test_unnamed_nested)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_unnamed.py", line 61, in test_unnamed_nested
+    def test_unnamed_nested(self): self.check('nested')
+                                   ^^^^^^^^^^^^^^^^^^^^
+  File "test_dfm_unnamed.py", line 52, in check
+    self.assertEqual(captions.get('設備確認'),'TfrmLot.Two')
+AssertionError: None != 'TfrmLot.Two'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.122s
+
+FAILED (failures=4)
