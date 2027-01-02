@@ -6,7 +6,9 @@ forms, frames, data modules and provider chains, and finds the component that a
 name in a method means. It never reads connection settings and executes nothing.
 """
 import re
+import unicodedata
 from collections import defaultdict
+from functools import lru_cache
 
 MAX_LINKS = 8       # parent forms, frames and component references followed for one name
 
@@ -27,6 +29,13 @@ SAVES = {'insert', 'modify', 'delete'}
 # Kept without a value too. A method may set the SQL of a query that a provider reads.
 _DATA = re.compile(r't\w*(?:query|dataset|table|proc|sql|command|provider)', re.I)
 _MEMORY = re.compile('mem|virtual|client', re.I)
+_ITEM = re.compile(r'item(?:\s*\[\d+\])?', re.I)
+_CAPTION = re.compile(r'Caption\s*=\s*(.*)', re.I)
+_HAN = '[\u3400-\u9fff]'       # the characters that a search reads as Chinese words, see retrieve.py
+# Shortcuts. && is an ampersand, and a single & underlines the letter behind it.
+_SHORTCUT = re.compile(r'[(（\[［【<]\s*&[^\W\d_]\s*[)）\]］】>]')      # 查詢(&Q). A digit there can be a number: 價格(&1)
+_LETTER = re.compile(rf'^\s*&[A-Za-z]\s*(?={_HAN})|(?<={_HAN})\s*&[A-Za-z]\s*$')        # &S保存 and 確定&R
+_ASIDE = re.compile(r'(?:\([^()]*\)|\[[^\[\]]*\])$')      # 查詢(F3) and 機台(1)
 
 
 class Text:
@@ -185,6 +194,74 @@ def read(path, lines, is_sql):
             owner.refs[leaf] = rest
             form.parts[owner.name] = owner
     return form if form and not stack else None
+
+
+def _title(lines, i, rest):
+    """A caption as people read it, and the index of its last row. Only rows that hold text belong to it, never the next property.
+    Designers stretch a short Chinese word with blanks, or set it upright with one character in each line."""
+    rows = [rest]
+    while (rows == [''] or rows[-1].rstrip().endswith('+')) and i+len(rows) < len(lines) and lines[i+len(rows)].lstrip()[:1] in ("'", '#'):
+        rows.append(lines[i+len(rows)])
+    text = re.sub(rf'(?<={_HAN})\s+(?={_HAN})', '', '\n'.join(_strings(rows, 0, rest)[0]))
+    return re.sub(r'\s*\n\s*', ' ', text), i+len(rows)-1
+
+
+def captions(lines):
+    """Every component with a caption: the text, its first and last row, and the rows of the other properties. Rows count from 1.
+    A caption says nothing about the parent, a child or a neighbour. Neither does the caption of a column or another item."""
+    stack, n = [], 0
+    while n < len(lines):
+        n += 1
+        row = lines[n-1].strip()
+        if row.lower() in ('end', 'end>'):
+            own = stack.pop() if stack else None
+            if own and own[0]:
+                yield (*own[0], own[1])
+        elif _OPEN.match(row):
+            stack.append([None, []])
+        elif _ITEM.fullmatch(row):
+            stack.append(None)
+        elif stack and stack[-1]:
+            found = _CAPTION.match(row)
+            if found:
+                text, last = _title(lines, n-1, found[1])
+                stack[-1][0] = (text, n, last+1) if text else None
+                n = last+1
+            else:
+                stack[-1][1].append(n)
+
+
+def _words(text):
+    """Blanks between two Chinese characters, at the ends and behind another one do not count."""
+    return re.sub(r'\s+', ' ', re.sub(rf'(?<={_HAN})\s+(?={_HAN})', '', text)).strip()
+
+
+def _screen(text):
+    return _words(re.sub('&(&?)', r'\1', text))
+
+
+def _loose(text):
+    """Without case, width, blanks, and dots or a colon at the end. Two numbers stay apart."""
+    text = unicodedata.normalize('NFKC', text).casefold()
+    return re.sub(r'(?<!\d)\s+|\s+(?!\d)', '', text).rstrip('.: ')
+
+
+def asks(question):
+    """A function that tells how well a caption answers: 2 says exactly this, 1 says it with other details, 0 something else.
+
+    Exactly this is the text in the form or on the screen, with or without a shortcut letter in brackets: 查詢(&Q).
+    Every detail of the question counts. Who asks for 機台(1), 版本1.0 or R&D does not mean 機台(2), 版本10 or R.
+    A caption may say more: 查詢(F3) and 刪除... are other buttons than 查詢 and 刪除, but worth a look."""
+    typed, key = _words(question), _loose(question)
+
+    @lru_cache(None)
+    def answer(caption):
+        plain = _SHORTCUT.sub('', caption)
+        if typed and typed in (_words(caption), _screen(caption), _screen(plain)):
+            return 2
+        near = {_loose(x) for x in (caption, _screen(plain), _screen(_LETTER.sub('', caption)))}
+        return int(bool(key) and (key in near or key in {_loose(_ASIDE.sub('', x)) for x in near}))
+    return answer
 
 
 class Forms:

@@ -97,6 +97,12 @@ def settle(db,snap):
         db.execute(f'INSERT INTO {table} SELECT ?,body FROM parcel.parts WHERE name=?',(snap,name))
 
 
+def text(db,snap,path):
+    """One file of a version, as it was indexed."""
+    row=db.execute('SELECT b.body FROM source_path p JOIN source_blob b ON p.blob=b.id WHERE p.snap=? AND p.path=?',(snap,path)).fetchone()
+    return zlib.decompress(row[0]).decode() if row else ''
+
+
 def search(db,snap,query,offset=0,page=30):
     word=query.casefold()
     if not word or '\0' in word:return dict(items=[],more=False,offset=0)
