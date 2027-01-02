@@ -12,9 +12,10 @@ BAD = '\ufffd'
 _MARK = re.compile('[\ufffd\ue000-\uf848]')
 # Python ends a line at these as well. Git, editors and the parsers do not, and every line number behind one would be wrong.
 _NO_BREAK = re.compile('[\v\f\x85\u2028\u2029]')
-# NUL and other stray controls. Next to a word such a character may stand for a lost one, so the word is no name any more.
-# Elsewhere it is a blank, as compilers read it. \x1c-\x1e also end a line for Python alone.
-_STRAY = re.compile(r'[\x00-\x07\x0e-\x19\x1c-\x1f]+')
+# NUL and every other control that is no blank. Next to a word such a character may stand for a lost one, so the word is
+# no name any more. Elsewhere it is a blank, as compilers read it. \x1c-\x1e also end a line for Python alone.
+_STRAY = re.compile(r'[\x00-\x08\x0e-\x1f\x7f-\x84\x86-\x9f]+')
+_END = '\x1a'           # DOS ends a text file with it. Some tools fill up the rest of the block
 _FEEDS = bytes.maketrans(b'\v\f', b'\n\n')
 _CONTROL = bytes(set(range(32)) - set(b'\b\t\n\v\f\r\x1a\x1b'))
 _BREAK = re.compile(rb'(\r\n|\r|\n)')
@@ -151,6 +152,9 @@ def read(raw, encoding):
         text = ''.join(parts)
         lost = {n: len(_MARK.findall(x)) for n, x in enumerate(parts[::2], 1)}
     text = _NO_BREAK.sub(' ', text)
+    end = text.find(_END, len(text.rstrip('\0\r\n\t '+_END)))
+    if end >= 0:
+        text = text[:end]+text[end:].replace(_END, ' ').replace('\0', ' ')
     if _STRAY.search(text):
         parts = re.split('(\r\n|\r|\n)', text)
         for i in range(0, len(parts), 2):

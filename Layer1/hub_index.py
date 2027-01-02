@@ -273,7 +273,7 @@ def scan(system,rules,cache,canonical=None,work=None,keep=None,say=lambda step:N
         mode,typ,oid,length=meta.split()
         if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
         if path in data:raise ValueError('檔名編碼衝突')
-        key=digest(['6.2.0/8',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+        key=digest(['6.2.0/9',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
         if key in cache:
             done(path,key,cache[key],False)
             reused+=1

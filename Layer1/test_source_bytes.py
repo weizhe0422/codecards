@@ -100,9 +100,14 @@ class Text(unittest.TestCase):
         self.assertIn('第 2 行有 1 個', note)
 
     def test_a_control_character_never_makes_another_name(self):
-        for mark in ('\0', '\x01', '\x1c', '\x1f'):
-            self.assertEqual(self.read(f'FROM LOT{mark}HIST'.encode())[:2], ('FROM LOT\ufffdHIST', 1), mark)
-            self.assertEqual(self.read(f'FROM LOT {mark} HIST'.encode())[0], 'FROM LOT   HIST', mark)
+        for mark in '\0\x01\x08\x0e\x1a\x1b\x1c\x1f\x7f\x80\x9f':
+            self.assertEqual(self.read(f'FROM LOT{mark}HIST'.encode())[:2], ('FROM LOT\ufffdHIST', 1), ascii(mark))
+            self.assertEqual(self.read(f'FROM LOT {mark} HIST'.encode())[0], 'FROM LOT   HIST', ascii(mark))
+
+    def test_the_end_mark_of_dos_is_no_damage(self):
+        for tail, want in (('\x1a', ' '), ('\r\n\x1a', '\r\n '), ('\x1a\r\n\x1a\x1a\0\0', ' \r\n    ')):
+            self.assertEqual(self.read(f'DELETE FROM LOT_T{tail}'.encode()), ('DELETE FROM LOT_T'+want, None, None), ascii(tail))
+        self.assertEqual(self.read(b'FROM LOT\x1aHIST\nFROM LOT_T\x1a')[:2], ('FROM LOT\ufffdHIST\nFROM LOT_T ', 1))
 
     def test_utf8_stays_utf8_when_one_character_is_broken(self):
         for raw, text in (('// 查詢批號'.encode()+b'\xe5\x8f\n// '+'狀態'.encode(), '// 查詢批號\ufffd\n// 狀態'),
@@ -213,11 +218,28 @@ class Cards(unittest.TestCase):
             self.check('T.sql', raw, sorted(('TRG_A', x) for x in ['NEXT_T', *want]))
 
     def test_a_control_character_inside_a_table_name(self):
-        for mark in (b'\0', b'\x01', b'\x1c'):
-            for name, raw in self.both(BIG5('客戶名稱'), b'SELECT X FROM MES.LOT'+mark+b'HIST'):
-                a, b = ('P_A', 'P_B') if name == 'P.sql' else ('A', 'B')
-                gaps = self.check(name, raw, [(b, 'NEXT_T')])
-                self.assertTrue([g for g in gaps if '建卡' in g[1]], (name, mark))
+        """0x08, 0x1A, 0x1B and 0x7F in three languages are the twelve cases that the second review of PR #2 added."""
+        for mark in b'\0\x01\x08\x1a\x1b\x1c\x7f':
+            for name, raw in self.both(BIG5('客戶名稱'), b'SELECT X FROM MES.LOT'+bytes([mark])+b'HIST'):
+                with self.subTest(byte=hex(mark), file=name):
+                    gaps = self.check(name, raw, [('P_B' if name == 'P.sql' else 'B', 'NEXT_T')])
+                    self.assertTrue([g for g in gaps if '建卡' in g[1]])
+                    self.assertTrue([g for g in gaps if '建卡' not in g[1]])
+
+    def test_what_nobody_sees_inside_a_table_name(self):
+        for mark in '\u200b\xad\ufeff':
+            for table, known in (('MES.LOT%sHIST', []), ('MES%s.LOT', []), ('"LOT%sHIST"', []), ('LOT_T%s', ['LOT_T'])):
+                for name, raw in self.both('客戶'.encode(), f'SELECT X FROM {table % mark} WHERE X=1'.encode()):
+                    with self.subTest(mark=ascii(mark), table=table, file=name):
+                        a, b = ('P_A', 'P_B') if name == 'P.sql' else ('A', 'B')
+                        self.check(name, raw, [(a, x) for x in known]+[(b, 'NEXT_T')])
+            trigger = f'CREATE OR REPLACE TRIGGER TRG_A BEFORE INSERT ON "T_{mark}A" FOR EACH ROW\nBEGIN\n  DELETE FROM NEXT_T;\nEND;\n/\n'
+            self.check('T.sql', trigger.encode(), [('TRG_A', 'NEXT_T')])
+
+    def test_files_put_together_keep_every_routine(self):
+        for mark in ('\ufeff', '\x1a'):
+            text = SQL.replace('%s', '', 1).replace('%s', 'SELECT LOT_ID FROM LOT_T').replace('CREATE OR REPLACE PROCEDURE P_B', mark+'CREATE OR REPLACE PROCEDURE P_B')
+            self.assertEqual(tables(build({'P.sql': text.encode()})), [('P_A', 'LOT_T'), ('P_B', 'NEXT_T')], ascii(mark))
 
     def test_forms_and_settings(self):
         form = BIG5("object frmLot: TfrmLot\n  Caption = '客戶")+EUDC+b"'\n  object Q: TQuery\n    SQL.Strings = (\n      'SELECT * FROM FORM_T')\n  end\nend\n"
