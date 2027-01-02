@@ -1,0 +1,123 @@
+test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) ... 
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x8', file='uLot.pas') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x8', file='P.sql') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x8', file='Lot.cs') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1a', file='uLot.pas') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1a', file='P.sql') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1a', file='Lot.cs') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1b', file='uLot.pas') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1b', file='P.sql') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1b', file='Lot.cs') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x7f', file='uLot.pas') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x7f', file='P.sql') ... FAIL
+  test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x7f', file='Lot.cs') ... FAIL
+test_consecutive_sync (__main__.Fleet.test_consecutive_sync) ... FAIL
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x8', file='uLot.pas')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x8', file='P.sql')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x8', file='Lot.cs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1a', file='uLot.pas')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1a', file='P.sql')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1a', file='Lot.cs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1b', file='uLot.pas')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1b', file='P.sql')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x1b', file='Lot.cs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x7f', file='uLot.pas')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x7f', file='P.sql')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_non_whitespace_controls (__main__.Control.test_non_whitespace_controls) (byte='0x7f', file='Lot.cs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 21, in test_non_whitespace_controls
+    self.assertNotIn('MES.LOT',targets)
+AssertionError: 'MES.LOT' unexpectedly found in ['MES.LOT', 'NEXT_T']
+
+======================================================================
+FAIL: test_consecutive_sync (__main__.Fleet.test_consecutive_sync)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_followup.py", line 46, in test_consecutive_sync
+    self.assertEqual(t.go('fleet',status='running')['total'],1,
+AssertionError: 0 != 1 : The fleet view lost the active job after cancellation of a newer request.
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.236s
+
+FAILED (failures=13)

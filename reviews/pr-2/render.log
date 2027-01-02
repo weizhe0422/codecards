@@ -1,0 +1,3 @@
+after first sync fleet cancel IDs [ 2 ] queue cancel IDs [ 2 ] fleet label running
+after second sync fleet cancel IDs [ 3 ] queue cancel IDs [ 2, 3 ] fleet label queued
+after cancelling in fleet fleet cancel IDs [] queue cancel IDs [ 2 ] fleet label cancelled
