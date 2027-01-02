@@ -460,6 +460,21 @@ class Workspace(unittest.TestCase):
         self.go('docs', title='Shipping', url='https://example.org/s', card_id=next(c['id'] for c in cards if c['name'] == 'TScreen0.Two'))
         self.assertEqual(self.said('Shipping manual')[2], ['TScreen0.Two'])
 
+    @unittest.skipUnless(CHECK.is_file(), 'tools/check_captions.py is not part of an installation')
+    def test_the_counts_of_a_project(self):
+        """Thirty buttons say the same, two differ in a number, and the class of one form is there twice."""
+        files = self.screens(*['查詢']*30, '機台(1)', '機台(2)', '出貨')
+        files['copy/U32.pas'] = files['U32.pas']
+        (self.repo/'copy').mkdir()
+        self.index(files)
+        counts = checker().measure(self.repo, CHECK.parents[1])
+        self.assertEqual((counts['forms'], counts['unread'], counts['links'], counts['wrong']), (33, [], 32, []))
+        self.assertEqual(counts['Chinese'], counts['all'])
+        self.assertEqual({k: counts['all'][k] for k in ('captions', 'linked', 'no_single_method')}, dict(captions=33, linked=32, no_single_method=1))
+        self.assertEqual(counts['all']['own_method'], dict(top1=3, top20=22))
+        self.assertEqual(counts['all']['same_caption'], dict(top1=32, top20=32))
+        self.assertEqual(counts['all']['with_documents'], dict(own_method=dict(top1=3, top20=12), same_caption=dict(top1=32, top20=32)))
+
 
 if __name__ == '__main__':
     unittest.main()

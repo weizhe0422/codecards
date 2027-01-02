@@ -6,6 +6,17 @@ PROJECT is a Git repository with text form files (.dfm). CHECKOUT is the CodeCar
 so that two versions can be compared. The forms are read a second time here, by tokens and a grammar. This reader shares
 nothing with CodeCards and knows no rows or indentation, so a mistake of one does not hide in the other. Then every
 caption is put to the search of the team workspace. Everything happens in a temporary folder, and nothing is sent anywhere.
+
+links               links from a caption to a method. Each is checked by form, row of the event, caption and method.
+wrong               the links that differ from what the second reader says
+captions            components with a caption and an event, counted one by one
+linked              of them, those with a link to the method of their own event
+no_single_method    of them, those whose events have no method or more than one
+own_method          the search for the caption finds the method of this very component, known by form, component and event.
+                    top20 wants all its methods among the twenty results, top1 wants one of them first.
+same_caption        the search finds a method behind any component that says the same. Where many buttons say the same,
+                    this is the most that a search for the caption alone can promise.
+with_documents      the same counts when twenty documents whose titles hold the caption lead to other cards
 """
 import json
 import re
@@ -151,28 +162,44 @@ def measure(project, checkout):
             except (ValueError, IndexError):
                 unread.append(path)         # binary, or damaged
         place = {e['id']: (e['path'], e['start_line']) for e in doc['evidence']}
-        name = {c['id']: c['name'].casefold() for c in doc['cards']}
-        bound = {place[b['evidence_id']] for b in doc['binding']}
+        name, key = {c['id']: c['name'].casefold() for c in doc['cards']}, {c['id']: c['match_key'][:24] for c in doc['cards']}
+        bound, parts, behind = defaultdict(set), defaultdict(list), defaultdict(set)
+        for b in doc['binding']:
+            bound[place[b['evidence_id']]].add(key[b['target']])
+        for p in truth:
+            parts[p.path, p.component].append(p)
+            behind[p.caption.strip()] |= bound[p.path, p.row]
         links = {(*place[x['evidence_id']], x['caption'], name[x['target']]) for x in doc['ui_label']}
         right = {(p.path, p.row, p.caption, p.method) for p in truth}
         wrong = sorted(x for x in links-right if x[0] not in unread)
-        built, title = retrieve.index(doc), {c['id']: c['name'].casefold() for c in cards}
-        retrieve.index = lambda other, real=retrieve.index: built if other is doc else real(other)
-        found = {q: [title[uid] for uid in team.rank(cards, edges, [], q, doc)] for q in sorted({p.caption for p in truth})}
-    methods, parts = defaultdict(set), defaultdict(list)
-    for p in truth:
-        methods[p.caption].add(p.method)
-        parts[p.path, p.component].append(p)
-    result = dict(forms=len(files), unread=unread, links=len(links), wrong=wrong)
+        real, built, found = retrieve.index, retrieve.index(doc), defaultdict(dict)
+        retrieve.index = lambda other: built if other is doc else real(other)       # the same for every question
+        try:
+            for q in sorted(behind):
+                others = [c['id'] for c in cards if c['id'] not in behind[q]][:20]
+                for way, docs in (('alone', []), ('with_documents', [dict(uid=uid, title=f'{q} manual {n}') for n, uid in enumerate(others)])):
+                    found[way][q] = team.rank(cards, edges, docs, q, doc)
+        finally:
+            retrieve.index = real
+    result = dict(commit=jobs.git(project, 'rev-parse', 'HEAD').strip(), forms=len(files), unread=unread, links=len(links), wrong=wrong)
     for group, test in (('all', ''), ('Chinese', HAN)):
         chosen = [ps for ps in parts.values() if re.search(test, ps[0].caption)]
-        hits = [found[ps[0].caption] for ps in chosen]
+
+        def counts(way):
+            own = same = own_first = same_first = 0
+            for ps in chosen:
+                question, mine = ps[0].caption.strip(), set().union(*(bound[p.path, p.row] for p in ps))
+                hits, alike = found[way][question], behind[question]
+                own += bool(mine) and mine <= set(hits)
+                own_first += bool(mine & set(hits[:1]))
+                same += bool(alike & set(hits))
+                same_first += bool(alike & set(hits[:1]))
+            return dict(own_method=dict(top1=own_first, top20=own), same_caption=dict(top1=same_first, top20=same))
         result[group] = dict(
             captions=len(chosen),
             linked=sum(any((p.path, p.row, p.caption, p.method) in links for p in ps) for ps in chosen),
-            no_single_method=sum(not any((p.path, p.row) in bound for p in ps) for ps in chosen),
-            found=sum(bool(methods[ps[0].caption] & set(h)) for ps, h in zip(chosen, hits)),
-            first=sum(bool(h) and h[0] in methods[ps[0].caption] for ps, h in zip(chosen, hits)))
+            no_single_method=sum(not any(bound[p.path, p.row] for p in ps) for ps in chosen),
+            **counts('alone'), with_documents=counts('with_documents'))
     return result
 
 
