@@ -1,31 +1,22 @@
 """Bounded Delphi patterns. No repository-specific identifiers or line numbers."""
 import re
 from collections import defaultdict
+import dfm
 from parser_port import TOK
 
 def site(p,n,end=None):
     return dict(path=p,start=n,end=end or n)
 
 def labels(lines,db):
-    # Resolve captions only in the same DFM object as an already bound event.
-    bound={(p,n):(target,v) for target,v,p,n in db.execute(
-        'select b.target,b.evidence_id,e.path,e.start_line from binding b join evidence e on e.id=b.evidence_id')}
+    # A caption goes to the methods that its own component calls. The evidence is the row that binds them.
+    bound=defaultdict(dict)
+    for target,v,p,n in db.execute(
+            'select b.target,b.evidence_id,e.path,e.start_line from binding b join evidence e on e.id=b.evidence_id'):bound[p][n]=target,v
     for p,body in lines.items():
-        if not p.lower().endswith('.dfm'):continue
-        stack=[]
-        for n,s in enumerate(body,1):
-            t=s.strip()
-            if re.match(r'(?i)(object|inherited|inline)\s+\w+\s*:',t):stack.append([len(s)-len(s.lstrip()),'',[]])
-            if not stack:continue
-            indent=len(s)-len(s.lstrip())
-            if indent==stack[-1][0]+2:
-                m=re.fullmatch(r"(?i)Caption\s*=\s*'((?:[^']|'')+)'",t)
-                if m:stack[-1][1]=m[1].replace("''","'")
-                if (p,n) in bound:stack[-1][2].append(bound[p,n])
-            if t.lower()=='end' and indent==stack[-1][0]:
-                _,caption,events=stack.pop()
-                if caption:
-                    for target,v in events:db.execute('INSERT INTO ui_label VALUES(?,?,?)',(target,caption,v))
+        if p not in bound or not p.lower().endswith('.dfm'):continue
+        for caption,_,_,rows in dfm.captions(body):
+            for target,v in (bound[p][n] for n in rows if n in bound[p]):
+                db.execute('INSERT INTO ui_label VALUES(?,?,?)',(target,caption,v))
 
 def enrich(lines,symbols,db,evidence,new,link,gap):
     labels(lines,db)

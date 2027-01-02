@@ -27,6 +27,9 @@ SAVES = {'insert', 'modify', 'delete'}
 # Kept without a value too. A method may set the SQL of a query that a provider reads.
 _DATA = re.compile(r't\w*(?:query|dataset|table|proc|sql|command|provider)', re.I)
 _MEMORY = re.compile('mem|virtual|client', re.I)
+_ITEM = re.compile(r'item(?:\s*\[\d+\])?', re.I)
+_CAPTION = re.compile(r'Caption\s*=\s*(.*)', re.I)
+_HAN = '[\u3400-\u9fff]'       # the characters that a search reads as Chinese words, see retrieve.py
 
 
 class Text:
@@ -185,6 +188,41 @@ def read(path, lines, is_sql):
             owner.refs[leaf] = rest
             form.parts[owner.name] = owner
     return form if form and not stack else None
+
+
+def _title(lines, i, rest):
+    """A caption as people read it, and the index of its last row. Only rows that hold text belong to it, never the next property.
+    Designers stretch a short Chinese word with blanks, or set it upright with one character in each line."""
+    rows = [rest]
+    while (rows == [''] or rows[-1].rstrip().endswith('+')) and i+len(rows) < len(lines) and lines[i+len(rows)].lstrip()[:1] in ("'", '#'):
+        rows.append(lines[i+len(rows)])
+    text = re.sub(rf'(?<={_HAN})\s+(?={_HAN})', '', '\n'.join(_strings(rows, 0, rest)[0]))
+    return re.sub(r'\s*\n\s*', ' ', text), i+len(rows)-1
+
+
+def captions(lines):
+    """Every component with a caption: the text, its first and last row, and the rows of the other properties. Rows count from 1.
+    A caption says nothing about the parent, a child or a neighbour. Neither does the caption of a column or another item."""
+    stack, n = [], 0
+    while n < len(lines):
+        n += 1
+        row = lines[n-1].strip()
+        if row.lower() in ('end', 'end>'):
+            own = stack.pop() if stack else None
+            if own and own[0]:
+                yield (*own[0], own[1])
+        elif _OPEN.match(row):
+            stack.append([None, []])
+        elif _ITEM.fullmatch(row):
+            stack.append(None)
+        elif stack and stack[-1]:
+            found = _CAPTION.match(row)
+            if found:
+                text, last = _title(lines, n-1, found[1])
+                stack[-1][0] = (text, n, last+1) if text else None
+                n = last+1
+            else:
+                stack[-1][1].append(n)
 
 
 class Forms:

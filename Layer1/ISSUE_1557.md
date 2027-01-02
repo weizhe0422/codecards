@@ -47,5 +47,5 @@ python3 -Es -X utf8 -m unittest -q
 
 - 共同前處理可處理相對路徑、巢狀條件、純常數區塊，保留主 Unit 原始行號。遇到未支援內容、循環、含方法或執行敘述的 INC 仍會明確略過。未驗證所有 Delphi 編譯器語法或設定。
 - 內建 delphi.indexed-prefix.v1 由共用分析器執行。適用同一接收者的 Query、Execute 或 ExecSQL 單行呼叫，搭配單參數 getter、以鍵值讀取的索引陣列、case 分支的 DELETE FROM 或 TRUNCATE 字串、型別建構函式及直接繼承方法。這是內建的結構規則，並未經 LLM 產生或發佈成可任意編輯的 Pattern。多行組字、任意遠端路由、其他 SQL 形式與不明確型別仍需核對。
-- 標準 DFM 英文單行 Caption 可以索引。多行、資源字串、翻譯或動態改標題可能遺漏。動態例外辨識 raise 類別.Create(訊息來源) 的單行形式。近行條件只作靜態參考，未做完整路徑可達性證明。
+- 文字 DFM 的 Caption 可以索引，包括字碼、引號與字碼混寫及跨行的標題。資源字串、翻譯或動態改標題可能遺漏。動態例外辨識 raise 類別.Create(訊息來源) 的單行形式。近行條件只作靜態參考，未做完整路徑可達性證明。
 - Layer 1 規格 1.1.0 與引擎 cards-2.1。新欄位 ui_label、sql_route、LOOKUP、TRUNCATES、DELPHI_RAISE、DYNAMIC。動態錯誤的 error_number、message_literal 為 null，卡片 name 顯示類別及訊息來源。資料表引用維持 UNRESOLVED，切勿拿 placeholder 當實體表名。SQLite 及 JSON 都保存這些資料，工作台與驗證器相容舊 1.0.0。舊快照不會自動重建，需重新掃描。此前的 CARD_SPEC.md 為舊版基線，外部消費端應以匯出時的 layer1.schema.json 為準。
