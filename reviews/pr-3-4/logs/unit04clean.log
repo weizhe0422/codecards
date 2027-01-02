@@ -1,0 +1,23 @@
+test_evidence (test_team.Workspace.test_evidence) ... ok
+test_frozen (test_team.Workspace.test_frozen) ... ok
+test_gap_count (test_team.Workspace.test_gap_count)
+A version lists 250 gaps. The number beside the list and in the overview counts all of them, and each one once. ... ok
+test_gate (test_team.Workspace.test_gate) ... ok
+test_handoff (test_team.Workspace.test_handoff) ... ok
+test_hook (test_team.Workspace.test_hook) ... ok
+test_incremental (test_team.Workspace.test_incremental) ... ok
+test_interlocks (test_team.Workspace.test_interlocks) ... ok
+test_links (test_team.Workspace.test_links) ... ok
+test_new_snapshot_locks (test_team.Workspace.test_new_snapshot_locks) ... ok
+test_patterns (test_team.Workspace.test_patterns) ... ok
+test_pause_in_flight (test_team.Workspace.test_pause_in_flight) ... ok
+test_permissions (test_team.Workspace.test_permissions) ... ok
+test_roslyn (test_team.Workspace.test_roslyn) ... ok
+test_single_consent_race (test_team.Workspace.test_single_consent_race) ... ok
+test_uncertain_outputs (test_team.Workspace.test_uncertain_outputs) ... ok
+test_web (test_team.Workspace.test_web) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 46.185s
+
+OK

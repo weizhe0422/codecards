@@ -1,0 +1,9 @@
+test_compare
+test_discovery
+test_impact
+test_legacy_sql
+test_polyglot
+test_source_audit
+test_sql62
+test_studio
+test_workbench

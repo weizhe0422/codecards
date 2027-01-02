@@ -1,0 +1,95 @@
+{
+  "totals": {
+    "n": 765,
+    "different": 0,
+    "table_checks": 676,
+    "miss": 0,
+    "extra": 0
+  },
+  "distinct": {
+    "n": 758,
+    "different": 0,
+    "table_checks": 672,
+    "miss": 0,
+    "extra": 0
+  },
+  "groups": {
+    "calls": {
+      "n": 40,
+      "different": 0,
+      "table_checks": 40,
+      "miss": 0,
+      "extra": 0
+    },
+    "direct": {
+      "n": 156,
+      "different": 0,
+      "table_checks": 156,
+      "miss": 0,
+      "extra": 0
+    },
+    "forms": {
+      "n": 165,
+      "different": 0,
+      "table_checks": 165,
+      "miss": 0,
+      "extra": 0
+    },
+    "function": {
+      "n": 14,
+      "different": 0,
+      "table_checks": 14,
+      "miss": 0,
+      "extra": 0
+    },
+    "helper": {
+      "n": 14,
+      "different": 0,
+      "table_checks": 14,
+      "miss": 0,
+      "extra": 0
+    },
+    "language_pas": {
+      "n": 3,
+      "different": 0,
+      "table_checks": 0,
+      "miss": 0,
+      "extra": 0
+    },
+    "language_pls": {
+      "n": 3,
+      "different": 0,
+      "table_checks": 0,
+      "miss": 0,
+      "extra": 0
+    },
+    "opened": {
+      "n": 83,
+      "different": 0,
+      "table_checks": 0,
+      "miss": 0,
+      "extra": 0
+    },
+    "plsql": {
+      "n": 117,
+      "different": 0,
+      "table_checks": 117,
+      "miss": 0,
+      "extra": 0
+    },
+    "var": {
+      "n": 14,
+      "different": 0,
+      "table_checks": 14,
+      "miss": 0,
+      "extra": 0
+    },
+    "with": {
+      "n": 156,
+      "different": 0,
+      "table_checks": 156,
+      "miss": 0,
+      "extra": 0
+    }
+  }
+}

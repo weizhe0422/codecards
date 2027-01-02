@@ -1,0 +1,109 @@
+test_all_sources_deleted (test_compare.CompareTests.test_all_sources_deleted) ... ok
+test_annotated_tag_branch_collision (test_compare.CompareTests.test_annotated_tag_branch_collision) ... ok
+test_ddl (test_compare.CompareTests.test_ddl) ... ok
+test_equal (test_compare.CompareTests.test_equal) ... ok
+test_escaping (test_compare.CompareTests.test_escaping) ... ok
+test_local_routes_and_sql (test_compare.CompareTests.test_local_routes_and_sql) ... ok
+test_persistence (test_compare.CompareTests.test_persistence) ... ok
+test_pinned_refs (test_compare.CompareTests.test_pinned_refs) ... ok
+test_rename_and_nonparsed (test_compare.CompareTests.test_rename_and_nonparsed) ... ok
+test_separate_scopes (test_compare.CompareTests.test_separate_scopes) ... ok
+test_shared_data_and_no_duplicate_priority_downgrade (test_compare.CompareTests.test_shared_data_and_no_duplicate_priority_downgrade) ... ok
+test_short_and_full_reverse (test_compare.CompareTests.test_short_and_full_reverse) ... ok
+test_untrusted_ref_and_cleanup (test_compare.CompareTests.test_untrusted_ref_and_cleanup) ... ok
+test_loopback (test_discovery.Models.test_loopback) ... ok
+test_minimized (test_discovery.Models.test_minimized) ... ok
+test_commit_scopes_and_reuse (test_discovery.Studio.test_commit_scopes_and_reuse) ... ok
+test_exclude_log (test_discovery.Studio.test_exclude_log) ... ok
+test_list_assembly (test_discovery.Studio.test_list_assembly) ... ok
+test_list_dynamic (test_discovery.Studio.test_list_dynamic) ... ok
+test_real_repos (test_discovery.Studio.test_real_repos) ... ok
+test_stale_or_unreviewed (test_discovery.Studio.test_stale_or_unreviewed) ... ok
+test_three_systems (test_discovery.Studio.test_three_systems) ... ok
+test_version_disable_restore (test_discovery.Studio.test_version_disable_restore) ... ok
+test_wrong_mode (test_discovery.Studio.test_wrong_mode) ... ok
+test_boundaries (test_impact.Impact.test_boundaries) ... ok
+test_component (test_impact.Impact.test_component) ... ok
+test_conditional_component_and_early_exit (test_impact.Impact.test_conditional_component_and_early_exit) ... ok
+test_cross_ownership (test_impact.Impact.test_cross_ownership) ... ok
+test_cycles (test_impact.Impact.test_cycles) ... ok
+test_legacy (test_impact.Impact.test_legacy) ... ok
+test_multi_definition (test_impact.Impact.test_multi_definition) ... ok
+test_procedure (test_impact.Impact.test_procedure) ... ok
+test_qualified_tables_are_distinct (test_impact.Impact.test_qualified_tables_are_distinct) ... ok
+test_real_git_rebuild (test_impact.Impact.test_real_git_rebuild) ... ok
+test_result_limit (test_impact.Impact.test_result_limit) ... ok
+test_table (test_impact.Impact.test_table) ... ok
+test_unreviewed_and_external (test_impact.Impact.test_unreviewed_and_external) ... ok
+test_calls_through_another_unit (test_legacy_sql.Delphi.test_calls_through_another_unit) ... ok
+test_common_forms (test_legacy_sql.Delphi.test_common_forms) ... ok
+test_data_calls_are_not_mistaken_for_logs (test_legacy_sql.Delphi.test_data_calls_are_not_mistaken_for_logs) ... ok
+test_every_recovered_link_is_a_candidate (test_legacy_sql.Delphi.test_every_recovered_link_is_a_candidate) ... ok
+test_helpers (test_legacy_sql.Delphi.test_helpers) ... ok
+test_in_house_components (test_legacy_sql.Delphi.test_in_house_components) ... ok
+test_one_broken_string_does_not_hide_the_file (test_legacy_sql.Delphi.test_one_broken_string_does_not_hide_the_file) ... ok
+test_one_directive_does_not_hide_the_file (test_legacy_sql.Delphi.test_one_directive_does_not_hide_the_file) ... ok
+test_overloads (test_legacy_sql.Delphi.test_overloads) ... ok
+test_registered_components_limit_the_links (test_legacy_sql.Delphi.test_registered_components_limit_the_links)
+Once components are registered, an unknown receiver stays open for review. ... ok
+test_sql_server_scripts (test_legacy_sql.Delphi.test_sql_server_scripts)
+Scripts without semicolons, texts run by EXEC and brackets inside comments. ... ok
+test_stored_procedures (test_legacy_sql.Delphi.test_stored_procedures) ... ok
+test_text_that_is_not_a_link (test_legacy_sql.Delphi.test_text_that_is_not_a_link) ... ok
+test_unexecuted_sql_is_reported (test_legacy_sql.Delphi.test_unexecuted_sql_is_reported) ... ok
+test_unknown_table_is_reported (test_legacy_sql.Delphi.test_unknown_table_is_reported) ... ok
+test_calls_inside_expressions (test_legacy_sql.PlSql.test_calls_inside_expressions) ... ok
+test_data_links (test_legacy_sql.PlSql.test_data_links) ... ok
+test_inner_routine_wins_over_the_package (test_legacy_sql.PlSql.test_inner_routine_wins_over_the_package) ... ok
+test_one_broken_string_costs_one_block (test_legacy_sql.PlSql.test_one_broken_string_costs_one_block) ... ok
+test_routines_after_a_nested_one (test_legacy_sql.PlSql.test_routines_after_a_nested_one) ... ok
+test_unreadable_routine_leaves_a_gap (test_legacy_sql.PlSql.test_unreadable_routine_leaves_a_gap) ... ok
+test_wrapped_source_is_reported (test_legacy_sql.PlSql.test_wrapped_source_is_reported) ... ok
+test_delphi_tables_are_indexed (test_legacy_sql.TeamWorkspace.test_delphi_tables_are_indexed) ... ok
+test_git (test_polyglot.Mixed.test_git) ... ok
+test_live_index (test_polyglot.Mixed.test_live_index) ... ok
+test_mixed (test_polyglot.Mixed.test_mixed) ... Mixed 13 cards 11 links [('TReserveForm.btnReserveClick', 'CALLS', 'TReserveForm.Submit'), ('TReserveForm.Submit', 'DB_CALL', 'PKG_BOOK.RESERVE'), ('PKG_BOOK.RESERVE', 'READS', 'BOOK_INVENTORY'), ('PKG_BOOK.RESERVE', 'UPDATES', 'BOOK_INVENTORY'), ('PKG_BOOK.RESERVE', 'INSERTS', 'RESERVATION'), ('LibraryClient.Submit', 'CALLS', 'LibraryClient.Reserve'), ('LibraryClient.Reserve', 'DB_CALL', 'PKG_BOOK.RESERVE'), ('TInventory.Load', 'READS', 'BOOK_INVENTORY'), ('TInventory.Save', 'UPDATES', 'BOOK_INVENTORY'), ('PKG_BOOK.RESERVE', 'RAISES', 'E042'), ('LibraryClient.Submit', 'RAISES', 'E041')]
+ok
+test_failed_tool (test_polyglot.Routing.test_failed_tool) ... ok
+test_selection (test_polyglot.Routing.test_selection) ... ok
+test_conditional (test_source_audit.Audit.test_conditional) ... ok
+test_git_nocards (test_source_audit.Audit.test_git_nocards) ... ok
+test_git_unreadable (test_source_audit.Audit.test_git_unreadable) ... ok
+test_long_gap (test_source_audit.Audit.test_long_gap) ... ok
+test_nested_coverage (test_source_audit.Audit.test_nested_coverage) ... ok
+test_sql (test_source_audit.Audit.test_sql) ... ok
+test_structure (test_source_audit.Audit.test_structure) ... ok
+test_unreadable (test_source_audit.Audit.test_unreadable) ... ok
+test_commands_are_not_appended (test_sql62.SQL62.test_commands_are_not_appended) ... ok
+test_fragment_buffers (test_sql62.SQL62.test_fragment_buffers) ... ok
+test_later_execution (test_sql62.SQL62.test_later_execution) ... ok
+test_location_accounting (test_sql62.SQL62.test_location_accounting) ... ok
+test_mixed_dual (test_sql62.SQL62.test_mixed_dual) ... ok
+test_no_guessed_macro (test_sql62.SQL62.test_no_guessed_macro) ... ok
+test_purposes (test_sql62.SQL62.test_purposes) ... ok
+test_quote_identifier_choice (test_sql62.SQL62.test_quote_identifier_choice) ... ok
+test_quote_identifier_unknown (test_sql62.SQL62.test_quote_identifier_unknown) ... ok
+test_registered_override (test_sql62.SQL62.test_registered_override) ... ok
+test_symbolic_sources (test_sql62.SQL62.test_symbolic_sources) ... ok
+test_text_receivers (test_sql62.SQL62.test_text_receivers) ... ok
+test_auth (test_studio.Studio.test_auth) ... ok
+test_branded_views (test_studio.Studio.test_branded_views) ... ok
+test_foreground_shutdown (test_studio.Studio.test_foreground_shutdown) ... ok
+test_workspace (test_studio.Studio.test_workspace) ... ok
+test_bad_inputs (test_workbench.Flow.test_bad_inputs) ... ok
+test_branch_keep_then_clean (test_workbench.Flow.test_branch_keep_then_clean) ... ok
+test_cards_only (test_workbench.Flow.test_cards_only) ... ok
+test_http (test_workbench.Flow.test_http) ... ok
+test_marker (test_workbench.Flow.test_marker) ... ok
+test_missing_branch (test_workbench.Flow.test_missing_branch) ... ok
+test_group_by_system (test_workbench.GroupTest.test_group_by_system) ... ok
+test_ambiguous (test_workbench.Patterns.test_ambiguous) ... ok
+test_dynamic_and_mode (test_workbench.Patterns.test_dynamic_and_mode) ... ok
+test_literal_and_comments (test_workbench.Patterns.test_literal_and_comments) ... ok
+test_operations (test_workbench.Patterns.test_operations) ... ok
+test_unknown (test_workbench.Patterns.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 101 tests in 83.297s
+
+OK

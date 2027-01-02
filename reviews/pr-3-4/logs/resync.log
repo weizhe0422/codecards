@@ -1,0 +1,2 @@
+initial (snap,reused,tables,gaps,preview) [(1, 0, ['LOT_TWHERE'], 250, 250)]
+upgrade (snap,reused,tables,gaps,preview) [(1, 0, ['LOT_TWHERE'], 250, 250), (2, 3, ['LOT_T'], 300, 250)]

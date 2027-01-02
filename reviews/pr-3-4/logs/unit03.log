@@ -1,0 +1,45 @@
+test_a_command_that_is_no_query (test_form_sql.FormFiles.test_a_command_that_is_no_query)
+CommandText can hold anything. What it means may only be known to the server, or to another program. ... ok
+test_a_method_that_only_names_the_component (test_form_sql.FormFiles.test_a_method_that_only_names_the_component) ... ok
+test_broken_and_binary_forms (test_form_sql.FormFiles.test_broken_and_binary_forms) ... ok
+test_codes_in_a_name (test_form_sql.FormFiles.test_codes_in_a_name)
+A name with another control character is unresolved. The analysis marks its own places with \x01 to \x05, so those never get in. ... ok
+test_component_card (test_form_sql.FormFiles.test_component_card)
+Nobody opens the query in code. The component is the source, not a step and not a call target. ... ok
+test_components (test_form_sql.FormFiles.test_components) ... ok
+test_damaged_text (test_form_sql.FormFiles.test_damaged_text)
+A quote that never ends hides the table. The method reports it. ... ok
+test_data_module (test_form_sql.FormFiles.test_data_module)
+DM.Q belongs to another unit. The variable, its type and WITH all lead there. ... ok
+test_evidence_shows_the_table (test_form_sql.FormFiles.test_evidence_shows_the_table)
+qryLot.Open does not prove which table is read. The rows of the form do. ... ok
+test_frame (test_form_sql.FormFiles.test_frame) ... ok
+test_line_breaks (test_form_sql.FormFiles.test_line_breaks)
+#13 alone ends a line as well. LOT_T and the word behind it were one name, and a comment took the next line along. ... ok
+test_login_is_never_quoted (test_form_sql.FormFiles.test_login_is_never_quoted) ... ok
+test_names_that_nobody_can_read (test_form_sql.FormFiles.test_names_that_nobody_can_read)
+A table or a routine that is only known at run time stays visible beside the one that is known. ... ok
+test_opened_by_a_helper (test_form_sql.FormFiles.test_opened_by_a_helper)
+The helper that opens its parameter is not the reader. The method that passes the component is. ... ok
+test_other_parser (test_form_sql.FormFiles.test_other_parser) ... ok
+test_parent_form (test_form_sql.FormFiles.test_parent_form) ... ok
+test_parent_form_that_handles_every_table (test_form_sql.FormFiles.test_parent_form_that_handles_every_table)
+The parent opens and saves through its data source. Each child only stores other SQL. ... ok
+test_reader (test_form_sql.FormFiles.test_reader) ... ok
+test_replaced_text_is_reported (test_form_sql.FormFiles.test_replaced_text_is_reported) ... ok
+test_rows_of_a_routine (test_form_sql.FormFiles.test_rows_of_a_routine)
+FROM ROUTINE(..) has no table. An unknown routine is reported by name. ... ok
+test_same_form_in_two_folders (test_form_sql.FormFiles.test_same_form_in_two_folders) ... ok
+test_set_in_one_method_and_opened_in_another (test_form_sql.FormFiles.test_set_in_one_method_and_opened_in_another)
+The text of the form is only one of the statements that the second method may run. ... ok
+test_stored_procedures (test_form_sql.FormFiles.test_stored_procedures) ... ok
+test_two_components_with_the_same_text (test_form_sql.FormFiles.test_two_components_with_the_same_text)
+One link is enough. Both statements still appear, so that no row of the form looks forgotten. ... ok
+test_unknown_table_is_reported (test_form_sql.FormFiles.test_unknown_table_is_reported) ... ok
+test_what_delphi_writes (test_form_sql.FormFiles.test_what_delphi_writes)
+Delphi breaks a long text after a number of characters, wherever that is. Reading gives the same text again. ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 6.890s
+
+OK

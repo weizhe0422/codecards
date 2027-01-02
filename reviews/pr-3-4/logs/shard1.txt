@@ -1,0 +1,9 @@
+test_atlas
+test_dataflow
+test_hub_worker
+test_layer1
+test_pilot
+test_semantic
+test_sql61
+test_sql_random
+test_v6

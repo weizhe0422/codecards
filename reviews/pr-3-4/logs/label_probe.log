@@ -1,0 +1,6 @@
+'#26597#35426#25209#34399' ['查詢批號'] as indexed: [] simulated label: ['TfrmLot.Button1Click']
+"'查詢'#25209#34399" ['查詢批號'] as indexed: [] simulated label: ['TfrmLot.Button1Click']
+'#$67E5#$8A62#$6279#$865F' ['查詢批號'] as indexed: [] simulated label: ['TfrmLot.Button1Click']
+'#26597#35426 +\n      #25209#34399' ['查詢批號'] as indexed: [] simulated label: ['TfrmLot.Button1Click']
+"'Release ' +\n      'Hold'" ['Release Hold'] as indexed: [] simulated label: ['TfrmLot.Button1Click']
+'#82#101#108#101#97#115#101#32#72#111#108#100' ['Release Hold'] as indexed: [] simulated label: ['TfrmLot.Button1Click']

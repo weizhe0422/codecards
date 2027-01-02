@@ -1,0 +1,112 @@
+test_adding_non_related_method (test_contract.ContractTests.test_adding_non_related_method) ... ok
+test_evidence_and_destinations (test_contract.ContractTests.test_evidence_and_destinations) ... ok
+test_html_text_safety (test_contract.ContractTests.test_html_text_safety) ... ok
+test_reject_dangling_items (test_contract.ContractTests.test_reject_dangling_items) ... ok
+test_reject_wrong_subtype (test_contract.ContractTests.test_reject_wrong_subtype) ... ok
+test_scope (test_contract.ContractTests.test_scope) ... ok
+test_separate_services_and_operations (test_contract.ContractTests.test_separate_services_and_operations) ... ok
+test_snapshot_stability (test_contract.ContractTests.test_snapshot_stability) ... ok
+test_sqlite_export (test_contract.ContractTests.test_sqlite_export) ... ok
+test_a_command_that_is_no_query (test_form_sql.FormFiles.test_a_command_that_is_no_query)
+CommandText can hold anything. What it means may only be known to the server, or to another program. ... ok
+test_a_method_that_only_names_the_component (test_form_sql.FormFiles.test_a_method_that_only_names_the_component) ... ok
+test_broken_and_binary_forms (test_form_sql.FormFiles.test_broken_and_binary_forms) ... ok
+test_codes_in_a_name (test_form_sql.FormFiles.test_codes_in_a_name)
+A name with another control character is unresolved. The analysis marks its own places with \x01 to \x05, so those never get in. ... ok
+test_component_card (test_form_sql.FormFiles.test_component_card)
+Nobody opens the query in code. The component is the source, not a step and not a call target. ... ok
+test_components (test_form_sql.FormFiles.test_components) ... ok
+test_damaged_text (test_form_sql.FormFiles.test_damaged_text)
+A quote that never ends hides the table. The method reports it. ... ok
+test_data_module (test_form_sql.FormFiles.test_data_module)
+DM.Q belongs to another unit. The variable, its type and WITH all lead there. ... ok
+test_evidence_shows_the_table (test_form_sql.FormFiles.test_evidence_shows_the_table)
+qryLot.Open does not prove which table is read. The rows of the form do. ... ok
+test_frame (test_form_sql.FormFiles.test_frame) ... ok
+test_line_breaks (test_form_sql.FormFiles.test_line_breaks)
+#13 alone ends a line as well. LOT_T and the word behind it were one name, and a comment took the next line along. ... ok
+test_login_is_never_quoted (test_form_sql.FormFiles.test_login_is_never_quoted) ... ok
+test_names_that_nobody_can_read (test_form_sql.FormFiles.test_names_that_nobody_can_read)
+A table or a routine that is only known at run time stays visible beside the one that is known. ... ok
+test_opened_by_a_helper (test_form_sql.FormFiles.test_opened_by_a_helper)
+The helper that opens its parameter is not the reader. The method that passes the component is. ... ok
+test_other_parser (test_form_sql.FormFiles.test_other_parser) ... ok
+test_parent_form (test_form_sql.FormFiles.test_parent_form) ... ok
+test_parent_form_that_handles_every_table (test_form_sql.FormFiles.test_parent_form_that_handles_every_table)
+The parent opens and saves through its data source. Each child only stores other SQL. ... ok
+test_reader (test_form_sql.FormFiles.test_reader) ... ok
+test_replaced_text_is_reported (test_form_sql.FormFiles.test_replaced_text_is_reported) ... ok
+test_rows_of_a_routine (test_form_sql.FormFiles.test_rows_of_a_routine)
+FROM ROUTINE(..) has no table. An unknown routine is reported by name. ... ok
+test_same_form_in_two_folders (test_form_sql.FormFiles.test_same_form_in_two_folders) ... ok
+test_set_in_one_method_and_opened_in_another (test_form_sql.FormFiles.test_set_in_one_method_and_opened_in_another)
+The text of the form is only one of the statements that the second method may run. ... ok
+test_stored_procedures (test_form_sql.FormFiles.test_stored_procedures) ... ok
+test_two_components_with_the_same_text (test_form_sql.FormFiles.test_two_components_with_the_same_text)
+One link is enough. Both statements still appear, so that no row of the form looks forgotten. ... ok
+test_unknown_table_is_reported (test_form_sql.FormFiles.test_unknown_table_is_reported) ... ok
+test_what_delphi_writes (test_form_sql.FormFiles.test_what_delphi_writes)
+Delphi breaks a long text after a number of characters, wherever that is. Reading gives the same text again. ... ok
+test_ambiguous_factory (test_issue1557.Regression1557.test_ambiguous_factory) ... ok
+test_both_revisions (test_issue1557.Regression1557.test_both_revisions) ... ok
+test_constants (test_issue1557.Regression1557.test_constants) ... ok
+test_legacy_contract (test_issue1557.Regression1557.test_legacy_contract) ... ok
+test_regression_evidence (test_issue1557.Regression1557.test_regression_evidence) ... ok
+test_discovery (test_llm_auth.Auth.test_discovery) ... ok
+test_exclusive_headers_and_restart (test_llm_auth.Auth.test_exclusive_headers_and_restart) ... ok
+test_invalid_and_denied (test_llm_auth.Auth.test_invalid_and_denied) ... ok
+test_legacy_and_switch (test_llm_auth.Auth.test_legacy_and_switch) ... ok
+test_invalid (test_pp.Patterns.test_invalid) ... ok
+test_logic (test_pp.Patterns.test_logic) ... ok
+test_oracle (test_pp.Patterns.test_oracle) ... ok
+test_all (test_pp.Repos.test_all) ... ok
+test_fail_on_negative_and_stale (test_pp.Repos.test_fail_on_negative_and_stale) ... ok
+test_model_bounds (test_pp.Repos.test_model_bounds) ... ok
+test_a_control_character_inside_a_table_name (test_source_bytes.Cards.test_a_control_character_inside_a_table_name)
+0x08, 0x1A, 0x1B and 0x7F in three languages are the twelve cases that the second review of PR #2 added. ... ok
+test_a_damaged_comment_hides_nothing (test_source_bytes.Cards.test_a_damaged_comment_hides_nothing) ... ok
+test_a_table_name_is_whole_or_unknown (test_source_bytes.Cards.test_a_table_name_is_whole_or_unknown) ... ok
+test_binary_files_are_reported (test_source_bytes.Cards.test_binary_files_are_reported) ... ok
+test_damage_inside_sql (test_source_bytes.Cards.test_damage_inside_sql) ... ok
+test_files_put_together_keep_every_routine (test_source_bytes.Cards.test_files_put_together_keep_every_routine) ... ok
+test_forms_and_settings (test_source_bytes.Cards.test_forms_and_settings) ... ok
+test_separators_inside_a_line_move_nothing (test_source_bytes.Cards.test_separators_inside_a_line_move_nothing) ... ok
+test_sources_tell_the_line (test_source_bytes.Cards.test_sources_tell_the_line) ... ok
+test_what_nobody_sees_inside_a_table_name (test_source_bytes.Cards.test_what_nobody_sees_inside_a_table_name) ... ok
+test_a_control_character_never_makes_another_name (test_source_bytes.Text.test_a_control_character_never_makes_another_name) ... ok
+test_a_file_whose_lines_end_with_form_feeds (test_source_bytes.Text.test_a_file_whose_lines_end_with_form_feeds) ... ok
+test_a_file_with_hardly_any_chinese (test_source_bytes.Text.test_a_file_with_hardly_any_chinese) ... ok
+test_a_pair_takes_its_second_byte_along_and_nothing_else (test_source_bytes.Text.test_a_pair_takes_its_second_byte_along_and_nothing_else) ... ok
+test_a_stray_control_character_is_a_blank (test_source_bytes.Text.test_a_stray_control_character_is_a_blank) ... ok
+test_clean_files_are_read_as_before (test_source_bytes.Text.test_clean_files_are_read_as_before) ... ok
+test_line_numbers_are_those_of_the_editor (test_source_bytes.Text.test_line_numbers_are_those_of_the_editor) ... ok
+test_lines_of_symbols_do_not_speak_against_big5 (test_source_bytes.Text.test_lines_of_symbols_do_not_speak_against_big5) ... ok
+test_lines_of_two_encodings_in_one_file (test_source_bytes.Text.test_lines_of_two_encodings_in_one_file) ... ok
+test_other_encodings_keep_every_character_of_the_program (test_source_bytes.Text.test_other_encodings_keep_every_character_of_the_program) ... ok
+test_the_end_mark_of_dos_is_no_damage (test_source_bytes.Text.test_the_end_mark_of_dos_is_no_damage) ... ok
+test_user_defined_characters_keep_the_code_that_windows_gives_them (test_source_bytes.Text.test_user_defined_characters_keep_the_code_that_windows_gives_them) ... ok
+test_utf8_stays_utf8_when_one_character_is_broken (test_source_bytes.Text.test_utf8_stays_utf8_when_one_character_is_broken) ... ok
+test_what_is_no_text_is_still_refused (test_source_bytes.Text.test_what_is_no_text_is_still_refused) ... ok
+test_constructor_header (test_sql_audit61.Audit61.test_constructor_header) ... ok
+test_default_inside_sql (test_sql_audit61.Audit61.test_default_inside_sql) ... ok
+test_first_local_result (test_sql_audit61.Audit61.test_first_local_result) ... ok
+test_timestamp_and_real_cte (test_sql_audit61.Audit61.test_timestamp_and_real_cte) ... ok
+test_declarations_and_multiline_sql (test_studio5.Graph.test_declarations_and_multiline_sql) ... ok
+test_missing_overload_is_not_a_link (test_studio5.Graph.test_missing_overload_is_not_a_link) ... ok
+test_two_languages_real_parsers (test_studio5.Graph.test_two_languages_real_parsers) ... ok
+test_up_down_and_flow (test_studio5.Graph.test_up_down_and_flow) ... ok
+test_write_read_names (test_studio5.Graph.test_write_read_names) ... ok
+test_agent_scopes_and_expiry (test_studio5.Studio.test_agent_scopes_and_expiry) ... ok
+test_bulk_500 (test_studio5.Studio.test_bulk_500) ... 500 system catalog / batch / queue / pagination PASS
+ok
+test_csv_conflict_and_atomicity (test_studio5.Studio.test_csv_conflict_and_atomicity) ... ok
+test_expert_http_and_mcp (test_studio5.Studio.test_expert_http_and_mcp) ... ok
+test_feedback_and_changed_content (test_studio5.Studio.test_feedback_and_changed_content) ... ok
+test_historical_schema_upgrade (test_studio5.Studio.test_historical_schema_upgrade) ... ok
+test_reader_permissions (test_studio5.Studio.test_reader_permissions) ... ok
+test_sensitive_feedback_rejected (test_studio5.Studio.test_sensitive_feedback_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 91 tests in 253.053s
+
+OK
