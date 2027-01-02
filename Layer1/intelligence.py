@@ -11,6 +11,7 @@ import code_index as legacy
 import delphi
 import plsql
 import polyglot
+import source_bytes
 
 def serialize(item):
     return json.dumps(item, ensure_ascii=False, sort_keys=True, indent=2)
@@ -71,20 +72,24 @@ def sources(source, ref, encoding, allow_empty=False, languages=None, extra=None
                     if f.suffix.lower() in allowed and not f.is_symlink() and f.is_file():
                         yield f.relative_to(source).as_posix(),f.read_bytes()
     files={};manifest={};gaps=[]
+    def read(path,raw):
+        text,lost=source_bytes.read(raw,encoding)
+        if lost:gaps.append(dict(src='',path=path,start=lost[0],end=lost[0],reason=lost[1]))
+        return text
     for path,raw in blobs():
         if extra is not None and Path(path).suffix.lower() in ('.ini','.xml','.config','.json'):
             if path.lower().endswith('.json') and path!='codecards.catalog.json':continue
             if len(raw)>2*1024*1024:
                 gaps.append(dict(src='',path=path,start=1,end=1,reason='設定檔超過 2 MiB，未讀取'))
                 continue
-            try:extra[path]=legacy.source_text(raw,encoding)
+            try:extra[path]=read(path,raw)
             except ValueError:gaps.append(dict(src='',path=path,start=1,end=1,reason='設定檔格式無法解析'))
             continue
         manifest[path]=hashlib.sha256(raw).hexdigest()
         try:
-            files[path]=legacy.source_text(raw,encoding).replace('\r\n','\n').replace('\r','\n')
+            files[path]=read(path,raw).replace('\r\n','\n').replace('\r','\n')
         except ValueError:
-            gaps.append(dict(src='',path=path,start=1,end=1,reason='二進位檔或無法解碼，已略過。請檢查 DFM 及編碼。'))
+            gaps.append(dict(src='',path=path,start=1,end=1,reason='二進位檔，沒有可讀的文字，已略過。DFM 請另存為文字格式。'))
     if not files and not allow_empty:
         raise ValueError('沒有可讀取的來源，請檢查檔案、副檔名和編碼。')
     return files,manifest,gaps,sha

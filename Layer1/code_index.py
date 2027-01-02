@@ -12,6 +12,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import source_bytes
 
 DELPHI = {".pas", ".dpr", ".dpk", ".inc"}
 SQL = {".sql", ".ddl", ".plsql", ".pls", ".plb", ".pck", ".pkb", ".pks", ".prc", ".fnc", ".trg", ".spc", ".bdy"}
@@ -32,16 +33,7 @@ def git(repo, *args):
 
 
 def source_text(raw, encoding):
-    if raw.startswith(b"TPF0"):
-        raise ValueError("binary DFM")
-    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
-        return raw.decode("utf-16")
-    if b"\0" in raw:
-        raise ValueError("binary source or UTF-16 without BOM")
-    try:
-        return raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return raw.decode(encoding)
+    return source_bytes.read(raw, encoding)[0]
 
 
 def chunks(lines, extension):

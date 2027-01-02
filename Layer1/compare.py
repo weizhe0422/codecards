@@ -1,7 +1,7 @@
 """Commit-pinned change jobs, isolated from ordinary scans and rule history."""
-import json,os,re,threading,uuid,zipfile,subprocess
+import json,os,pickle,re,threading,uuid,zipfile,subprocess
 from pathlib import Path
-from jobs import git,field,source_info,InputError,now,save,remove_tree,islink,ID,HOME
+from jobs import apart,git,give_way,field,source_info,InputError,now,save,remove_tree,islink,ID,HOME
 from discovery import identity
 from change_engine import changes,projection,file_remainder,coverage,build_tests,MAX_ROUTES
 from impact import Index,compact
@@ -80,30 +80,53 @@ END PKG_BOOK;"""),encoding='utf8')
     commit('Validate quantity and add cancellation')
     return str(demo)
 
-def analyze(db,work,refs,cfg,ctx,universe,progress):
+def analyze(work,refs,cfg,ctx,universe,progress):
+    """The service only waits. Both versions are read, and then compared, in processes of their own, see jobs.apart."""
+    leave(work/'task',(refs,cfg,ctx,diff_files(work/'objects',refs[0]['sha'],refs[1]['sha'])))
+    leave(work/'systems',universe)
+    for step,note,*call in ((2,'解析基準版','compare.side','0'),(3,'解析目標版','compare.side','1'),(4,'比對方法與 SQL，反查跨系統路徑','compare.relate')):
+        progress(step,note)
+        if apart(work,*call).returncode:raise InputError('比較未完成，請核對版本、來源格式、主機記憶體與磁碟空間。')
+    return json.loads((work/'related.json').read_text(encoding='utf8'))
+
+# What one process leaves in the work folder for the next one. Nobody else writes there.
+
+def leave(path,obj):
+    with open(path,'xb') as f:pickle.dump(obj,f)
+
+def left(path):
+    with open(path,'rb') as f:return pickle.load(f)
+
+def side(n):
+    """Inside the process: what the comparison needs of one version."""
     from build_cards import compile_cards
-    files=diff_files(db,refs[0]['sha'],refs[1]['sha'])
-    notes=list(universe.notes);indices=[];objects=[];extra=[];gaps=[]
+    give_way()
+    i=int(n)
+    refs,cfg,_,files=left('task')
+    out=Path('new' if i else 'old');config=Path('config.json');sha=refs[i]['sha']
+    save(config,dict(cfg,revision=sha,allow_empty=True))
+    doc=compile_cards(Path('objects'),config,out,ref=sha,keep={})
+    if doc['scope']['revision']!=sha:raise InputError('Git 版本與快照不符。')
+    objects=projection(doc)
+    leave('side'+n,dict(snapshot=doc['scope']['snapshot'],gaps=dict(count=len(doc['gap']),examples=doc['gap'][:35]),
+        objects=objects,extra=file_remainder(out,objects,{x['new' if i else 'old'] for x in files}),index=compact(doc)))
+
+def relate():
+    """Inside the process: what changed, whom it affects, and the report."""
+    from change_report import package
+    give_way()
+    refs,cfg,ctx,files=left('task')
+    universe=left('systems')
+    notes=list(universe.notes)
     if ctx['environment']=='未核對':notes.append('未指定環境，跨系統候選可能來自不同環境。')
     if not universe.meta:notes.append('目前沒有跨系統快照，僅分析此次比較的 Repo。')
     if not files:notes.append('兩個版本的 Git 檔案內容相同，未產生回歸項目。')
-    for i,r in enumerate(refs):
-        progress(2+i,'解析基準版' if not i else '解析目標版')
-        out=work/('old' if not i else 'new')
-        config=work/'config.json'
-        save(config,dict(cfg,revision=r['sha'],allow_empty=True))
-        doc=compile_cards(db,config,out,ref=r['sha'])
-        if doc['scope']['revision']!=r['sha']:raise InputError('Git 版本與快照不符。')
-        r['snapshot']=doc['scope']['snapshot']
-        gaps.append(dict(count=len(doc['gap']),examples=doc['gap'][:35]))
-        if doc['gap']:notes.append(('基準版' if i==0 else '目標版')+' 有 '+str(len(doc['gap']))+' 筆解析缺口，請查驗來源。')
-        objs=projection(doc)
-        objects.append(objs)
-        extra.append(file_remainder(out,objs,{x['new' if i else 'old'] for x in files}))
-        indices.append(Index([('local',r['name'],compact(doc))]))
-        del doc
-    progress(4,'比對方法與 SQL，反查跨系統路徑')
-    changeset=changes(*objects,files,*extra,notes)
+    sides=[left('side0'),left('side1')]
+    for r,x,name in zip(refs,sides,('基準版','目標版')):
+        r['snapshot']=x['snapshot']
+        if x['gaps']['count']:notes.append(f"{name} 有 {x['gaps']['count']} 筆解析缺口，請查驗來源。")
+    indices=[Index([('local',r['name'],x['index'])]) for r,x in zip(refs,sides)]
+    changeset=changes(*(x['objects'] for x in sides),files,*(x['extra'] for x in sides),notes)
     budget=[MAX_ROUTES,False];cache={}
     for c in changeset:
         c['routes']=coverage(c,ctx,indices,universe,notes,budget,cache)
@@ -123,9 +146,10 @@ def analyze(db,work,refs,cfg,ctx,universe,progress):
     if not ctx['source_jobs']:notes.append('查無同一來源的既有快照，無法以掃描紀錄核對站點版本。')
     if any(s['gaps'] for s in scopes):notes.append('既有系統快照含解析缺口，查無關聯不代表沒有影響。')
     if not ctx['db_service']:notes.append('未設定資料庫別名，同名資料庫物件須人工確認。')
-    return dict(version='1.4',created=now(),context=ctx,refs=refs,files=files,changes=changeset,tests=tests,
-        gaps=gaps,notes=list(dict.fromkeys(notes)),scopes=scopes,catalog=universe.version,
-        rules=dict(patterns=cfg['patterns'],reviewed=cfg['reviewed'],wrappers=cfg['wrappers']))
+    package(dict(version='1.4',created=now(),context=ctx,refs=refs,files=files,changes=changeset,tests=tests,
+        gaps=[x['gaps'] for x in sides],notes=list(dict.fromkeys(notes)),scopes=scopes,catalog=universe.version,
+        rules=dict(patterns=cfg['patterns'],reviewed=cfg['reviewed'],wrappers=cfg['wrappers'])),Path('report.zip'))
+    save(Path('related.json'),dict(changes=len(changeset),tests=len(tests)))
 
 class Comparisons:
     def __init__(self,manager,store):
@@ -224,7 +248,7 @@ class Comparisons:
             work.mkdir(mode=0o700);(work/'.owner').write_text(s['id'],encoding='ascii')
             if s['demo']:repo=make_demo(work)
             update(1,'擷取基準與目標版本')
-            db=fetch(work,repo,local,refs)
+            fetch(work,repo,local,refs)
             universe=self.store.get(s['demo'])
             if s['demo']:
                 # The fixture's SITE_A package is the exact source used for the demo tag.
@@ -237,15 +261,13 @@ class Comparisons:
                 for job in self.manager.list():
                     if job['id'] in universe.meta and identity(repo,job)==job.get('identity'):ctx['source_jobs'].append(job['id'])
             ctx['own']=[j for j in ctx['source_jobs'] if all(universe.meta[j][k]==ctx[k] for k in ('system','fab','environment'))]
-            report=analyze(db,work,refs,cfg,ctx,universe,update)
+            counts=analyze(work,refs,cfg,ctx,universe,update)
             update(5,'寫入離線報告與回歸清單')
-            from change_report import package
-            package(report,work/'report.zip')
             (work/'report.zip').replace(folder/'result.zip')
             state='done';msg='比較完成'
-            with self.manager.lock:s.update(changes=len(report['changes']),tests=len(report['tests']))
+            with self.manager.lock:s.update(counts)
         except InputError as e:msg=str(e) or '輸入或暫存路徑無效。'
-        except subprocess.TimeoutExpired:msg='擷取 Git 版本逾時。'
+        except subprocess.TimeoutExpired:msg='Git 或解析作業逾時，請檢查連線及專案大小。'
         except Exception as e:msg='比較未完成，請核對版本、來源格式與磁碟空間。('+type(e).__name__+')'
         finally:
             with self.manager.lock:

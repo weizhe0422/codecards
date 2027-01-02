@@ -10,12 +10,28 @@ import bridge
 import csharp_sql
 import dataflow
 import delphi_text
+import source_lookup
+import source_view
 from flow_report import write_report
 from intelligence import build, connect, serialize
 
 HOME=Path(__file__).resolve().parent
 
-def compile_cards(source, config, out, ref=None, cards_only=False):
+def graph_text(graph):
+    """What serialize(graph) gives, in parts."""
+    for n,key in enumerate(sorted(graph)):
+        value=graph[key]
+        yield ('{' if not n else ',')+'\n  '+json.dumps(key)+': '
+        if not isinstance(value,list) or not value:
+            yield serialize(value).replace('\n','\n  ')
+            continue
+        for at in range(0,len(value),500):
+            yield ('[' if not at else ',')+serialize(value[at:at+500])[1:-2].replace('\n','\n  ')
+        yield '\n  ]'
+    yield '\n}'
+
+def compile_cards(source, config, out, ref=None, cards_only=False, keep=None):
+    """Write the results to OUT. A team index gets the objects in KEEP instead of the files that only Studio shows."""
     cfg=json.loads(config.read_text(encoding='utf-8-sig'))
     if not all(cfg.get(k) for k in ('system','fab','environment','revision')):
         raise ValueError('必須填寫 system、fab、environment、revision')
@@ -260,7 +276,7 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
     # contract stays compatible and the Expert Agent never reads the index.
     search=dict(revision=scope['revision'],snapshot=scope['snapshot'],files={p:'\n'.join(originals.get(p,v)) for p,v in lines.items()},
                 sql=csharp_sql.report(facts.get('sql_sites',[])))
-    (out/'SQLCoverage.json').write_text(json.dumps(search['sql'],ensure_ascii=False,indent=2),encoding='utf8')
+    if keep is None:(out/'SQLCoverage.json').write_text(json.dumps(search['sql'],ensure_ascii=False,indent=2),encoding='utf8')
     result={'language_files':facts['language_files'],'text_edges':text_edges,'extension_hits':extension_hits,'impact_methods':sorted(i for i in covered_methods if i),'call_sites':sites,'flows':flows,'observations':observations,'pattern_candidates':patterns,'ui_label':rows('ui_label'),'sql_route':rows('sql_route'),'sql_calls':rows('sql_call'),'scope':rows('scope')[0],'cards':cards,**{t:rows(t) for t in ('binding','edge','gap','evidence')}}
     try:
         import knowledge6
@@ -271,9 +287,13 @@ def compile_cards(source, config, out, ref=None, cards_only=False):
                                    [dict(f,runs=text['again'].get(n,[])) for n,f in enumerate(flows)])
         result['knowledge_summary']=knowledge['summary']
         search['knowledge']=knowledge
-        (out/'Knowledge.json').write_text(serialize(knowledge),encoding='utf8')
-        (out/'SourceIndex.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf8')
-        (out/'Cards.html').write_text(card_contract.viewer(doc,search=search),encoding='utf8')
+        if keep is not None:
+            keep.update(doc=doc,source=search)
+            return result
+        # As one text each of these would need as much memory as everything before.
+        with (out/'Knowledge.json').open('w',encoding='utf8') as f:f.writelines(graph_text(knowledge))
+        with (out/'SourceIndex.json').open('w',encoding='utf8') as f:f.writelines(source_lookup.pieces(search,3))
+        source_view.write(out/'Cards.html',out,card_contract.viewer(source_view.CARDS,search=source_view.SEARCH))
         db.execute('CREATE TABLE knowledge_node(id TEXT PRIMARY KEY,kind TEXT,name TEXT,body TEXT)')
         db.execute('CREATE TABLE knowledge_edge(src TEXT REFERENCES knowledge_node,kind TEXT,dst TEXT REFERENCES knowledge_node,body TEXT)')
         db.execute('CREATE TABLE knowledge_issue(file TEXT,line INTEGER,body TEXT)')

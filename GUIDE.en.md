@@ -210,6 +210,10 @@ An import copies the full `layer1.json` into the shared database. All accounts c
 
 Branch analysis uses a temporary shallow clone, reads Git objects without checking out or executing the project, and cleans up on normal completion. Sync reuses results by blob, path, parser and rules, then rebuilds links. Failures preserve the last version. Limits are 8 MiB per file and 256 MiB to parse per run. Decoding tries UTF-8 then CP950.
 
+**Unreadable characters** A file with user-defined characters, a Chinese character cut in half or stray bytes still gets its cards, and a gap entry names the lines. User-defined characters keep the private code points of Windows, so they show as boxes on a computer without the matching font. An unreadable character shows as �, and a table name that contains one is listed as unresolved. A control character other than a page break shows as � too when it touches a word. Files in encodings other than UTF-8 and Big5, such as GBK, get their cards too, with their Chinese text shown as �.
+
+**Large systems** Each index runs in a separate process and may use up to three quarters of the host's memory by default. An index that needs more, or runs for more than four hours, is stopped, while the service keeps running with the previous version. Set the environment variable `CODECARDS_INDEX_MEMORY_MB` before you start the service to change the limit. Administrators and editors can cancel a waiting or running index in the overview or in Systems and queue. A system has at most one running and one waiting index. The waiting one reads the newest commit and rules when it starts, so it also covers every sync, push or rule change until then. If the service stops during an index, a restart repeats it once only. Studio runs each analysis and version comparison in a separate process as well. If a large result does not fit into memory for import, register its Git branch instead.
+
 ### Trace E042 to a document
 
 1. In Issues and cards select the library system and version, then search for `E042`. Follow `PKG_BOOK.RESERVE` and inspect the stock check on `BOOK_INVENTORY`.

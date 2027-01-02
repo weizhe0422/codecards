@@ -3,7 +3,8 @@ import json,re
 from collections import defaultdict
 import plsql,oracle_sql
 
-NAME=re.compile(r'[^\W\d_][\w$#]*(?:\.[^\W\d_][\w$#]*)*(?:@[^\W\d_][\w$#.]+)?\Z')
+_WORD=plsql.FIRST+plsql.LATER+'*'
+NAME=re.compile(_WORD+r'(?:\.'+_WORD+r')*(?:@[^\W\d_][\w$#.]+)?\Z')
 SKIP=oracle_sql.STOP|set('AS NULL DECODE COALESCE NVL CASE ELSE END DISTINCT COUNT MIN MAX SUM AVG CAST IN IS NOT EXISTS OR AND LIKE ASC DESC NULLS FIRST LAST TRUE FALSE SYSDATE CURRENT_TIMESTAMP ROWID ROWNUM DISTINCT ALL EXTRACT YEAR MONTH DAY INTERVAL DATE TIMESTAMP VARCHAR2 NUMBER OVER BETWEEN HAVING CONVERT WITH THEN WHEN UNION BY FOR RECURSIVE'.split())
 
 class Dictionary:

@@ -28,7 +28,7 @@ done
     test -x .runtime/roslyn/CodeCards.Roslyn
     python3 -EsB -c 'import polyglot; assert polyglot.ready()'
     python3 -EsB -X utf8 -m unittest -v test_polyglot test_sql51 test_v6 test_sql61 test_sql_audit61 test_sql62
-    python3 -EsB -X utf8 -m unittest -v test_team test_studio5
+    python3 -EsB -X utf8 -m unittest -v test_team test_studio5 test_source_bytes test_hub_worker
     python3 -EsB -X utf8 - <<'PY'
 import sys,sqlite3,ssl,hashlib,json,ctypes,zlib,urllib.request,time,os,subprocess
 from pathlib import Path

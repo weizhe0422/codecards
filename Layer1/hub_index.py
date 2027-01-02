@@ -2,7 +2,7 @@
 import hashlib, json, os, re, subprocess, tempfile, time
 from pathlib import Path
 from collections import Counter, defaultdict
-import jobs, parser_port, polyglot, delphi, plsql, csharp_sql
+import jobs, parser_port, polyglot, delphi, plsql, csharp_sql, source_bytes
 
 ROSLYN = Path(os.environ.get('CODECARDS_ROSLYN') or Path(__file__).resolve().parent/'.runtime/roslyn/CodeCards.Roslyn')
 PAS = {'.pas','.dpr','.dpk','.inc'}
@@ -247,62 +247,62 @@ def link(cards,missing=None):
                 missing.append(dict(file=c['file'],line=c['line'],text=name,reason='事件處理方法不唯一或不存在'))
     return sorted(edges)
 
-def scan(system,rules,cache,canonical=None):
+def scan(system,rules,cache,canonical=None,work=None,keep=None,say=lambda step:None):
+    """Read one committed branch. KEEP stores what a new file gave and returns what is still needed of any file."""
+    if work is None:
+        with tempfile.TemporaryDirectory(prefix='cc-index-') as tmp:
+            return scan(system,rules,cache,canonical,Path(tmp),keep,say)
     repo,local=jobs.source_info(system['repo'])
-    with tempfile.TemporaryDirectory(prefix='cc-index-') as tmp:
-        work=Path(tmp)
-        jobs.git(work,'clone','--no-checkout','--no-local','--single-branch','--depth=1','--branch',system['branch'],'--',repo,'src',local=local)
-        root=work/'src'
-        rev=jobs.git(root,'rev-parse','HEAD')
-        tree=jobs.git(root,'ls-tree','-rlz','HEAD')
-        data, fresh, reused, size = {}, {}, 0, 0
-        # Invalidate dependencies when any C# file changes, including partial
-        # classes and helpers outside the edited file.
-        cs_digest=digest([v for v in tree.split('\0') if v.lower().endswith('.cs')])
-        units={}
-        pending={}
-        for item in tree.split('\0'):
-            if not item:continue
-            meta,path=item.split('\t',1)
-            mode,typ,oid,length=meta.split()
-            if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
-            if path in data:raise ValueError('檔名編碼衝突')
-            key=digest(['6.2.0/6',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
-            if key in cache:
-                parsed=cache[key]
-                reused+=1
-            else:
-                if int(length)>8*1024*1024:raise ValueError('單檔超過 8 MiB，未更新索引')
-                size+=int(length)
-                if size>256*1024*1024:raise ValueError('變更檔案超過 256 MiB，請拆分專案')
-                raw=subprocess.run(['git','cat-file','blob',oid],cwd=root,timeout=60,check=True,capture_output=True,
-                    env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}).stdout
-                try:src=raw.decode('utf-8-sig')
-                except UnicodeError:src=raw.decode('cp950','replace')
-                if path.lower().endswith('.cs'):
-                    pending[path]=(key,src)
-                    continue
-                parsed=parse(path,src,rules,work)
-                fresh[key]=parsed
-            data[path]=(key,parsed)
-        wrappers=[k for k,v in rules.items() if v=='DATA']
-        units=polyglot.analyze_project({p:v[1] for p,v in pending.items()})
-        project=csharp_sql.Project(units,wrappers)
-        for path,(key,src) in pending.items():
-            parsed=parse(path,src,rules,work,units.get(path,{}),project.results[path])
-            fresh[key]=parsed
-            data[path]=(key,parsed)
-        if not data:raise ValueError('找不到支援的原始碼')
-        if canonical is not None:
-            import build_cards
-            # Keep the legacy detector for independent coverage, but persist only
-            # the same cards and query evidence that Studio would export.
-            setup=dict(system=system['name'],fab=system['site'] or '未核對',
-                environment='未核對',languages=list(polyglot.LANG),**parser_port.options({'parsers':['builtin']}))
-            config=jobs.compiler_config(setup,rev,['Db.Call','Db.ExecProc']+wrappers,[],'builtin')
-            cfg=work/'settings.json';cfg.write_text(json.dumps(config),encoding='utf8')
-            out=work/'cards'
-            build_cards.compile_cards(root,cfg,out,rev,cards_only=True)
-            canonical.update(doc=json.loads((out/'layer1.json').read_bytes()),
-                             source=json.loads((out/'SourceIndex.json').read_bytes()))
-        return rev,data,fresh,reused
+    say('複製指定分支')
+    jobs.git(work,'clone','--no-checkout','--no-local','--single-branch','--depth=1','--branch',system['branch'],'--',repo,'src',local=local)
+    root=work/'src'
+    rev=jobs.git(root,'rev-parse','HEAD')
+    tree=jobs.git(root,'ls-tree','-rlz','HEAD')
+    say('讀取檔案')
+    data, fresh, reused, size = {}, {}, 0, 0
+    # Invalidate dependencies when any C# file changes, including partial
+    # classes and helpers outside the edited file.
+    cs_digest=digest([v for v in tree.split('\0') if v.lower().endswith('.cs')])
+    pending={}
+    def done(path,key,parsed,new):
+        if new and keep is None:fresh[key]=parsed
+        data[path]=(key,keep(key,parsed,new) if keep else parsed)
+    for item in tree.split('\0'):
+        if not item:continue
+        meta,path=item.split('\t',1)
+        mode,typ,oid,length=meta.split()
+        if mode not in ('100644','100755') or Path(path).suffix.lower() not in PAS|SQL|{'.cs','.dfm'}:continue
+        if path in data:raise ValueError('檔名編碼衝突')
+        key=digest(['6.2.0/9',cs_digest if path.lower().endswith('.cs') else '',path,oid,rules,str(ROSLYN),ROSLYN.exists(),[parser_port.available(k) for k in parser_port.LABEL]])
+        if key in cache:
+            done(path,key,cache[key],False)
+            reused+=1
+            continue
+        if int(length)>8*1024*1024:raise ValueError('單檔超過 8 MiB，未更新索引')
+        size+=int(length)
+        if size>256*1024*1024:raise ValueError('變更檔案超過 256 MiB，請拆分專案')
+        raw=subprocess.run(['git','cat-file','blob',oid],cwd=root,timeout=60,check=True,capture_output=True,
+            env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}).stdout
+        # Read the bytes the way the cards do. A binary form is only told apart here.
+        try:src=source_bytes.read(raw,'cp950')[0]
+        except ValueError:src=raw.decode('cp950','replace')
+        if path.lower().endswith('.cs'):pending[path]=(key,src)
+        else:done(path,key,parse(path,src,rules,work),True)
+    wrappers=[k for k,v in rules.items() if v=='DATA']
+    units=polyglot.analyze_project({p:v[1] for p,v in pending.items()})
+    project=csharp_sql.Project(units,wrappers)
+    for path,(key,src) in pending.items():
+        done(path,key,parse(path,src,rules,work,units.get(path,{}),project.results[path]),True)
+    del units,project,pending
+    if not data:raise ValueError('找不到支援的原始碼')
+    if canonical is not None:
+        import build_cards
+        say('建立卡片與關聯')
+        # Keep the legacy detector for independent coverage, but persist only
+        # the same cards and query evidence that Studio would export.
+        setup=dict(system=system['name'],fab=system['site'] or '未核對',
+            environment='未核對',languages=list(polyglot.LANG),**parser_port.options({'parsers':['builtin']}))
+        config=jobs.compiler_config(setup,rev,['Db.Call','Db.ExecProc']+wrappers,[],'builtin')
+        cfg=work/'settings.json';cfg.write_text(json.dumps(config),encoding='utf8')
+        build_cards.compile_cards(root,cfg,work/'cards',rev,cards_only=True,keep=canonical)
+    return rev,data,fresh,reused

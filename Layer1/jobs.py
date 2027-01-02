@@ -97,6 +97,71 @@ def remove_tree(p):
     if islink(p) or not p.is_dir():raise InputError('暫存目錄已變更，停止清理。')
     shutil.rmtree(p,onerror=retry_write)
 
+# A large system takes several times its size in memory, first to analyse and then to pack. Both happen
+# in processes of their own, in the work folder of the job. The service only reads the few numbers they leave.
+
+def apart(w,step,*args):
+    """Run STEP, a module and its function, in a process of its own in the folder W."""
+    return subprocess.run([sys.executable,'-IB','-X','utf8','-c','import importlib,sys; sys.path.insert(0,sys.argv[1]); m,f=sys.argv[2].split("."); getattr(importlib.import_module(m),f)(*sys.argv[3:])',
+        str(HOME),step,*args],cwd=w,capture_output=True,timeout=3600,env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')},encoding='utf8',errors='replace')
+
+def give_way():
+    """In a process that analyses. When memory or processor time runs short, the service comes first."""
+    try:Path('/proc/self/oom_score_adj').write_text('1000')
+    except OSError:pass
+    if hasattr(os,'nice'):os.nice(5)
+
+def build(folder,sha,cards_only):
+    """Inside the process: the cards of one parser."""
+    give_way()
+    from build_cards import compile_cards
+    r=compile_cards(Path('clone'),Path('config.json'),Path(folder),ref=sha,cards_only=cards_only=='1')
+    save(Path('built.json'),dict(revision=r['scope']['revision'],extension_hits=r.get('extension_hits',[]),cards=dict(Counter(c['type'] for c in r['cards'])),
+        edges=len(r['edge']),gaps=len(r['gap']),snapshot=r['scope']['snapshot']))
+
+def finish():
+    """Inside the process: check the cards against the source and put every result into pending.zip."""
+    import atlas
+    give_way()
+    w=Path.cwd()
+    s,stats,wrappers,rules=(json.loads((w/'finish.json').read_text(encoding='utf8'))[k] for k in ('s','stats','wrappers','rules'))
+    stage=w/'stage'
+    result=json.loads((stage/'cards.json').read_text(encoding='utf8'))
+    found=result.get('language_files',{})
+    if not found and s.get('cards_only') and not s.get('demo'):
+        return save(w/'finished.json',dict(error='分支沒有符合所選語言的原始碼。'))
+    s['language_files']=found
+    report=parser_report.comparison(stage,s,stats)
+    coverage=report['coverage']['totals']
+    counts=dict(Counter(c['type'] for c in result['cards']))
+    counts.update(conditional_flows=sum(bool(f['conditions']) for f in result['flows']),flows=len(result['flows']),edges=len(result['edge']),gaps=len(result['gap']),cards=len(result['cards']))
+    counts['sqlQuality']=result.get('knowledge_summary',{}).get('sqlQuality',{})
+    summary={k:s[k] for k in ('system','fab','environment','branch','commit','started','demo')}
+    summary.update(language_files=found,languages=s.get('languages'),detect=s.get('detect'),extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
+    summary['knowledge_summary']=result['knowledge_summary']
+    summary['sql_coverage']=json.loads((stage/'SQLCoverage.json').read_bytes())['summary']
+    summary['candidates']=[{k:r[k] for k in ('call','sql_arg','operation','hits')} for r in result['pattern_candidates']]
+    with zipfile.ZipFile(w/'pending.zip','x',compression=zipfile.ZIP_DEFLATED) as z:
+        for name in ('Knowledge.json','SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
+        for i,k in enumerate(s['parsers']):
+            folder=stage/k if i else stage
+            z.write(folder/'methods.json','parsers/'+k+'/methods.json')
+            if i:
+                for name in ('Knowledge.json','SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','semantic.json','Cards.html'):
+                    z.write(folder/name,'parsers/'+k+'/'+name)
+        parser_report.write(z,report)
+        summary.update(parsers=s['parsers'],defines=s['defines'],preprocess=s['preprocess'],stats=stats)
+        if not s['cards_only']:
+            z.write(stage/'SQL-Flow.html','SQL-Flow.html')
+            from impact import compact
+            z.writestr('impact.json',json.dumps(compact(result),ensure_ascii=False,separators=(',',':')))
+        z.writestr('observations.json',json.dumps(result['observations'],ensure_ascii=False))
+        z.writestr('summary.json',json.dumps(summary,ensure_ascii=False,indent=2))
+        done=dict(language_files=found,coverage=coverage,counts=counts,schema_version=result['schema_version'],issues=any(f['issues'] for f in report['files']))
+        del result,report
+        atlas.add(z,stage,s['parsers'],w/'clone',s['commit'])
+    save(w/'finished.json',done)
+
 class Manager:
     def __init__(self,root):
         self.root=Path(root).resolve()
@@ -142,7 +207,7 @@ class Manager:
                 # Keep marker until child deletion succeeds so a failed cleanup is retryable.
                 for sub in ('clone','demo','stage'):
                     remove_tree(w/sub)
-                for f in ('config.json','pending.zip'):
+                for f in ('config.json','pending.zip','built.json','finish.json','finished.json'):
                     (w/f).unlink(missing_ok=True)
                 if any(x.name!='.owner' for x in w.iterdir()):raise InputError('目錄多出未知內容')
                 (w/'.owner').unlink()
@@ -271,62 +336,31 @@ class Manager:
                 config=compiler_config(s,sha,wrappers,rules,k)
                 save(w/'config.json',config)
                 begin=time.perf_counter()
-                proc=subprocess.run([sys.executable,'-IB','-X','utf8','-c',
-                    "import sys; sys.path.insert(0,sys.argv[1]); from build_cards import compile_cards; from pathlib import Path; compile_cards(Path('clone'),Path('config.json'),Path(sys.argv[4]),ref=sys.argv[2],cards_only=sys.argv[3]=='1')",
-                    str(HOME),sha,"1" if s["cards_only"] or i else "0",str(folder.resolve())],cwd=w,capture_output=True,timeout=3600,
-                    env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')},encoding='utf8',errors='replace')
+                proc=apart(w,'jobs.build',str(folder.resolve()),sha,'1' if s['cards_only'] or i else '0')
                 if proc.returncode:
                     if 'ROSLYN_FAILED' in proc.stderr:raise InputError('Roslyn 無法完成 C# 解析。請執行 codecards doctor 並核對 CODECARDS_ROSLYN。')
                     if '沒有可讀取的來源' in proc.stderr:raise InputError('分支沒有符合語言選擇的原始碼。')
                     if 'PARSER_FAILED' in proc.stderr:raise InputError(label+' 無法解析任何檔案，請核對原生程式執行權限、平台或單檔大小。')
                     raise InputError(label+' 建卡失敗，請核對編碼、記憶體或執行權限。')
                 elapsed=round(1000*(time.perf_counter()-begin),2)
-                current=json.loads((folder/'cards.json').read_text(encoding='utf8'))
-                if current['scope']['revision']!=sha:raise InputError('輸出版本不一致。')
-                stats[k]=dict(extension_hits=current.get('extension_hits',[]),total_ms=elapsed,cards=dict(Counter(c['type'] for c in current['cards'])),edges=len(current['edge']),gaps=len(current['gap']),snapshot=current['scope']['snapshot'])
-                if i==0:result=current
-                del current
+                current=json.loads((w/'built.json').read_text(encoding='utf8'))
+                if current.pop('revision')!=sha:raise InputError('輸出版本不一致。')
+                stats[k]=dict(current,total_ms=elapsed)
             self.update(s,step=3,note='正在核對方法、行號與參數')
-            found=result.get('language_files',{})
-            if not found and s.get('cards_only') and not s.get('demo'):
-                raise InputError('分支沒有符合所選語言的原始碼。')
-            self.update(s,language_files=found)
-            report=parser_report.comparison(stage,s,stats)
-            coverage=report['coverage']['totals']
-            counts=dict(Counter(c['type'] for c in result['cards']))
-            counts.update(conditional_flows=sum(bool(f['conditions']) for f in result['flows']),flows=len(result['flows']),edges=len(result['edge']),gaps=len(result['gap']),cards=len(result['cards']))
-            counts['sqlQuality']=result.get('knowledge_summary',{}).get('sqlQuality',{})
-            summary={k:s[k] for k in ('system','fab','environment','branch','commit','started','demo')}
-            summary.update(language_files=found,languages=s.get('languages'),detect=s.get('detect'),extensions=s.get('extensions',[]),coverage=coverage,cards_only=s['cards_only'],schema_version=result['schema_version'],db_service=s.get('db_service'),engine="cards-2.1",reviewed=s["reviewed"],snapshot=result['scope']['snapshot'],counts=counts,patterns=rules,wrappers=wrappers)
-            summary['knowledge_summary']=result['knowledge_summary']
-            summary['sql_coverage']=json.loads((stage/'SQLCoverage.json').read_bytes())['summary']
-            summary['candidates']=[{k:r[k] for k in ('call','sql_arg','operation','hits')} for r in result['pattern_candidates']]
-            with zipfile.ZipFile(w/'pending.zip','x',compression=zipfile.ZIP_DEFLATED) as z:
-                for name in ('Knowledge.json','SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','layer1.schema.json','semantic.json','Cards.html'):z.write(stage/name,name)
-                for i,k in enumerate(s['parsers']):
-                    folder=stage/k if i else stage
-                    z.write(folder/'methods.json','parsers/'+k+'/methods.json')
-                    if i:
-                        for name in ('Knowledge.json','SourceIndex.json','SQLCoverage.json','cards.json','cards.sqlite','layer1.json','semantic.json','Cards.html'):
-                            z.write(folder/name,'parsers/'+k+'/'+name)
-                import atlas
-                atlas.add(z,stage,s['parsers'],clone,sha)
-                parser_report.write(z,report)
-                summary.update(parsers=s['parsers'],defines=s['defines'],preprocess=s['preprocess'],stats=stats)
-                if not s['cards_only']:
-                    z.write(stage/'SQL-Flow.html','SQL-Flow.html')
-                    from impact import compact
-                    z.writestr('impact.json',json.dumps(compact(result),ensure_ascii=False,separators=(',',':')))
-                z.writestr('observations.json',json.dumps(result['observations'],ensure_ascii=False))
-                z.writestr('summary.json',json.dumps(summary,ensure_ascii=False,indent=2))
-            self.update(s,coverage=coverage,parser_report=True,schema_version=result['schema_version'],counts=counts,size=(w/'pending.zip').stat().st_size,step=4,note='保存結果並清理暫存檔')
+            save(w/'finish.json',dict(s=s,stats=stats,wrappers=wrappers,rules=rules))
+            proc=apart(w,'jobs.finish')
+            if proc.returncode:raise InputError('無法核對並保存結果，請確認主機記憶體與磁碟空間。')
+            done=json.loads((w/'finished.json').read_text(encoding='utf8'))
+            if 'error' in done:raise InputError(done['error'])
+            found,coverage,counts=done['language_files'],done['coverage'],done['counts']
+            self.update(s,language_files=found,coverage=coverage,parser_report=True,schema_version=done['schema_version'],counts=counts,size=(w/'pending.zip').stat().st_size,step=4,note='保存結果並清理暫存檔')
             (w/'pending.zip').replace(p/'result.zip')
             success=True
             note='分析完成' if counts['cards'] else '完成掃描，未辨識出可建卡的實作，請查看解析缺口。'
             if any(t['unknown'] for t in coverage.values()):note+=' · 有來源檔未能判讀，請查看覆蓋率清冊。'
             if found.get('cs') and not coverage['pas']['files']:note+=' · C# 由 Roslyn 解析。'
             elif not coverage['pas']['files']:note+=' · 沒有 .pas 檔案，無法比較 Delphi 方法。'
-            elif any(f['issues'] for f in report['files']):note+=' · 部分檔案有警告或略過，請查看 Parser 報告。'
+            elif done['issues']:note+=' · 部分檔案有警告或略過，請查看 Parser 報告。'
         except InputError as e:note=str(e)
         except subprocess.TimeoutExpired:note='Git 或解析作業逾時，請檢查連線及專案大小。'
         except Exception as e:note='執行中斷，請確認磁碟空間、權限與來源格式。('+type(e).__name__+')'

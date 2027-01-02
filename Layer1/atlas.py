@@ -2,7 +2,7 @@
 import json, zipfile
 from pathlib import Path
 from jobs import InputError
-import card_contract
+import card_contract, source_view
 
 HERE=Path(__file__).resolve().parent
 
@@ -28,7 +28,6 @@ def payload(doc,proof=None,engine=''):
     return dict(doc=doc,proof=proof,engine=engine)
 
 def page(data,offline=False,job='',primary=True):
-    import source_view
     data=dict(data)
     search=data.pop('sourceIndex',None)
     template=(HERE/'atlas.html').read_text(encoding='utf8')
@@ -52,8 +51,9 @@ def add(z,stage,parsers,clone,sha):
         r=receipt(d,original)
         z.writestr(prefix+'evidence-check.json',json.dumps(r))
         info=payload(d,r,engine)
-        if (base/'SourceIndex.json').exists():info['sourceIndex']=json.loads((base/'SourceIndex.json').read_bytes())
-        z.writestr(prefix+'FlowMap.html',page(info,True).encode('utf8'))
+        if (base/'SourceIndex.json').exists():info['sourceIndex']=source_view.SEARCH
+        source_view.write(base/'FlowMap.html',base,page(info,True))
+        z.write(base/'FlowMap.html',prefix+'FlowMap.html')
 
 def read(manager,j,k):
     with manager.lock:
@@ -71,5 +71,5 @@ def read(manager,j,k):
         name=prefix+'evidence-check.json'
         proof=json.loads(z.read(name)) if name in z.namelist() else None
         info=payload(d,proof,k)
-        if prefix+'SourceIndex.json' in z.namelist():info['sourceIndex']=json.loads(z.read(prefix+'SourceIndex.json'))
+        info['sourceIndex']=source_view.search_in(z,prefix)       # app.py sends the file in its place
     return info,main

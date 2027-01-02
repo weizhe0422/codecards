@@ -11,10 +11,17 @@ from typing import NamedTuple
 
 _EXT = {'.sql', '.pls', '.plb', '.pck', '.pkb', '.pks', '.prc', '.fnc',
         '.trg', '.spc', '.bdy', '.ddl', '.plsql'}
-_ID = re.compile(r'[^\W\d_][\w$#]*\Z')     # table and column names may be Chinese
+# Table and column names may be Chinese, also with user-defined characters, see source_bytes.py.
+FIRST, LATER = r'(?:[^\W\d_]|[\ue000-\uf848])', r'[\w$#\ue000-\uf848]'
+_ID = re.compile(FIRST+LATER+r'*\Z')
+# No part of a name and no blank either: U+FFFD, controls, and what nobody sees, such as a zero-width space from a web page.
+# A word with one of them stays one word, and is no name. What is left of it would be another table.
+# \x01 to \x05 are marks of the analysis itself.
+ODD = r'\ufffd\x06-\x08\x0e-\x1f\x7f-\x84\x86-\x9f\xad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff'
+_REST = r'[\w$#\ue000-\uf848\ufffd]'
 _LEX = re.compile(
     r"""\s+|--[^\r\n]*|/\*.*?(?:\*/|\Z)|N?Q'[^\s]|N?'(?:''|[^'])*'|"""
-    r'''"(?:""|[^"])*"|[^\W\d_][\w$#]*|[0-9]+|:=|=>|<>|!=|>=|<=|\|\||.''',
+    rf'''"(?:""|[^"])*"|(?:[^\W\d_]|[\ue000-\uf848\ufffd]){_REST}*(?:[{ODD}]+(?=[ \t\r\n]*[.@]|{_REST}){_REST}*)*|[0-9]+|:=|=>|<>|!=|>=|<=|\|\||.''',
     re.I | re.S)
 _ROUTINE = {'PROCEDURE', 'FUNCTION'}
 _ROUTINE_KINDS = ('procedure', 'function')
@@ -63,7 +70,7 @@ def _part(key):
     """One identifier. Quoted names keep their quotes only when they need them."""
     if _ID.fullmatch(key):
         return key
-    if len(key) > 2 and key[0] == key[-1] == '"' and '"' not in key[1:-1] and not re.search(r'\s', key):
+    if len(key) > 2 and key[0] == key[-1] == '"' and '"' not in key[1:-1] and not re.search(rf'[\s{ODD}]', key):
         return key[1:-1] if _ID.fullmatch(key[1:-1]) else key
     return ''
 

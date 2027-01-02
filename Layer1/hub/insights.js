@@ -1,6 +1,6 @@
 'use strict';
 const feedbackNames={verified:'已核對',wrong_target:'關聯錯誤',missing:'缺少證據',stale:'內容過時',other:'其他'};
-const jobNames={import:'固定快照',new:'未排程',queued:'等候',running:'索引中',done:'完成',failed:'失敗',indexed:'有索引',gaps:'有缺口'};
+const jobNames={import:'固定快照',new:'未排程',queued:'等候',running:'索引中',done:'完成',failed:'失敗',cancelled:'已取消',indexed:'有索引',gaps:'有缺口'};
 const directionNames={up:'上游影響',down:'下游依賴',flow:'資料流'};
 const kinds={CODE:'程式卡',DATA:'資料卡',ERROR:'錯誤卡'};
 const fieldHidden=(name,value)=>'<input type="hidden" name="'+name+'" value="'+esc(value)+'">';
@@ -13,10 +13,12 @@ function fleet(){
  if(admin())columns.unshift('排程');
  const items=page.items.map(item=>{
   const busy=['running','queued'].includes(item.status);
+  const job=id=>' 工作 #'+id+(edit()?' '+b('cancel','取消',id,'stop'):'');
   const line=[b('select',item.name,item.id)+'<br><small>'+esc(item.site)+' · #'+item.id+'</small>',
    esc(item.branch)+'<br><code>'+esc(item.rev?.slice(0,10)||'—')+'</code>',
-   badge(jobNames[item.status],item.status==='failed'?'fail':'')+
-   '<br><small>'+esc(item.detail||item.created?.slice(0,16).replace('T',' '))+'</small>',
+   badge(jobNames[item.status],item.status==='failed'?'fail':'')+(busy?job(item.job):'')+
+   '<br><small>'+esc(item.detail||item.created?.slice(0,16).replace('T',' '))+'</small>'+
+   (item.waiting?'<br>'+badge(jobNames.queued)+job(item.waiting):''),
    item.cards??'—',item.gaps?badge(item.gaps,'ERROR'):item.gaps??'—',item.changes??'—'];
   if(admin())line.unshift(item.live&&!busy?'<input class="check" type="checkbox" aria-label="排程 '+esc(item.name)+'" value="'+item.id+'">':'—');
   return line

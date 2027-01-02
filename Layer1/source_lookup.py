@@ -15,36 +15,86 @@ CREATE TABLE IF NOT EXISTS sql_report(snap INTEGER PRIMARY KEY,body BLOB NOT NUL
 """
 
 
+def pieces(obj,depth=2):
+    """The text that json.dumps would make, in parts. In one part a large graph would need its memory twice more."""
+    encode=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
+    if depth and obj and isinstance(obj,dict):
+        for n,(k,v) in enumerate(obj.items()):
+            yield (',' if n else '{')+encode(str(k))+':'
+            yield from pieces(v,depth-1)
+        yield '}'
+    elif depth and obj and isinstance(obj,list):
+        for n in range(0,len(obj),500):yield (',' if n else '[')+encode(obj[n:n+500])[1:-1]
+        yield ']'
+    else:yield encode(obj)
+
+
 def pack(obj):
-    return zlib.compress(json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode(),3)
+    out=zlib.compressobj(3)
+    return b''.join([*(out.compress(text.encode()) for text in pieces(obj)),out.flush()])
 
 
-def knowledge(db,snap):
+def knowledge(db,snap,packed=False):
+    """The graph of a version. PACKED: as it is stored, zlib over JSON. Reading a large one would take gigabytes here."""
     value=db.execute('SELECT body FROM knowledge_report WHERE snap=?',(snap,)).fetchone()
-    return json.loads(zlib.decompress(value[0])) if value else {}
+    if not value:return {}
+    return value[0] if packed else json.loads(zlib.decompress(value[0]))
+
+
+def trigrams(db):
+    """Some host SQLite builds omit the trigram tokenizer. Always support literal search there."""
+    try:db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS source_tri USING fts5(body,content='',tokenize='trigram')")
+    except sqlite3.OperationalError:return False
+    return True
+
+
+def store(db,digest,body,src,have):
+    """Each distinct file is stored only once in this index."""
+    old=db.execute('SELECT id FROM source_blob WHERE digest=?',(digest,)).fetchone()
+    if old:return old[0]
+    fast=have and '\0' not in src
+    uid=db.execute('INSERT INTO source_blob(digest,body,fast) VALUES(?,?,?)',(digest,body,int(fast))).lastrowid
+    if fast:db.execute('INSERT INTO source_tri(rowid,body) VALUES(?,?)',(uid,src.casefold()))
+    return uid
 
 
 def index(db,snap,files,rows,graph=None):
     if graph:db.execute('INSERT INTO knowledge_report VALUES(?,?)',(snap,pack(graph)))
-    # Each distinct file is stored only once in this index. Some host SQLite
-    # builds omit the trigram tokenizer. Always support literal search there.
-    try:
-        db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS source_tri USING fts5(body,content='',tokenize='trigram')")
-        have=True
-    except sqlite3.OperationalError:have=False
+    have=trigrams(db)
+    for path,src in files.items():
+        raw=src.encode()
+        uid=store(db,hashlib.sha256(raw).hexdigest(),zlib.compress(raw,3),src,have)
+        db.execute('INSERT INTO source_path VALUES(?,?,?)',(snap,path,uid))
+    db.execute('INSERT INTO sql_report VALUES(?,?)',(snap,pack(report(rows))))
+
+
+# The team index does the same in three steps, see hub_worker.py. Only the last one needs the workspace for itself.
+
+def wrap(out,base,files,rows,graph):
+    """In the worker: the reports of a version, and the texts that no earlier version has."""
     for path,src in files.items():
         raw=src.encode()
         digest=hashlib.sha256(raw).hexdigest()
-        old=db.execute('SELECT id FROM source_blob WHERE digest=?',(digest,)).fetchone()
-        if old:uid=old[0]
-        else:
-            fast=have and '\0' not in src
-            uid=db.execute('INSERT INTO source_blob(digest,body,fast) VALUES(?,?,?)',
-                (digest,zlib.compress(raw,3),int(fast))).lastrowid
-            if fast:
-                db.execute('INSERT INTO source_tri(rowid,body) VALUES(?,?)',(uid,src.casefold()))
-        db.execute('INSERT INTO source_path VALUES(?,?,?)',(snap,path,uid))
-    db.execute('INSERT INTO sql_report VALUES(?,?)',(snap,pack(report(rows))))
+        out.execute('INSERT INTO paths VALUES(?,?)',(path,digest))
+        if not base.execute('SELECT 1 FROM source_blob WHERE digest=?',(digest,)).fetchall():
+            out.execute('INSERT OR IGNORE INTO blobs VALUES(?,?)',(digest,zlib.compress(raw,3)))
+    out.executemany('INSERT INTO parts VALUES(?,?)',[('sql',pack(report(rows))),('knowledge',pack(graph))])
+
+
+def take(db,after,step=400_000):
+    """In the service: copy the next texts of the attached parcel. Return where to go on, or None at the end."""
+    have,size=trigrams(db),0
+    for at,digest,body in db.execute('SELECT rowid,digest,body FROM parcel.blobs WHERE rowid>? ORDER BY rowid',(after,)):
+        store(db,digest,body,zlib.decompress(body).decode(),have)
+        size+=len(body)
+        if size>step:return at
+
+
+def settle(db,snap):
+    """In the service, together with the new version: where its texts are, and its reports."""
+    db.execute('INSERT INTO source_path SELECT ?,p.path,b.id FROM parcel.paths p JOIN source_blob b ON b.digest=p.digest',(snap,))
+    for table,name in (('sql_report','sql'),('knowledge_report','knowledge')):
+        db.execute(f'INSERT INTO {table} SELECT ?,body FROM parcel.parts WHERE name=?',(snap,name))
 
 
 def search(db,snap,query,offset=0,page=30):
