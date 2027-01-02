@@ -1,0 +1,6 @@
+test_contract
+test_hub_worker
+test_llm_auth
+test_semantic
+test_sql_audit61
+test_v6

@@ -1,0 +1,6 @@
+test_isolated_runtime (test_pilot.TestPilot.test_isolated_runtime) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.045s
+
+OK

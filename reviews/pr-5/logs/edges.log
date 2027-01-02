@@ -1,0 +1,17 @@
+bindings 48 labels 48
+機台(1) marked same: [('TScreen1.One', '機台(2)'), ('TScreen0.One', '機台(1)')]
+機台(2) marked same: [('TScreen1.One', '機台(2)'), ('TScreen0.One', '機台(1)')]
+版本1.0 marked same: [('TScreen2.One', '版本1.0'), ('TScreen3.One', '版本10')]
+版本10 marked same: [('TScreen3.One', '版本10'), ('TScreen2.One', '版本1.0')]
+查詢 marked same: [('TScreen4.One', '查詢(&Q)'), ('TScreen5.One', '查詢')]
+查詢機台 marked same: [('TScreen7.One', '查詢機台'), ('TScreen8.One', '查詢機台(A)'), ('TScreen9.One', '查詢機台(B)')]
+產線(2) marked same: [('TScreen10.One', '產線(1)'), ('TScreen11.One', '產線(2)')]
+安裝(A) marked same: [('TScreen14.One', '安裝(A)'), ('TScreen15.One', '安裝(B)')]
+關閉 marked same: [('TScreen16.One', '關閉(&C)')]
+Exit marked same: [('TScreen17.One', 'E&xit')]
+R marked same: [('TScreen12.One', 'R&&D'), ('TScreen13.One', 'R')]
+30 distinct titles. Not in top 20: ['分站(U)', '分站(V)', '分站(W)', '分站(X)', '分站(Y)', '分站(Z)', '分站(1)', '分站(2)', '分站(3)', '分站(4)']
+30 distinct titles. Not first: 29
+Unique caption before linking docs: [('TScreen6.One', '查詢批號')]
+20 partial document titles: 20 cards. Exact caption: []
+Findings: ['機台(1) exact-match set is incorrect', '機台(2) exact-match set is incorrect', '版本1.0 exact-match set is incorrect', '版本10 exact-match set is incorrect', '查詢機台 exact-match set is incorrect', '產線(2) exact-match set is incorrect', '安裝(A) exact-match set is incorrect', 'R exact-match set is incorrect', 'Distinct station name not found', 'Distinct station method not first', 'partial document titles hid unique caption']

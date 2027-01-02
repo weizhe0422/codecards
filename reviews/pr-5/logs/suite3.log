@@ -1,0 +1,86 @@
+test_all_sources_deleted (test_compare.CompareTests.test_all_sources_deleted) ... ok
+test_annotated_tag_branch_collision (test_compare.CompareTests.test_annotated_tag_branch_collision) ... ok
+test_ddl (test_compare.CompareTests.test_ddl) ... ok
+test_equal (test_compare.CompareTests.test_equal) ... ok
+test_escaping (test_compare.CompareTests.test_escaping) ... ok
+test_local_routes_and_sql (test_compare.CompareTests.test_local_routes_and_sql) ... ok
+test_persistence (test_compare.CompareTests.test_persistence) ... ok
+test_pinned_refs (test_compare.CompareTests.test_pinned_refs) ... ok
+test_rename_and_nonparsed (test_compare.CompareTests.test_rename_and_nonparsed) ... ok
+test_separate_scopes (test_compare.CompareTests.test_separate_scopes) ... ok
+test_shared_data_and_no_duplicate_priority_downgrade (test_compare.CompareTests.test_shared_data_and_no_duplicate_priority_downgrade) ... ok
+test_short_and_full_reverse (test_compare.CompareTests.test_short_and_full_reverse) ... ok
+test_untrusted_ref_and_cleanup (test_compare.CompareTests.test_untrusted_ref_and_cleanup) ... ok
+test_end_to_end (test_gap_review.Live.test_end_to_end) ... ok
+test_ca_tls (test_gap_review.Network.test_ca_tls) ... ok
+test_evidence (test_gap_review.Network.test_evidence) ... ok
+test_group (test_gap_review.Network.test_group) ... ok
+test_protected (test_gap_review.Network.test_protected) ... ok
+test_redirect (test_gap_review.Network.test_redirect) ... ok
+test_calls_through_another_unit (test_legacy_sql.Delphi.test_calls_through_another_unit) ... ok
+test_common_forms (test_legacy_sql.Delphi.test_common_forms) ... ok
+test_data_calls_are_not_mistaken_for_logs (test_legacy_sql.Delphi.test_data_calls_are_not_mistaken_for_logs) ... ok
+test_every_recovered_link_is_a_candidate (test_legacy_sql.Delphi.test_every_recovered_link_is_a_candidate) ... ok
+test_helpers (test_legacy_sql.Delphi.test_helpers) ... ok
+test_in_house_components (test_legacy_sql.Delphi.test_in_house_components) ... ok
+test_one_broken_string_does_not_hide_the_file (test_legacy_sql.Delphi.test_one_broken_string_does_not_hide_the_file) ... ok
+test_one_directive_does_not_hide_the_file (test_legacy_sql.Delphi.test_one_directive_does_not_hide_the_file) ... ok
+test_overloads (test_legacy_sql.Delphi.test_overloads) ... ok
+test_registered_components_limit_the_links (test_legacy_sql.Delphi.test_registered_components_limit_the_links)
+Once components are registered, an unknown receiver stays open for review. ... ok
+test_sql_server_scripts (test_legacy_sql.Delphi.test_sql_server_scripts)
+Scripts without semicolons, texts run by EXEC and brackets inside comments. ... ok
+test_stored_procedures (test_legacy_sql.Delphi.test_stored_procedures) ... ok
+test_text_that_is_not_a_link (test_legacy_sql.Delphi.test_text_that_is_not_a_link) ... ok
+test_unexecuted_sql_is_reported (test_legacy_sql.Delphi.test_unexecuted_sql_is_reported) ... ok
+test_unknown_table_is_reported (test_legacy_sql.Delphi.test_unknown_table_is_reported) ... ok
+test_calls_inside_expressions (test_legacy_sql.PlSql.test_calls_inside_expressions) ... ok
+test_data_links (test_legacy_sql.PlSql.test_data_links) ... ok
+test_inner_routine_wins_over_the_package (test_legacy_sql.PlSql.test_inner_routine_wins_over_the_package) ... ok
+test_one_broken_string_costs_one_block (test_legacy_sql.PlSql.test_one_broken_string_costs_one_block) ... ok
+test_routines_after_a_nested_one (test_legacy_sql.PlSql.test_routines_after_a_nested_one) ... ok
+test_unreadable_routine_leaves_a_gap (test_legacy_sql.PlSql.test_unreadable_routine_leaves_a_gap) ... ok
+test_wrapped_source_is_reported (test_legacy_sql.PlSql.test_wrapped_source_is_reported) ... ok
+test_delphi_tables_are_indexed (test_legacy_sql.TeamWorkspace.test_delphi_tables_are_indexed) ... ok
+test_escape (test_retrieval.Retrieval.test_escape) ... ok
+test_fixture (test_retrieval.Retrieval.test_fixture) ... ok
+test_gold_isolation (test_retrieval.Retrieval.test_gold_isolation) ... ok
+test_graph (test_retrieval.Retrieval.test_graph) ... ok
+test_model_payload (test_retrieval.Retrieval.test_model_payload) ... ok
+test_record (test_retrieval.Retrieval.test_record) ... ok
+test_user_job (test_retrieval.Retrieval.test_user_job) ... ok
+test_commands_are_not_appended (test_sql62.SQL62.test_commands_are_not_appended) ... ok
+test_fragment_buffers (test_sql62.SQL62.test_fragment_buffers) ... ok
+test_later_execution (test_sql62.SQL62.test_later_execution) ... ok
+test_location_accounting (test_sql62.SQL62.test_location_accounting) ... ok
+test_mixed_dual (test_sql62.SQL62.test_mixed_dual) ... ok
+test_no_guessed_macro (test_sql62.SQL62.test_no_guessed_macro) ... ok
+test_purposes (test_sql62.SQL62.test_purposes) ... ok
+test_quote_identifier_choice (test_sql62.SQL62.test_quote_identifier_choice) ... ok
+test_quote_identifier_unknown (test_sql62.SQL62.test_quote_identifier_unknown) ... ok
+test_registered_override (test_sql62.SQL62.test_registered_override) ... ok
+test_symbolic_sources (test_sql62.SQL62.test_symbolic_sources) ... ok
+test_text_receivers (test_sql62.SQL62.test_text_receivers) ... ok
+test_evidence (test_team.Workspace.test_evidence) ... ok
+test_frozen (test_team.Workspace.test_frozen) ... ok
+test_gap_count (test_team.Workspace.test_gap_count)
+A version lists 250 gaps. The number beside the list and in the overview counts all of them, and each one once. ... ok
+test_gate (test_team.Workspace.test_gate) ... ok
+test_handoff (test_team.Workspace.test_handoff) ... ok
+test_hook (test_team.Workspace.test_hook) ... ok
+test_incremental (test_team.Workspace.test_incremental) ... ok
+test_interlocks (test_team.Workspace.test_interlocks) ... ok
+test_links (test_team.Workspace.test_links) ... ok
+test_new_snapshot_locks (test_team.Workspace.test_new_snapshot_locks) ... ok
+test_patterns (test_team.Workspace.test_patterns) ... ok
+test_pause_in_flight (test_team.Workspace.test_pause_in_flight) ... ok
+test_permissions (test_team.Workspace.test_permissions) ... ok
+test_roslyn (test_team.Workspace.test_roslyn) ... ok
+test_single_consent_race (test_team.Workspace.test_single_consent_race) ... ok
+test_uncertain_outputs (test_team.Workspace.test_uncertain_outputs) ... ok
+test_web (test_team.Workspace.test_web) ... ok
+
+----------------------------------------------------------------------
+Ran 78 tests in 248.643s
+
+OK

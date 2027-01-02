@@ -1,0 +1,61 @@
+test_conditional_return (test_dataflow.DataFlow.test_conditional_return) ... ok
+test_depth (test_dataflow.DataFlow.test_depth) ... ok
+test_full_demo (test_dataflow.DataFlow.test_full_demo) ... ok
+test_git_review_rescan (test_dataflow.DataFlow.test_git_review_rescan) ... ok
+test_list_finally (test_dataflow.DataFlow.test_list_finally) ... ok
+test_no_unapproved_edges (test_dataflow.DataFlow.test_no_unapproved_edges) ... ok
+test_out_variable (test_dataflow.DataFlow.test_out_variable) ... ok
+test_overloaded (test_dataflow.DataFlow.test_overloaded) ... ok
+test_parameterless_public_declaration (test_dataflow.DataFlow.test_parameterless_public_declaration) ... ok
+test_receiver (test_dataflow.DataFlow.test_receiver) ... ok
+test_recursion (test_dataflow.DataFlow.test_recursion) ... ok
+test_report_escaping (test_dataflow.DataFlow.test_report_escaping) ... ok
+test_same_owner (test_dataflow.DataFlow.test_same_owner) ... ok
+test_scalar_and_table (test_dataflow.DataFlow.test_scalar_and_table) ... ok
+test_standalone_partial_assignment (test_dataflow.DataFlow.test_standalone_partial_assignment) ... ok
+test_unit_resolution (test_dataflow.DataFlow.test_unit_resolution) ... ok
+test_ambiguous_factory (test_issue1557.Regression1557.test_ambiguous_factory) ... ok
+test_both_revisions (test_issue1557.Regression1557.test_both_revisions) ... ok
+test_constants (test_issue1557.Regression1557.test_constants) ... ok
+test_legacy_contract (test_issue1557.Regression1557.test_legacy_contract) ... ok
+test_regression_evidence (test_issue1557.Regression1557.test_regression_evidence) ... ok
+test_bound_reviews (test_pilot.TestPilot.test_bound_reviews) ... ok
+test_failure (test_pilot.TestPilot.test_failure) ... ok
+test_frozen (test_pilot.TestPilot.test_frozen) ... ok
+test_isolated_runtime (test_pilot.TestPilot.test_isolated_runtime) ... skipped 'requires offline model pack'
+test_a_control_character_inside_a_table_name (test_source_bytes.Cards.test_a_control_character_inside_a_table_name)
+0x08, 0x1A, 0x1B and 0x7F in three languages are the twelve cases that the second review of PR #2 added. ... ok
+test_a_damaged_comment_hides_nothing (test_source_bytes.Cards.test_a_damaged_comment_hides_nothing) ... ok
+test_a_table_name_is_whole_or_unknown (test_source_bytes.Cards.test_a_table_name_is_whole_or_unknown) ... ok
+test_binary_files_are_reported (test_source_bytes.Cards.test_binary_files_are_reported) ... ok
+test_damage_inside_sql (test_source_bytes.Cards.test_damage_inside_sql) ... ok
+test_files_put_together_keep_every_routine (test_source_bytes.Cards.test_files_put_together_keep_every_routine) ... ok
+test_forms_and_settings (test_source_bytes.Cards.test_forms_and_settings) ... ok
+test_separators_inside_a_line_move_nothing (test_source_bytes.Cards.test_separators_inside_a_line_move_nothing) ... ok
+test_sources_tell_the_line (test_source_bytes.Cards.test_sources_tell_the_line) ... ok
+test_what_nobody_sees_inside_a_table_name (test_source_bytes.Cards.test_what_nobody_sees_inside_a_table_name) ... ok
+test_a_control_character_never_makes_another_name (test_source_bytes.Text.test_a_control_character_never_makes_another_name) ... ok
+test_a_file_whose_lines_end_with_form_feeds (test_source_bytes.Text.test_a_file_whose_lines_end_with_form_feeds) ... ok
+test_a_file_with_hardly_any_chinese (test_source_bytes.Text.test_a_file_with_hardly_any_chinese) ... ok
+test_a_pair_takes_its_second_byte_along_and_nothing_else (test_source_bytes.Text.test_a_pair_takes_its_second_byte_along_and_nothing_else) ... ok
+test_a_stray_control_character_is_a_blank (test_source_bytes.Text.test_a_stray_control_character_is_a_blank) ... ok
+test_clean_files_are_read_as_before (test_source_bytes.Text.test_clean_files_are_read_as_before) ... ok
+test_line_numbers_are_those_of_the_editor (test_source_bytes.Text.test_line_numbers_are_those_of_the_editor) ... ok
+test_lines_of_symbols_do_not_speak_against_big5 (test_source_bytes.Text.test_lines_of_symbols_do_not_speak_against_big5) ... ok
+test_lines_of_two_encodings_in_one_file (test_source_bytes.Text.test_lines_of_two_encodings_in_one_file) ... ok
+test_other_encodings_keep_every_character_of_the_program (test_source_bytes.Text.test_other_encodings_keep_every_character_of_the_program) ... ok
+test_the_end_mark_of_dos_is_no_damage (test_source_bytes.Text.test_the_end_mark_of_dos_is_no_damage) ... ok
+test_user_defined_characters_keep_the_code_that_windows_gives_them (test_source_bytes.Text.test_user_defined_characters_keep_the_code_that_windows_gives_them) ... ok
+test_utf8_stays_utf8_when_one_character_is_broken (test_source_bytes.Text.test_utf8_stays_utf8_when_one_character_is_broken) ... ok
+test_what_is_no_text_is_still_refused (test_source_bytes.Text.test_what_is_no_text_is_still_refused) ... ok
+test_random_components (test_sql_random.Components.test_random_components) ... ok
+test_random_circles (test_sql_random.Endless.test_random_circles)
+The reading comes to an end, and every statement that stands in the source is there. Otherwise a note says that some are missing. ... ok
+test_unknown_parts (test_sql_random.Functions.test_unknown_parts) ... ok
+test_random_programs (test_sql_random.Paths.test_random_programs) ... ok
+test_random_changes (test_sql_random.SingleLines.test_random_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 342.291s
+
+OK (skipped=1)

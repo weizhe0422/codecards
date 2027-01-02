@@ -1,0 +1,93 @@
+test_adding_non_related_method (test_contract.ContractTests.test_adding_non_related_method) ... ok
+test_evidence_and_destinations (test_contract.ContractTests.test_evidence_and_destinations) ... ok
+test_html_text_safety (test_contract.ContractTests.test_html_text_safety) ... ok
+test_reject_dangling_items (test_contract.ContractTests.test_reject_dangling_items) ... ok
+test_reject_wrong_subtype (test_contract.ContractTests.test_reject_wrong_subtype) ... ok
+test_scope (test_contract.ContractTests.test_scope) ... ok
+test_separate_services_and_operations (test_contract.ContractTests.test_separate_services_and_operations) ... ok
+test_snapshot_stability (test_contract.ContractTests.test_snapshot_stability) ... ok
+test_sqlite_export (test_contract.ContractTests.test_sqlite_export) ... ok
+test_every_page_shows_its_own_parser (test_hub_worker.Results.test_every_page_shows_its_own_parser) ... ok
+test_import_that_does_not_fit (test_hub_worker.Results.test_import_that_does_not_fit) ... ok
+test_nothing_to_read (test_hub_worker.Results.test_nothing_to_read) ... ok
+test_packing_happens_outside_the_service (test_hub_worker.Results.test_packing_happens_outside_the_service) ... ok
+test_packing_that_fails (test_hub_worker.Results.test_packing_that_fails) ... ok
+test_page_gets_the_files_themselves (test_hub_worker.Results.test_page_gets_the_files_themselves) ... ok
+test_parts_make_the_same_text (test_hub_worker.Results.test_parts_make_the_same_text) ... ok
+test_result_from_before_the_text_index (test_hub_worker.Results.test_result_from_before_the_text_index) ... ok
+test_all_cards_of_the_last_version (test_hub_worker.Steps.test_all_cards_of_the_last_version) ... ok
+test_a_cancelled_index_never_starts_again (test_hub_worker.Worker.test_a_cancelled_index_never_starts_again) ... ok
+test_a_commit_that_arrives_during_an_index (test_hub_worker.Worker.test_a_commit_that_arrives_during_an_index)
+The index that runs has read the commit before. Every push from then on is served by one more index. ... ok
+test_a_comparison_that_fails (test_hub_worker.Worker.test_a_comparison_that_fails) ... ok
+test_a_damaged_file_is_indexed_and_found (test_hub_worker.Worker.test_a_damaged_file_is_indexed_and_found) ... ok
+test_a_host_with_too_little_memory_does_not_start (test_hub_worker.Worker.test_a_host_with_too_little_memory_does_not_start) ... ok
+test_a_request_withdrawn_before_it_started (test_hub_worker.Worker.test_a_request_withdrawn_before_it_started)
+It says nothing about the system. The overview keeps what the last index came to. ... ok
+test_a_restart_with_several_requests_of_one_system (test_hub_worker.Worker.test_a_restart_with_several_requests_of_one_system) ... ok
+test_a_rule_that_changes_during_an_index (test_hub_worker.Worker.test_a_rule_that_changes_during_an_index) ... ok
+test_a_scratch_folder_that_stays_is_only_a_warning (test_hub_worker.Worker.test_a_scratch_folder_that_stays_is_only_a_warning) ... ok
+test_a_service_that_ends_right_after_a_version_was_added (test_hub_worker.Worker.test_a_service_that_ends_right_after_a_version_was_added)
+The version is there, so a restart must not index the same commit again. ... ok
+test_a_system_that_needs_too_much_memory (test_hub_worker.Worker.test_a_system_that_needs_too_much_memory) ... ok
+test_a_version_and_its_job_are_written_together (test_hub_worker.Worker.test_a_version_and_its_job_are_written_together)
+Neither is there without the other, wherever the service stops. ... ok
+test_allowance (test_hub_worker.Worker.test_allowance) ... ok
+test_an_index_that_never_ends (test_hub_worker.Worker.test_an_index_that_never_ends) ... ok
+test_an_unchanged_file_is_stored_once (test_hub_worker.Worker.test_an_unchanged_file_is_stored_once) ... ok
+test_cancel_a_running_index (test_hub_worker.Worker.test_cancel_a_running_index) ... ok
+test_cancel_just_before_the_version_is_added (test_hub_worker.Worker.test_cancel_just_before_the_version_is_added) ... ok
+test_graph_goes_out_as_it_is_stored (test_hub_worker.Worker.test_graph_goes_out_as_it_is_stored) ... ok
+test_messages_of_the_worker (test_hub_worker.Worker.test_messages_of_the_worker) ... ok
+test_restart_tries_once_more_and_then_gives_up (test_hub_worker.Worker.test_restart_tries_once_more_and_then_gives_up) ... ok
+test_result_moves_in_small_steps (test_hub_worker.Worker.test_result_moves_in_small_steps)
+With a step of one byte every text and every file is a step of its own. Nothing is lost or stored twice. ... ok
+test_the_end_cannot_be_written (test_hub_worker.Worker.test_the_end_cannot_be_written)
+The disk is full, for example. The queue goes on with the next request, and a person can close what is left. ... ok
+test_the_host_ends_the_worker (test_hub_worker.Worker.test_the_host_ends_the_worker) ... ok
+test_the_overview_prefers_what_is_going_on (test_hub_worker.Worker.test_the_overview_prefers_what_is_going_on) ... ok
+test_the_same_system_twice (test_hub_worker.Worker.test_the_same_system_twice)
+The overview shows what runs and names what waits, whichever was asked for last. From the second review of PR #2. ... ok
+test_the_service_ends (test_hub_worker.Worker.test_the_service_ends)
+Nobody is left to take the result, so the worker and its parsers end as well. ... ok
+test_the_service_itself_analyses_nothing (test_hub_worker.Worker.test_the_service_itself_analyses_nothing)
+An index, a Studio analysis and a comparison of two versions each happen in a process of their own. ... ok
+test_what_is_left_of_a_full_disk_does_not_look_busy (test_hub_worker.Worker.test_what_is_left_of_a_full_disk_does_not_look_busy) ... ok
+test_what_runs_is_always_listed (test_hub_worker.Worker.test_what_runs_is_always_listed) ... ok
+test_who_may_cancel (test_hub_worker.Worker.test_who_may_cancel) ... ok
+test_workspace_from_before (test_hub_worker.Worker.test_workspace_from_before)
+Its queue does not count how often an index has started. ... ok
+test_discovery (test_llm_auth.Auth.test_discovery) ... ok
+test_exclusive_headers_and_restart (test_llm_auth.Auth.test_exclusive_headers_and_restart) ... ok
+test_invalid_and_denied (test_llm_auth.Auth.test_invalid_and_denied) ... ok
+test_legacy_and_switch (test_llm_auth.Auth.test_legacy_and_switch) ... ok
+test_annotated_evidence (test_semantic.Semantics.test_annotated_evidence) ... ok
+test_bad_model (test_semantic.Semantics.test_bad_model) ... ok
+test_changed_input (test_semantic.Semantics.test_changed_input) ... ok
+test_demo_simulation (test_semantic.Semantics.test_demo_simulation) ... ok
+test_explicit_model (test_semantic.Semantics.test_explicit_model) ... ok
+test_export (test_semantic.Semantics.test_export) ... ok
+test_gate (test_semantic.Semantics.test_gate) ... ok
+test_real_results (test_semantic.Semantics.test_real_results) ... ok
+test_review_uncertain (test_semantic.Semantics.test_review_uncertain) ... ok
+test_reviewed_related (test_semantic.Semantics.test_reviewed_related) ... ok
+test_two_rounds (test_semantic.Semantics.test_two_rounds) ... ok
+test_constructor_header (test_sql_audit61.Audit61.test_constructor_header) ... ok
+test_default_inside_sql (test_sql_audit61.Audit61.test_default_inside_sql) ... ok
+test_first_local_result (test_sql_audit61.Audit61.test_first_local_result) ... ok
+test_timestamp_and_real_cte (test_sql_audit61.Audit61.test_timestamp_and_real_cte) ... ok
+test_branches_and_audit (test_v6.Knowledge.test_branches_and_audit) ... ok
+test_catalog_and_columns (test_v6.Knowledge.test_catalog_and_columns) ... ok
+test_dataset_component_execution (test_v6.Knowledge.test_dataset_component_execution) ... ok
+test_git_studio_and_batch (test_v6.Knowledge.test_git_studio_and_batch) ... ok
+test_inherited_overloads_same_line_switch (test_v6.Knowledge.test_inherited_overloads_same_line_switch) ... ok
+test_returned_conditional_fragments (test_v6.Knowledge.test_returned_conditional_fragments) ... ok
+test_unknown_dynamic_and_settings (test_v6.Knowledge.test_unknown_dynamic_and_settings) ... ok
+test_csharp (test_v6.Matrix.test_csharp) ... ok
+test_delphi (test_v6.Matrix.test_delphi) ... ok
+test_plsql (test_v6.Matrix.test_plsql) ... ok
+
+----------------------------------------------------------------------
+Ran 78 tests in 248.791s
+
+OK

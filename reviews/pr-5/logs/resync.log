@@ -1,0 +1,4 @@
+main snapshot 1 reused 0 gaps 0 labels 0 methods [] raw 0
+pr5 snapshot 1 reused 0 gaps 0 labels 0 methods [] raw 0
+pr5 snapshot 2 reused 2 gaps 0 labels 1 methods ['TfrmLot.One'] raw 0
+{'text': '查詢批號', 'same': True, 'file': 'uLot.dfm', 'line': 4, 'end': 5, 'source': '    Caption = #26597#35426 +\n      #25209#34399'}

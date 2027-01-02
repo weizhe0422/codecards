@@ -1,0 +1,6 @@
+test_atlas
+test_discovery
+test_issue_bench
+test_polyglot
+test_sql51
+test_studio

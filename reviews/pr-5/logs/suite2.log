@@ -1,0 +1,106 @@
+test_a_short_word_that_is_stretched (test_captions.Forms.test_a_short_word_that_is_stretched) ... ok
+test_columns_and_parts (test_captions.Forms.test_columns_and_parts)
+A column of a grid has a caption and no event. The caption of a part is not the one of the component. ... ok
+test_events_without_a_method (test_captions.Forms.test_events_without_a_method) ... ok
+test_no_row_of_the_next_property (test_captions.Forms.test_no_row_of_the_next_property) ... ok
+test_nobody_inherits_a_caption (test_captions.Forms.test_nobody_inherits_a_caption)
+A child without a caption does not get the one of its parent, and a parent not the one of its child. ... ok
+test_parent_neighbour_and_button_without_event (test_captions.Forms.test_parent_neighbour_and_button_without_event)
+The case of the review: an event in front of its caption, one behind it, a parent and a button that do nothing. ... ok
+test_random_forms_against_a_second_reader (test_captions.Forms.test_random_forms_against_a_second_reader)
+tools/check_captions.py reads forms by tokens and a grammar. Both readers give every caption to the same component. ... ok
+test_sql_stays_as_it_was (test_captions.Forms.test_sql_stays_as_it_was) ... ok
+test_the_rows_of_the_file (test_captions.Forms.test_the_rows_of_the_file)
+Line ends of Windows, a mark in front of the file and a picture between do not move a row. ... ok
+test_unusual_forms (test_captions.Forms.test_unusual_forms) ... ok
+test_ways_to_write_a_caption (test_captions.Forms.test_ways_to_write_a_caption) ... ok
+test_what_only_decorates (test_captions.Question.test_what_only_decorates) ... ok
+test_eight_ways_to_write_a_caption (test_captions.Workspace.test_eight_ways_to_write_a_caption)
+The cases of the review. The literal search stays literal: it finds the first two only. ... ok
+test_many_buttons_say_the_same (test_captions.Workspace.test_many_buttons_say_the_same)
+Up to five cards of exactly this name come first, then up to ten methods behind a button that says it, then the rest. ... ok
+test_the_same_commit_again (test_captions.Workspace.test_the_same_commit_again)
+A version of an older release has no such captions. The next index adds them, and nothing else changes. ... ok
+test_a_command_that_is_no_query (test_form_sql.FormFiles.test_a_command_that_is_no_query)
+CommandText can hold anything. What it means may only be known to the server, or to another program. ... ok
+test_a_method_that_only_names_the_component (test_form_sql.FormFiles.test_a_method_that_only_names_the_component) ... ok
+test_broken_and_binary_forms (test_form_sql.FormFiles.test_broken_and_binary_forms) ... ok
+test_codes_in_a_name (test_form_sql.FormFiles.test_codes_in_a_name)
+A name with another control character is unresolved. The analysis marks its own places with \x01 to \x05, so those never get in. ... ok
+test_component_card (test_form_sql.FormFiles.test_component_card)
+Nobody opens the query in code. The component is the source, not a step and not a call target. ... ok
+test_components (test_form_sql.FormFiles.test_components) ... ok
+test_damaged_text (test_form_sql.FormFiles.test_damaged_text)
+A quote that never ends hides the table. The method reports it. ... ok
+test_data_module (test_form_sql.FormFiles.test_data_module)
+DM.Q belongs to another unit. The variable, its type and WITH all lead there. ... ok
+test_evidence_shows_the_table (test_form_sql.FormFiles.test_evidence_shows_the_table)
+qryLot.Open does not prove which table is read. The rows of the form do. ... ok
+test_frame (test_form_sql.FormFiles.test_frame) ... ok
+test_line_breaks (test_form_sql.FormFiles.test_line_breaks)
+#13 alone ends a line as well. LOT_T and the word behind it were one name, and a comment took the next line along. ... ok
+test_login_is_never_quoted (test_form_sql.FormFiles.test_login_is_never_quoted) ... ok
+test_names_that_nobody_can_read (test_form_sql.FormFiles.test_names_that_nobody_can_read)
+A table or a routine that is only known at run time stays visible beside the one that is known. ... ok
+test_opened_by_a_helper (test_form_sql.FormFiles.test_opened_by_a_helper)
+The helper that opens its parameter is not the reader. The method that passes the component is. ... ok
+test_other_parser (test_form_sql.FormFiles.test_other_parser) ... ok
+test_parent_form (test_form_sql.FormFiles.test_parent_form) ... ok
+test_parent_form_that_handles_every_table (test_form_sql.FormFiles.test_parent_form_that_handles_every_table)
+The parent opens and saves through its data source. Each child only stores other SQL. ... ok
+test_reader (test_form_sql.FormFiles.test_reader) ... ok
+test_replaced_text_is_reported (test_form_sql.FormFiles.test_replaced_text_is_reported) ... ok
+test_rows_of_a_routine (test_form_sql.FormFiles.test_rows_of_a_routine)
+FROM ROUTINE(..) has no table. An unknown routine is reported by name. ... ok
+test_same_form_in_two_folders (test_form_sql.FormFiles.test_same_form_in_two_folders) ... ok
+test_set_in_one_method_and_opened_in_another (test_form_sql.FormFiles.test_set_in_one_method_and_opened_in_another)
+The text of the form is only one of the statements that the second method may run. ... ok
+test_stored_procedures (test_form_sql.FormFiles.test_stored_procedures) ... ok
+test_two_components_with_the_same_text (test_form_sql.FormFiles.test_two_components_with_the_same_text)
+One link is enough. Both statements still appear, so that no row of the form looks forgotten. ... ok
+test_unknown_table_is_reported (test_form_sql.FormFiles.test_unknown_table_is_reported) ... ok
+test_what_delphi_writes (test_form_sql.FormFiles.test_what_delphi_writes)
+Delphi breaks a long text after a number of characters, wherever that is. Reading gives the same text again. ... ok
+test_comment (test_layer1.Tests.test_comment) ... ok
+test_demo (test_layer1.Tests.test_demo) ... ok
+test_different_scope (test_layer1.Tests.test_different_scope) ... ok
+test_duplicate (test_layer1.Tests.test_duplicate) ... ok
+test_dynamic (test_layer1.Tests.test_dynamic) ... ok
+test_two_sites (test_layer1.Tests.test_two_sites) ... ok
+test_invalid (test_pp.Patterns.test_invalid) ... ok
+test_logic (test_pp.Patterns.test_logic) ... ok
+test_oracle (test_pp.Patterns.test_oracle) ... ok
+test_all (test_pp.Repos.test_all) ... ok
+test_fail_on_negative_and_stale (test_pp.Repos.test_fail_on_negative_and_stale) ... ok
+test_model_bounds (test_pp.Repos.test_model_bounds) ... ok
+test_export (test_sql61.Compatibility.test_export) ... ok
+test_dbms_mixed (test_sql61.SQL61.test_dbms_mixed) ... ok
+test_dbms_named (test_sql61.SQL61.test_dbms_named) ... ok
+test_dbms_named_reordered (test_sql61.SQL61.test_dbms_named_reordered) ... ok
+test_dbms_unknown_not_cursor (test_sql61.SQL61.test_dbms_unknown_not_cursor) ... ok
+test_delphi_division (test_sql61.SQL61.test_delphi_division) ... ok
+test_length_scope (test_sql61.SQL61.test_length_scope) ... ok
+test_plsql_value_error (test_sql61.SQL61.test_plsql_value_error) ... ok
+test_plsql_zero_divide (test_sql61.SQL61.test_plsql_zero_divide) ... ok
+test_replace_flags (test_sql61.SQL61.test_replace_flags) ... ok
+test_stringreplace_variable_empty (test_sql61.SQL61.test_stringreplace_variable_empty) ... ok
+test_uncertain_flags_never_invent_a_table (test_sql61.SQL61.test_uncertain_flags_never_invent_a_table) ... ok
+test_declarations_and_multiline_sql (test_studio5.Graph.test_declarations_and_multiline_sql) ... ok
+test_missing_overload_is_not_a_link (test_studio5.Graph.test_missing_overload_is_not_a_link) ... ok
+test_two_languages_real_parsers (test_studio5.Graph.test_two_languages_real_parsers) ... ok
+test_up_down_and_flow (test_studio5.Graph.test_up_down_and_flow) ... ok
+test_write_read_names (test_studio5.Graph.test_write_read_names) ... ok
+test_agent_scopes_and_expiry (test_studio5.Studio.test_agent_scopes_and_expiry) ... ok
+test_bulk_500 (test_studio5.Studio.test_bulk_500) ... 500 system catalog / batch / queue / pagination PASS
+ok
+test_csv_conflict_and_atomicity (test_studio5.Studio.test_csv_conflict_and_atomicity) ... ok
+test_expert_http_and_mcp (test_studio5.Studio.test_expert_http_and_mcp) ... ok
+test_feedback_and_changed_content (test_studio5.Studio.test_feedback_and_changed_content) ... ok
+test_historical_schema_upgrade (test_studio5.Studio.test_historical_schema_upgrade) ... ok
+test_reader_permissions (test_studio5.Studio.test_reader_permissions) ... ok
+test_sensitive_feedback_rejected (test_studio5.Studio.test_sensitive_feedback_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 78 tests in 238.415s
+
+OK

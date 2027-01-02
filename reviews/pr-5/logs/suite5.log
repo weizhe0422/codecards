@@ -1,0 +1,153 @@
+test_case_list_default (test_controlflow.Branches.test_case_list_default) ... ok
+test_case_without_else (test_controlflow.Branches.test_case_without_else) ... ok
+test_conditional_assembly (test_controlflow.Branches.test_conditional_assembly) ... ok
+test_exit_and_parameterless (test_controlflow.Branches.test_exit_and_parameterless) ... ok
+test_forwarded_guard (test_controlflow.Branches.test_forwarded_guard) ... ok
+test_limit_reported (test_controlflow.Branches.test_limit_reported) ... ok
+test_literal_condition_false (test_controlflow.Branches.test_literal_condition_false) ... ok
+test_literal_pruning (test_controlflow.Branches.test_literal_pruning) ... ok
+test_nested_dangling_else (test_controlflow.Branches.test_nested_dangling_else) ... ok
+test_no_conflicting_guard_for_free_variable (test_controlflow.Branches.test_no_conflicting_guard_for_free_variable) ... ok
+test_no_prefix_duplication (test_controlflow.Branches.test_no_prefix_duplication) ... ok
+test_overwrite (test_controlflow.Branches.test_overwrite) ... ok
+test_repeated_guard (test_controlflow.Branches.test_repeated_guard) ... ok
+test_site_snapshot (test_controlflow.Branches.test_site_snapshot) ... ok
+test_unknown_bridge (test_controlflow.Branches.test_unknown_bridge) ... ok
+test_unsupported (test_controlflow.Branches.test_unsupported) ... ok
+test_boundaries (test_impact.Impact.test_boundaries) ... ok
+test_component (test_impact.Impact.test_component) ... ok
+test_conditional_component_and_early_exit (test_impact.Impact.test_conditional_component_and_early_exit) ... ok
+test_cross_ownership (test_impact.Impact.test_cross_ownership) ... ok
+test_cycles (test_impact.Impact.test_cycles) ... ok
+test_legacy (test_impact.Impact.test_legacy) ... ok
+test_multi_definition (test_impact.Impact.test_multi_definition) ... ok
+test_procedure (test_impact.Impact.test_procedure) ... ok
+test_qualified_tables_are_distinct (test_impact.Impact.test_qualified_tables_are_distinct) ... ok
+test_real_git_rebuild (test_impact.Impact.test_real_git_rebuild) ... ok
+test_result_limit (test_impact.Impact.test_result_limit) ... ok
+test_table (test_impact.Impact.test_table) ... ok
+test_unreviewed_and_external (test_impact.Impact.test_unreviewed_and_external) ... ok
+test_all (test_parser_port.Repo.test_all) ... ok
+test_pair (test_parser_port.Repo.test_pair) ... ok
+test_singles (test_parser_port.Repo.test_singles) ... ok
+test_nested (test_parser_port.Settings.test_nested) ... ok
+test_options (test_parser_port.Settings.test_options) ... ok
+test_preflight (test_parser_port.Settings.test_preflight) ... ok
+test_skips (test_parser_port.Settings.test_skips) ... ok
+test_conditional (test_source_audit.Audit.test_conditional) ... ok
+test_git_nocards (test_source_audit.Audit.test_git_nocards) ... ok
+test_git_unreadable (test_source_audit.Audit.test_git_unreadable) ... ok
+test_long_gap (test_source_audit.Audit.test_long_gap) ... ok
+test_nested_coverage (test_source_audit.Audit.test_nested_coverage) ... ok
+test_sql (test_source_audit.Audit.test_sql) ... ok
+test_structure (test_source_audit.Audit.test_structure) ... ok
+test_unreadable (test_source_audit.Audit.test_unreadable) ... ok
+test_a_file_of_a_few_words (test_sql_paths.Damaged.test_a_file_of_a_few_words) ... ok
+test_an_empty_place_in_a_set (test_sql_paths.Damaged.test_an_empty_place_in_a_set) ... ok
+test_arguments_and_brackets_that_are_missing (test_sql_paths.Damaged.test_arguments_and_brackets_that_are_missing) ... ok
+test_code_in_a_constant (test_sql_paths.Damaged.test_code_in_a_constant)
+No compiler accepts it. The rest of the unit is read all the same. ... ok
+test_every_word (test_sql_paths.Damaged.test_every_word) ... ok
+test_a_call_that_both_readers_know (test_sql_paths.Identity.test_a_call_that_both_readers_know)
+The tracer proves a registered call with a literal. The reading of the text does not list it again. ... ok
+test_a_loop_reports_an_error_once (test_sql_paths.Identity.test_a_loop_reports_an_error_once) ... ok
+test_a_statement_keeps_its_id (test_sql_paths.Identity.test_a_statement_keeps_its_id)
+The id follows from place and text. Other statements in the project do not change it. ... ok
+test_a_text_from_another_unit_is_shown_where_it_is_set (test_sql_paths.Identity.test_a_text_from_another_unit_is_shown_where_it_is_set) ... ok
+test_a_text_that_another_method_sets_is_shown_at_the_call (test_sql_paths.Identity.test_a_text_that_another_method_sets_is_shown_at_the_call)
+An unknown text says nothing new there. The method that sets it lists it once. ... ok
+test_a_text_that_passes_through_several_units (test_sql_paths.Identity.test_a_text_that_passes_through_several_units)
+Nothing in these units looks like SQL. A statement is listed where it is given, and so is one that nobody can read. ... ok
+test_every_place_is_a_statement_of_its_own (test_sql_paths.Identity.test_every_place_is_a_statement_of_its_own) ... ok
+test_places_that_run_a_statement_of_another_method (test_sql_paths.Identity.test_places_that_run_a_statement_of_another_method) ... ok
+test_places_that_run_the_same_statement_again (test_sql_paths.Identity.test_places_that_run_the_same_statement_again) ... ok
+test_receivers_on_one_line (test_sql_paths.Identity.test_receivers_on_one_line)
+Two receivers of the same text on one line run two statements. ... ok
+test_registered_components (test_sql_paths.Identity.test_registered_components) ... ok
+test_spacing_makes_no_second_statement (test_sql_paths.Identity.test_spacing_makes_no_second_statement) ... ok
+test_the_order_of_files_and_methods_changes_nothing (test_sql_paths.Identity.test_the_order_of_files_and_methods_changes_nothing)
+A text can come from a method that is read later, in this unit or another one. ... ok
+test_a_statement_of_the_form_belongs_to_the_method_that_opens_it (test_sql_paths.Opened.test_a_statement_of_the_form_belongs_to_the_method_that_opens_it) ... ok
+test_statements_of_one_component (test_sql_paths.Opened.test_statements_of_one_component) ... ok
+test_the_last_change_gives_the_row (test_sql_paths.Opened.test_the_last_change_gives_the_row)
+The text stands in another method, and a third one adds to it. The card points at the call that did so last. ... ok
+test_the_same_text_in_two_components (test_sql_paths.Opened.test_the_same_text_in_two_components)
+Each one is opened somewhere else. The places do not mix. ... ok
+test_changes_of_a_text_that_callers_supply (test_sql_paths.Paths.test_changes_of_a_text_that_callers_supply) ... ok
+test_components_and_helpers (test_sql_paths.Paths.test_components_and_helpers) ... ok
+test_delphi (test_sql_paths.Paths.test_delphi) ... ok
+test_every_case_has_a_name_of_its_own (test_sql_paths.Paths.test_every_case_has_a_name_of_its_own)
+A name that stands twice would hide a case. ... ok
+test_other_parsers (test_sql_paths.Paths.test_other_parsers)
+They report nested routines on their own. The method around them still shows what they change. ... ok
+test_plsql (test_sql_paths.Paths.test_plsql) ... ok
+test_three_languages_agree (test_sql_paths.Paths.test_three_languages_agree) ... ok
+test_values_that_other_code_can_change (test_sql_paths.Paths.test_values_that_other_code_can_change) ... ok
+test_a_build_is_a_path (test_sql_paths.Unknown.test_a_build_is_a_path) ... ok
+test_a_directive_in_csharp_is_announced (test_sql_paths.Unknown.test_a_directive_in_csharp_is_announced) ... ok
+test_a_jump_that_nobody_follows_is_announced (test_sql_paths.Unknown.test_a_jump_that_nobody_follows_is_announced) ... ok
+test_a_limit_for_long_texts (test_sql_paths.Unknown.test_a_limit_for_long_texts)
+Many alternatives of a long statement. Some are left out, and the card says so. ... ok
+test_a_limit_for_nested_routines_is_announced (test_sql_paths.Unknown.test_a_limit_for_nested_routines_is_announced) ... ok
+test_a_limit_for_nesting_is_announced (test_sql_paths.Unknown.test_a_limit_for_nesting_is_announced) ... ok
+test_a_limit_for_one_place (test_sql_paths.Unknown.test_a_limit_for_one_place)
+Any number of statements can stand on one line of a generated file. ... ok
+test_a_limit_for_the_rounds_of_a_loop (test_sql_paths.Unknown.test_a_limit_for_the_rounds_of_a_loop)
+Every round passes a table on from one variable to the next. What only comes after the last round that is read is announced. ... ok
+test_a_limit_for_the_work_of_one_method (test_sql_paths.Unknown.test_a_limit_for_the_work_of_one_method)
+What was read until then stays, also for the method that opens the component. The next method is read as a whole. ... ok
+test_a_list_still_announces_too_many_paths (test_sql_paths.Unknown.test_a_list_still_announces_too_many_paths) ... ok
+test_a_loop_that_ends_with_an_unknown_statement (test_sql_paths.Unknown.test_a_loop_that_ends_with_an_unknown_statement)
+The first round is known, the next one is not. Both are said at the same call, also when the tracer has read the first one. ... ok
+test_a_part_that_a_reviewed_pattern_finds (test_sql_paths.Unknown.test_a_part_that_a_reviewed_pattern_finds)
+The initialization part of a unit has no head like a method. ... ok
+test_a_path_that_was_read_does_not_hide_an_unknown_one (test_sql_paths.Unknown.test_a_path_that_was_read_does_not_hide_an_unknown_one) ... ok
+test_a_reason_is_given_once (test_sql_paths.Unknown.test_a_reason_is_given_once)
+Every unknown path has a card. The list of gaps names the place and the reason once. ... ok
+test_a_statement_in_the_result (test_sql_paths.Unknown.test_a_statement_in_the_result)
+Nobody is seen to run what an object holds that is returned. It stays a candidate, and the gap stays as well. ... ok
+test_a_statement_of_a_failed_attempt_in_another_method (test_sql_paths.Unknown.test_a_statement_of_a_failed_attempt_in_another_method) ... ok
+test_an_error_keeps_the_text_that_can_be_read (test_sql_paths.Unknown.test_an_error_keeps_the_text_that_can_be_read)
+_('..') may also give a translation that nobody knows. ... ok
+test_an_unknown_path_says_so (test_sql_paths.Unknown.test_an_unknown_path_says_so) ... ok
+test_every_limit_for_the_work_is_announced (test_sql_paths.Unknown.test_every_limit_for_the_work_is_announced)
+The limit can be reached in any step, also where branches meet. The other method still finds what was set before. ... ok
+test_functions_that_call_each_other (test_sql_paths.Unknown.test_functions_that_call_each_other)
+Numbers are not joined like texts. A text that grows without end is announced. ... ok
+test_functions_that_learn_from_each_other (test_sql_paths.Unknown.test_functions_that_learn_from_each_other)
+Each one can return what its neighbours know. The last one hears of the first after several rounds, and nothing is missing. ... ok
+test_methods_that_add_to_each_other (test_sql_paths.Unknown.test_methods_that_add_to_each_other)
+Every round makes the statement longer. After some of them nobody reads on, and the card says so. ... ok
+test_methods_that_only_call_each_other (test_sql_paths.Unknown.test_methods_that_only_call_each_other)
+Their texts go round in a circle. The reading ends all the same, and shows what they start with and what they make of it. ... ok
+test_methods_that_share_a_name_and_call_back (test_sql_paths.Unknown.test_methods_that_share_a_name_and_call_back)
+A is read before those that it calls. It has to be read again when they are known. ... ok
+test_no_marker_reaches_the_reader (test_sql_paths.Unknown.test_no_marker_reaches_the_reader) ... ok
+test_sql_that_nobody_runs (test_sql_paths.Unknown.test_sql_that_nobody_runs) ... ok
+test_the_first_choice_of_a_process (test_sql_paths.Unknown.test_the_first_choice_of_a_process) ... ok
+test_the_known_path_still_covers_its_text (test_sql_paths.Unknown.test_the_known_path_still_covers_its_text) ... ok
+test_too_many_build_settings_are_announced (test_sql_paths.Unknown.test_too_many_build_settings_are_announced)
+Each site alone is listed. Two settings at once may be a build as well. ... ok
+test_too_many_paths_are_announced (test_sql_paths.Unknown.test_too_many_paths_are_announced)
+Every optional table appears, with and without the others. What does not fit is reported. ... ok
+test_unfinished_build_settings (test_sql_paths.Unknown.test_unfinished_build_settings)
+A directive that does not end hides nothing and stops nothing. ... ok
+test_unknown_paths_keep_a_reason_each (test_sql_paths.Unknown.test_unknown_paths_keep_a_reason_each)
+Paths that show the same text, which is none, share a card. Every reason stays on it and in the list of gaps. ... ok
+test_bad_inputs (test_workbench.Flow.test_bad_inputs) ... ok
+test_branch_keep_then_clean (test_workbench.Flow.test_branch_keep_then_clean) ... ok
+test_cards_only (test_workbench.Flow.test_cards_only) ... ok
+test_http (test_workbench.Flow.test_http) ... ok
+test_marker (test_workbench.Flow.test_marker) ... ok
+test_missing_branch (test_workbench.Flow.test_missing_branch) ... ok
+test_group_by_system (test_workbench.GroupTest.test_group_by_system) ... ok
+test_ambiguous (test_workbench.Patterns.test_ambiguous) ... ok
+test_dynamic_and_mode (test_workbench.Patterns.test_dynamic_and_mode) ... ok
+test_literal_and_comments (test_workbench.Patterns.test_literal_and_comments) ... ok
+test_operations (test_workbench.Patterns.test_operations) ... ok
+test_unknown (test_workbench.Patterns.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 118 tests in 175.870s
+
+OK

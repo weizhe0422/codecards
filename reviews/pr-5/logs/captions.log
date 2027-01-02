@@ -1,0 +1,9 @@
+SQL 'select * from '#25209#34399 decoded: ('select * from 批號', True) data: {('TFRMLOT.A', 'READS', '批號')}
+en-literal "'Release Hold'" binding=1 labels= ['Release Hold'] cards= ['TfrmLot.Button1Click'] source= 1
+zh-literal-cp950 "'查詢批號'" binding=1 labels= ['查詢批號'] cards= ['TfrmLot.Button1Click'] source= 1
+zh-decimal '#26597#35426#25209#34399' binding=1 labels= ['查詢批號'] cards= ['TfrmLot.Button1Click'] source= 0
+en-decimal '#82#101#108#101#97#115#101#32#72#111#108#100' binding=1 labels= ['Release Hold'] cards= ['TfrmLot.Button1Click'] source= 0
+zh-hex '#$67E5#$8A62#$6279#$865F' binding=1 labels= ['查詢批號'] cards= ['TfrmLot.Button1Click'] source= 0
+zh-mixed "'查詢'#25209#34399" binding=1 labels= ['查詢批號'] cards= ['TfrmLot.Button1Click'] source= 0
+zh-continued '#26597#35426 +\n      #25209#34399' binding=1 labels= ['查詢批號'] cards= ['TfrmLot.Button1Click'] source= 0
+en-continued "'Release ' +\n      'Hold'" binding=1 labels= ['Release Hold'] cards= ['TfrmLot.Button1Click'] source= 0

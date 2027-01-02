@@ -1,0 +1,43 @@
+test_legacy (test_atlas.AtlasTests.test_legacy) ... ok
+test_portable (test_atlas.AtlasTests.test_portable) ... ok
+test_receipt (test_atlas.AtlasTests.test_receipt) ... ok
+test_loopback (test_discovery.Models.test_loopback) ... ok
+test_minimized (test_discovery.Models.test_minimized) ... ok
+test_commit_scopes_and_reuse (test_discovery.Studio.test_commit_scopes_and_reuse) ... ok
+test_exclude_log (test_discovery.Studio.test_exclude_log) ... ok
+test_list_assembly (test_discovery.Studio.test_list_assembly) ... ok
+test_list_dynamic (test_discovery.Studio.test_list_dynamic) ... ok
+test_real_repos (test_discovery.Studio.test_real_repos) ... ok
+test_stale_or_unreviewed (test_discovery.Studio.test_stale_or_unreviewed) ... ok
+test_three_systems (test_discovery.Studio.test_three_systems) ... ok
+test_version_disable_restore (test_discovery.Studio.test_version_disable_restore) ... ok
+test_wrong_mode (test_discovery.Studio.test_wrong_mode) ... ok
+test_expected_fields_never_affect_ranking (test_issue_bench.TestIssueBench.test_expected_fields_never_affect_ranking) ... ok
+test_fixture_digest (test_issue_bench.TestIssueBench.test_fixture_digest) ... ok
+test_gate (test_issue_bench.TestIssueBench.test_gate) ... ok
+test_missing_keyword (test_issue_bench.TestIssueBench.test_missing_keyword) ... ok
+test_reject_wrong_revision (test_issue_bench.TestIssueBench.test_reject_wrong_revision) ... ok
+test_safe_html (test_issue_bench.TestIssueBench.test_safe_html) ... ok
+test_git (test_polyglot.Mixed.test_git) ... ok
+test_live_index (test_polyglot.Mixed.test_live_index) ... ok
+test_mixed (test_polyglot.Mixed.test_mixed) ... Mixed 13 cards 11 links [('TReserveForm.btnReserveClick', 'CALLS', 'TReserveForm.Submit'), ('TReserveForm.Submit', 'DB_CALL', 'PKG_BOOK.RESERVE'), ('PKG_BOOK.RESERVE', 'READS', 'BOOK_INVENTORY'), ('PKG_BOOK.RESERVE', 'UPDATES', 'BOOK_INVENTORY'), ('PKG_BOOK.RESERVE', 'INSERTS', 'RESERVATION'), ('LibraryClient.Submit', 'CALLS', 'LibraryClient.Reserve'), ('LibraryClient.Reserve', 'DB_CALL', 'PKG_BOOK.RESERVE'), ('TInventory.Load', 'READS', 'BOOK_INVENTORY'), ('TInventory.Save', 'UPDATES', 'BOOK_INVENTORY'), ('PKG_BOOK.RESERVE', 'RAISES', 'E042'), ('LibraryClient.Submit', 'RAISES', 'E041')]
+ok
+test_failed_tool (test_polyglot.Routing.test_failed_tool) ... ok
+test_selection (test_polyglot.Routing.test_selection) ... ok
+test_failure_is_not_a_table (test_sql51.Oracle.test_failure_is_not_a_table) ... ok
+test_scope_dblink_alias_and_literals (test_sql51.Oracle.test_scope_dblink_alias_and_literals) ... ok
+test_search_pagination_and_isolation (test_sql51.Oracle.test_search_pagination_and_isolation) ... ok
+test_writes (test_sql51.Oracle.test_writes) ... ok
+test_cross_file_helpers_and_unresolved (test_sql51.SQL51.test_cross_file_helpers_and_unresolved) ... ok
+test_original_19_exact_card_sets (test_sql51.SQL51.test_original_19_exact_card_sets) ... ok
+test_real_git_and_import (test_sql51.SQL51.test_real_git_and_import) ... ok
+test_auth (test_studio.Studio.test_auth) ... ok
+test_branded_views (test_studio.Studio.test_branded_views) ... ok
+test_foreground_shutdown (test_studio.Studio.test_foreground_shutdown) ... ok
+test_workspace (test_studio.Studio.test_workspace) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 58.919s
+
+OK
+SQL-19 exact table reads/writes and lookup in both indexes PASS
