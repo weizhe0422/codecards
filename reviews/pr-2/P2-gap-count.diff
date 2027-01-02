@@ -1,0 +1,11 @@
+--- a/Layer1/team.py
++++ b/Layer1/team.py
+@@ -133,7 +133,7 @@
+     if canonical is None:edges=ix.link(cards,gaps)
+     else:
+         cards,edges,measured=frozen(canonical['doc'],True)
+-        gaps.extend(measured['missing'])
++        gaps.extend(dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in canonical['doc']['gap'])
+         gaps=list({(x['file'],x['line'],x['reason']):x for x in gaps}.values())
+     linked={i for a,k,b in edges for i in (a,b)}
+     cov['LINK']=[len(linked),len(cards)]

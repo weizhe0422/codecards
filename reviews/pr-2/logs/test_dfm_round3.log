@@ -1,0 +1,94 @@
+test_sql_lines (__main__.FormBreaks.test_sql_lines) ... 
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='SQL.Strings', first='select * from LOT_T') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='SQL.Strings', first='select * -- next line') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='CommandText', first='select * from LOT_T') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='CommandText', first='select * -- next line') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='SQL.Strings', first='select * from LOT_T') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='SQL.Strings', first='select * -- next line') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='CommandText', first='select * from LOT_T') ... FAIL
+  test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='CommandText', first='select * -- next line') ... FAIL
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='SQL.Strings', first='select * from LOT_T')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the first set but not the second:
+('TFRMLOT.A', 'READS', 'LOT_TWHERE')
+Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='SQL.Strings', first='select * -- next line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='CommandText', first='select * from LOT_T')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the first set but not the second:
+('TFRMLOT.A', 'READS', 'LOT_TWHERE')
+Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#13', field='CommandText', first='select * -- next line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='SQL.Strings', first='select * from LOT_T')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the first set but not the second:
+('TFRMLOT.A', 'READS', 'LOT_TWHERE')
+Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='SQL.Strings', first='select * -- next line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='CommandText', first='select * from LOT_T')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the first set but not the second:
+('TFRMLOT.A', 'READS', 'LOT_TWHERE')
+Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+======================================================================
+FAIL: test_sql_lines (__main__.FormBreaks.test_sql_lines) (separator='#$0D', field='CommandText', first='select * -- next line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_dfm_cr.py", line 20, in test_sql_lines
+    self.assertEqual(data(result), {('TFRMLOT.A', 'READS', 'LOT_T')})
+AssertionError: Items in the second set but not the first:
+('TFRMLOT.A', 'READS', 'LOT_T')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.829s
+
+FAILED (failures=8)
