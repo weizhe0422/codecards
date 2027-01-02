@@ -1,6 +1,5 @@
 """Studio workspace service. Loopback only, single writer queue."""
-import logging
-import csv, zlib, zipfile, card_contract, retrieve, io, json, re, secrets, shutil, sqlite3, tempfile, threading, time
+import csv, zlib, zipfile, card_contract, retrieve, io, json, logging, re, secrets, shutil, sqlite3, tempfile, threading, time
 from pathlib import Path
 from collections import Counter, defaultdict
 from contextlib import contextmanager
@@ -179,11 +178,11 @@ class Hub:
             self.guard=team_guard.Guard(self)
             if 'attempts' not in {r[1] for r in db.execute('pragma table_info(queue)')}:
                 db.execute('alter table queue add column attempts integer not null default 0')
-            # The service ended while these were running. Try once more, then leave it to a person.
             if 'cancel' not in [r[1] for r in db.execute('pragma table_info(queue)')]:
                 db.execute('alter table queue add column cancel integer not null default 0')
             # A cancelled index must not start again after the service was stopped.
             db.execute("update queue set status='cancelled',detail='已取消，保留前次版本。' where status='running' and cancel=1")
+            # The service ended while these were running. Try once more, then leave it to a person.
             db.execute("update queue set status='failed',detail=? where status='running' and attempts>1",(INTERRUPTED,))
             db.execute("update queue set status='queued',detail='' where status='running'")
             if db.execute("select 1 from queue where status='queued'").fetchone():self.wake()
@@ -260,9 +259,9 @@ class Hub:
         with self.db() as db:db.execute('update queue set detail=? where id=? and cancel=0',(step,self.current))
 
     def store(self,sid,parcel):
-        jid=self.current
         """Take over what the worker found. The texts come first and in small steps, so that nobody waits long for an answer.
         They belong to no version until the last step adds it, and marks the job as done in the same transaction."""
+        jid=self.current
         for copy in (take,source_lookup.take):
             at=0
             while at is not None:
