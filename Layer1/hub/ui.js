@@ -141,7 +141,7 @@ async function guarded(action,params){
 }
 
 function cards(){
- let html=card('從工單追查程式',(s.role!=='reader'?guardBar():'')+form('search',input('q','輸入錯誤碼、方法、資料表或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯'],['fail','人工判錯'],['pass','人工通過'],['open','尚未審核']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
+ let html=card('從工單追查程式',(s.role!=='reader'?guardBar():'')+form('search',input('q','輸入錯誤碼、方法、資料表、按鈕標題或工單關鍵字','maxlength="500" value="'+esc(q)+'"')+'<select aria-label="類別" name="kind">'+options([['','全部類別'],['CODE','程式卡'],['DATA','資料卡'],['ERROR','錯誤卡'],['orphan','無關聯'],['fail','人工判錯'],['pass','人工通過'],['open','尚未審核']],kind)+'</select>'+button('搜尋')+b('all','清除'))+
  row('<span class="grow">'+(uid?'關聯卡片 '+b('back','返回清單'):q?'相關結果 · 最多 20 筆':'共 '+s.total+' 張')+'　<small>'+esc(s.rev.slice(0,12))+'</small></span>'+(review()&&q?b('manual','交給人工'):'')+(admin()&&q&&latest()&&!uid&&!kind?'<input id="ticket" aria-label="工單編號" placeholder="INC-123（選填）" maxlength="60">'+b('preview','預覽地端 LLM 提問'):'')+(s.cases?b('evaluate','測試 Top 5 · '+s.cases):''))+
  s.docs.filter(d=>!d.uid).map(link).join('　'));
  html+=sourceSection();
@@ -152,7 +152,7 @@ function cards(){
  html+='<article class="evidence" data-kind="'+esc(c.kind)+'">'+row(badge(c.kind,c.kind)+'<strong class="grow">'+esc(c.name)+'</strong>'+(c.status?badge((c.status==='pass'?'正確':'有誤')+' · '+c.by,c.status):'')+
  (review()?b('pass','正確',id)+b('fail','有誤',id):''))+
  row('<small class="grow">'+esc(c.file)+' · L'+c.line+'–'+c.end+'　<code>'+esc(id)+'</code></small>'+b('copy','複製片段',id)).replace('class="row"','class="row location"')+
- (c.why?'<p class="match">'+esc(c.why.join('　·　'))+'</p>':'')+pre(c.text)+
+ (c.why?'<p class="match">'+esc(c.why.join('　·　'))+'</p>':'')+(c.titles||[]).map(formTitle).join('')+pre(c.text)+
  row(b('trace','資料流與影響',id,'primary')+b('feedback','審核履歷',id))+
  row(c.links.slice(0,40).map(l=>b('open',l.rel+' '+l.name,l.id)).join('')+(c.links.length>40?'另有 '+(c.links.length-40)+' 條關聯':'')+s.docs.filter(d=>d.uid===id).map(link).join('')+(edit()&&latest()?b('map','＋ 對應文件',id):'')+(review()&&q?b('case','設為此工單正解',id):''))+'</article>'
  }

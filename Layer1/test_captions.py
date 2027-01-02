@@ -3,12 +3,20 @@
 The eight ways to write a caption and the separation of neighbours come from the review of PR #3 and PR #4.
 """
 import importlib.util
+import json
 import random
 import re
+import tempfile
+import time
 import unittest
+import zlib
 from pathlib import Path
+from unittest.mock import patch
 
+import app
 import dfm
+import jobs
+import team
 from test_form_sql import a, build, data, form, pas
 
 CHECK = Path(__file__).resolve().parents[1]/'tools'/'check_captions.py'
@@ -218,6 +226,122 @@ class Forms(unittest.TestCase):
         for code in (codes('批號'), codes('批號', '#$%04X')):
             doc = build({'uLot.pas': pas(a('Q.Open;')), 'uLot.dfm': form(f"  object Q: TQuery\n    SQL.Strings = ('select * from '{code})\n  end")})
             self.assertEqual(data(doc), {('TFRMLOT.A', 'READS', '批號')})
+
+
+class Question(unittest.TestCase):
+    def test_what_only_decorates(self):
+        for text in ('查詢', '查詢(&Q)', '查詢（&Q）', '查詢(Q)...', '&Q查詢', '查詢&Q', ' 查  詢： ', '查詢 (F3)'):
+            self.assertEqual(dfm.plain(text), '查詢', text)
+        for text in ('Save as', '&Save as...', 'Save &as', 'SAVE AS:'):
+            self.assertEqual(dfm.plain(text), 'saveas', text)
+        for text in ('查詢(批號)', '查詢2', 'LOT_ID', 'C#'):
+            self.assertEqual(dfm.plain(text), text.casefold())
+        self.assertEqual(dfm.plain('...'), '')
+
+
+class Workspace(unittest.TestCase):
+    """The real index and the real search of the team workspace."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo, self.sid = Path(tmp.name)/'repo', 0
+        self.repo.mkdir()
+        jobs.git(self.repo, 'init', '-q')
+        jobs.git(self.repo, 'symbolic-ref', 'HEAD', 'refs/heads/main')
+        self.server = app.start_server(Path(tmp.name)/'runs', private=True)
+        self.addCleanup(self.server.server_close)
+        self.hub = self.server.hub
+
+    def go(self, action, **values):
+        return self.hub.dispatch(dict(dict(action=action, sid=self.sid), **values), True)
+
+    def index(self, files=None):
+        """A new version. Without files it is the same commit again."""
+        if files:
+            for path, text in files.items():
+                (self.repo/path).write_bytes(text if isinstance(text, bytes) else text.encode())
+            jobs.git(self.repo, 'add', '.')
+            jobs.git(self.repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.org', '-c', 'commit.gpgSign=false', 'commit', '-qm', 'fixture')
+        if self.sid:
+            self.go('sync')
+        else:
+            self.sid = self.go('register', name='Demo', site='Test', branch='main', repo=str(self.repo))['sid']
+        for _ in range(1200):
+            if not self.hub.running:
+                break
+            time.sleep(.05)
+        state = self.go('state')
+        self.assertEqual(state['queue'][0]['status'], 'done', state['queue'][0])
+        return state
+
+    def doc(self, snap):
+        with self.hub.db() as db:
+            return json.loads(zlib.decompress(db.execute('select compressed from originals where snap=?', (snap,)).fetchone()[0]))
+
+    def test_eight_ways_to_write_a_caption(self):
+        """The cases of the review. The literal search stays literal: it finds the first two only."""
+        docs = {}
+        for n, (way, text, value) in enumerate(WAYS):
+            with self.subTest(way):
+                designer = form(button(value))
+                raw = designer.replace('\n', '\r\n' if n % 2 else '\n').encode('cp950')
+                snap = self.index({'uLot.pas': unit(), 'uLot.dfm': raw})['snap']
+                docs[snap] = self.doc(snap)
+                self.assertEqual([x['caption'] for x in docs[snap]['ui_label']], [text])
+                found = self.go('state', q=text)
+                self.assertEqual(len(found['sourceMatches']['items']), int(n < 2))
+                card = found['cards'][0]
+                self.assertEqual((card['name'], card['why'][0]), ('TfrmLot.One', '表單標題相同'))
+                # The result leads back to the rows of the form as they are.
+                row = designer.split('\n').index('    Caption = '+value.split('\n')[0])+1
+                self.assertEqual(card['titles'], [dict(text=text, same=True, file='uLot.dfm', line=row, end=row+value.count('\n'), source='    Caption = '+value)])
+                self.assertEqual(self.go('state', q='出貨單')['cards'], [])
+        for snap, doc in docs.items():
+            self.assertEqual(self.doc(snap), doc)       # a later version changes no earlier one
+
+    def test_the_same_commit_again(self):
+        """A version of an older release has no such captions. The next index adds them, and nothing else changes."""
+        sql = form(button(codes(ZH))+"\n  object Q: TQuery\n    SQL.Strings = (\n      'select * from LOT_T')\n  end")
+        code = unit().replace('  Close;', '  Q.Open;', 1).replace('procedure One', 'Q: TQuery;\n    procedure One', 1)
+        first = self.index({'uLot.pas': code, 'uLot.dfm': sql})
+        old = self.doc(first['snap'])
+        self.assertEqual([x['caption'] for x in old['ui_label']], [ZH])
+        old['ui_label'] = []
+        with self.hub.db() as db:
+            db.execute('update originals set compressed=? where snap=?', (zlib.compress(json.dumps(old).encode()), first['snap']))
+        self.assertNotIn('TfrmLot.One', [c['name'] for c in self.go('state', q=ZH)['cards']])
+        second = self.index()
+        new = self.doc(second['snap'])
+        self.assertEqual((second['reused'], second['gaps'], second['cards']), (first['files'], first['gaps'], first['cards']))
+        self.assertEqual([x['caption'] for x in new.pop('ui_label')], [ZH])
+        self.assertEqual(new, {k: v for k, v in old.items() if k != 'ui_label'})
+        self.assertIn('LOT_T', [c['name'] for c in new['cards']])
+        self.assertEqual(self.doc(first['snap']), old)
+        self.assertEqual(self.go('state', q=ZH)['cards'][0]['name'], 'TfrmLot.One')
+        self.assertNotIn('TfrmLot.One', [c['name'] for c in self.go('state', q=ZH, snap=first['snap'])['cards']])
+
+    def test_many_buttons_say_the_same(self):
+        """Up to five cards of exactly this name come first, then up to ten methods behind a button that says it, then the rest."""
+        files = {}
+        for n in range(30):
+            cls = f'TfrmS{n}'
+            files[f'uS{n}.pas'] = (f'unit uS{n};\ninterface\ntype\n  {cls} = class(TForm)\n    Q: TQuery;\n    procedure Go(Sender: TObject);\n  end;\n'
+                                   f'implementation\n{{$R *.dfm}}\nprocedure {cls}.Go(Sender: TObject);\nbegin\n  Q.Open;\nend;\nend.\n')
+            files[f'uS{n}.dfm'] = (f"object frmS{n}: {cls}\n  object B: TButton\n    Caption = {codes('庫存')}'(&S)'\n    OnClick = Go\n  end\n"
+                                   f"  object Q: TQuery\n    SQL.Strings = (\n      'select * from '{codes('庫存')}{codes('明細') if n > 6 else ''})\n  end\nend\n")
+        files['uOne.pas'], files['uOne.dfm'] = unit(), form(button(codes('庫存匯出')))
+        self.index(files)
+        with patch.object(team.source_lookup, 'text', wraps=team.source_lookup.text) as read_form:
+            cards = self.go('state', q='庫存')['cards']
+        self.assertLessEqual(read_form.call_count, 20)      # no form of a card that is not shown
+        self.assertEqual([c['name'] for c in cards[:5]], ['庫存']*5)
+        self.assertTrue(all(c['name'].endswith('.Go') and c['why'][0] == '表單標題相同' and c['titles'][0]['text'] == '庫存(&S)' for c in cards[5:15]))
+        self.assertEqual([c['name'].removesuffix('明細') for c in cards[15:]], ['庫存']*5)
+        self.assertEqual(self.go('state', q='庫存匯出')['cards'][0]['name'], 'TfrmLot.One')
+        # A question about a part of the caption shows the caption too.
+        part = next(c for c in self.go('state', q='匯出')['cards'] if c['name'] == 'TfrmLot.One')
+        self.assertEqual([(t['text'], t['same']) for t in part['titles']], [('庫存匯出', False)])
+        self.assertNotIn('表單標題相同', part['why'])
 
 
 if __name__ == '__main__':

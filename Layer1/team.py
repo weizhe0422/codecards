@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from contextlib import contextmanager
 from urllib.parse import urlsplit
 from http.cookies import SimpleCookie
-import team_guard, evidence_rank, lineage, portfolio, expert
+import team_guard, evidence_rank, lineage, portfolio, expert, dfm
 import gap_model, jobs, hub_index as ix, hub_worker, source_lookup
 
 SCHEMA = """
@@ -42,16 +42,23 @@ def rank(cards,edges,docs,q,original=None,why=None,limit=20):
         # Preserve all parser-specific hints, SQL routes, state and UI bindings.
         names={c['id']:c['match_key'][:24] for c in original['cards']}
         evidence={}
-        primary=[names[h['id']] for h in evidence_rank.rerank(retrieve.index(original),q,evidence)[:20]]
+        found=[names[h['id']] for h in evidence_rank.rerank(retrieve.index(original),q,evidence)]
         why.update((names[key],reasons) for key,reasons in evidence.items())
-        exact=[d['uid'] for d in docs if d['uid'] and q.casefold() in d['title'].casefold()]
-        exact.extend(c['id'] for c in cards if q.casefold() in c['name'].casefold())
+        # Who types what a button says looks for its method. That comes right behind a card of exactly this name.
+        # Many buttons may say the same, and a table can have a card for each file. The first ones leave room for other results.
+        typed,place=dfm.plain(q),{key:n for n,key in enumerate(found)}
+        same=sorted({names[l['target']] for l in original.get('ui_label',[]) if typed and dfm.plain(l['caption'])==typed},
+                    key=lambda key:(place.get(key,len(place)),key))
+        linked=[d['uid'] for d in docs if d['uid'] and q.casefold() in d['title'].casefold()]
+        exact=[c['id'] for c in cards if q.casefold() in c['name'].casefold()]
+        equal=[c['id'] for c in cards if q.casefold()==c['name'].casefold()]
         # Handle error messages, literals and terms outside the method tokenizer.
         more=[c['id'] for c in cards if q.casefold() in c['text'].casefold()]
-        if primary or exact or more:
-            for key in exact:why[key]=['卡名或文件標題直接符合']
+        if found or same or linked or exact or more:
+            for key in linked+exact:why[key]=['卡名或文件標題直接符合']
+            for key in same:why[key]=['表單標題相同',*why.get(key,[])]
             for key in more:why.setdefault(key,['片段包含查詢文字'])
-            return list(dict.fromkeys(exact+primary+more))[:limit]
+            return list(dict.fromkeys(linked+equal[:5]+same[:10]+exact+found[:20]+same+more))[:limit]
 
     # Pass method evidence and edges through Studio's hybrid/state-flow ranker.
     # Preserve literal error/table identifiers and linked document titles.
@@ -87,6 +94,27 @@ def rank(cards,edges,docs,q,original=None,why=None,limit=20):
             if direct[origin]:weights[target]=max(weights[target],direct[target]+direct[origin]*.35)
     for key in weights:why.setdefault(key,['相鄰卡片的關聯'])
     return [uid for uid,_ in weights.most_common(limit)]
+
+def titles(db,snap,original,q,keys):
+    """The captions behind the cards of a search that share a word with the question, with their rows as they are in the form.
+    A label knows the row that binds the event. The caption stands in the same component."""
+    words,typed=set(retrieve.terms(q)),dfm.plain(q)
+    names={c['id']:c['match_key'][:24] for c in original['cards']}
+    places={v['id']:v for v in original['evidence']}
+    found,forms=defaultdict(dict),{}
+    for l in original.get('ui_label',[]):
+        key,same=names[l['target']],bool(typed) and dfm.plain(l['caption'])==typed
+        if key not in keys or not (same or words&set(retrieve.terms(l['caption']))):continue
+        v=places[l['evidence_id']]
+        path,row=v['path'],v['start_line']
+        if path not in forms:
+            lines=source_lookup.text(db,snap,path).split('\n')
+            forms[path]=lines,{n:(first,last) for _,first,last,own in dfm.captions(lines) for n in own}
+        lines,own=forms[path]
+        first,last=own.get(row,(row,row))
+        found[key][path,first]=dict(text=l['caption'].strip(),same=same,file=path,line=first,end=last,
+            source='\n'.join(lines[first-1:last]) if row in own else v['snippet'])
+    return {key:sorted(rows.values(),key=lambda t:not t['same'])[:3] for key,rows in found.items()}
 
 def gaps_of(doc):
     return [dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]
@@ -533,7 +561,10 @@ class Hub:
                 if k in why:cards[k]['why']=why[k][:4]
         kind=o.get('kind')
         if kind:keys=[k for k in keys if (not cards[k]['links'] if kind=='orphan' else (cards[k]['status'] or 'open')==kind if kind in ('open','fail','pass') else cards[k]['kind']==kind)]
-        if q and not uid:keys=keys[:20]
+        if q and not uid:
+            keys=keys[:20]
+            if with_guard and original:
+                for k,found in titles(db,selected,original,q,set(keys)).items():cards[k]['titles']=found
         start=max(0,int(o.get('start',0)))
         result.update(total=len(keys),cards=[{a:b for a,b in cards[k].items() if a!='source'} for k in keys[start:start+25]])
         cases=rows(db,'select q,uid from cases where sid=?',sid)

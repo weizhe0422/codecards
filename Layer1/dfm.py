@@ -225,6 +225,12 @@ def captions(lines):
                 stack[-1][1].append(n)
 
 
+def plain(text):
+    """A caption, or a question, without what only decorates it: 查詢(&Q)..., &Q查詢, 查詢(F3) and 查 詢 are one button."""
+    text = re.sub(r'[(（](?:&?[a-z0-9]|f\d+)[)）]|&[a-z0-9](?![a-z0-9])', '', text.casefold())
+    return re.sub(r'[\s&.…:：]+', '', text)
+
+
 class Forms:
     """All forms of a snapshot, by class, by variable and beside their units."""
     def __init__(self, lines, engine, is_sql):

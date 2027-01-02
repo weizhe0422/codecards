@@ -18,6 +18,7 @@ on:
       - 'tools/test_quality62.py'
       - 'tools/test_knowledge_ui.js'
       - 'tools/test_fleet_ui.js'
+      - 'tools/test_caption_ui.js'
       - 'tools/check_captions.py'
       - 'tools/test_portable.sh'
       - 'tools/build.py'
@@ -59,6 +60,7 @@ jobs:
       - name: Exercise Studio, offline HTML and the authenticated workspace
         run: |
           node tools/test_fleet_ui.js
+          node tools/test_caption_ui.js
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.55.0
           cd Layer1
