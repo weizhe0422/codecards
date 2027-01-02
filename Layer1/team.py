@@ -36,6 +36,12 @@ def tokens(s):
     text=re.sub(r'([a-z])([A-Z])',r'\1 \2',s).lower()
     return set(re.findall(r'(?=([\u3400-\u9fff]{2}))',text)) | set(re.findall(r'[a-z0-9]{2,}',text))
 
+def fill(limit,*groups):
+    """The cards of all groups in this order, each once. A group with a number adds only so many that are not there yet."""
+    taken={}
+    for keys,room in groups:taken.update(dict.fromkeys([key for key in dict.fromkeys(keys) if key not in taken][:room]))
+    return list(taken)[:limit]
+
 def rank(cards,edges,docs,q,original=None,why=None,limit=20):
     why={} if why is None else why
     if original:
@@ -44,21 +50,27 @@ def rank(cards,edges,docs,q,original=None,why=None,limit=20):
         evidence={}
         found=[names[h['id']] for h in evidence_rank.rerank(retrieve.index(original),q,evidence)]
         why.update((names[key],reasons) for key,reasons in evidence.items())
-        # Who types what a button says looks for its method. That comes right behind a card of exactly this name.
-        # Many buttons may say the same, and a table can have a card for each file. The first ones leave room for other results.
-        typed,place=dfm.plain(q),{key:n for n,key in enumerate(found)}
-        same=sorted({names[l['target']] for l in original.get('ui_label',[]) if typed and dfm.plain(l['caption'])==typed},
-                    key=lambda key:(place.get(key,len(place)),key))
-        linked=[d['uid'] for d in docs if d['uid'] and q.casefold() in d['title'].casefold()]
-        exact=[c['id'] for c in cards if q.casefold() in c['name'].casefold()]
-        equal=[c['id'] for c in cards if q.casefold()==c['name'].casefold()]
+        # Who types what a button says looks for its method. First those that say exactly this, then those that say it with other details.
+        answer,place,says=dfm.asks(q),{key:n for n,key in enumerate(found)},Counter()
+        for l in original.get('ui_label',[]):
+            key=names[l['target']]
+            says[key]=max(says[key],answer(l['caption']))
+        same,near=[sorted((key for key,n in says.items() if n==level),key=lambda key:(place.get(key,len(place)),key)) for level in (2,1)]
+        # A document may still lead to a card that this version no longer has.
+        word,known=q.casefold(),{c['id'] for c in cards}
+        about=[(d['uid'],d['title'].casefold()) for d in docs if d['uid'] in known and word in d['title'].casefold()]
+        linked,titled=[uid for uid,_ in about],[uid for uid,title in about if title==word]
+        exact=[c['id'] for c in cards if word in c['name'].casefold()]
+        equal=[c['id'] for c in cards if word==c['name'].casefold()]
         # Handle error messages, literals and terms outside the method tokenizer.
-        more=[c['id'] for c in cards if q.casefold() in c['text'].casefold()]
-        if found or same or linked or exact or more:
+        more=[c['id'] for c in cards if word in c['text'].casefold()]
+        if found or same or near or linked or exact or more:
             for key in linked+exact:why[key]=['卡名或文件標題直接符合']
             for key in same:why[key]=['表單標題相同',*why.get(key,[])]
+            for key in near:why[key]=['表單標題相近',*why.get(key,[])]
             for key in more:why.setdefault(key,['片段包含查詢文字'])
-            return list(dict.fromkeys(linked+equal[:5]+same[:10]+exact+found[:20]+same+more))[:limit]
+            # What matches as a whole has room of its own, so that many documents, names or buttons never hide another whole match.
+            return fill(limit,(titled,5),(equal,5),(same+near,10),(linked,None),(exact,None),(found[:20],None),(same+near,None),(more,None))
 
     # Pass method evidence and edges through Studio's hybrid/state-flow ranker.
     # Preserve literal error/table identifiers and linked document titles.
@@ -96,15 +108,15 @@ def rank(cards,edges,docs,q,original=None,why=None,limit=20):
     return [uid for uid,_ in weights.most_common(limit)]
 
 def titles(db,snap,original,q,keys):
-    """The captions behind the cards of a search that share a word with the question, with their rows as they are in the form.
+    """The captions behind the cards of a search that answer the question or share a word with it, with their rows as they are in the form.
     A label knows the row that binds the event. The caption stands in the same component."""
-    words,typed=set(retrieve.terms(q)),dfm.plain(q)
+    words,answer=set(retrieve.terms(q)),dfm.asks(q)
     names={c['id']:c['match_key'][:24] for c in original['cards']}
     places={v['id']:v for v in original['evidence']}
     found,forms=defaultdict(dict),{}
     for l in original.get('ui_label',[]):
-        key,same=names[l['target']],bool(typed) and dfm.plain(l['caption'])==typed
-        if key not in keys or not (same or words&set(retrieve.terms(l['caption']))):continue
+        key,level=names[l['target']],answer(l['caption'])
+        if key not in keys or not (level or words&set(retrieve.terms(l['caption']))):continue
         v=places[l['evidence_id']]
         path,row=v['path'],v['start_line']
         if path not in forms:
@@ -112,9 +124,9 @@ def titles(db,snap,original,q,keys):
             forms[path]=lines,{n:(first,last) for _,first,last,own in dfm.captions(lines) for n in own}
         lines,own=forms[path]
         first,last=own.get(row,(row,row))
-        found[key][path,first]=dict(text=l['caption'].strip(),same=same,file=path,line=first,end=last,
+        found[key][path,first]=dict(text=l['caption'].strip(),same=level==2,near=level==1,file=path,line=first,end=last,
             source='\n'.join(lines[first-1:last]) if row in own else v['snippet'])
-    return {key:sorted(rows.values(),key=lambda t:not t['same'])[:3] for key,rows in found.items()}
+    return {key:sorted(rows.values(),key=lambda t:(not t['same'],not t['near']))[:3] for key,rows in found.items()}
 
 def gaps_of(doc):
     return [dict(file=g['path'],line=g['start_line'],reason=g['reason'],text='') for g in doc['gap']]

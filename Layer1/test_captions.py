@@ -1,6 +1,7 @@
 """Somebody who only knows what a button says finds its method, and the place in the form that says so.
 
-The eight ways to write a caption and the separation of neighbours come from the review of PR #3 and PR #4.
+The eight ways to write a caption and the separation of neighbours come from the review of PR #3 and PR #4, buttons that only
+differ in a number or a letter and documents that hide a button from the review of PR #5.
 """
 import importlib.util
 import json
@@ -41,6 +42,14 @@ def unit():
 
 def button(caption, event='OnClick = One', name='Button1: '):
     return f'  object {name}TButton\n    Caption = {caption}\n    {event}\n  end'
+
+
+def checker():
+    """tools/check_captions.py with its own reader for forms."""
+    spec = importlib.util.spec_from_file_location('check_captions', CHECK)
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    return check
 
 
 def read(text):
@@ -174,9 +183,7 @@ class Forms(unittest.TestCase):
     @unittest.skipUnless(CHECK.is_file(), 'tools/check_captions.py is not part of an installation')
     def test_random_forms_against_a_second_reader(self):
         """tools/check_captions.py reads forms by tokens and a grammar. Both readers give every caption to the same component."""
-        spec = importlib.util.spec_from_file_location('check_captions', CHECK)
-        check = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(check)
+        check = checker()
         rnd = random.Random(5)
         pick = rnd.choice
 
@@ -229,14 +236,38 @@ class Forms(unittest.TestCase):
 
 
 class Question(unittest.TestCase):
-    def test_what_only_decorates(self):
-        for text in ('查詢', '查詢(&Q)', '查詢（&Q）', '查詢(Q)...', '&Q查詢', '查詢&Q', ' 查  詢： ', '查詢 (F3)'):
-            self.assertEqual(dfm.plain(text), '查詢', text)
-        for text in ('Save as', '&Save as...', 'Save &as', 'SAVE AS:'):
-            self.assertEqual(dfm.plain(text), 'saveas', text)
-        for text in ('查詢(批號)', '查詢2', 'LOT_ID', 'C#'):
-            self.assertEqual(dfm.plain(text), text.casefold())
-        self.assertEqual(dfm.plain('...'), '')
+    def test_how_well_a_caption_answers(self):
+        """Exactly this, the same with other details, or something else. A detail of the question always counts."""
+        for question, exactly, nearly, other in (
+                ('查詢', ('查詢', ' 查  詢 ', '查詢(&Q)', '查詢（&Q）', '查詢 [&Q]'),
+                 ('查詢(F3)', '查詢(Q)', '&Q查詢', '查詢&Q', '查詢...', '查詢(&Q)...', '查詢：', '查詢(1)', '查詢(歷史)', '查詢[ESC]',
+                  '查詢...(F3)', '查詢<&Q>：'),
+                 ('查詢機台', '重新查詢', '查詢2', '查詢(1)(2)', '(查詢)', '')),
+                ('機台(1)', ('機台(1)', '機台(&1)', '機台(1)(&A)', '機 台(1)'), ('機台 (1)', '機台（１）', '機台(1):'),
+                 ('機台(2)', '機台(&2)', '機台', '機台1', '機台(1)(2)(3)', '機台(12)')),
+                ('安裝(A)', ('安裝(A)', '安裝(&A)'), ('安裝(a)', '安裝(&a)', '安裝(A)(F3)'), ('安裝(B)', '安裝(&B)', '安裝')),
+                ('版本1.0', ('版本1.0',), ('版本 1.0', '版本1.0.'), ('版本10', '版本1', '版本1 0')),
+                ('版本10', ('版本10',), ('版本１０',), ('版本1.0', '版本1:0', '版本1 0')),
+                ('R', ('R', '&R'), ('r', 'R...'), ('R&&D', 'R&D', 'RD')),
+                ('R&D', ('R&&D', 'R&D', 'R&&D(&R)'), ('r&&d', 'r&d', 'R&&D...'), ('R', 'RD', 'D')),
+                ('Exit', ('Exit', 'E&xit'), ('exit', '&EXIT', 'Exit...', 'Exit (Alt+F4)'), ('Exits', 'No Exit')),
+                ('Save as', ('Save as', '&Save  as', 'Save &as'), ('SAVE AS:', 'Saveas'), ('Save', 'Save all')),
+                ('價格', ('價格',), ('價格(&1)', '價格(&2)'), ('價格1',)),
+                ('查詢(&Q)', ('查詢(&Q)',), (), ('查詢', '查詢(&S)')),
+                ('查詢(Q)', ('查詢(&Q)', '查詢(Q)'), ('查詢(q)',), ('查詢', '查詢(&S)')),
+                ('S保存', ('&S保存', 'S保存'), ('&s保存', 'S保存:'), ('保存', '&D保存')),
+                ('...', ('...',), (), ('', '(1)', ':')), ('', (), (), ('', '&', '...', '(1)'))):
+            answer = dfm.asks(question)
+            for level, captions in ((2, exactly), (1, nearly), (0, other)):
+                for caption in captions:
+                    self.assertEqual(answer(caption), level, (question, caption))
+
+
+    def test_room_for_every_group(self):
+        """A group gives so many cards that are not there yet, however often it names one. What is left over comes behind."""
+        self.assertEqual(team.fill(20, ('aab', 2), ('abbccde', 3), ('xaax', None), ('fgd', 1), ('zde', None)), [*'ab', *'cde', 'x', 'f', 'z'])
+        self.assertEqual(team.fill(4, ('abc', 2), ('abcdef', None)), [*'abcd'])
+        self.assertEqual(team.fill(None, ('abc', 0), ((), 5), ('cba', None)), [*'cba'])
 
 
 class Workspace(unittest.TestCase):
@@ -294,7 +325,7 @@ class Workspace(unittest.TestCase):
                 self.assertEqual((card['name'], card['why'][0]), ('TfrmLot.One', '表單標題相同'))
                 # The result leads back to the rows of the form as they are.
                 row = designer.split('\n').index('    Caption = '+value.split('\n')[0])+1
-                self.assertEqual(card['titles'], [dict(text=text, same=True, file='uLot.dfm', line=row, end=row+value.count('\n'), source='    Caption = '+value)])
+                self.assertEqual(card['titles'], [dict(text=text, same=True, near=False, file='uLot.dfm', line=row, end=row+value.count('\n'), source='    Caption = '+value)])
                 self.assertEqual(self.go('state', q='出貨單')['cards'], [])
         for snap, doc in docs.items():
             self.assertEqual(self.doc(snap), doc)       # a later version changes no earlier one
@@ -338,10 +369,96 @@ class Workspace(unittest.TestCase):
         self.assertTrue(all(c['name'].endswith('.Go') and c['why'][0] == '表單標題相同' and c['titles'][0]['text'] == '庫存(&S)' for c in cards[5:15]))
         self.assertEqual([c['name'].removesuffix('明細') for c in cards[15:]], ['庫存']*5)
         self.assertEqual(self.go('state', q='庫存匯出')['cards'][0]['name'], 'TfrmLot.One')
+        # A filter looks at all of them, not only at the first twenty.
+        cards, edges, _ = team.frozen(self.doc(self.go('state')['snap']), True)
+        everything = team.rank(cards, edges, [], '庫存', self.doc(self.go('state')['snap']), limit=None)
+        self.assertEqual(len({c['id'] for c in cards if c['name'].endswith('.Go')} & set(everything)), 30)
         # A question about a part of the caption shows the caption too.
         part = next(c for c in self.go('state', q='匯出')['cards'] if c['name'] == 'TfrmLot.One')
-        self.assertEqual([(t['text'], t['same']) for t in part['titles']], [('庫存匯出', False)])
-        self.assertNotIn('表單標題相同', part['why'])
+        self.assertEqual([(t['text'], t['same'], t['near']) for t in part['titles']], [('庫存匯出', False, False)])
+        self.assertFalse({'表單標題相同', '表單標題相近'} & set(part['why']))
+
+    def screens(self, *captions):
+        """One form for each caption. The button of form N calls TScreenN.One."""
+        files = {}
+        for n, caption in enumerate(captions):
+            files[f'U{n}.pas'] = unit().replace('TfrmLot', f'TScreen{n}').replace('uLot', f'U{n}')
+            files[f'U{n}.dfm'] = form(button(codes(caption)), cls=f'TScreen{n}')
+        return files
+
+    def said(self, question):
+        """Names of the cards that say exactly this, of those that say it with other details, and of all cards."""
+        cards = self.go('state', q=question)['cards']
+        for c in cards:     # the reason and the caption that is shown agree
+            first = (c.get('titles') or [dict(same=False, near=False)])[0]
+            self.assertEqual([x for x in c['why'] if x.startswith('表單標題')], ['表單標題相同']*first['same']+['表單標題相近']*first['near'])
+        level = lambda word: [int(c['name'][7:-4]) for c in cards if word in c['why']]
+        return level('表單標題相同'), level('表單標題相近'), [c['name'] for c in cards]
+
+    def test_a_number_or_a_letter_makes_another_button(self):
+        """The cases of the review. Other machines, versions and stations are never the same as the one in question."""
+        captions = ['機台(1)', '機台(2)', '版本1.0', '版本10', '查詢(&Q)', '查 詢', '查詢批號', '查詢機台', '查詢機台(A)', '查詢機台(B)',
+                    '產線(1)', '產線(2)', 'R&&D', 'R', '安裝(A)', '安裝(B)', '關閉(&C)', 'E&xit', '查詢(F3)']
+        stations = [f'分站({x})' for x in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234']
+        self.index(self.screens(*captions, *stations))
+        for question, same, near in (
+                ('機台(1)', [0], []), ('機台(2)', [1], []), ('版本1.0', [2], []), ('版本10', [3], []), ('查詢', [4, 5], [18]), ('查詢(Q)', [4], []),
+                ('查詢(F3)', [18], []), ('查詢機台', [7], [8, 9]), ('查詢機台(A)', [8], []), ('產線(2)', [11], []), ('R&D', [12], []), ('R', [13], []),
+                ('安裝(A)', [14], []), ('安裝', [], [14, 15]), ('關閉', [16], []), ('Exit', [17], []), ('exit', [], [17])):
+            exactly, nearly, names = self.said(question)
+            self.assertEqual((sorted(exactly), sorted(nearly)), (same, near), question)
+            self.assertEqual(names[:len(same+near)], [f'TScreen{n}.One' for n in exactly+nearly], question)
+        for n, station in enumerate(stations, len(captions)):
+            exactly, nearly, names = self.said(station)
+            self.assertEqual((exactly, nearly, names[0]), ([n], [], f'TScreen{n}.One'), station)
+        exactly, nearly, names = self.said('分站')
+        self.assertEqual((exactly, len(nearly) >= 10), ([], True))
+
+    def test_one_method_behind_two_buttons(self):
+        """The better caption counts, in any order, and it is shown first."""
+        two = lambda *captions: form('\n'.join(button(codes(c), name=f'Button{n}: ') for n, c in enumerate(captions)))
+        self.index({'uLot.pas': unit(), 'uLot.dfm': two('離開', '查詢(F3)', '查詢')})
+        for files in ({}, {'uLot.dfm': two('查詢', '查詢(F3)', '離開')}):
+            if files:
+                self.index(files)
+            for question, text, same in (('查詢', '查詢', True), ('離開', '離開', True), ('查詢(F3)', '查詢(F3)', True), ('查詢(f3)', '查詢(F3)', False)):
+                card = self.go('state', q=question)['cards'][0]
+                self.assertEqual((card['name'], card['titles'][0]['text'], card['titles'][0]['same']), ('TfrmLot.One', text, same), question)
+                self.assertEqual(card['why'][0], '表單標題相同' if same else '表單標題相近')
+
+    def test_documents_do_not_hide_a_button(self):
+        """The case of the review: twenty documents whose titles hold the question lead to other cards."""
+        cards = self.doc(self.index(self.screens(ZH, '查詢機台(F3)', *['離開']*12))['snap'])['cards']
+        behind = [f'TScreen{n}.{x}' for x in ('Two', 'Three') for n in range(14)]
+        uid = {c['name']: c['match_key'][:24] for c in cards}
+        link = lambda *titles: self.go('docs', csv='title,url,card_id\n'+''.join(
+            f'{t},https://example.org/{t}/{n},{uid[behind[n]]}\n' for n, t in enumerate(titles)))
+        self.assertEqual(self.said(ZH)[2][0], 'TScreen0.One')
+        for word in (ZH, '查詢機台', '離開'):
+            link(*[f'{word}操作說明{n}' for n in range(20)])
+        linked = set(behind[:20])
+        for question, button in ((ZH, 'TScreen0.One'), ('查詢機台', 'TScreen1.One')):
+            names = self.said(question)[2]
+            self.assertEqual((names[0], len(names), set(names[1:]) < linked), (button, 20, True), question)
+        # Ten of many buttons that say the same, then the documents.
+        exactly, _, names = self.said('離開')
+        self.assertEqual((len(exactly), len(names), set(names[10:]) < linked), (10, 20, True))
+        # A document with exactly this title comes first. Twenty of them still leave room for the button.
+        link(*[ZH]*20)
+        names = self.said(ZH)[2]
+        self.assertEqual((names.index('TScreen0.One'), len(names), set(names)-linked), (5, 20, {'TScreen0.One'}))
+        self.assertEqual(self.said(ZH+'操作說明7')[2][0], behind[7])
+        # Fourteen of the documents lead to a method that is gone. They take no room, and the search goes on.
+        self.index({path: text.replace('Two', 'Four') for path, text in self.screens(*[ZH]*14).items() if path.endswith('.pas')})
+        names = self.said(ZH)[2]
+        self.assertEqual((names.index('TScreen0.One'), set(names[:5]+names[6:7])), (5, set(behind[14:20])))
+
+    def test_a_question_that_only_one_kind_of_match_answers(self):
+        """A caption without a letter, and words that only the title of a document has."""
+        cards = self.index(self.screens(ZH, '▲', '▼(F3)'))['cards']
+        self.assertEqual((self.said('▲'), self.said('▼')), (([1], [], ['TScreen1.One']), ([], [2], ['TScreen2.One'])))
+        self.go('docs', title='Shipping', url='https://example.org/s', card_id=next(c['id'] for c in cards if c['name'] == 'TScreen0.Two'))
+        self.assertEqual(self.said('Shipping manual')[2], ['TScreen0.Two'])
 
 
 if __name__ == '__main__':

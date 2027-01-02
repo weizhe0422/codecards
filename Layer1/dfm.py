@@ -6,7 +6,9 @@ forms, frames, data modules and provider chains, and finds the component that a
 name in a method means. It never reads connection settings and executes nothing.
 """
 import re
+import unicodedata
 from collections import defaultdict
+from functools import lru_cache
 
 MAX_LINKS = 8       # parent forms, frames and component references followed for one name
 
@@ -30,6 +32,10 @@ _MEMORY = re.compile('mem|virtual|client', re.I)
 _ITEM = re.compile(r'item(?:\s*\[\d+\])?', re.I)
 _CAPTION = re.compile(r'Caption\s*=\s*(.*)', re.I)
 _HAN = '[\u3400-\u9fff]'       # the characters that a search reads as Chinese words, see retrieve.py
+# Shortcuts. && is an ampersand, and a single & underlines the letter behind it.
+_SHORTCUT = re.compile(r'[(（\[［【<]\s*&[^\W\d_]\s*[)）\]］】>]')      # 查詢(&Q). A digit there can be a number: 價格(&1)
+_LETTER = re.compile(rf'^\s*&[A-Za-z]\s*(?={_HAN})|(?<={_HAN})\s*&[A-Za-z]\s*$')        # &S保存 and 確定&R
+_ASIDE = re.compile(r'(?:\([^()]*\)|\[[^\[\]]*\])$')      # 查詢(F3) and 機台(1)
 
 
 class Text:
@@ -225,10 +231,37 @@ def captions(lines):
                 stack[-1][1].append(n)
 
 
-def plain(text):
-    """A caption, or a question, without what only decorates it: 查詢(&Q)..., &Q查詢, 查詢(F3) and 查 詢 are one button."""
-    text = re.sub(r'[(（](?:&?[a-z0-9]|f\d+)[)）]|&[a-z0-9](?![a-z0-9])', '', text.casefold())
-    return re.sub(r'[\s&.…:：]+', '', text)
+def _words(text):
+    """Blanks between two Chinese characters, at the ends and behind another one do not count."""
+    return re.sub(r'\s+', ' ', re.sub(rf'(?<={_HAN})\s+(?={_HAN})', '', text)).strip()
+
+
+def _screen(text):
+    return _words(re.sub('&(&?)', r'\1', text))
+
+
+def _loose(text):
+    """Without case, width, blanks, and dots or a colon at the end. Two numbers stay apart."""
+    text = unicodedata.normalize('NFKC', text).casefold()
+    return re.sub(r'(?<!\d)\s+|\s+(?!\d)', '', text).rstrip('.: ')
+
+
+def asks(question):
+    """A function that tells how well a caption answers: 2 says exactly this, 1 says it with other details, 0 something else.
+
+    Exactly this is the text in the form or on the screen, with or without a shortcut letter in brackets: 查詢(&Q).
+    Every detail of the question counts. Who asks for 機台(1), 版本1.0 or R&D does not mean 機台(2), 版本10 or R.
+    A caption may say more: 查詢(F3) and 刪除... are other buttons than 查詢 and 刪除, but worth a look."""
+    typed, key = _words(question), _loose(question)
+
+    @lru_cache(None)
+    def answer(caption):
+        plain = _SHORTCUT.sub('', caption)
+        if typed and typed in (_words(caption), _screen(caption), _screen(plain)):
+            return 2
+        near = {_loose(x) for x in (caption, _screen(plain), _screen(_LETTER.sub('', caption)))}
+        return int(bool(key) and (key in near or key in {_loose(_ASIDE.sub('', x)) for x in near}))
+    return answer
 
 
 class Forms:
